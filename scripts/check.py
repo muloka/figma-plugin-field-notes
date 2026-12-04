@@ -259,11 +259,28 @@ def _validate_note_file(
         if not in_fence:
             non_fence_lines.append((idx, line))
 
-    # 1. Reject legacy - **Verified:** anywhere outside fences
+    # 1. Reject legacy - **Verified:**, unallowed Pending live probe, and malformed provenance anywhere outside fences
+    current_heading: str | None = None
     for line_no, line in non_fence_lines:
+        if line.startswith("### "):
+            current_heading = line[4:].strip()
+        elif line.startswith("# ") or line.startswith("## "):
+            current_heading = None
+
+        loc = f"{rel}:{line_no} ({current_heading})" if current_heading else f"{rel}:{line_no}"
         if VERIFIED_LEGACY_RE.match(line):
+            errors.append(f"{loc}: legacy '- **Verified:**' bullet is not allowed")
+        if PENDING_PROBE_RE.match(line) and not allow_pending:
             errors.append(
-                f"{rel}:{line_no}: legacy '- **Verified:**' bullet is not allowed"
+                f"{loc}: 'Pending live probe' bullet is not allowed without --allow-pending"
+            )
+        if line.startswith("- **Live-probed:**") and not LIVE_PROBED_RE.match(line):
+            errors.append(
+                f"{loc}: Live-probed bullet must start with a YYYY-MM-DD date"
+            )
+        if line.startswith("- **Field-observed:**") and not FIELD_OBSERVED_RE.match(line):
+            errors.append(
+                f"{loc}: Field-observed bullet must start with a YYYY-MM date"
             )
 
     # 2. Require a Source column on every markdown table outside fences
@@ -328,6 +345,11 @@ def _validate_note_file(
         has_live = any(LIVE_PROBED_RE.match(ln) for _, ln in body)
         has_field = any(FIELD_OBSERVED_RE.match(ln) for _, ln in body)
         has_pending = any(PENDING_PROBE_RE.match(ln) for _, ln in body)
+        has_malformed_prov = any(
+            (ln.startswith("- **Live-probed:**") and not LIVE_PROBED_RE.match(ln))
+            or (ln.startswith("- **Field-observed:**") and not FIELD_OBSERVED_RE.match(ln))
+            for _, ln in body
+        )
 
         if has_live:
             probe_bullets = [ln for _, ln in body if PROBE_BULLET_RE.match(ln)]
@@ -339,26 +361,11 @@ def _validate_note_file(
                 errors.append(
                     f"{rel}:{heading_line} ({heading_text}): Live-probed '- **Probe:**' bullet must link to a probe file with a #L<num> anchor"
                 )
-        elif has_field:
-            pass
-        elif has_pending:
-            if not allow_pending:
-                errors.append(
-                    f"{rel}:{heading_line} ({heading_text}): 'Pending live probe' entry is not allowed without --allow-pending"
-                )
-        else:
-            if any(ln.startswith("- **Field-observed:**") for _, ln in body):
-                errors.append(
-                    f"{rel}:{heading_line} ({heading_text}): Field-observed bullet must start with a YYYY-MM date"
-                )
-            elif any(ln.startswith("- **Live-probed:**") for _, ln in body):
-                errors.append(
-                    f"{rel}:{heading_line} ({heading_text}): Live-probed bullet must start with a YYYY-MM-DD date"
-                )
-            else:
-                errors.append(
-                    f"{rel}:{heading_line} ({heading_text}): missing valid provenance bullet (Live-probed or Field-observed)"
-                )
+
+        if not (has_live or has_field or has_pending or has_malformed_prov):
+            errors.append(
+                f"{rel}:{heading_line} ({heading_text}): missing valid provenance bullet (Live-probed or Field-observed)"
+            )
 
     return errors
 

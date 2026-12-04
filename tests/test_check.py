@@ -121,6 +121,27 @@ class CheckRepoTests(unittest.TestCase):
         self.assertTrue(any("Pending live probe" in e for e in default_errors), default_errors)
         self.assertEqual(check_repo(self.root, skip_node=True, allow_pending=True), [])
 
+    def test_pending_or_malformed_provenance_fails_even_beside_valid_bullet(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "## Overview\n\n"
+            "- **Pending live probe:** stray top-level pending note\n\n"
+            "### Mixed entry\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.12.8\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2)\n"
+            "- **Pending live probe:** follow-up check\n"
+            "- **Field-observed:** missing date\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        pending_errors = [e for e in errors if "Pending live probe" in e]
+        self.assertEqual(len(pending_errors), 2, errors)
+        self.assertTrue(any("Field-observed" in e for e in errors), errors)
+
+        allowed_errors = check_repo(self.root, skip_node=True, allow_pending=True)
+        self.assertFalse(any("Pending live probe" in e for e in allowed_errors), allowed_errors)
+        self.assertTrue(any("Field-observed" in e for e in allowed_errors), allowed_errors)
+
     def test_live_probed_missing_probe_link_and_undated_field_observed_fail(self) -> None:
         write_file(
             self.root / "notes/sample.md",
