@@ -21,7 +21,7 @@ Behaviors observed in Figma Desktop's sandboxed `data:` URL `null`-origin Chromi
 
 - **Field-observed:** 2026-12 · Figma Desktop Chromium iframe · `ui.html`
 
-**What happens:** Passing `{ themeColors: true }` to `figma.showUI(__html__, { themeColors: true })` injects Figma CSS variables (such as `--figma-color-bg`) and sets a `figma-light` or `figma-dark` class on `<html>` — updating that class live when the user switches themes (note that `document.documentElement.className` can still be `""` during initial synchronous script execution before Figma injects the theme class). Relying only on `@media (prefers-color-scheme: ...)` drifts whenever Figma's theme differs from the OS theme.
+**What happens:** Passing `{ themeColors: true }` to `figma.showUI(__html__, { themeColors: true })` injects Figma CSS variables (such as `--figma-color-bg`) and sets a `figma-light` or `figma-dark` class on `<html>` — updating that class live when the user switches themes (note: an immediate synchronous read at the top of `<script>` in `probes/ui-iframe/ui.html` saw `className === ""`, so do not rely on a single synchronous on-load read). Relying only on `@media (prefers-color-scheme: ...)` drifts whenever Figma's theme differs from the OS theme.
 
 **Safe pattern:** Read `document.documentElement.classList` (`figma-light` / `figma-dark`), use `var(--figma-color-bg, ...)` for the window background, and watch `<html>` with a `MutationObserver` on `attributeFilter: ['class']`:
 

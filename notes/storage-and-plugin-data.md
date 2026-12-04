@@ -8,18 +8,18 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 |---|---|---|---|---|---|
 | `figma.clientStorage` (`getAsync`/`setAsync`) | Per plugin ID, local machine only (shared across all files, does not sync) | Structured-cloneable JS values (`Object`, `Uint8Array`, primitives, `undefined`; functions throw) | Only this plugin ID | ~5 MB per plugin | field-observed 2026-12; probe: storage-and-plugin-data.js clientStorage; docs |
 | `node.setPluginData` / `figma.root.setPluginData` | Stored on the node / document; travels with file and copies on `node.clone()` | Strings only (`""` deletes key) | Only this plugin ID | 100 KiB (102,400 B) per entry including key length | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, cloneInheritance, sizeCeiling; docs |
-| `node.setSharedPluginData` | Stored on the node / document under a shared namespace; copies on `node.clone()` | Strings only (`""` deletes key) | Any plugin knowing the namespace (`[A-Za-z0-9_.]`, ≥ 3 chars) | 100 KiB (102,400 B) per entry including namespace + key length | probe: storage-and-plugin-data.js sharedNamespaceValidation, cloneInheritance, sizeCeiling; docs |
+| `node.setSharedPluginData` | Stored on the node / document under a shared namespace; copies on `node.clone()` | Strings (`""` deletes key; string-only per docs) | Any plugin knowing the namespace (`[A-Za-z0-9_.]`, ≥ 3 chars) | 100 KiB (102,400 B) per entry including namespace + key length | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, sharedNamespaceValidation, cloneInheritance, sizeCeiling; docs |
 | `node.setRelaunchData` | Stored on the node / document; surfaces relaunch buttons in Figma's inspector | `{ [command]: description }` strings | Visible to all users in Figma UI | Short UI descriptions | docs |
 | `ui.html` `localStorage` / `sessionStorage` / `indexedDB` | Unavailable (`data:` `null`-origin iframe) | N/A | N/A | Throws immediately on access / `open()` | probe: ui-iframe/ui.html browserStorage |
 
 ---
 
-### `setPluginData` and `setSharedPluginData` are string-only, and writing `""` deletes the key
+### `setPluginData` rejects non-strings, and writing `""` deletes the key in `setPluginData` and `setSharedPluginData`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L21`](../probes/storage-and-plugin-data.js#L21)
 
-**What happens:** Passing a non-string value throws immediately (`in setPluginData: Property "value" failed validation: Expected string, received number` / `object` / `null`). Writing an empty string `""` does **not** store an empty value — it removes the key from `getPluginDataKeys()` / `getSharedPluginDataKeys()`.
+**What happens:** Passing a non-string value to `setPluginData` throws immediately (`in setPluginData: Property "value" failed validation: Expected string, received number` / `object` / `null`; `setSharedPluginData` is likewise typed as string-only). Writing an empty string `""` does **not** store an empty value — it removes the key from both `getPluginDataKeys()` and `getSharedPluginDataKeys()`.
 
 **Safe pattern:** Serialize structured payloads with `JSON.stringify(value)` (and `JSON.parse` on read), and use `node.setPluginData(key, '')` intentionally when deleting a key.
 
@@ -59,7 +59,7 @@ const meta = raw ? JSON.parse(raw) : null;
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L85`](../probes/storage-and-plugin-data.js#L85)
 
-**What happens:** Calling `node.clone()` (or when a user duplicates a layer in Figma) copies all `pluginData` and `sharedPluginData` keys verbatim onto the clone. Plugins that store unique external IDs or sync keys in `pluginData` silently end up with duplicate IDs pointing at two different nodes.
+**What happens:** Calling `node.clone()` copies all `pluginData` and `sharedPluginData` keys verbatim onto the clone. Plugins that store unique external IDs or sync keys in `pluginData` silently end up with duplicate IDs pointing at two different nodes.
 
 **Safe pattern:** Never assume a `pluginData` external ID is unique across the document — reconcile duplicates (e.g., pair the stored ID with the node's own `node.id` or clear/regenerate IDs after cloning).
 

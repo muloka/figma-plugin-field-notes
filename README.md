@@ -28,7 +28,7 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | Topic | What's inside |
 |---|---|
 | [Dual architecture, sandbox & loader](notes/sandbox-and-loader.md) | Dual-Sandbox Capability Map (`code.js` vs `ui.html`), raw-text `import` loader regex (including comments + CI guard), actual QuickJS globals, asymmetric `postMessage` envelope & `data:` `null` origin, `SceneNode` stripping vs intact `Uint8Array`, hidden-iframe `closePlugin()` teardown, dev-plugin caching |
-| [Storage & plugin data](notes/storage-and-plugin-data.md) | Storage Decision Matrix, string-only `setPluginData`/`setSharedPluginData` & `""` key deletion, missing-key `""` reads, namespace validation (no hyphens, ≥ 3 chars), `node.clone()` inheritance, exact 100 KiB per-entry ceiling (counting key/namespace bytes), `clientStorage` serialization & local cross-file scope, blocked `ui.html` storage |
+| [Storage & plugin data](notes/storage-and-plugin-data.md) | Storage Decision Matrix, string-only `setPluginData` & `""` key deletion (`setPluginData`/`setSharedPluginData`), missing-key `""` reads, namespace validation (no hyphens, ≥ 3 chars), `node.clone()` inheritance, exact 100 KiB per-entry ceiling (counting key/namespace bytes), `clientStorage` serialization & local cross-file scope, blocked `ui.html` storage |
 | [UI iframe & OS quirks](notes/ui-iframe-and-os.md) | Non-secure-context feature-detection traps (`crypto.subtle`/`randomUUID`/`indexedDB`), live `themeColors` mirroring, fractional-DPI 1 px resize scrollbars, textarea clipboard copy focus-ring fix |
 | [Dynamic page & events](notes/dynamic-page-and-events.md) | Sync API throws under `dynamic-page`, `skipInvisibleInstanceChildren`, `loadAllPagesAsync()` before `documentchange`, variable-edit blind spot, removed-node throws, async delivery delay |
 | [Nodes, layout & text](notes/nodes-layout-and-text.md) | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen `fills`/`strokes`/`effects` arrays + `figma.mixed` fills, `figma.mixed` & empty `TextNode` `getRangeAllFontNames(0, 0)` crashes, space-sensitive font styles, reparenting coordinates, `absoluteRenderBounds` |
@@ -69,13 +69,24 @@ Import [`probes/ui-iframe/manifest.json`](probes/ui-iframe/manifest.json) via **
 ### Reading self-check output & committed results
 
 Every probe wraps each check as `{ expected, actual, drift }` and appends a `summary` plus safety fields:
-- `summary.behaviorDrift`: a non-error field diverged from `EXPECTED` (possible Figma behavior change).
-- `summary.messageDrift`: only an `error` / `*Error` string diverged (error text reworded or paraphrased).
+- `summary.behaviorDrift`: a non-error field diverged from `EXPECTED`, an error appeared/disappeared, or an expected check never ran (possible Figma behavior change).
+- `summary.messageDrift`: only an `error` / `*Error` string was reworded (both expected and actual are non-empty strings).
 - `summary.noExpectation`: new or plan-tier checks intentionally left out of `EXPECTED`.
 - `meta.probe`: names the probe that actually ran (catches stale cached dev-plugin runs).
-- `fatalError` / `selfCheckError`: present only if an unguarded call threw outside its check's `try` — earlier checks and cleanup still run and log.
+- `fatalError`: an unguarded call threw outside its check's `try` — earlier checks and cleanup still run and log.
+- `selfCheckError`: `selfCheck()` itself threw — raw check results are still logged.
 
-The latest checkpoint output for every probe is committed under [`probes/results/`](probes/results/) (overwritten at each checkpoint; compare two Figma Desktop releases with `git diff <old> <new> -- probes/results/`).
+The latest checkpoint output for every probe is committed under [`probes/results/`](probes/results/) (overwritten at each checkpoint; compare two Figma Desktop releases with `git diff <old> <new> -- probes/results/`). Read the exact Figma Desktop version from Figma's **About** dialog (probes cannot read it; `figma.apiVersion` is the manifest API version) and wrap the verbatim probe JSON as:
+
+```json
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "YYYY-MM-DD",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "figmaPlan": "Pro Plan",
+  "output": { "...": "verbatim probe output" }
+}
+```
 
 ### Local repo integrity check
 
@@ -84,7 +95,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check.py
 ```
 
-`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing). Pass `--allow-pending` locally while drafting unprobed notes, or `--skip-node` in node-less sandboxes (CI always runs strict mode with Node enabled).
+`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing). Useful flags: `--probes-only` (validate only probes and `probes/results/`), `--allow-pending` (allow `Pending live probe` locally while drafting), and `--skip-node` (for node-less sandboxes; CI always runs strict mode with Node enabled).
 
 ---
 

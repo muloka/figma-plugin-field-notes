@@ -9,7 +9,7 @@ Runtime traps with Auto Layout sizing order, frozen paint/effect arrays, `figma.
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L19`](../probes/nodes-layout-and-text.js#L19)
 
-**What happens:** Setting `node.layoutSizingHorizontal = 'FILL'` (or `layoutSizingVertical`) before appending `node` to an auto-layout parent — or setting `'HUG'` on a frame whose `layoutMode` is `'NONE'` — throws `in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame`.
+**What happens:** Setting `node.layoutSizingHorizontal = 'FILL'` before appending `node` to an auto-layout parent — or setting `'HUG'` on a frame whose `layoutMode` is `'NONE'` — throws `in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame` (the same ordering rule applies to `layoutSizingVertical` per `@figma/plugin-typings`).
 
 **Safe pattern:** Always set `parent.layoutMode` and call `parent.appendChild(child)` **before** assigning `FILL` or `HUG`:
 
@@ -37,7 +37,7 @@ child.layoutSizingHorizontal = 'FILL';
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L61`](../probes/nodes-layout-and-text.js#L61)
 
-**What happens:** Figma freezes both the array and the paint objects inside `node.fills`, `node.strokes`, and `node.effects`. Assigning `rect.fills[0].color.r = 0` throws `'r' is read-only`, and calling `.push(...)` on `fills`, `strokes`, or `effects` throws `object is not extensible`. On `TextNode`, `node.fills` can also be the `figma.mixed` Symbol rather than an array.
+**What happens:** Figma freezes both the array and the paint objects inside `node.fills`, `node.strokes`, and `node.effects`. Assigning `rect.fills[0].color.r = 0` throws `'r' is read-only`, and calling `.push(...)` on `fills`, `strokes`, or `effects` throws `object is not extensible`. Per `@figma/plugin-typings`, `node.fills` can also be the `figma.mixed` Symbol on `TextNode` rather than an array.
 
 **Safe pattern:** Guard with `Array.isArray(node.fills)` (for `TextNode` mixed fills), clone both the array and any paint/effect object you modify, then reassign the whole property:
 

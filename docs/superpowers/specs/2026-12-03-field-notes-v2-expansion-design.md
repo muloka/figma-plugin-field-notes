@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-03
 **Target Verification Runtime:** Figma Desktop `126.11.11` (Plugin API `1.0.0`)
-**Status:** Approved
+**Status:** Approved (superseded on execution details by [the revised v2 plan](../plans/2026-12-03-field-notes-v2-expansion.md) and the live Figma Desktop `126.12.8` checkpoint — specifically `<id>` normalization in `diffShape()`, `finishProbe()`, split `ui-iframe` payload messages, binary-search storage ceiling probe, table `Source` columns, CI workflow timing, and `126.12.8` verification outputs)
 **Revised:** 2026-12-03 after review: every probe re-runs at the checkpoint, the latest outputs are committed (overwritten each checkpoint), probes check their own results, probe output records the run context, the UI-less `postMessage` check is removed, and `node` parse checks run by default.
 
 ## Intent & Why

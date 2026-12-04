@@ -1,5 +1,6 @@
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -271,9 +272,15 @@ class CheckRepoTests(unittest.TestCase):
                     "runDate": "2026-12-03",
                     "host": "fresh dev plugin",
                     "output": {
-                        "meta": {"probe": "other"},
+                        "meta": {"probe": "other", "timedOut": True},
                         "scratchCleanupOk": False,
-                        "fatalError": "boom",
+                        "fatalError": "",
+                        "selfCheckError": "",
+                        "checks": {
+                            "receivedPayloads": {
+                                "actual": {"missingPayloads": ["node"]}
+                            }
+                        },
                     },
                 }
             ),
@@ -282,7 +289,38 @@ class CheckRepoTests(unittest.TestCase):
         self.assertTrue(any("sample.json" in e and "meta.probe" in e for e in errors), errors)
         self.assertTrue(any("sample.json" in e and "scratchCleanupOk" in e for e in errors), errors)
         self.assertTrue(any("sample.json" in e and "fatalError" in e for e in errors), errors)
+        self.assertTrue(any("sample.json" in e and "selfCheckError" in e for e in errors), errors)
+        self.assertTrue(any("sample.json" in e and "timedOut" in e for e in errors), errors)
+        self.assertTrue(any("sample.json" in e and "missingPayloads" in e for e in errors), errors)
         self.assertTrue(any("ui-iframe.json" in e for e in errors), errors)
+
+    def test_checker_edge_cases_indented_colon_tilde_fence_short_table_and_readme_orphan(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "## Short table\n\n"
+            "| A | B |\n"
+            "|-|-|\n"
+            "| 1 | 2 |\n\n"
+            "### Entry with bypass attempts\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.12.8\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2), [`probes/ui-iframe/`](../probes/ui-iframe/)\n"
+            "  - **Verified:** indented legacy\n"
+            "- **Verified**: colon outside bold\n"
+            "- **Pending live probe**: colon outside bold\n\n"
+            "~~~md\n"
+            "### Inside tilde fence\n"
+            "- **Verified:** ignored\n"
+            "~~~\n",
+        )
+        write_file(self.root / "README.md", "")
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("Source" in e for e in errors), errors)
+        self.assertEqual(len([e for e in errors if "Verified" in e]), 2, errors)
+        self.assertTrue(any("Pending live probe" in e for e in errors), errors)
+        self.assertTrue(any("#L" in e for e in errors), errors)
+        self.assertTrue(any("README.md" in e and "sample.md" in e for e in errors), errors)
+        self.assertFalse(any("Inside tilde fence" in e for e in errors), errors)
 
     def test_valid_results_files_pass(self) -> None:
         for stem in ("sample", "ui-iframe"):
@@ -321,6 +359,39 @@ class CheckRepoTests(unittest.TestCase):
         )
         errors = check_probes(self.root, skip_node=False)
         self.assertTrue(any("sample.js" in e for e in errors), errors)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_self_check_behavior_vs_message_drift_and_missing_expected_checks(self) -> None:
+        probe_text = (ROOT_DIR / "probes" / "sandbox-and-loader.js").read_text(encoding="utf-8")
+        start = probe_text.index("// Self-check block:")
+        end = probe_text.index("// End self-check block") + len("// End self-check block")
+        block = probe_text[start:end]
+        harness = (
+            "var PROBE = 'test';\n"
+            "var EXPECTED = {\n"
+            "  disappearedErr: { error: 'boom' },\n"
+            "  rewordedErr: { error: 'old message' },\n"
+            "  neverRan: { ok: true }\n"
+            "};\n"
+            + block
+            + "\n"
+            "var r = { meta: {}, checks: { disappearedErr: { error: null }, rewordedErr: { error: 'new message' } } };\n"
+            "selfCheck(r, EXPECTED);\n"
+            "process.stdout.write(JSON.stringify(r));\n"
+        )
+        proc = subprocess.run(
+            [shutil.which("node"), "-e", harness],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["checks"]["disappearedErr"]["drift"], "behavior")
+        self.assertEqual(out["checks"]["rewordedErr"]["drift"], "message")
+        self.assertEqual(out["checks"]["neverRan"]["drift"], "behavior")
+        self.assertIn("disappearedErr", out["summary"]["behaviorDrift"])
+        self.assertIn("neverRan", out["summary"]["behaviorDrift"])
+        self.assertEqual(out["summary"]["messageDrift"], ["rewordedErr"])
 
 
 if __name__ == "__main__":

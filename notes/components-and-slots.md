@@ -9,7 +9,7 @@ Runtime traps with suffixed component property keys, reading definitions on vari
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L17`](../probes/components-and-slots.js#L17)
 
-**What happens:** `addComponentProperty('Label', 'TEXT', 'Click')` returns a suffixed key such as `"Label#42:0"` (same for `BOOLEAN`, `INSTANCE_SWAP`, and `SLOT`), whereas `VARIANT` properties have **unsuffixed** keys (e.g., `"Size"`). Passing the bare display name `{ Label: 'Updated' }` to `instance.setProperties()` throws `in setProperties: Could not find a component property with name: 'Label'`.
+**What happens:** `addComponentProperty('Label', 'TEXT', 'Click')` returns a suffixed key such as `"Label#42:0"` (probed for `TEXT`, `BOOLEAN`, and `SLOT`, and documented for `INSTANCE_SWAP`), whereas `VARIANT` properties have **unsuffixed** keys (e.g., `"Size"`). Passing the bare display name `{ Label: 'Updated' }` to `instance.setProperties()` throws `in setProperties: Could not find a component property with name: 'Label'`.
 
 **Safe pattern:** Always read the exact keys from `componentPropertyDefinitions` (or `instance.componentProperties`) — or store the key returned by `addComponentProperty()` — before calling `instance.setProperties()`.
 
@@ -59,7 +59,7 @@ const defs = owner.componentPropertyDefinitions;
 - **Probe:** [`probes/components-and-slots.js#L116`](../probes/components-and-slots.js#L116)
 
 **What happens:** Three traps around `SlotNode`:
-1. `createSlot()` exists on `COMPONENT` nodes (both standalone and variants inside a `COMPONENT_SET`), **not** on `COMPONENT_SET` (`typeof set.createSlot === 'undefined'`).
+1. `createSlot()` exists on variant `COMPONENT` nodes (and is typed on standalone `COMPONENT` nodes), **not** on `COMPONENT_SET` (`typeof set.createSlot === 'undefined'`).
 2. Trying to populate a slot via `instance.setProperties({ 'Content#...': ... })` throws `in setProperties: Slot component property values cannot be edited`.
 3. Cloning a node (say at `x=99, y=77`) and calling `instSlot.appendChild(cloned)` inside a `NONE`-layout slot leaves `cloned` at `(99, 77)` — often outside the slot's bounds and clipped invisible.
 
@@ -72,7 +72,7 @@ const defs = owner.componentPropertyDefinitions;
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L157`](../probes/components-and-slots.js#L157)
 
-**What happens:** Writing `node.annotations = [{ labelMarkdown: '**Bold note**' }]` causes Figma to populate **both** `{ label: 'Bold note', labelMarkdown: '**Bold note**' }` when you read `node.annotations` back. Writing that exact read-back array back to `node.annotations` throws `in set_annotations: Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0`.
+**What happens:** Writing `node.annotations = [{ labelMarkdown: '**Bold note**' }]` causes Figma to return **both** `label` and `labelMarkdown` keys (`Object.keys(readBack[0]) === ['label', 'labelMarkdown']`) when you read `node.annotations` back. Writing that exact read-back array back to `node.annotations` throws `in set_annotations: Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0`.
 
 **Safe pattern:** Before writing annotations back, strip `label` whenever `labelMarkdown` is present and copy optional fields (`categoryId`, `properties`) only when defined:
 

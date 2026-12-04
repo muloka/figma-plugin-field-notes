@@ -7,12 +7,12 @@ Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` U
 | Capability | `code.js` (QuickJS worker) | `ui.html` (`data:` `null`-origin iframe) | Source |
 |---|---|---|---|
 | `figma.*` scene graph, `clientStorage`, `pluginData` / `sharedPluginData` | Available | Unavailable | docs |
-| `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` gated by `networkAccess.allowedDomains`) | Available (`fetch` also subject to `null`-origin CORS) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis; docs |
-| DOM, `HTMLCanvasElement`, WebGL, `WebSocket`, `URL`, `TextEncoder`, `Worker`, `Audio` | `undefined` | Available | probe: sandbox-and-loader.js globals, browserOnlyGlobals; ui-iframe/ui.html browserApis |
-| `crypto` | `undefined` | `crypto.getRandomValues` works; `crypto.subtle` & `crypto.randomUUID` are `undefined` (`isSecureContext === false`) | probe: sandbox-and-loader.js globals; ui-iframe/ui.html cryptoApi |
+| `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` gated by `networkAccess.allowedDomains`) | Available (`fetch` also subject to `null`-origin CORS) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis (fetch); docs |
+| DOM, `HTMLCanvasElement`, WebGL, `WebSocket`, `URL`, `TextEncoder`, `Worker`, `Audio` | `undefined` | Available | probe: sandbox-and-loader.js globals, browserOnlyGlobals; ui-iframe/ui.html browserApis; docs |
+| `crypto` | `undefined` | `crypto.getRandomValues` works; `crypto.subtle` & `crypto.randomUUID` are `undefined` (`isSecureContext === false`) | probe: sandbox-and-loader.js globals; ui-iframe/ui.html cryptoApi, uiOrigin |
 | `localStorage`, `sessionStorage`, `indexedDB` | `undefined` | Blocked (throws on property read / `indexedDB.open()`) | probe: sandbox-and-loader.js browserOnlyGlobals; ui-iframe/ui.html browserStorage |
 | `structuredClone` | `undefined` | Standard Chromium | probe: sandbox-and-loader.js globals; docs |
-| Cross-context communication | `figma.ui.postMessage(payload)` / `figma.ui.onmessage` | `parent.postMessage({ pluginMessage: payload }, '*')` / `window.onmessage` | probe: ui-iframe/code.js postFromCodeJs, unwrappedEnvelope |
+| Cross-context communication | `figma.ui.postMessage(payload)` / `figma.ui.onmessage` | `parent.postMessage({ pluginMessage: payload }, '*')` / `window.onmessage` | probe: ui-iframe/code.js postFromCodeJs, unwrappedEnvelope; ui-iframe/ui.html receivedPayloads |
 
 ---
 
@@ -37,7 +37,7 @@ new vm.Script(source, { filename: 'code.js' });
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
 - **Probe:** [`probes/sandbox-and-loader.js#L18`](../probes/sandbox-and-loader.js#L18), [`probes/sandbox-and-loader.js#L76`](../probes/sandbox-and-loader.js#L76)
 
-**What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On Figma Desktop `126.12.8`, `fetch`, `atob`, `btoa`, `setTimeout`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all exist and work**. What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, `localStorage`, `sessionStorage`, `indexedDB`, `Worker`, `Audio`, `XMLHttpRequest`, `document`, `window`, and `navigator`.
+**What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On Figma Desktop `126.12.8`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all work**, and `fetch`, `atob`, `btoa`, and `setTimeout` exist as globals (`typeof === 'function'`). What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, `localStorage`, `sessionStorage`, `indexedDB`, `Worker`, `Audio`, `XMLHttpRequest`, `document`, `window`, and `navigator`.
 
 **Safe pattern:** Use `figma.base64Encode` / `figma.base64Decode` for binary↔base64 in `code.js`, and delegate `WebSocket`, `URL`, `TextEncoder`, `crypto`, or DOM work to `ui.html` over `postMessage`.
 

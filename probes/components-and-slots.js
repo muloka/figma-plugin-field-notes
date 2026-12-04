@@ -254,8 +254,10 @@ var EXPECTED = {
 // finishProbe() stamps meta.probe, runs selfCheck() without ever losing the raw
 // output, and logs. selfCheck() wraps each results.checks entry as
 // { expected, actual, drift }, where drift is 'behavior', 'message', or null.
-// A mismatch on a key named "error" or ending in "Error" is message drift; any
-// other mismatch is behavior drift. Figma IDs (digits:digits) compare as <id>.
+// A mismatch on a key named "error" or ending in "Error" is message drift only
+// when both actual and expected are non-empty strings; any other mismatch (or
+// an expected check that never ran) is behavior drift. Figma IDs (digits:digits)
+// compare as <id>.
 function finishProbe(results) {
   results.meta.probe = PROBE;
   try {
@@ -293,6 +295,18 @@ function selfCheck(results, expectedByCheck) {
     }
     results.checks[name] = entry;
   }
+  for (var expName in expectedByCheck) {
+    if (Object.prototype.hasOwnProperty.call(expectedByCheck, expName) && !Object.prototype.hasOwnProperty.call(results.checks, expName)) {
+      summary.total++;
+      summary.behaviorDrift.push(expName);
+      results.checks[expName] = {
+        expected: expectedByCheck[expName],
+        actual: null,
+        drift: 'behavior',
+        mismatches: [{ path: expName, expected: 'present', actual: 'missing' }]
+      };
+    }
+  }
   results.summary = summary;
 }
 
@@ -305,7 +319,8 @@ function diffShape(path, actual, want, found) {
   }
   if (normalizeIds(JSON.stringify(actual)) === normalizeIds(JSON.stringify(want))) return;
   var leaf = path.slice(path.lastIndexOf('.') + 1);
-  var bucket = leaf === 'error' || /Error$/.test(leaf) ? found.message : found.behavior;
+  var bothNonEmptyStrings = typeof actual === 'string' && actual.length > 0 && typeof want === 'string' && want.length > 0;
+  var bucket = bothNonEmptyStrings && (leaf === 'error' || /Error$/.test(leaf)) ? found.message : found.behavior;
   bucket.push({ path: path, expected: want, actual: actual });
 }
 

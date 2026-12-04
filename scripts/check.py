@@ -21,13 +21,16 @@ SELF_CHECK_START_RE = re.compile(r"^// Self-check block:.*$", re.MULTILINE)
 SELF_CHECK_END_RE = re.compile(r"^// End self-check block\s*$", re.MULTILINE)
 NUMBERED_CHECK_RE = re.compile(r"^//\s*\d+\.\s+\S")
 LIVE_PROBED_RE = re.compile(r"^- \*\*Live-probed:\*\* \d{4}-\d{2}-\d{2}\b")
+LIVE_PROBED_PREFIX_RE = re.compile(r"^- \*\*Live-probed:?\*\*:?")
 FIELD_OBSERVED_RE = re.compile(r"^- \*\*Field-observed:\*\* \d{4}-\d{2}(-\d{2})?\b")
-PENDING_PROBE_RE = re.compile(r"^- \*\*Pending live probe:\*\*")
-VERIFIED_LEGACY_RE = re.compile(r"^- \*\*Verified:\*\*")
+FIELD_OBSERVED_PREFIX_RE = re.compile(r"^- \*\*Field-observed:?\*\*:?")
+PENDING_PROBE_RE = re.compile(r"^- \*\*Pending live probe:?\*\*:?")
+VERIFIED_LEGACY_RE = re.compile(r"^- \*\*Verified:?\*\*:?")
 PROBE_BULLET_RE = re.compile(r"^- \*\*Probe:\*\*")
 PROBE_FILE_ANCHOR_RE = re.compile(r"\(\.\./probes/([^)#\s]+\.(?:js|html))#L(\d+)\)")
+PROBE_ANY_LINK_RE = re.compile(r"\(\.\./probes/[^)\s]+\)")
 ANY_PROBE_ANCHOR_RE = re.compile(r"\(\.\./probes/([^)#\s]+)#L(\d+)\)")
-TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$")
+TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -146,13 +149,27 @@ def _check_results(root: Path, expected_stems: list[str]) -> list[str]:
         if output.get("scratchCleanupOk") is not True:
             errors.append(f"{rel}: output.scratchCleanupOk must be true")
 
-        if output.get("fatalError"):
-            errors.append(f"{rel}: output contains fatalError ({output.get('fatalError')})")
+        if isinstance(meta, dict) and meta.get("timedOut"):
+            errors.append(f"{rel}: output.meta.timedOut is true")
 
-        if output.get("selfCheckError"):
+        if "fatalError" in output and output["fatalError"] is not None:
+            errors.append(f"{rel}: output contains fatalError ({output.get('fatalError')!r})")
+
+        if "selfCheckError" in output and output["selfCheckError"] is not None:
             errors.append(
-                f"{rel}: output contains selfCheckError ({output.get('selfCheckError')})"
+                f"{rel}: output contains selfCheckError ({output.get('selfCheckError')!r})"
             )
+
+        checks = output.get("checks")
+        if isinstance(checks, dict):
+            rp = checks.get("receivedPayloads")
+            if isinstance(rp, dict):
+                rp_actual = rp.get("actual") if isinstance(rp.get("actual"), dict) else rp
+                missing = rp_actual.get("missingPayloads")
+                if isinstance(missing, list) and len(missing) > 0:
+                    errors.append(
+                        f"{rel}: output.checks.receivedPayloads.missingPayloads is non-empty ({missing!r})"
+                    )
 
     return errors
 
@@ -250,14 +267,20 @@ def _validate_note_file(
     raw_lines = note_path.read_text(encoding="utf-8").splitlines()
 
     non_fence_lines: list[tuple[int, str]] = []
-    in_fence = False
+    fence_char: str | None = None
     for idx, line in enumerate(raw_lines, start=1):
         stripped = line.lstrip()
-        if stripped.startswith("```"):
-            in_fence = not in_fence
-            continue
-        if not in_fence:
+        if fence_char is None:
+            if stripped.startswith("```"):
+                fence_char = "`"
+                continue
+            if stripped.startswith("~~~"):
+                fence_char = "~"
+                continue
             non_fence_lines.append((idx, line))
+        else:
+            if stripped.startswith(fence_char * 3):
+                fence_char = None
 
     # 1. Reject legacy - **Verified:**, unallowed Pending live probe, and malformed provenance anywhere outside fences
     current_heading: str | None = None
@@ -267,20 +290,21 @@ def _validate_note_file(
         elif line.startswith("# ") or line.startswith("## "):
             current_heading = None
 
+        stripped = line.lstrip()
         loc = f"{rel}:{line_no} ({current_heading})" if current_heading else f"{rel}:{line_no}"
-        if VERIFIED_LEGACY_RE.match(line):
+        if VERIFIED_LEGACY_RE.match(stripped):
             errors.append(f"{loc}: legacy '- **Verified:**' bullet is not allowed")
-        if PENDING_PROBE_RE.match(line) and not allow_pending:
+        if PENDING_PROBE_RE.match(stripped) and not allow_pending:
             errors.append(
                 f"{loc}: 'Pending live probe' bullet is not allowed without --allow-pending"
             )
-        if line.startswith("- **Live-probed:**") and not LIVE_PROBED_RE.match(line):
+        if LIVE_PROBED_PREFIX_RE.match(stripped) and not LIVE_PROBED_RE.match(line):
             errors.append(
-                f"{loc}: Live-probed bullet must start with a YYYY-MM-DD date"
+                f"{loc}: Live-probed bullet must start with '- **Live-probed:** YYYY-MM-DD'"
             )
-        if line.startswith("- **Field-observed:**") and not FIELD_OBSERVED_RE.match(line):
+        if FIELD_OBSERVED_PREFIX_RE.match(stripped) and not FIELD_OBSERVED_RE.match(line):
             errors.append(
-                f"{loc}: Field-observed bullet must start with a YYYY-MM date"
+                f"{loc}: Field-observed bullet must start with '- **Field-observed:** YYYY-MM'"
             )
 
     # 2. Require a Source column on every markdown table outside fences
@@ -344,10 +368,10 @@ def _validate_note_file(
     for heading_line, heading_text, body in entries:
         has_live = any(LIVE_PROBED_RE.match(ln) for _, ln in body)
         has_field = any(FIELD_OBSERVED_RE.match(ln) for _, ln in body)
-        has_pending = any(PENDING_PROBE_RE.match(ln) for _, ln in body)
+        has_pending = any(PENDING_PROBE_RE.match(ln.lstrip()) for _, ln in body)
         has_malformed_prov = any(
-            (ln.startswith("- **Live-probed:**") and not LIVE_PROBED_RE.match(ln))
-            or (ln.startswith("- **Field-observed:**") and not FIELD_OBSERVED_RE.match(ln))
+            (LIVE_PROBED_PREFIX_RE.match(ln.lstrip()) and not LIVE_PROBED_RE.match(ln))
+            or (FIELD_OBSERVED_PREFIX_RE.match(ln.lstrip()) and not FIELD_OBSERVED_RE.match(ln))
             for _, ln in body
         )
 
@@ -357,10 +381,18 @@ def _validate_note_file(
                 errors.append(
                     f"{rel}:{heading_line} ({heading_text}): Live-probed entry is missing a '- **Probe:**' link"
                 )
-            elif not any(PROBE_FILE_ANCHOR_RE.search(pb) for pb in probe_bullets):
-                errors.append(
-                    f"{rel}:{heading_line} ({heading_text}): Live-probed '- **Probe:**' bullet must link to a probe file with a #L<num> anchor"
-                )
+            else:
+                all_links = [
+                    m.group(0)
+                    for pb in probe_bullets
+                    for m in PROBE_ANY_LINK_RE.finditer(pb)
+                ]
+                if not all_links or not all(
+                    PROBE_FILE_ANCHOR_RE.fullmatch(lk) for lk in all_links
+                ):
+                    errors.append(
+                        f"{rel}:{heading_line} ({heading_text}): Live-probed '- **Probe:**' bullet must link only to probe files with #L<num> anchors"
+                    )
 
         if not (has_live or has_field or has_pending or has_malformed_prov):
             errors.append(
@@ -403,9 +435,9 @@ def check_repo(
     else:
         for note_path in sorted(notes_dir.glob("*.md")):
             note_ref = f"notes/{note_path.name}"
-            if skill_text and note_ref not in skill_text:
+            if skill_path.is_file() and note_ref not in skill_text:
                 errors.append(f"{note_ref}: not linked in SKILL.md")
-            if readme_text and note_ref not in readme_text:
+            if readme_path.is_file() and note_ref not in readme_text:
                 errors.append(f"{note_ref}: not linked in README.md")
             errors.extend(_validate_note_file(root, note_path, allow_pending=allow_pending))
 
