@@ -22,6 +22,7 @@
 - Every probe must clean up all created scratch nodes, variable collections, root pluginData keys, and `clientStorage` probe keys in `finally`, and report `scratchCleanupOk`.
 - Every probe ends with the verbatim self-check block (Task 2, Step 5): an `EXPECTED` object plus `selfCheck()`/`diffShape()`, placed **after** `runProbe`'s definition and before the final `runProbe()` call, so adding it never moves an existing `#L...` anchor. Each `results.checks[name]` becomes `{ expected, actual, drift }` (`drift`: `'behavior'`, `'message'`, or `null`) and `results.summary` is `{ total, matched, behaviorDrift, messageDrift, noExpectation }`.
 - New checks ship with **no** `EXPECTED` entry until the Task 4 checkpoint output exists. Never guess an expected value or error string.
+- Every result field that holds error text is named `error` or ends in `Error` (never `*Err` or `*Msg`), in existing and new probes alike, so `diffShape()` classifies a changed message as message drift rather than behavior drift.
 - Checks whose result depends on state left by an earlier run in the same session (fonts or pages already loaded) set `validOnlyInFreshDevPluginRun: true` in their raw result.
 - The latest checkpoint output of each probe is committed to `probes/results/<probe>.json` (overwritten at each checkpoint; git history keeps earlier runs).
 - Two-tier provenance on every `### ` entry in `notes/*.md`: `- **Live-probed:** YYYY-MM-DD · Figma Desktop 126.11.11 ...` (with `- **Probe:**` link) or `- **Field-observed:** YYYY-MM ...`; `- **Pending live probe:**` fails strict default CI and is allowed only locally with `--allow-pending`.
@@ -201,7 +202,7 @@ git commit -m "chore: add zero-dependency repo integrity checker, tests, and CI 
 
 - [ ] **Step 2: Create `probes/storage-and-plugin-data.js`**
 
-Follow the classic-JS `async function runProbe()` convention of existing `probes/*.js` (no `figma.showUI()`, `var` declarations, raw results in `results.checks[name]`, full cleanup in `finally` setting `scratchCleanupOk`, `console.log(JSON.stringify(results, null, 2))`), and end the file with the self-check block from Step 5 with an **empty** `EXPECTED = {}` (filled from checkpoint output in Task 5). Include numbered section comments `// 1.` through `// 6.`:
+Follow the classic-JS `async function runProbe()` convention of existing `probes/*.js` (no `figma.showUI()`, `var` declarations, raw results in `results.checks[name]`, error-text fields named `error` or `*Error`, full cleanup in `finally` setting `scratchCleanupOk`, `console.log(JSON.stringify(results, null, 2))`), and end the file with the self-check block from Step 5 with an **empty** `EXPECTED = {}` (filled from checkpoint output in Task 5). Include numbered section comments `// 1.` through `// 6.`:
 1. `// 1. setPluginData & setSharedPluginData string-only enforcement and "" key deletion` — test passing `123`, `{ a: 1 }`, and `null` to `node.setPluginData('k', ...)` (capturing exact errors); set `'a'`, confirm key in `getPluginDataKeys()`, set `''`, confirm key removed from `getPluginDataKeys()`. Repeat deletion check for `setSharedPluginData('fn_probe_ns', 'k', '')`.
 2. `// 2. getPluginData / getSharedPluginData on missing key` — read nonexistent key and record exact return value + `typeof` + `getPluginDataKeys()`.
 3. `// 3. setSharedPluginData namespace validation rules` — test namespaces `""`, `"bad space"`, `"a"`, `"ab"`, `"bad/slash"`, `"fn_valid_ns.1-2"` and record which succeed vs. exact error strings.
@@ -289,11 +290,18 @@ var EXPECTED = {
 
 - If a note paraphrases an error rather than quoting it, still use the note's text. The Task 4 run will report it as message drift, and Task 5 replaces both the note and `EXPECTED` with the exact observed string.
 - Leave new checks (storage probe, dynamic check 6, nodes check 5) out of `EXPECTED` so they show up under `noExpectation`.
+- In `probes/components-and-slots.js`, rename the `cleanRoundTripErr` result key (line 191) to `cleanRoundTripError` so it follows the error-field naming rule. The local variable can keep its name; this is a same-line change, so no anchor moves.
 
 - [ ] **Step 6: Validate all probes with `scripts/check.py --probes-only`**
 
 Run: `bash -lc 'python3 scripts/check.py --probes-only'`
-Expected: Exit 0 (`OK`), including `node` `vm.Script` parse validation on all 6 probes. Also confirm the self-check block is identical everywhere: `for f in probes/*.js; do sed -n '/^\/\/ Self-check block/,$p' "$f" | sed '$d' | md5sum; done` prints one hash six times.
+Expected: Exit 0 (`OK`), including `node` `vm.Script` parse validation on all 6 probes. Also confirm the self-check block is identical everywhere (the `awk` range stops at the block's second top-level `}`, so whatever follows the block doesn't matter):
+
+```bash
+for f in probes/*.js; do awk '/^\/\/ Self-check block/{f=1} f{print} f&&/^}$/{if(++n==2)exit}' "$f" | md5sum; done
+```
+
+Expected: one hash, six times.
 
 - [ ] **Step 7: Commit**
 
@@ -329,6 +337,10 @@ Classic JS with top warning comment (`// DEV-PLUGIN-ONLY probe — do NOT run in
 - On `UI_RESULTS`, removes `tempFrame` inside `try/finally`, merges `meta` (`editorType`, `apiVersion`, `unwrappedMessageReceived`, `scratchCleanupOk`) into the JSON payload, runs `selfCheck(fullResults, EXPECTED)`, logs `JSON.stringify(fullResults, null, 2)` to console, and sends `SHOW_FINAL_JSON` back to `ui.html`.
 - Ends with the verbatim self-check block from Task 2, Step 5, with an empty `var EXPECTED = {};` (filled from checkpoint output in Task 5). `EXPECTED` lives in `code.js`, not `ui.html`.
 - On `CLOSE_PLUGIN`, calls `figma.closePlugin()`.
+- **Never hang, never leak the temp frame:**
+  - Start a 5-second timeout right after `figma.showUI()`. If `UI_RESULTS` has not arrived when it fires, remove `tempFrame` (if created), set `meta.timedOut: true` and `meta.handshakeStage` (`'awaiting-ui-ready'` or `'awaiting-ui-results'`), run `selfCheck()` on whatever arrived, and log it. Clear the timeout when `UI_RESULTS` arrives.
+  - Register `figma.on('close', ...)` to remove `tempFrame` if it still exists, covering the case where the window is closed mid-run. Keep that handler synchronous.
+  - `scratchCleanupOk` reflects whichever path removed the frame.
 
 - [ ] **Step 3: Create `probes/ui-iframe/ui.html`**
 
@@ -336,7 +348,8 @@ Minimal self-contained HTML + inline classic-JS `<script>` (no external assets, 
 - `// 1. Iframe origin, location protocol, and secure-context metadata` — records `userAgent`, `window.origin`, `window.location.protocol`, `window.isSecureContext`, and `document.documentElement.className`.
 - `// 2. Received SceneNode proxy vs Uint8Array postMessage serialization` — records `Object.keys(msg.node)`, `msg.node.id`, `msg.node.name`, `msg.bytes instanceof Uint8Array`, `Array.from(msg.bytes)`, and `msg.plain`.
 - `// 3. Non-secure-context crypto API availability (crypto vs crypto.subtle & randomUUID)` — records `typeof crypto`, `typeof crypto.getRandomValues` + test call, `typeof crypto.subtle`, `typeof crypto.randomUUID`.
-- `// 4. Browser storage APIs in data:-URL null-origin iframe (localStorage, sessionStorage, indexedDB)` — tries accessing `window.localStorage.setItem/getItem`, `window.sessionStorage.setItem/getItem`, checks `'indexedDB' in window`, tries `indexedDB.open('__fn_probe__', 1)` (capturing exact sync or async error), and records `'storage' in navigator`.
+- `// 4. Browser storage APIs in data:-URL null-origin iframe (localStorage, sessionStorage, indexedDB)` — for `localStorage` and `sessionStorage`, put the **property read itself** (`window.localStorage`) inside the `try`, not only `setItem`/`getItem`, because reading the property can throw in a `data:`-URL page. Check `'indexedDB' in window`, then call `indexedDB.open('__fn_probe__', 1)` inside a sync `try/catch` and attach `onerror`, `onsuccess`, and `onblocked`; settle after the first callback or a 2-second timeout (recording `{ settled: false }` on timeout). If `onsuccess` ever fires, close the database and call `indexedDB.deleteDatabase('__fn_probe__')`. Record `'storage' in navigator`. The 2-second limit stays under `code.js`'s 5-second timeout.
+- Each numbered check runs in its own `try/catch`, so one failing check never blocks `UI_RESULTS`. Error-text fields are named `error` or `*Error`.
 - `// 5. Browser worker, network, and rendering APIs + unwrapped postMessage envelope check` — records `typeof WebSocket`, `URL`, `TextEncoder`, `Worker`, `HTMLCanvasElement`; sends an unwrapped `parent.postMessage({ type: 'UNWRAPPED_TEST' }, '*')` right before sending `{ pluginMessage: { type: 'UI_RESULTS', checks } }` (after a short 50 ms tick so `code.js` can detect if the unwrapped message arrived).
 - Renders a compact `<pre>` showing the final JSON sent back by `code.js` (with `{ expected, actual, drift }` per check and the `summary`) + "Copy JSON" (using the `:focus-visible`-safe textarea fallback) + "Close" button.
 
@@ -347,7 +360,13 @@ Delete check `// 5. Posting a SceneNode or Uint8Array via figma.ui.postMessage (
 - [ ] **Step 5: Validate with `scripts/check.py --probes-only`**
 
 Run: `bash -lc 'python3 scripts/check.py --probes-only'`
-Expected: Exit 0 (`OK`), confirming both `code.js` and inline `<script>` in `ui.html` pass Figma's loader regex and `node` `vm.Script`.
+Expected: Exit 0 (`OK`), confirming both `code.js` and inline `<script>` in `ui.html` pass Figma's loader regex and `node` `vm.Script`. Then confirm `code.js` carries the identical self-check block:
+
+```bash
+for f in probes/*.js probes/ui-iframe/code.js; do awk '/^\/\/ Self-check block/{f=1} f{print} f&&/^}$/{if(++n==2)exit}' "$f" | md5sum; done
+```
+
+Expected: one hash, seven times.
 
 - [ ] **Step 6: Commit**
 
@@ -506,6 +525,8 @@ Structure:
   - Update `notes/sandbox-and-loader.md` row to lead with Dual Architecture map + `postMessage` envelope + hidden-iframe `closePlugin()`.
   - Update `notes/ui-iframe-and-os.md` row (remove `clientStorage`, add `crypto.subtle`/`indexedDB` non-secure-context traps).
   - Add `notes/storage-and-plugin-data.md` row.
+- Widen line 39 from `probes/*.js` to everything under `probes/` (`*.js`, `ui-iframe/`, `results/*.json`): agents do not load any of it into context unless actively re-verifying against live Figma Desktop, and when re-verifying they compare against `probes/results/<probe>.json`.
+- Fix line 45 ("Adding New Notes"), which still tells agents to add `- **Verified:**` metadata that `scripts/check.py` now rejects: say `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` with a `- **Probe:**` link, or `- **Field-observed:** YYYY-MM ...`, and say to add the check's `EXPECTED` entry only from live output.
 - Fix line 46 ("top-10 item" → "an existing red flag").
 
 - [ ] **Step 3: Update `README.md`**
@@ -518,6 +539,7 @@ Structure:
   - Add a clearly separated subsection for the **dev-plugin-only** `probes/ui-iframe/` probe (warning not to run it in Scripter/MCP).
   - Explain how to read a probe's `summary` (`behaviorDrift` vs. `messageDrift`, `noExpectation`), that the latest outputs live in `probes/results/` (overwritten per checkpoint; `git diff <old> <new> -- probes/results/` compares releases), and that `validOnlyInFreshDevPluginRun` checks and all of `probes/dynamic-page-and-events.js` need a fresh dev-plugin run.
   - Document `python3 scripts/check.py` (and `--allow-pending` for local WIP, `--skip-node` for node-less sandboxes).
+- Update **Contributing** to match: the two-tier provenance format instead of free-form "record the date" guidance, the error-field naming rule (`error` / `*Error`), adding a check's `EXPECTED` entry only from live output, and committing the run's output to `probes/results/`.
 - Add a short **Planned & welcome topics** section (`manifest.json` `networkAccess` & CORS, images/exports & binary limits, styles/effects/paints, multi-editor FigJam/Slides/Dev Mode quirks) without creating empty placeholder files.
 
 - [ ] **Step 4: Run full strict verification**
