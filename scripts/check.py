@@ -152,6 +152,9 @@ def _check_results(root: Path, expected_stems: list[str]) -> list[str]:
         if isinstance(meta, dict) and meta.get("timedOut"):
             errors.append(f"{rel}: output.meta.timedOut is true")
 
+        if isinstance(meta, dict) and meta.get("closedEarly"):
+            errors.append(f"{rel}: output.meta.closedEarly is true")
+
         if "fatalError" in output and output["fatalError"] is not None:
             errors.append(f"{rel}: output contains fatalError ({output.get('fatalError')!r})")
 
@@ -169,6 +172,19 @@ def _check_results(root: Path, expected_stems: list[str]) -> list[str]:
                 if isinstance(missing, list) and len(missing) > 0:
                     errors.append(
                         f"{rel}: output.checks.receivedPayloads.missingPayloads is non-empty ({missing!r})"
+                    )
+            for check_name, check_val in checks.items():
+                if not isinstance(check_val, dict):
+                    continue
+                mismatches = check_val.get("mismatches")
+                if isinstance(mismatches, list) and any(
+                    isinstance(m, dict)
+                    and m.get("expected") == "present"
+                    and m.get("actual") == "missing"
+                    for m in mismatches
+                ):
+                    errors.append(
+                        f"{rel}: output.checks.{check_name} never ran (marked missing by selfCheck)"
                     )
 
     return errors

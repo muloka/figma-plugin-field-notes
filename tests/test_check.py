@@ -272,14 +272,22 @@ class CheckRepoTests(unittest.TestCase):
                     "runDate": "2026-12-03",
                     "host": "fresh dev plugin",
                     "output": {
-                        "meta": {"probe": "other", "timedOut": True},
+                        "meta": {"probe": "other", "timedOut": True, "closedEarly": True},
                         "scratchCleanupOk": False,
                         "fatalError": "",
                         "selfCheckError": "",
                         "checks": {
                             "receivedPayloads": {
                                 "actual": {"missingPayloads": ["node"]}
-                            }
+                            },
+                            "neverRan": {
+                                "expected": {"ok": True},
+                                "actual": None,
+                                "drift": "behavior",
+                                "mismatches": [
+                                    {"path": "neverRan", "expected": "present", "actual": "missing"}
+                                ],
+                            },
                         },
                     },
                 }
@@ -291,7 +299,9 @@ class CheckRepoTests(unittest.TestCase):
         self.assertTrue(any("sample.json" in e and "fatalError" in e for e in errors), errors)
         self.assertTrue(any("sample.json" in e and "selfCheckError" in e for e in errors), errors)
         self.assertTrue(any("sample.json" in e and "timedOut" in e for e in errors), errors)
+        self.assertTrue(any("sample.json" in e and "closedEarly" in e for e in errors), errors)
         self.assertTrue(any("sample.json" in e and "missingPayloads" in e for e in errors), errors)
+        self.assertTrue(any("sample.json" in e and "neverRan" in e for e in errors), errors)
         self.assertTrue(any("ui-iframe.json" in e for e in errors), errors)
 
     def test_checker_edge_cases_indented_colon_tilde_fence_short_table_and_readme_orphan(self) -> None:
