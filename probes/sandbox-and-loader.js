@@ -73,30 +73,18 @@ async function runProbe() {
       results.checks.sceneNodeSerialization = { error: String(e) };
     }
 
-    // 5. Posting a SceneNode or Uint8Array via figma.ui.postMessage (requires an open UI)
-    try {
-      figma.ui.postMessage({ type: '__FIELD_NOTES_NOOP__', node: root });
-      results.checks.postMessageSceneNode = { threw: false };
-    } catch (e) {
-      var msg = e && e.message ? e.message : String(e);
-      if (msg.indexOf('No UI') !== -1 || msg.indexOf('showUI') !== -1) {
-        results.checks.postMessageSceneNode = { skipped: 'no UI open' };
-      } else {
-        results.checks.postMessageSceneNode = { threw: true, error: msg };
-      }
-    }
-
-    try {
-      figma.ui.postMessage({ type: '__FIELD_NOTES_NOOP__', bytes: new Uint8Array([1, 2, 3]) });
-      results.checks.postMessageUint8Array = { threw: false };
-    } catch (e) {
-      var msg2 = e && e.message ? e.message : String(e);
-      if (msg2.indexOf('No UI') !== -1 || msg2.indexOf('showUI') !== -1) {
-        results.checks.postMessageUint8Array = { skipped: 'no UI open' };
-      } else {
-        results.checks.postMessageUint8Array = { threw: true, error: msg2 };
-      }
-    }
+    // 5. Browser-only globals absent from the code.js worker (storage, workers, media, DOM)
+    results.checks.browserOnlyGlobals = {
+      localStorage: typeof localStorage,
+      sessionStorage: typeof sessionStorage,
+      indexedDB: typeof indexedDB,
+      Worker: typeof Worker,
+      Audio: typeof Audio,
+      XMLHttpRequest: typeof XMLHttpRequest,
+      document: typeof document,
+      window: typeof window,
+      navigator: typeof navigator
+    };
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }

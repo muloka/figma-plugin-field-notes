@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Field Notes UI Iframe Probe</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      background: var(--figma-color-bg, #2c2c2c);
+      color: var(--figma-color-text, #f0f0f0);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      box-sizing: border-box;
+      gap: 8px;
+    }
+    .bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    pre {
+      margin: 0;
+      padding: 8px;
+      flex: 1;
+      overflow: auto;
+      border: 1px solid var(--figma-color-border, #555);
+      border-radius: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="copyBtn" type="button">Copy JSON</button>
+    <button id="closeBtn" type="button">Close</button>
+    <span id="status">Running checks...</span>
+  </div>
+  <pre id="output">Waiting for code.js...</pre>
+
+  <script>
+    (function () {
+      var checks = {};
+      var context = {};
+      var receivedPayloads = {};
+      var payloadsDone = false;
+      var storageSettled = false;
+      var sentResults = false;
+      var finalJsonText = '';
+
+      var outEl = document.getElementById('output');
+      var statusEl = document.getElementById('status');
+      var copyBtn = document.getElementById('copyBtn');
+      var closeBtn = document.getElementById('closeBtn');
+
+      copyBtn.addEventListener('click', function () {
+        if (!finalJsonText) return;
+        var hadKeyFocus = document.activeElement === copyBtn && copyBtn.matches(':focus-visible');
+        var ta = document.createElement('textarea');
+        ta.value = finalJsonText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          statusEl.textContent = 'Copied JSON';
+        } catch (e) {
+          statusEl.textContent = 'Copy failed: ' + (e && e.message ? e.message : String(e));
+        }
+        document.body.removeChild(ta);
+        if (hadKeyFocus) copyBtn.focus();
+      });
+
+      closeBtn.addEventListener('click', function () {
+        parent.postMessage({ pluginMessage: { type: 'CLOSE_PLUGIN' } }, '*');
+      });
+
+      // 1. Iframe origin, location protocol, and secure-context metadata
+      try {
+        var htmlClass = document.documentElement ? document.documentElement.className : '';
+        checks.uiOrigin = {
+          origin: typeof window.origin === 'string' ? window.origin : null,
+          protocol: window.location ? window.location.protocol : null,
+          isSecureContext: window.isSecureContext,
+          hasFigmaThemeClass: /figma-(light|dark)/.test(htmlClass)
+        };
+        context.userAgent = navigator.userAgent;
+        context.themeClassName = htmlClass;
+      } catch (e) {
+        checks.uiOrigin = { error: e && e.message ? e.message : String(e) };
+      }
+
+      // 2. Received SceneNode proxy vs Uint8Array postMessage serialization
+      window.onmessage = function (event) {
+        var msg = event && event.data ? event.data.pluginMessage : null;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'PAYLOAD') {
+          try {
+            if (msg.kind === 'node') {
+              var n = msg.value;
+              receivedPayloads.node = n && typeof n === 'object'
+                ? { keys: Object.keys(n), idType: typeof n.id, nameType: typeof n.name }
+                : { receivedType: typeof n };
+            } else if (msg.kind === 'bytes') {
+              var b = msg.value;
+              receivedPayloads.bytes = {
+                isUint8Array: b instanceof Uint8Array,
+                byteLength: b && typeof b.byteLength === 'number' ? b.byteLength : null,
+                values: b && typeof b.length === 'number' ? Array.from(b) : null
+              };
+            } else if (msg.kind === 'plain') {
+              receivedPayloads.plain = msg.value;
+            }
+          } catch (e) {
+            receivedPayloads[msg.kind] = { error: e && e.message ? e.message : String(e) };
+          }
+          return;
+        }
+
+        if (msg.type === 'PAYLOADS_DONE') {
+          var expectedKinds = ['node', 'bytes', 'plain'];
+          var missing = [];
+          for (var i = 0; i < expectedKinds.length; i++) {
+            if (!Object.prototype.hasOwnProperty.call(receivedPayloads, expectedKinds[i])) {
+              missing.push(expectedKinds[i]);
+            }
+          }
+          receivedPayloads.missingPayloads = missing;
+          checks.receivedPayloads = receivedPayloads;
+          payloadsDone = true;
+          maybeSendResults();
+          return;
+        }
+
+        if (msg.type === 'SHOW_FINAL_JSON') {
+          finalJsonText = JSON.stringify(msg.results, null, 2);
+          outEl.textContent = finalJsonText;
+          statusEl.textContent = 'Done';
+        }
+      };
+
+      // Signal readiness immediately after attaching window.onmessage
+      parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
+
+      // 3. Non-secure-context crypto API availability (crypto vs crypto.subtle & randomUUID)
+      try {
+        var cryptoInfo = {
+          typeofCrypto: typeof crypto,
+          typeofGetRandomValues: typeof crypto !== 'undefined' ? typeof crypto.getRandomValues : 'undefined',
+          typeofSubtle: typeof crypto !== 'undefined' ? typeof crypto.subtle : 'undefined',
+          typeofRandomUUID: typeof crypto !== 'undefined' ? typeof crypto.randomUUID : 'undefined'
+        };
+        if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+          try {
+            var buf = new Uint8Array(4);
+            crypto.getRandomValues(buf);
+            cryptoInfo.getRandomValuesOk = true;
+          } catch (e) {
+            cryptoInfo.getRandomValuesOk = false;
+            cryptoInfo.getRandomValuesError = e && e.message ? e.message : String(e);
+          }
+        }
+        checks.cryptoApi = cryptoInfo;
+      } catch (e) {
+        checks.cryptoApi = { error: e && e.message ? e.message : String(e) };
+      }
+
+      // 4. Browser storage APIs in data:-URL null-origin iframe (localStorage, sessionStorage, indexedDB)
+      var storageInfo = {
+        storageInNavigator: 'storage' in navigator,
+        indexedDBInWindow: 'indexedDB' in window
+      };
+      try {
+        var ls = window.localStorage;
+        ls.setItem('__fn_probe__', '1');
+        ls.removeItem('__fn_probe__');
+        storageInfo.localStorage = { threw: false, error: null };
+      } catch (e) {
+        storageInfo.localStorage = { threw: true, error: e && e.message ? e.message : String(e) };
+      }
+      try {
+        var ss = window.sessionStorage;
+        ss.setItem('__fn_probe__', '1');
+        ss.removeItem('__fn_probe__');
+        storageInfo.sessionStorage = { threw: false, error: null };
+      } catch (e) {
+        storageInfo.sessionStorage = { threw: true, error: e && e.message ? e.message : String(e) };
+      }
+
+      function finishStorage(idbResult) {
+        if (storageSettled) return;
+        storageSettled = true;
+        storageInfo.indexedDBOpen = idbResult;
+        checks.browserStorage = storageInfo;
+        maybeSendResults();
+      }
+
+      try {
+        if (!('indexedDB' in window) || !window.indexedDB) {
+          finishStorage({ settled: true, syncThrew: false, outcome: 'unavailable' });
+        } else {
+          var idbTimer = setTimeout(function () {
+            finishStorage({ settled: false, outcome: 'timeout' });
+          }, 2000);
+          var req = window.indexedDB.open('__fn_probe__', 1);
+          req.onerror = function () {
+            clearTimeout(idbTimer);
+            var err = req.error;
+            finishStorage({
+              settled: true,
+              syncThrew: false,
+              outcome: 'onerror',
+              error: err && err.message ? err.message : String(err)
+            });
+          };
+          req.onblocked = function () {
+            clearTimeout(idbTimer);
+            finishStorage({ settled: true, syncThrew: false, outcome: 'onblocked' });
+          };
+          req.onsuccess = function () {
+            clearTimeout(idbTimer);
+            try {
+              if (req.result && typeof req.result.close === 'function') req.result.close();
+              window.indexedDB.deleteDatabase('__fn_probe__');
+            } catch (_) {}
+            finishStorage({ settled: true, syncThrew: false, outcome: 'onsuccess' });
+          };
+        }
+      } catch (e) {
+        finishStorage({
+          settled: true,
+          syncThrew: true,
+          outcome: 'sync-throw',
+          error: e && e.message ? e.message : String(e)
+        });
+      }
+
+      // 5. Browser worker, network, media, and rendering APIs
+      try {
+        var canvas = document.createElement('canvas');
+        var webglSupported = false;
+        try {
+          webglSupported = !!canvas.getContext('webgl');
+        } catch (_) {
+          webglSupported = false;
+        }
+        checks.browserApis = {
+          WebSocket: typeof WebSocket,
+          URL: typeof URL,
+          TextEncoder: typeof TextEncoder,
+          Worker: typeof Worker,
+          fetch: typeof fetch,
+          Audio: typeof Audio,
+          HTMLCanvasElement: typeof HTMLCanvasElement,
+          webgl: webglSupported
+        };
+      } catch (e) {
+        checks.browserApis = { error: e && e.message ? e.message : String(e) };
+      }
+
+      // 6. Reply envelope: unwrapped message first, then the wrapped UI_RESULTS
+      function maybeSendResults() {
+        if (sentResults || !payloadsDone || !storageSettled) return;
+        sentResults = true;
+        parent.postMessage({ type: 'UNWRAPPED_TEST' }, '*');
+        setTimeout(function () {
+          parent.postMessage({
+            pluginMessage: {
+              type: 'UI_RESULTS',
+              checks: checks,
+              context: context
+            }
+          }, '*');
+        }, 50);
+      }
+    })();
+  </script>
+</body>
+</html>

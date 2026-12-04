@@ -1,0 +1,9 @@
+{
+  "name": "Field Notes UI Iframe Probe (Dev Plugin Only)",
+  "id": "field-notes-ui-iframe-probe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"]
+}
