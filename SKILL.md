@@ -1,6 +1,6 @@
 ---
 name: figma-plugin-field-notes
-description: Live-verified Figma plugin runtime gotchas and safe patterns for code.js, ui.html, manifest.json, and Figma Plugin API scripts. Use when writing, debugging, or reviewing Figma plugins.
+description: Live-verified Figma plugin runtime gotchas and safe patterns for code.js, ui.html, manifest.json, and Figma Plugin API scripts. Use when writing, debugging, or reviewing Figma plugins or running Figma Plugin API scripts (including via figma_execute / MCP bridges).
 ---
 
 # Figma Plugin Field Notes
@@ -13,13 +13,14 @@ Empirical, live-verified runtime quirks of Figma Desktop's plugin environment (`
 2. **Never call sync lookup/page APIs under `documentAccess: "dynamic-page"`:** Use `getNodeByIdAsync`, `getMainComponentAsync`, `getStyleByIdAsync`, `setCurrentPageAsync`, and `await page.loadAsync()` before scanning non-current pages.
 3. **Call `await figma.loadAllPagesAsync()` before `figma.on('documentchange', ...)`:** And guard property reads on `change.node` with `!change.node.removed` + `try/catch`; removed nodes throw on property access, and unbound variable edits fire **0** `documentchange` events.
 4. **Append to an auto-layout parent before setting `FILL`, and set `FILL` after `resize()`:** Setting `layoutSizingHorizontal = 'FILL'` before `appendChild` throws, and calling `node.resize()` silently resets `FILL` back to `FIXED`.
-5. **Clone before mutating `fills`, `strokes`, or `effects`:** Both the arrays and the paint objects inside them are frozen; in-place edits throw `read-only` or `not extensible`.
-6. **Never pass `textNode.fontName` straight to `figma.loadFontAsync()`:** Multi-style text returns the `figma.mixed` Symbol and throws `Cannot unwrap symbol`. Load `textNode.getRangeAllFontNames(0, textNode.characters.length)` instead, and remember style names are space-sensitive (`"Semi Bold"`, not `"SemiBold"`).
+5. **Clone before mutating `fills`, `strokes`, or `effects`:** Both the arrays and the paint objects inside them are frozen (and `TextNode.fills` can be `figma.mixed`, so check `Array.isArray(node.fills)` first).
+6. **Never pass `textNode.fontName` straight to `figma.loadFontAsync()` — or call `getRangeAllFontNames(0, 0)` on empty text:** Multi-style text returns `figma.mixed` (`Cannot unwrap symbol`), empty text throws `Empty range selected` on `getRangeAllFontNames(0, 0)`, and style names are space-sensitive (`"Semi Bold"`, not `"SemiBold"`).
 7. **Bind paint variables with `setBoundVariableForPaint()`, not `node.setBoundVariable('fills', v)`:** Clone `fills`, bind onto the paint object, and reassign. Remember `node.boundVariables` returns a single alias object for scalar fields (`width`) and an array for paint fields (`fills`).
 8. **Use suffixed keys for `TEXT`/`BOOLEAN`/`INSTANCE_SWAP` in `instance.setProperties()`:** Only `VARIANT` keys are unsuffixed; read exact keys from `componentPropertyDefinitions` on the `COMPONENT_SET` or standalone `COMPONENT` (reading `componentPropertyDefinitions` on a variant inside a set throws).
 9. **Populate Figma Slots (`SlotNode`) by mutating children, not `setProperties()`:** `createSlot()` exists on `COMPONENT` (not `COMPONENT_SET`), `setProperties()` rejects slot edits, and clones appended to a `NONE`-layout slot keep their old `(x, y)` coordinates until reset to `(0, 0)`.
 10. **Strip `label` when writing `annotations` that have `labelMarkdown`:** Figma returns both `label` and `labelMarkdown` on read, but rejects writing both back.
-11. **Don't pass raw `SceneNode` proxies over `postMessage` or `JSON.stringify`:** `Object.keys(node)` is `["id"]`, so every other property is silently dropped without throwing. Also wait for a `ui-ready` message from `ui.html` before sending initial `figma.ui.postMessage()` data.
+11. **Don't pass raw `SceneNode` proxies over `postMessage` or `JSON.stringify`:** `Object.keys(node)` is `["id"]`, so `ui.html` silently receives `{ id }` (whereas `Uint8Array` crosses intact). Always wrap `ui.html` replies in `{ pluginMessage }` and wait for `UI_READY`.
+12. **Route `ui.html` persistence through `code.js`, and treat `setPluginData` as string-only:** `localStorage`, `sessionStorage`, and `indexedDB.open()` throw in `ui.html`'s `data:` `null`-origin iframe; `setPluginData` rejects non-strings, deletes keys on `""`, copies on `node.clone()`, and caps entries at 100 KiB (including key/namespace length).
 
 ## Topic Routing Table
 
@@ -27,20 +28,21 @@ Read only the file(s) relevant to your task:
 
 | When working on… | Read |
 |---|---|
-| `code.js` globals (`WebSocket`/`URL`/`TextEncoder`/`crypto` missing; `fetch`/`atob`/`?.` present), loader `import` regex, `postMessage` handshake/serialization, dev-plugin caching | [notes/sandbox-and-loader.md](notes/sandbox-and-loader.md) |
-| `ui.html` theme mirroring (`themeColors: true`), `figma.ui.resize()` 1 px fractional-DPI scrollbars, `null`-origin clipboard fallback, `clientStorage` scope | [notes/ui-iframe-and-os.md](notes/ui-iframe-and-os.md) |
-| `documentAccess: "dynamic-page"` async APIs, `skipInvisibleInstanceChildren`, `documentchange` setup, variable blind spot, removed-node throws, background lag | [notes/dynamic-page-and-events.md](notes/dynamic-page-and-events.md) |
-| Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen paint arrays, `figma.mixed` text fonts, font style spacing, reparenting `x`/`y`, `absoluteRenderBounds` | [notes/nodes-layout-and-text.md](notes/nodes-layout-and-text.md) |
+| Dual-Sandbox Capability Map (`code.js` vs `ui.html`), asymmetric `postMessage` envelope & `null` origin, `SceneNode` vs `Uint8Array`, hidden-iframe `closePlugin()`, loader `import` regex, QuickJS globals, dev-plugin caching | [notes/sandbox-and-loader.md](notes/sandbox-and-loader.md) |
+| Storage Decision Matrix, `setPluginData`/`setSharedPluginData` (string-only, `""` deletion, namespace rules, `clone()`, 100 KiB ceiling), `clientStorage` serialization & local scope, blocked `ui.html` storage | [notes/storage-and-plugin-data.md](notes/storage-and-plugin-data.md) |
+| `ui.html` non-secure-context traps (`crypto.subtle`/`randomUUID`/`indexedDB`), live `themeColors` mirroring, `figma.ui.resize()` 1 px fractional-DPI scrollbars, `null`-origin clipboard focus fix | [notes/ui-iframe-and-os.md](notes/ui-iframe-and-os.md) |
+| `documentAccess: "dynamic-page"` async APIs, `skipInvisibleInstanceChildren`, `documentchange` setup, variable blind spot, removed-node throws, async delivery lag | [notes/dynamic-page-and-events.md](notes/dynamic-page-and-events.md) |
+| Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen paint arrays + `figma.mixed` fills, `figma.mixed` & empty `TextNode` fonts, font style spacing, reparenting `x`/`y`, `absoluteRenderBounds` | [notes/nodes-layout-and-text.md](notes/nodes-layout-and-text.md) |
 | Paint variable binding (`setBoundVariableForPaint`), `boundVariables` shapes, `VARIABLE_ALIAS`, `addMode` runtime ceilings + rollback, `editorType` gating | [notes/variables-and-tokens.md](notes/variables-and-tokens.md) |
 | Suffixed component property keys, `componentPropertyDefinitions` on variants, `addComponentProperty` defaults, `combineAsVariants` parsing, Slots (`SlotNode`), annotations | [notes/components-and-slots.md](notes/components-and-slots.md) |
 
 ## Live Verification Probes
 
-Standalone verification scripts live in `probes/` and are linked from individual entries in `notes/*.md`. Do **not** load `probes/*.js` into context unless you are actively re-verifying behavior against a live Figma Desktop file.
+Standalone verification scripts (`probes/*.js`), the dev-plugin-only UI bridge probe (`probes/ui-iframe/`), and committed latest outputs (`probes/results/*.json`) live under `probes/`. Do **not** load anything under `probes/` into context unless you are actively re-verifying behavior against live Figma Desktop (when re-verifying, compare against `probes/results/<probe>.json`).
 
 ## Adding New Notes
 
 When you discover a new runtime quirk while working on a Figma plugin:
 1. Verify it live against Figma Desktop and capture the exact error message or return shape.
-2. Add the entry to the matching `notes/*.md` file (with `- **Verified:**` metadata) and add a cleanup-safe check to the matching `probes/*.js` file.
-3. Leave this `SKILL.md` file untouched unless a new topic file is added or a red flag replaces an existing top-10 item.
+2. Add the entry to the matching `notes/*.md` file with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` plus a `- **Probe:**` link to a probe file and `#L<num>` (or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert), add a cleanup-safe check to the matching probe, and add its `EXPECTED` entry only from live output (Figma IDs as `<id>`).
+3. Leave this `SKILL.md` file untouched unless a new topic file is added or a red flag replaces an existing red flag (keep ≤ 100 lines).

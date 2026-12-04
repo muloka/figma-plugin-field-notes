@@ -1,0 +1,16 @@
+name: Repo Integrity Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Run strict repo integrity check
+        run: python3 scripts/check.py

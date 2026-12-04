@@ -1,6 +1,6 @@
 # UI iframe & OS quirks
 
-Behaviors observed in Figma Desktop's sandboxed `data:` URL `null`-origin Chromium plugin iframe (`ui.html`), non-secure-context API traps, theme injection, resizing, clipboard focus, and `clientStorage`.
+Behaviors observed in Figma Desktop's sandboxed `data:` URL `null`-origin Chromium plugin iframe (`ui.html`), non-secure-context API traps, theme injection, resizing, and clipboard focus.
 
 ---
 
@@ -65,13 +65,3 @@ const hadKeyFocus = document.activeElement === btn && btn.matches(':focus-visibl
 // ... append hidden textarea, select(), document.execCommand('copy'), remove ...
 if (hadKeyFocus) btn.focus();
 ```
-
----
-
-### `figma.clientStorage` is local-only and shared across all files for that plugin
-
-- **Field-observed:** 2026-12 · Figma Desktop (Plugin API 1.0.0) · `code.js`
-
-**What happens:** `figma.clientStorage` is keyed per plugin ID and stored locally on the user's machine — it is shared across every Figma file the user opens on that machine, survives Figma restarts, and does not travel with the document or sync across machines.
-
-**Safe pattern:** Use `clientStorage` (`getAsync`/`setAsync`) for per-user window/UI preferences (such as minimized state), and use `node.setPluginData` / `figma.root.setPluginData` for data that belongs to a specific file.

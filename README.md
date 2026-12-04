@@ -2,16 +2,24 @@
 
 Empirical, live-verified notes on how Figma Desktop's plugin runtime actually behaves — written for **Figma plugin developers** and the **coding AI agents** they work with.
 
-Official `@figma/plugin-typings` covers happy-path signatures; these notes document the undocumented runtime traps, silent failures, and read/write asymmetries that actually break plugins.
+Official `@figma/plugin-typings` covers happy-path signatures; these notes combine **compact mental models** (capability splits and decision matrices) with the **live-verified runtime traps**, silent failures, and read/write asymmetries that actually break plugins.
 
 ## Inclusion bar
 
-An entry belongs here only if it:
+An entry belongs here if it:
+- maps a cross-cutting runtime boundary or decision matrix that official docs scatter across pages (placed at the top of its domain file with a `Source` column),
 - contradicts `@figma/plugin-typings` or reasonable expectation,
 - is undocumented or buried in scattered forum threads, or
 - fails silently or surprisingly at runtime.
 
-No happy-path API mirrors, no generic browser/MDN trivia, and no unverified folklore. Every runtime claim is verified against live Figma Desktop and stamped with its verification date and context.
+No happy-path API mirrors, no UI framework/bundler tutorials, and no unverified folklore.
+
+### Two-tier provenance standard
+
+Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforced by `scripts/check.py`):
+- **`Live-probed: YYYY-MM-DD · Figma Desktop <version> ...`** — empirically executed against live Figma Desktop and paired with a `- **Probe:**` link to a numbered check (`#L<num>`) and committed evidence in [`probes/results/`](probes/results/).
+- **`Field-observed: YYYY-MM · <environment>`** — observed in real Figma Desktop usage for behaviors a probe script cannot assert on its own (such as fractional-DPI scrollbars, focus-ring UX, dev-plugin caching, or bundle-extracted loader regexes).
+- **`Pending live probe:`** — permitted only locally via `python3 scripts/check.py --allow-pending` while drafting; **fails strict CI on `main`**.
 
 ---
 
@@ -19,10 +27,11 @@ No happy-path API mirrors, no generic browser/MDN trivia, and no unverified folk
 
 | Topic | What's inside |
 |---|---|
-| [Sandbox & loader](notes/sandbox-and-loader.md) | Figma's raw-text `import` regex (including comments + CI guard), actual QuickJS globals vs. myths, `SceneNode` proxy serialization, `showUI` startup race, dev-plugin caching |
-| [UI iframe & OS quirks](notes/ui-iframe-and-os.md) | Live `themeColors` mirroring, fractional-DPI 1 px resize scrollbars, textarea clipboard copy focus-ring fix, `clientStorage` scope |
-| [Dynamic page & events](notes/dynamic-page-and-events.md) | Sync API throws under `dynamic-page`, `skipInvisibleInstanceChildren`, `loadAllPagesAsync()` before `documentchange`, variable-edit blind spot, removed-node throws, background lag |
-| [Nodes, layout & text](notes/nodes-layout-and-text.md) | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen `fills`/`strokes` arrays, `figma.mixed` crashing `loadFontAsync`, space-sensitive font styles, reparenting coordinates, `absoluteRenderBounds` |
+| [Dual architecture, sandbox & loader](notes/sandbox-and-loader.md) | Dual-Sandbox Capability Map (`code.js` vs `ui.html`), raw-text `import` loader regex (including comments + CI guard), actual QuickJS globals, asymmetric `postMessage` envelope & `data:` `null` origin, `SceneNode` stripping vs intact `Uint8Array`, hidden-iframe `closePlugin()` teardown, dev-plugin caching |
+| [Storage & plugin data](notes/storage-and-plugin-data.md) | Storage Decision Matrix, string-only `setPluginData`/`setSharedPluginData` & `""` key deletion, missing-key `""` reads, namespace validation (no hyphens, ≥ 3 chars), `node.clone()` inheritance, exact 100 KiB per-entry ceiling (counting key/namespace bytes), `clientStorage` serialization & local cross-file scope, blocked `ui.html` storage |
+| [UI iframe & OS quirks](notes/ui-iframe-and-os.md) | Non-secure-context feature-detection traps (`crypto.subtle`/`randomUUID`/`indexedDB`), live `themeColors` mirroring, fractional-DPI 1 px resize scrollbars, textarea clipboard copy focus-ring fix |
+| [Dynamic page & events](notes/dynamic-page-and-events.md) | Sync API throws under `dynamic-page`, `skipInvisibleInstanceChildren`, `loadAllPagesAsync()` before `documentchange`, variable-edit blind spot, removed-node throws, async delivery delay |
+| [Nodes, layout & text](notes/nodes-layout-and-text.md) | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen `fills`/`strokes`/`effects` arrays + `figma.mixed` fills, `figma.mixed` & empty `TextNode` `getRangeAllFontNames(0, 0)` crashes, space-sensitive font styles, reparenting coordinates, `absoluteRenderBounds` |
 | [Variables & tokens](notes/variables-and-tokens.md) | `setBoundVariableForPaint` vs. `setBoundVariable('fills', ...)`, `boundVariables` shape asymmetries, `VARIABLE_ALIAS` format, `addMode` runtime ceilings & rollback, `editorType` gating |
 | [Components, properties, slots & annotations](notes/components-and-slots.md) | Suffixed property keys vs. unsuffixed `VARIANT` keys, `componentPropertyDefinitions` on variants, empty `VARIANT` defaults, `combineAsVariants` parsing, Slots (`SlotNode`), annotations read/write asymmetry |
 
@@ -30,24 +39,52 @@ No happy-path API mirrors, no generic browser/MDN trivia, and no unverified folk
 
 ## Using with coding agents
 
-This repository ships a lean, fixed-size [SKILL.md](SKILL.md) at the repo root (`name: figma-plugin-field-notes`) with the highest-cost red flags and a routing table into `notes/*.md`, so agents load only the topic file they need without burning context on probe code.
+This repository ships a lean, fixed-size [SKILL.md](SKILL.md) at the repo root (`name: figma-plugin-field-notes`, ≤ 100 lines) with the highest-cost red flags and a routing table into `notes/*.md`, so agents load only the topic file they need without burning context on `probes/`.
 
 - **Install as a skill:** clone or copy this repo directly into your agent's skills directory (for example `~/.claude/skills/figma-plugin-field-notes` or your project's `.gemini/skills/figma-plugin-field-notes`). The lowercase repository name matches `SKILL.md`'s `name` field.
 - **Reference directly:** point your coding agent at `SKILL.md` or link individual `notes/*.md` files in your plugin project's `AGENTS.md` / `CLAUDE.md`.
+- **Pairing with MCP execution bridges:** installing this skill alongside tools like [`@muloka/figma-console-mcp`](https://github.com/muloka/figma-console-mcp) helps coding agents write working `figma_execute` scripts on the first try (every `figma_execute` call runs in Figma's QuickJS `dynamic-page` sandbox). Keep two bridge-specific caveats in mind: never call `figma.showUI()` or `figma.closePlugin()` from `figma_execute` (it would hijack or close the bridge), and remember `figma_execute` uses `eval()` — so code tested there still needs the load-time `import`-regex check before shipping in a standalone `code.js`.
 
 ---
 
 ## Running the probes
 
-Standalone verification scripts live in [`probes/`](probes/) and clean up all temporary nodes and variable collections in `finally`.
+Standalone verification scripts live in [`probes/`](probes/) and clean up all temporary nodes, variable collections, and `clientStorage` keys in `finally`.
 
-Because Figma runs `code.js` inside a QuickJS WASM sandbox rather than V8 DevTools, **there is no standalone `figma.*` console REPL in Figma Desktop** where you can paste `code.js` snippets directly. Run `probes/*.js` using any of these:
+Because Figma runs `code.js` inside a QuickJS WASM sandbox rather than V8 DevTools, **there is no standalone `figma.*` console REPL in Figma Desktop** where you can paste `code.js` snippets directly.
 
-1. **Minimal 2-file scratch dev plugin:** create a folder with a `manifest.json` (`"main": "probe.js"`, `"documentAccess": "dynamic-page"`, `"editorType": ["figma"]`) and copy any `probes/*.js` file as `probe.js`. Import once via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file, and inspect the JSON output in **Plugins → Development → Open Console**.
-2. **A Figma script runner** such as Scripter (paste the probe body and run in a scratch file).
-3. **An MCP execution bridge (optional):** tools like [`@muloka/figma-console-mcp`](https://github.com/muloka/figma-console-mcp) (`figma_execute`) can execute probes against an open scratch file without copy-pasting.
+### Top-level UI-less probes (`probes/*.js`)
 
-For `ui.html` iframe behaviors, inspect the plugin window directly with **Plugins → Development → Open Console** (targeting the plugin iframe context).
+Top-level `probes/*.js` never call `figma.showUI()` or `figma.closePlugin()`, so they work in a scratch dev plugin, Scripter, or an MCP execution bridge (`figma_execute`):
+
+1. **Fresh dev-plugin runner (required for `validOnlyInFreshDevPluginRun` checks and all of `probes/dynamic-page-and-events.js`):** create a scratch folder **outside this repo** (e.g. `~/figma-probe-runner/`), copy [`probes/manifest.example.json`](probes/manifest.example.json) there as `manifest.json`, and import it once via **Plugins → Development → Import plugin from manifest…**. Copy any `probes/*.js` file over `probe.js`, run the plugin in a scratch file, inspect the JSON in **Plugins → Development → Open Console**, and **stop the plugin** before copying the next probe (probes omit `figma.closePlugin()` for Scripter/MCP compatibility).
+2. **Script runners / MCP bridges:** stateless probes (`sandbox-and-loader.js`, `storage-and-plugin-data.js`, `variables-and-tokens.js`, `components-and-slots.js`) can also run in Scripter or via `figma_execute` (`@muloka/figma-console-mcp`). Do **not** rely on a long-lived session for checks flagged `validOnlyInFreshDevPluginRun` (pages or fonts may already be loaded).
+
+### Dev-plugin-only UI bridge probe (`probes/ui-iframe/`)
+
+> **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` calls `figma.showUI()`, which will fail or replace the host plugin's UI.
+
+Import [`probes/ui-iframe/manifest.json`](probes/ui-iframe/manifest.json) via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file, click **Copy JSON** (or read **Open Console**), then click **Close**.
+
+### Reading self-check output & committed results
+
+Every probe wraps each check as `{ expected, actual, drift }` and appends a `summary` plus safety fields:
+- `summary.behaviorDrift`: a non-error field diverged from `EXPECTED` (possible Figma behavior change).
+- `summary.messageDrift`: only an `error` / `*Error` string diverged (error text reworded or paraphrased).
+- `summary.noExpectation`: new or plan-tier checks intentionally left out of `EXPECTED`.
+- `meta.probe`: names the probe that actually ran (catches stale cached dev-plugin runs).
+- `fatalError` / `selfCheckError`: present only if an unguarded call threw outside its check's `try` — earlier checks and cleanup still run and log.
+
+The latest checkpoint output for every probe is committed under [`probes/results/`](probes/results/) (overwritten at each checkpoint; compare two Figma Desktop releases with `git diff <old> <new> -- probes/results/`).
+
+### Local repo integrity check
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 scripts/check.py
+```
+
+`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing). Pass `--allow-pending` locally while drafting unprobed notes, or `--skip-node` in node-less sandboxes (CI always runs strict mode with Node enabled).
 
 ---
 
@@ -55,10 +92,18 @@ For `ui.html` iframe behaviors, inspect the plugin window directly with **Plugin
 
 Pull requests and re-verification updates are welcome:
 
-1. **Verify live first** against Figma Desktop and record the date, Plugin API / Desktop context, OS (when UI-related), and `editorType` / `manifest.json` flags.
+1. **Verify live first** against Figma Desktop and stamp entries with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` + a `- **Probe:**` `#L<num>` link (or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert). Opening mental-model tables sit under `## ` and carry a `Source` column.
 2. **Keep `notes/*.md` tight:** state *what happens* (with exact error text when it throws) and the *safe pattern*. Put runnable repro code in `probes/`, not inline inside `notes/*.md`.
-3. **Ensure probes clean up** every scratch node or variable collection in `finally`, parse as classic JS (`new vm.Script(code)`), and do not match Figma's loader regex `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m`.
-4. **Keep `SKILL.md` compact** — add entries to `notes/*.md` without growing `SKILL.md` beyond its ~100-line router budget.
+3. **Follow probe hygiene:** clean up every scratch node, variable collection, and `clientStorage` key in `finally`; name every error-text result field `error` or `*Error`; add `EXPECTED` entries only from live output (Figma IDs as `<id>`, never plan-tier or theme-dependent values); commit updated checkpoint runs to `probes/results/`; pass `python3 scripts/check.py`.
+4. **Keep `SKILL.md` compact** — add entries to `notes/*.md` without growing `SKILL.md` beyond its 100-line router budget.
+
+## Planned & welcome topics
+
+Areas not yet covered that are good candidates for future `notes/*.md` + `probes/` additions:
+- `manifest.json` `networkAccess` (`allowedDomains`, `devAllowedDomains`, `reasoning`) & `ui.html` `null`-origin CORS
+- Images, `exportAsync`, and binary size/dimension limits
+- Styles, effects, and gradient/image paints
+- Multi-editor quirks across FigJam, Figma Slides, and Dev Mode
 
 ## License
 
