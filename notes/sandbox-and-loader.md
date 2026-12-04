@@ -1,12 +1,24 @@
-# Sandbox & loader
+# Dual architecture, sandbox & loader
 
-Runtime boundaries of Figma's QuickJS plugin worker (`code.js`), Figma's pre-load syntax scanner, and the `postMessage` bridge to `ui.html`.
+Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` URL `null`-origin Chromium iframe (`ui.html`), plus Figma's pre-load syntax scanner, `postMessage` bridge traps, and dev-plugin caching.
+
+## Dual-Sandbox Capability Map
+
+| Capability | `code.js` (QuickJS worker) | `ui.html` (`data:` `null`-origin iframe) | Source |
+|---|---|---|---|
+| `figma.*` scene graph, `clientStorage`, `pluginData` / `sharedPluginData` | Available | Unavailable | docs |
+| `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` gated by `networkAccess.allowedDomains`) | Available (`fetch` also subject to `null`-origin CORS) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis; docs |
+| DOM, `HTMLCanvasElement`, WebGL, `WebSocket`, `URL`, `TextEncoder`, `Worker`, `Audio` | `undefined` | Available | probe: sandbox-and-loader.js globals, browserOnlyGlobals; ui-iframe/ui.html browserApis |
+| `crypto` | `undefined` | `crypto.getRandomValues` works; `crypto.subtle` & `crypto.randomUUID` are `undefined` (`isSecureContext === false`) | probe: sandbox-and-loader.js globals; ui-iframe/ui.html cryptoApi |
+| `localStorage`, `sessionStorage`, `indexedDB` | `undefined` | Blocked (throws on property read / `indexedDB.open()`) | probe: sandbox-and-loader.js browserOnlyGlobals; ui-iframe/ui.html browserStorage |
+| `structuredClone` | `undefined` | Standard Chromium | probe: sandbox-and-loader.js globals; docs |
+| Cross-context communication | `figma.ui.postMessage(payload)` / `figma.ui.onmessage` | `parent.postMessage({ pluginMessage: payload }, '*')` / `window.onmessage` | probe: ui-iframe/code.js postFromCodeJs, unwrappedEnvelope |
 
 ---
 
 ### Raw-text `import`-expression loader scanner matches comments and reports line 1
 
-- **Verified:** 2026-08-25 · Extracted from Figma Desktop bundle (`2672-34a06396b425865c.min.js`) & CI guard · Load-time check (`code.js` and inline `<script>` in `ui.html`)
+- **Field-observed:** 2026-08-25 · Extracted from Figma Desktop bundle (`2672-34a06396b425865c.min.js`) & CI guard · Load-time check (`code.js` and inline `<script>` in `ui.html`)
 
 **What happens:** Before executing a plugin, Figma's loader runs `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m` against the **raw source text** (comments included) and rejects the file with `SyntaxError: possible import expression rejected`. A harmless comment ending in the word `import` (such as `// token-import`) directly above another `//` comment line matches across the newline — and Figma reports line 1 because `(.*)` does not span newlines.
 
@@ -22,23 +34,34 @@ new vm.Script(source, { filename: 'code.js' });
 
 ### QuickJS worker globals: what is actually missing (and what isn't)
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · `code.js` (QuickJS)
-- **Probe:** [`probes/sandbox-and-loader.js#L18`](../probes/sandbox-and-loader.js#L18)
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
+- **Probe:** [`probes/sandbox-and-loader.js#L18`](../probes/sandbox-and-loader.js#L18), [`probes/sandbox-and-loader.js#L76`](../probes/sandbox-and-loader.js#L76)
 
-**What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On current Figma Desktop, `fetch`, `atob`, `btoa`, `setTimeout`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all exist and work**. What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, and all DOM APIs.
+**What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On Figma Desktop `126.12.8`, `fetch`, `atob`, `btoa`, `setTimeout`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all exist and work**. What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, `localStorage`, `sessionStorage`, `indexedDB`, `Worker`, `Audio`, `XMLHttpRequest`, `document`, `window`, and `navigator`.
 
 **Safe pattern:** Use `figma.base64Encode` / `figma.base64Decode` for binary↔base64 in `code.js`, and delegate `WebSocket`, `URL`, `TextEncoder`, `crypto`, or DOM work to `ui.html` over `postMessage`.
 
 ---
 
-### `SceneNode` proxies only expose `id` as an own enumerable key
+### Asymmetric `postMessage` envelope and `data:` URL `null` origin in `ui.html`
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · `code.js` (QuickJS)
-- **Probe:** [`probes/sandbox-and-loader.js#L64`](../probes/sandbox-and-loader.js#L64)
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
+- **Probe:** [`probes/ui-iframe/code.js#L101`](../probes/ui-iframe/code.js#L101), [`probes/ui-iframe/ui.html#L89`](../probes/ui-iframe/ui.html#L89)
 
-**What happens:** `SceneNode` properties (`name`, `type`, `x`, `y`, `fills`, etc.) live on prototype getters rather than own enumerable properties — `Object.keys(node)` is `["id"]`, and `JSON.stringify(node)` silently produces `{"id":"..."}` with every other property stripped. Passing a `SceneNode` to `figma.ui.postMessage({ node })` also does not throw when a UI is open, making accidental proxy serialization easy to miss.
+**What happens:** `ui.html` runs inside a `data:` URL iframe (`window.location.protocol === "data:"`, `window.origin === "null"`, `window.isSecureContext === false`). Message envelopes are asymmetric: `figma.ui.postMessage(payload)` arrives in `ui.html` as `event.data.pluginMessage`, while replies from `ui.html` must be wrapped as `parent.postMessage({ pluginMessage: payload }, '*')`. Sending an unwrapped `parent.postMessage(payload, '*')` is silently dropped (`unwrappedEnvelope.received === false`) with no error.
 
-**Safe pattern:** Extract plain data objects explicitly before crossing `postMessage` or serializing:
+**Safe pattern:** Always unwrap `event.data.pluginMessage` in `ui.html` and always wrap outgoing replies in `{ pluginMessage: ... }` with targetOrigin `'*'`.
+
+---
+
+### `SceneNode` proxies strip silently to `{ id }` over `postMessage`, while `Uint8Array` crosses intact
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
+- **Probe:** [`probes/sandbox-and-loader.js#L64`](../probes/sandbox-and-loader.js#L64), [`probes/ui-iframe/code.js#L69`](../probes/ui-iframe/code.js#L69), [`probes/ui-iframe/ui.html#L104`](../probes/ui-iframe/ui.html#L104)
+
+**What happens:** `SceneNode` properties (`name`, `type`, `x`, `y`, `fills`, etc.) live on prototype getters rather than own enumerable properties — `Object.keys(node)` is `["id"]`, and `JSON.stringify(node)` produces `{"id":"..."}`. Passing a `SceneNode` to `figma.ui.postMessage({ value: node })` does **not** throw (`postFromCodeJs.node.threw === false`), and `ui.html` silently receives `{ id }` (`keys: ["id"]`, `nameType: "undefined"`). By contrast, `new Uint8Array([1, 2, 3])` crosses `postMessage` intact (`instanceof Uint8Array === true`, `byteLength: 3`) without base64 encoding.
+
+**Safe pattern:** Extract plain data objects explicitly before crossing `postMessage` or serializing, and send binary buffers directly as `Uint8Array`:
 
 ```js
 figma.ui.postMessage({
@@ -51,7 +74,7 @@ figma.ui.postMessage({
 
 ### `postMessage` fired immediately after `figma.showUI()` can race iframe startup
 
-- **Verified:** Observed in Toko Relay plugin development · `code.js` ↔ `ui.html`
+- **Field-observed:** 2026-12 · Figma Desktop · `code.js` ↔ `ui.html`
 
 **What happens:** `figma.showUI(__html__)` creates the iframe asynchronously. Calling `figma.ui.postMessage(...)` synchronously right after `showUI()` can fire before `ui.html` finishes parsing and attaches `window.onmessage`, dropping initial state.
 
@@ -64,10 +87,20 @@ parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
 
 ---
 
-### Development plugin caching requires re-import to pick up bundled updates
+### Hidden iframe (`{ visible: false }`) workers are torn down immediately by `figma.closePlugin()`
 
-- **Verified:** Observed in Figma Desktop plugin development · Development plugins (`manifest.json`)
+- **Field-observed:** 2026-12 · Figma Desktop · `code.js` ↔ `ui.html`
 
-**What happens:** Figma caches imported development plugin assets at the application level, and an open plugin window keeps running its loaded bundle even if files change on disk.
+**What happens:** UI-less plugins that need browser APIs (Canvas, WebAudio, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. Calling `figma.closePlugin()` before the iframe finishes immediately destroys the iframe and cancels any in-flight work or replies.
 
-**Safe pattern:** Re-import `manifest.json` (**Plugins → Development → Import plugin from manifest…**) when shipping plugin updates to users or after changing `manifest.json`.
+**Safe pattern:** Wait for a `UI_READY` handshake, exchange work over `postMessage`, and call `figma.closePlugin()` only after the iframe posts back a completion message (plus a timeout fallback so errors never hang the plugin).
+
+---
+
+### Development plugin caching: re-runs reload JS/HTML, open sessions and `manifest.json` do not
+
+- **Field-observed:** 2026-12 · Figma Desktop · Development plugins (`manifest.json`)
+
+**What happens:** Closing and re-running a local development plugin reloads `code.js` and `ui.html` from disk, but an already-open plugin session keeps executing its loaded bundle, and changes to `manifest.json` (such as `networkAccess`, `editorType`, or `documentAccess`) are cached at import time and ignored until re-imported.
+
+**Safe pattern:** Stop and re-run the plugin after editing `code.js`/`ui.html`, and re-import `manifest.json` (**Plugins → Development → Import plugin from manifest…**) whenever `manifest.json` changes or cached assets go stale.

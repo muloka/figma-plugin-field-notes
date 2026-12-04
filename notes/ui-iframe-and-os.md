@@ -1,14 +1,27 @@
 # UI iframe & OS quirks
 
-Behaviors observed in Figma Desktop's sandboxed `null`-origin Chromium plugin iframe (`ui.html`), theme injection, resizing, clipboard focus, and `clientStorage`.
+Behaviors observed in Figma Desktop's sandboxed `data:` URL `null`-origin Chromium plugin iframe (`ui.html`), non-secure-context API traps, theme injection, resizing, clipboard focus, and `clientStorage`.
+
+---
+
+### Non-secure-context feature-detection traps (`crypto.subtle`, `crypto.randomUUID`, `indexedDB`)
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
+- **Probe:** [`probes/ui-iframe/ui.html#L157`](../probes/ui-iframe/ui.html#L157), [`probes/ui-iframe/ui.html#L180`](../probes/ui-iframe/ui.html#L180)
+
+**What happens:** Because `ui.html` loads on a `data:` URL with `window.origin === "null"` and `window.isSecureContext === false`, standard top-level feature checks mislead libraries:
+- `typeof crypto` is `'object'` and `crypto.getRandomValues()` works, but `crypto.subtle` and `crypto.randomUUID` are both **`undefined`**.
+- `'indexedDB' in window` is **`true`**, yet calling `indexedDB.open(...)` synchronously throws `Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context.` (and `'storage' in navigator` is `false`).
+
+**Safe pattern:** Check the exact method (`typeof crypto !== 'undefined' && typeof crypto.subtle !== 'undefined'`), generate UUIDs from `crypto.getRandomValues()` instead of `crypto.randomUUID()`, and route persistence to `code.js` (`figma.clientStorage` / `setPluginData`) instead of browser storage APIs.
 
 ---
 
 ### Mirroring Figma's light/dark theme live with `themeColors: true`
 
-- **Verified:** Observed in Toko Relay plugin UI · Figma Desktop Chromium iframe
+- **Field-observed:** 2026-12 · Figma Desktop Chromium iframe · `ui.html`
 
-**What happens:** Passing `{ themeColors: true }` to `figma.showUI(__html__, { themeColors: true })` injects Figma CSS variables (such as `--figma-color-bg`) and sets a `figma-light` or `figma-dark` class on `<html>` — updating that class live when the user switches themes. Relying only on `@media (prefers-color-scheme: ...)` drifts whenever Figma's theme differs from the OS theme.
+**What happens:** Passing `{ themeColors: true }` to `figma.showUI(__html__, { themeColors: true })` injects Figma CSS variables (such as `--figma-color-bg`) and sets a `figma-light` or `figma-dark` class on `<html>` — updating that class live when the user switches themes (note that `document.documentElement.className` can still be `""` during initial synchronous script execution before Figma injects the theme class). Relying only on `@media (prefers-color-scheme: ...)` drifts whenever Figma's theme differs from the OS theme.
 
 **Safe pattern:** Read `document.documentElement.classList` (`figma-light` / `figma-dark`), use `var(--figma-color-bg, ...)` for the window background, and watch `<html>` with a `MutationObserver` on `attributeFilter: ['class']`:
 
@@ -23,7 +36,7 @@ new MutationObserver(applyTheme).observe(document.documentElement, {
 
 ### `figma.ui.resize()` clips by 1 px at fractional display scaling if measured with `offsetHeight`
 
-- **Verified:** Observed in Toko Relay plugin UI · Figma Desktop Chromium iframe (fractional DPI scaling)
+- **Field-observed:** 2026-12 · Figma Desktop Chromium iframe (fractional DPI scaling) · `ui.html`
 
 **What happens:** `element.offsetHeight` rounds fractional CSS pixels to an integer. At fractional display scaling (such as 125% or 150%), rounding down by a fraction of a pixel makes the plugin window 1 px shorter than its content, triggering an unwanted vertical scrollbar. Measuring `document.body.scrollHeight` also fails when shrinking because it stays pinned at the previous larger iframe height.
 
@@ -41,7 +54,7 @@ Pair with a `ResizeObserver` on the wrapper so collapsible panels resize cleanly
 
 ### Textarea clipboard copy in the plugin iframe steals focus and can flash a focus ring
 
-- **Verified:** Observed in Toko Relay plugin UI · Figma Desktop Chromium iframe
+- **Field-observed:** 2026-12 · Figma Desktop Chromium iframe · `ui.html`
 
 **What happens:** Using an offscreen `<textarea>` with `ta.select()` + `document.execCommand('copy')` works inside Figma's `null`-origin plugin iframe, but `ta.select()` takes focus away from the Copy button. Blindly calling `copyBtn.focus()` afterwards flashes a keyboard focus ring after a mouse click.
 
@@ -57,7 +70,7 @@ if (hadKeyFocus) btn.focus();
 
 ### `figma.clientStorage` is local-only and shared across all files for that plugin
 
-- **Verified:** Observed in Toko Relay plugin · Figma Desktop (Plugin API 1.0.0)
+- **Field-observed:** 2026-12 · Figma Desktop (Plugin API 1.0.0) · `code.js`
 
 **What happens:** `figma.clientStorage` is keyed per plugin ID and stored locally on the user's machine — it is shared across every Figma file the user opens on that machine, survives Figma restarts, and does not travel with the document or sync across machines.
 

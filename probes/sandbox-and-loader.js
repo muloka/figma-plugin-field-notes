@@ -114,7 +114,18 @@ var EXPECTED = {
   },
   optionalChaining: { supported: true, hitValue: 42, missValue: 'fallback' },
   figmaBase64: { ok: true, encoded: 'SGkh', decodedType: 'Uint8Array' },
-  sceneNodeSerialization: { jsonStringify: '{"id":"<id>"}', ownKeys: ['id'] }
+  sceneNodeSerialization: { jsonStringify: '{"id":"<id>"}', ownKeys: ['id'] },
+  browserOnlyGlobals: {
+    localStorage: 'undefined',
+    sessionStorage: 'undefined',
+    indexedDB: 'undefined',
+    Worker: 'undefined',
+    Audio: 'undefined',
+    XMLHttpRequest: 'undefined',
+    document: 'undefined',
+    window: 'undefined',
+    navigator: 'undefined'
+  }
 };
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.

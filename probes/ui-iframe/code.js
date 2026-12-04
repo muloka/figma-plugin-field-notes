@@ -123,7 +123,60 @@ figma.ui.onmessage = function (msg) {
 };
 
 var PROBE = 'ui-iframe';
-var EXPECTED = {};
+var EXPECTED = {
+  postFromCodeJs: {
+    node: { threw: false, error: null },
+    bytes: { threw: false, error: null },
+    plain: { threw: false, error: null }
+  },
+  uiOrigin: {
+    origin: 'null',
+    protocol: 'data:',
+    isSecureContext: false
+  },
+  cryptoApi: {
+    typeofCrypto: 'object',
+    typeofGetRandomValues: 'function',
+    typeofSubtle: 'undefined',
+    typeofRandomUUID: 'undefined',
+    getRandomValuesOk: true
+  },
+  browserStorage: {
+    storageInNavigator: false,
+    indexedDBInWindow: true,
+    localStorage: {
+      threw: true,
+      error: "Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+    },
+    sessionStorage: {
+      threw: true,
+      error: "Failed to read the 'sessionStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+    },
+    indexedDBOpen: {
+      settled: true,
+      syncThrew: true,
+      outcome: 'sync-throw',
+      error: "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+    }
+  },
+  browserApis: {
+    WebSocket: 'function',
+    URL: 'function',
+    TextEncoder: 'function',
+    Worker: 'function',
+    fetch: 'function',
+    Audio: 'function',
+    HTMLCanvasElement: 'function',
+    webgl: true
+  },
+  receivedPayloads: {
+    node: { keys: ['id'], idType: 'string', nameType: 'undefined' },
+    bytes: { isUint8Array: true, byteLength: 3, values: [1, 2, 3] },
+    plain: { ok: true },
+    missingPayloads: []
+  },
+  unwrappedEnvelope: { received: false }
+};
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.
 // Needs PROBE (this probe's name) and EXPECTED defined just above it.

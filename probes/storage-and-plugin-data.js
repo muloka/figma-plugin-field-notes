@@ -258,7 +258,106 @@ async function runProbe() {
 }
 
 var PROBE = 'storage-and-plugin-data';
-var EXPECTED = {};
+var EXPECTED = {
+  stringOnlyAndEmptyDeletion: {
+    nonStringInputs: {
+      number: { threw: true, error: 'in setPluginData: Property "value" failed validation: Expected string, received number' },
+      object: { threw: true, error: 'in setPluginData: Property "value" failed validation: Expected string, received object' },
+      nullVal: { threw: true, error: 'in setPluginData: Property "value" failed validation: Expected string, received null' }
+    },
+    keysAfterSet: ['k'],
+    keysAfterEmpty: [],
+    sharedKeysAfterSet: ['k'],
+    sharedKeysAfterEmpty: []
+  },
+  missingKeyReads: {
+    pluginDataValue: '',
+    pluginDataTypeof: 'string',
+    pluginDataKeys: [],
+    sharedPluginDataValue: '',
+    sharedPluginDataTypeof: 'string',
+    sharedPluginDataKeys: []
+  },
+  sharedNamespaceValidation: {
+    '': { accepted: false, error: 'in setSharedPluginData: The namespace must be at least 3 characters' },
+    'bad space': { accepted: false, error: 'in setSharedPluginData: The namespace can only consist of alphanumeric characters, _ or .' },
+    'a': { accepted: false, error: 'in setSharedPluginData: The namespace must be at least 3 characters' },
+    'ab': { accepted: false, error: 'in setSharedPluginData: The namespace must be at least 3 characters' },
+    'bad/slash': { accepted: false, error: 'in setSharedPluginData: The namespace can only consist of alphanumeric characters, _ or .' },
+    'fn_valid_ns.1-2': { accepted: false, error: 'in setSharedPluginData: The namespace can only consist of alphanumeric characters, _ or .' }
+  },
+  cloneInheritance: {
+    clonedPluginData: 'ext-42',
+    clonedPluginDataKeys: ['externalId'],
+    clonedSharedPluginData: 'shared-42',
+    clonedSharedPluginDataKeys: ['tag']
+  },
+  sizeCeiling: {
+    pluginData: {
+      keyName: 'k',
+      maxAcceptedLength: 102399,
+      rejectedAtLength: 102400,
+      rejectError: 'in setPluginData: This pluginData entry exceeds 100 kB per entry limit.',
+      noLimitBelowCap: false,
+      perEntryVsPerNode: {
+        keyName: 'k1,k2',
+        partLength: 61440,
+        firstAccepted: true,
+        secondAccepted: true,
+        secondError: null
+      }
+    },
+    sharedPluginData: {
+      keyName: 'k',
+      maxAcceptedLength: 102388,
+      rejectedAtLength: 102389,
+      rejectError: 'in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.',
+      noLimitBelowCap: false,
+      perEntryVsPerNode: {
+        keyName: 'k1,k2',
+        partLength: 61433,
+        firstAccepted: true,
+        secondAccepted: true,
+        secondError: null
+      }
+    }
+  },
+  clientStorage: {
+    plainObject: {
+      setThrew: false,
+      setError: null,
+      gotTypeof: 'object',
+      gotIsUndefined: false,
+      gotIsUint8Array: false,
+      gotConstructorName: 'Object',
+      gotValues: { a: 1, b: 'ok' }
+    },
+    uint8Array: {
+      setThrew: false,
+      setError: null,
+      gotTypeof: 'object',
+      gotIsUndefined: false,
+      gotIsUint8Array: true,
+      gotConstructorName: 'Uint8Array',
+      gotValues: [1, 2, 3]
+    },
+    undefinedVal: {
+      setThrew: false,
+      setError: null,
+      gotTypeof: 'undefined',
+      gotIsUndefined: true,
+      gotIsUint8Array: false,
+      gotConstructorName: null,
+      gotValues: null
+    },
+    nonCloneableFunction: {
+      setThrew: true,
+      setError: 'in setAsync: Cannot unwrap function'
+    },
+    keyPresentBeforeDelete: true,
+    keyPresentAfterDelete: false
+  }
+};
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.
 // Needs PROBE (this probe's name) and EXPECTED defined just above it.

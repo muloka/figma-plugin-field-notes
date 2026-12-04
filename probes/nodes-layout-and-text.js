@@ -192,8 +192,8 @@ async function runProbe() {
 
 var PROBE = 'nodes-layout-and-text';
 var EXPECTED = {
-  fillBeforeAppend: { threw: true, error: 'node must be an auto-layout frame or a child of an auto-layout frame' },
-  hugOnNonAutoLayout: { threw: true, error: 'node must be an auto-layout frame or a child of an auto-layout frame' },
+  fillBeforeAppend: { threw: true, error: 'in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame' },
+  hugOnNonAutoLayout: { threw: true, error: 'in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame' },
   resizeResetsSizing: { fillBefore: 'FILL', fillAfter: 'FIXED', hugBefore: 'HUG', hugAfter: 'HUG' },
   frozenArrays: {
     mutateFillsThrew: true,
@@ -205,12 +205,25 @@ var EXPECTED = {
     pushEffectsThrew: true,
     pushEffectsError: 'object is not extensible'
   },
+  emptyTextNodeFont: {
+    charactersLength: 0,
+    fontName: { family: 'Inter', style: 'Regular', variationSettings: { slnt: 0, wght: 400 } },
+    validOnlyInFreshDevPluginRun: true,
+    rangeFonts: null,
+    rangeFontsThrew: true,
+    rangeFontsError: "in getRangeAllFontNames: Empty range selected. 'end' must be greater than 'start'",
+    threw: true,
+    error: 'in set_characters: Cannot write to node with unloaded font "Inter Regular". Please call figma.loadFontAsync({ family: "Inter", style: "Regular" }) and await the returned promise first.'
+  },
   fontNoSpace: { loaded: false, error: 'The font "Inter SemiBold" could not be loaded' },
   fontWithSpace: { loaded: true },
   textMixedFontName: {
     isMixedSymbol: true,
     typeofFontName: 'symbol',
-    rangeFonts: [{ family: 'Inter', style: 'Regular' }, { family: 'Inter', style: 'Semi Bold' }],
+    rangeFonts: [
+      { family: 'Inter', style: 'Regular', variationSettings: { slnt: 0, wght: 400 } },
+      { family: 'Inter', style: 'Semi Bold', variationSettings: { slnt: 0, wght: 600 } }
+    ],
     loadMixedThrew: true,
     loadMixedError: 'in loadFontAsync: Cannot unwrap symbol'
   },

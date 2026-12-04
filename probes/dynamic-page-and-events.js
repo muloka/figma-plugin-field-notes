@@ -145,16 +145,21 @@ async function runProbe() {
 
 var PROBE = 'dynamic-page-and-events';
 var EXPECTED = {
-  syncGetNodeById: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.' },
-  syncMainComponent: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead.' },
-  syncGetStyleById: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead.' },
-  syncCurrentPageSetter: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead.' },
+  syncGetNodeById: { threw: true, error: 'in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.' },
+  syncMainComponent: { threw: true, error: 'in get_mainComponent: Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead.' },
+  syncGetStyleById: { threw: true, error: 'in getStyleById: Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead.' },
+  syncCurrentPageSetter: { threw: true, error: 'in set_currentPage: Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead.' },
   skipInvisibleInstanceChildren: { type: 'boolean', defaultValue: false },
+  documentChangeBeforeLoadAllPages: {
+    threw: true,
+    error: 'in on: Cannot register documentchange handler in incremental mode without calling figma.loadAllPagesAsync first.',
+    validOnlyInFreshDevPluginRun: true
+  },
   documentChangeOnUnboundVariable: { capturedCount: 0, capturedTypes: [] },
   detachedNodeRead: {
     removedFlag: true,
-    nameError: 'The node with id "<id>" does not exist',
-    fillsError: 'The node with id "<id>" does not exist'
+    nameError: 'in get_name: The node with id "<id>" does not exist',
+    fillsError: 'in get_fills: The node with id "<id>" does not exist'
   }
 };
 

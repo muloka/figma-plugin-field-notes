@@ -6,10 +6,10 @@ Runtime traps with suffixed component property keys, reading definitions on vari
 
 ### `instance.setProperties()` requires suffixed keys for `TEXT`/`BOOLEAN`/`INSTANCE_SWAP`, unsuffixed keys for `VARIANT`
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L17`](../probes/components-and-slots.js#L17)
 
-**What happens:** `addComponentProperty('Label', 'TEXT', 'Click')` returns a suffixed key such as `"Label#2031:27"` (same for `BOOLEAN`, `INSTANCE_SWAP`, and `SLOT`), whereas `VARIANT` properties have **unsuffixed** keys (e.g., `"Size"`). Passing the bare display name `{ Label: 'Updated' }` to `instance.setProperties()` throws `in setProperties: Could not find a component property with name: 'Label'`.
+**What happens:** `addComponentProperty('Label', 'TEXT', 'Click')` returns a suffixed key such as `"Label#42:0"` (same for `BOOLEAN`, `INSTANCE_SWAP`, and `SLOT`), whereas `VARIANT` properties have **unsuffixed** keys (e.g., `"Size"`). Passing the bare display name `{ Label: 'Updated' }` to `instance.setProperties()` throws `in setProperties: Could not find a component property with name: 'Label'`.
 
 **Safe pattern:** Always read the exact keys from `componentPropertyDefinitions` (or `instance.componentProperties`) — or store the key returned by `addComponentProperty()` — before calling `instance.setProperties()`.
 
@@ -17,7 +17,7 @@ Runtime traps with suffixed component property keys, reading definitions on vari
 
 ### `componentPropertyDefinitions` throws on variant `COMPONENT` nodes inside a `COMPONENT_SET`
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L59`](../probes/components-and-slots.js#L59)
 
 **What happens:** Accessing `variant.componentPropertyDefinitions` on a `COMPONENT` whose parent is a `COMPONENT_SET` throws `in get_componentPropertyDefinitions: Can only get component property definitions of a component set or non-variant component`.
@@ -33,7 +33,7 @@ const defs = owner.componentPropertyDefinitions;
 
 ### `addComponentProperty()` rejects an empty string default for `VARIANT` (but allows it for `TEXT`)
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L67`](../probes/components-and-slots.js#L67)
 
 **What happens:** Calling `set.addComponentProperty('Tone', 'VARIANT', '')` throws `in addComponentProperty: Component property default value cannot be empty`, whereas `set.addComponentProperty('EmptyText', 'TEXT', '')` succeeds.
@@ -44,7 +44,7 @@ const defs = owner.componentPropertyDefinitions;
 
 ### `combineAsVariants()` parses `=` and `,` out of component names (and stray commas break the set)
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L85`](../probes/components-and-slots.js#L85)
 
 **What happens:** Figma derives variant axes directly from each child component's `name` using `Prop=Value, Prop2=Value2` syntax. Passing components named `"Primary"` and `"Secondary"` renames them to `"Property 1=Primary"` and `"Property 1=Secondary"` under a `"Property 1"` axis. A stray comma inside a value (such as `"Size=a,b"` alongside `"Size=c"`) renames the child to `"Property 1=Size=a,b"` and leaves the `COMPONENT_SET` broken so reading `componentPropertyDefinitions` throws `in get_componentPropertyDefinitions: Component set has existing errors`.
@@ -55,7 +55,7 @@ const defs = owner.componentPropertyDefinitions;
 
 ### Figma Slots (`SlotNode`): `createSlot()` lives on `COMPONENT`, `setProperties()` cannot edit slot content, and clones keep their old coordinates
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L116`](../probes/components-and-slots.js#L116)
 
 **What happens:** Three traps around `SlotNode`:
@@ -69,10 +69,10 @@ const defs = owner.componentPropertyDefinitions;
 
 ### Annotations return both `label` and `labelMarkdown` on read, but reject writing both
 
-- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L157`](../probes/components-and-slots.js#L157)
 
-**What happens:** Writing `node.annotations = [{ labelMarkdown: '**Bold note**' }]` causes Figma to populate **both** `{ label: 'Bold note', labelMarkdown: '**Bold note**' }` when you read `node.annotations` back. Writing that exact read-back array back to `node.annotations` throws `Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0`.
+**What happens:** Writing `node.annotations = [{ labelMarkdown: '**Bold note**' }]` causes Figma to populate **both** `{ label: 'Bold note', labelMarkdown: '**Bold note**' }` when you read `node.annotations` back. Writing that exact read-back array back to `node.annotations` throws `in set_annotations: Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0`.
 
 **Safe pattern:** Before writing annotations back, strip `label` whenever `labelMarkdown` is present and copy optional fields (`categoryId`, `properties`) only when defined:
 

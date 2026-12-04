@@ -209,7 +209,7 @@ async function runProbe() {
 var PROBE = 'components-and-slots';
 var EXPECTED = {
   propertyKeys: {
-    definitionKeys: ['Size', 'Label#<id>', 'Disabled#<id>'],
+    definitionKeys: ['Label#<id>', 'Disabled#<id>', 'Size'],
     returnedTextKey: 'Label#<id>',
     returnedBoolKey: 'Disabled#<id>',
     unsuffixedTextError: "in setProperties: Could not find a component property with name: 'Label'",
@@ -243,7 +243,7 @@ var EXPECTED = {
   annotations: {
     supported: true,
     readBackKeys: ['label', 'labelMarkdown'],
-    roundTripBothError: 'Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0',
+    roundTripBothError: 'in set_annotations: Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0',
     cleanRoundTripOk: true,
     cleanRoundTripError: null
   }
