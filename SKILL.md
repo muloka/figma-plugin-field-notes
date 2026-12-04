@@ -12,8 +12,8 @@ Empirical, live-verified runtime quirks of Figma Desktop's plugin environment (`
 1. **Figma's raw-text loader regex blocks comments too:** Never write the standalone word `import` followed by `(`, `//`, `/*`, `<!--`, or `-->` (even across a newline in comments) in `code.js` or inline `ui.html` scripts — Figma rejects the file with a bogus line-1 `SyntaxError`.
 2. **Never call sync lookup/page APIs under `documentAccess: "dynamic-page"`:** Use `getNodeByIdAsync`, `getMainComponentAsync`, `getStyleByIdAsync`, `setCurrentPageAsync`, and `await page.loadAsync()` before scanning non-current pages.
 3. **Call `await figma.loadAllPagesAsync()` before `figma.on('documentchange', ...)`:** And guard property reads on `change.node` with `!change.node.removed` + `try/catch`; removed nodes throw on property access, and unbound variable edits fire **0** `documentchange` events.
-4. **Append to an auto-layout parent before setting `FILL`, and set `FILL`/`HUG` after `resize()`:** Setting `layoutSizingHorizontal = 'FILL'` before `appendChild` throws, and calling `node.resize()` silently resets `FILL`/`HUG` back to `FIXED`.
-5. **Clone before mutating `fills`, `strokes`, `effects`, `layoutGrids`, or `exportSettings`:** Both the arrays and the paint objects inside them are frozen; in-place edits throw `read-only` or `not extensible`.
+4. **Append to an auto-layout parent before setting `FILL`, and set `FILL` after `resize()`:** Setting `layoutSizingHorizontal = 'FILL'` before `appendChild` throws, and calling `node.resize()` silently resets `FILL` back to `FIXED`.
+5. **Clone before mutating `fills`, `strokes`, or `effects`:** Both the arrays and the paint objects inside them are frozen; in-place edits throw `read-only` or `not extensible`.
 6. **Never pass `textNode.fontName` straight to `figma.loadFontAsync()`:** Multi-style text returns the `figma.mixed` Symbol and throws `Cannot unwrap symbol`. Load `textNode.getRangeAllFontNames(0, textNode.characters.length)` instead, and remember style names are space-sensitive (`"Semi Bold"`, not `"SemiBold"`).
 7. **Bind paint variables with `setBoundVariableForPaint()`, not `node.setBoundVariable('fills', v)`:** Clone `fills`, bind onto the paint object, and reassign. Remember `node.boundVariables` returns a single alias object for scalar fields (`width`) and an array for paint fields (`fills`).
 8. **Use suffixed keys for `TEXT`/`BOOLEAN`/`INSTANCE_SWAP` in `instance.setProperties()`:** Only `VARIANT` keys are unsuffixed; read exact keys from `componentPropertyDefinitions` on the `COMPONENT_SET` or standalone `COMPONENT` (reading `componentPropertyDefinitions` on a variant inside a set throws).
@@ -27,7 +27,7 @@ Read only the file(s) relevant to your task:
 
 | When working on… | Read |
 |---|---|
-| `code.js` globals (`URL`/`TextEncoder`/`crypto` missing; `fetch`/`atob`/`?.` present), loader `import` regex, `postMessage` handshake/serialization, `closePlugin()`, dev-plugin caching | [notes/sandbox-and-loader.md](notes/sandbox-and-loader.md) |
+| `code.js` globals (`WebSocket`/`URL`/`TextEncoder`/`crypto` missing; `fetch`/`atob`/`?.` present), loader `import` regex, `postMessage` handshake/serialization, dev-plugin caching | [notes/sandbox-and-loader.md](notes/sandbox-and-loader.md) |
 | `ui.html` theme mirroring (`themeColors: true`), `figma.ui.resize()` 1 px fractional-DPI scrollbars, `null`-origin clipboard fallback, `clientStorage` scope | [notes/ui-iframe-and-os.md](notes/ui-iframe-and-os.md) |
 | `documentAccess: "dynamic-page"` async APIs, `skipInvisibleInstanceChildren`, `documentchange` setup, variable blind spot, removed-node throws, background lag | [notes/dynamic-page-and-events.md](notes/dynamic-page-and-events.md) |
 | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen paint arrays, `figma.mixed` text fonts, font style spacing, reparenting `x`/`y`, `absoluteRenderBounds` | [notes/nodes-layout-and-text.md](notes/nodes-layout-and-text.md) |

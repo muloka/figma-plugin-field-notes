@@ -6,8 +6,8 @@ Runtime traps when binding variables to paints, inspecting `boundVariables`, wri
 
 ### Paint variable bindings cannot use `node.setBoundVariable('fills', variable)`
 
-- **Verified:** 2026-12-03 · Figma Desktop (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L40`](../probes/variables-and-tokens.js#L40)
+- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53)
 
 **What happens:** Calling `rect.setBoundVariable('fills', colorVar)` throws `in setBoundVariable: fills and strokes variable bindings must be set on paints directly`. Unlike scalar fields (`width`, `opacity`, `itemSpacing`), paint properties bind per-paint.
 
@@ -23,8 +23,8 @@ rect.fills = fills;
 
 ### `node.boundVariables` returns different shapes for scalar vs. array properties
 
-- **Verified:** 2026-12-03 · Figma Desktop (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L40`](../probes/variables-and-tokens.js#L40)
+- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53)
 
 **What happens:** Reading `node.boundVariables.width` returns a **single** `{ type: "VARIABLE_ALIAS", id }` object, whereas `node.boundVariables.fills` returns an **array** `[{ type: "VARIABLE_ALIAS", id }]` (one entry per bound paint). Treating `boundVariables` uniformly as either an object or an array breaks on half of Figma's bindable fields.
 
@@ -34,10 +34,10 @@ rect.fills = fills;
 
 ### Writing variable aliases requires Figma's `VARIABLE_ALIAS` object
 
-- **Verified:** 2026-12-03 · Figma Desktop (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L29`](../probes/variables-and-tokens.js#L29)
+- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/variables-and-tokens.js#L32`](../probes/variables-and-tokens.js#L32)
 
-**What happens:** `variable.setValueForMode(modeId, value)` creates an alias only when passed `{ type: 'VARIABLE_ALIAS', id: targetVariable.id }` (or the object returned by `figma.variables.createVariableAlias(targetVariable)`). Passing a bare variable ID string is treated as a literal string or rejected depending on `resolvedType`.
+**What happens:** `variable.setValueForMode(modeId, value)` creates an alias only when passed `{ type: 'VARIABLE_ALIAS', id: targetVariable.id }`. Passing a bare variable ID string (`"VariableID:..."`) throws `in setValueForMode: Mismatched variable resolved type for mode ...` on a `COLOR` variable, and stores the literal string `"VariableID:..."` on a `STRING` variable.
 
 **Safe pattern:** Pass the explicit `{ type: 'VARIABLE_ALIAS', id }` object for all variable types:
 
@@ -49,8 +49,8 @@ aliasVar.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: targetVar.id });
 
 ### `collection.addMode()` limits are enforced only at runtime — roll back partial creates
 
-- **Verified:** 2026-12-03 · Figma Desktop (Plugin API 1.0.0) · Design (hit 10-mode plan ceiling)
-- **Probe:** [`probes/variables-and-tokens.js#L70`](../probes/variables-and-tokens.js#L70)
+- **Verified:** 2026-12-03 · Live probe in Figma Desktop (Plugin API 1.0.0) · Design (hit 10-mode plan ceiling)
+- **Probe:** [`probes/variables-and-tokens.js#L82`](../probes/variables-and-tokens.js#L82)
 
 **What happens:** Mode ceilings vary by Figma plan and are not exposed as a readable property before calling `addMode()`. Exceeding the file's ceiling throws at runtime (for example, `in addMode: Limited to 10 modes only`) **after** the collection and earlier modes were already created, leaving a half-configured orphan collection behind if you don't clean up.
 
@@ -71,9 +71,8 @@ try {
 
 ### FigJam and Slides have no local variables API — gate on `figma.editorType`
 
-- **Verified:** 2026-12-03 · Figma Desktop (Plugin API 1.0.0) · Multi-editor plugins (`manifest.json` `editorType`)
-- **Probe:** [`probes/variables-and-tokens.js#L14`](../probes/variables-and-tokens.js#L14)
+- **Verified:** Observed in Toko Relay multi-editor plugin (`code.js`) · `manifest.json` `editorType: ["figma", "figjam", "slides", "dev"]`
 
 **What happens:** If your `manifest.json` includes `"figjam"` or `"slides"` in `editorType`, calling local variables APIs unconditionally on startup fails in those editors because they do not support local variable collections.
 
-**Safe pattern:** Check `figma.editorType === 'figma'` (or `'dev'`) before calling `figma.variables.getLocalVariablesAsync()` / `getLocalVariableCollectionsAsync()`.
+**Safe pattern:** Check `figma.editorType === 'figma'` (or `'dev'` for reads) before calling `figma.variables.getLocalVariablesAsync()` / `getLocalVariableCollectionsAsync()`.

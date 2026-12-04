@@ -18,6 +18,7 @@ async function runProbe() {
     // 1. Global Web API availability in the QuickJS plugin worker
     results.checks.globals = {
       fetch: typeof fetch,
+      WebSocket: typeof WebSocket,
       URL: typeof URL,
       URLSearchParams: typeof URLSearchParams,
       TextEncoder: typeof TextEncoder,
@@ -60,40 +61,41 @@ async function runProbe() {
       results.checks.figmaBase64 = { ok: false, error: String(e) };
     }
 
-    // 4. SceneNode proxy serialization (JSON.stringify / postMessage boundary)
+    // 4. SceneNode proxy serialization (JSON.stringify / Object.keys)
     root = figma.createFrame();
     root.name = '__field_notes_probe_sandbox__';
     try {
-      var jsonStr = JSON.stringify(root);
-      var ownKeys = Object.keys(root);
       results.checks.sceneNodeSerialization = {
-        jsonStringify: jsonStr,
-        ownKeys: ownKeys
+        jsonStringify: JSON.stringify(root),
+        ownKeys: Object.keys(root)
       };
     } catch (e) {
       results.checks.sceneNodeSerialization = { error: String(e) };
     }
 
-    // 5. Posting a SceneNode directly via figma.ui.postMessage
+    // 5. Posting a SceneNode or Uint8Array via figma.ui.postMessage (requires an open UI)
     try {
       figma.ui.postMessage({ type: '__FIELD_NOTES_NOOP__', node: root });
       results.checks.postMessageSceneNode = { threw: false };
     } catch (e) {
-      results.checks.postMessageSceneNode = {
-        threw: true,
-        error: e && e.message ? e.message : String(e)
-      };
+      var msg = e && e.message ? e.message : String(e);
+      if (msg.indexOf('No UI') !== -1 || msg.indexOf('showUI') !== -1) {
+        results.checks.postMessageSceneNode = { skipped: 'no UI open' };
+      } else {
+        results.checks.postMessageSceneNode = { threw: true, error: msg };
+      }
     }
 
-    // 6. Posting a Uint8Array via figma.ui.postMessage
     try {
       figma.ui.postMessage({ type: '__FIELD_NOTES_NOOP__', bytes: new Uint8Array([1, 2, 3]) });
       results.checks.postMessageUint8Array = { threw: false };
     } catch (e) {
-      results.checks.postMessageUint8Array = {
-        threw: true,
-        error: e && e.message ? e.message : String(e)
-      };
+      var msg2 = e && e.message ? e.message : String(e);
+      if (msg2.indexOf('No UI') !== -1 || msg2.indexOf('showUI') !== -1) {
+        results.checks.postMessageUint8Array = { skipped: 'no UI open' };
+      } else {
+        results.checks.postMessageUint8Array = { threw: true, error: msg2 };
+      }
     }
   } finally {
     if (root && !root.removed) {

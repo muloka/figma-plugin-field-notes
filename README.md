@@ -19,8 +19,8 @@ No happy-path API mirrors, no generic browser/MDN trivia, and no unverified folk
 
 | Topic | What's inside |
 |---|---|
-| [Sandbox & loader](notes/sandbox-and-loader.md) | Figma's raw-text `import` regex (including comments + CI guard), actual QuickJS globals vs. myths, `SceneNode` silent `postMessage` stripping, `showUI` startup race, `closePlugin()`, dev-plugin caching |
-| [UI iframe & OS quirks](notes/ui-iframe-and-os.md) | Live `themeColors` mirroring, fractional-DPI 1 px resize scrollbars, `null`-origin clipboard fallback without focus-ring flash, `clientStorage` scope |
+| [Sandbox & loader](notes/sandbox-and-loader.md) | Figma's raw-text `import` regex (including comments + CI guard), actual QuickJS globals vs. myths, `SceneNode` proxy serialization, `showUI` startup race, dev-plugin caching |
+| [UI iframe & OS quirks](notes/ui-iframe-and-os.md) | Live `themeColors` mirroring, fractional-DPI 1 px resize scrollbars, textarea clipboard copy focus-ring fix, `clientStorage` scope |
 | [Dynamic page & events](notes/dynamic-page-and-events.md) | Sync API throws under `dynamic-page`, `skipInvisibleInstanceChildren`, `loadAllPagesAsync()` before `documentchange`, variable-edit blind spot, removed-node throws, background lag |
 | [Nodes, layout & text](notes/nodes-layout-and-text.md) | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen `fills`/`strokes` arrays, `figma.mixed` crashing `loadFontAsync`, space-sensitive font styles, reparenting coordinates, `absoluteRenderBounds` |
 | [Variables & tokens](notes/variables-and-tokens.md) | `setBoundVariableForPaint` vs. `setBoundVariable('fills', ...)`, `boundVariables` shape asymmetries, `VARIABLE_ALIAS` format, `addMode` runtime ceilings & rollback, `editorType` gating |

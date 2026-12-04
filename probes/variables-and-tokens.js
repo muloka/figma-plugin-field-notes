@@ -12,6 +12,7 @@ async function runProbe() {
   var root = null;
   var col = null;
   try {
+    // 1. Editor-type check before calling local variables API
     if (figma.editorType !== 'figma' || !figma.variables) {
       results.checks.variablesApiAvailable = false;
       console.log(JSON.stringify(results, null, 2));
@@ -25,25 +26,36 @@ async function runProbe() {
     colorVar.setValueForMode(modeId, { r: 0.1, g: 0.4, b: 0.9, a: 1 });
     var floatVar = figma.variables.createVariable('spacing', col, 'FLOAT');
     floatVar.setValueForMode(modeId, 16);
+    var stringVar = figma.variables.createVariable('label', col, 'STRING');
     var aliasVar = figma.variables.createVariable('primary', col, 'COLOR');
 
-    // 1. setValueForMode with VARIABLE_ALIAS object
+    // 2. setValueForMode with VARIABLE_ALIAS object vs bare variable ID string
+    var aliasCheck = {};
     try {
       aliasVar.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: colorVar.id });
-      results.checks.variableAliasObject = {
-        ok: true,
-        stored: aliasVar.valuesByMode[modeId]
-      };
+      aliasCheck.aliasObjectOk = true;
+      aliasCheck.aliasObjectStored = aliasVar.valuesByMode[modeId];
     } catch (e) {
-      results.checks.variableAliasObject = { ok: false, error: e && e.message ? e.message : String(e) };
+      aliasCheck.aliasObjectOk = false;
+      aliasCheck.aliasObjectError = e && e.message ? e.message : String(e);
     }
+    try {
+      aliasVar.setValueForMode(modeId, colorVar.id);
+      aliasCheck.bareStringOnColorThrew = false;
+    } catch (e) {
+      aliasCheck.bareStringOnColorThrew = true;
+      aliasCheck.bareStringOnColorError = e && e.message ? e.message : String(e);
+    }
+    stringVar.setValueForMode(modeId, colorVar.id);
+    aliasCheck.bareStringOnStringStored = stringVar.valuesByMode[modeId];
+    results.checks.variableAlias = aliasCheck;
 
-    // 2. node.setBoundVariable('fills', colorVar) vs setBoundVariableForPaint
+    // 3. node.setBoundVariable('fills', colorVar) vs setBoundVariableForPaint + boundVariables shapes
     root = figma.createFrame();
     root.name = '__field_notes_probe_vars__';
     var rect = figma.createRectangle();
-    rect.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 } }];
     root.appendChild(rect);
+    rect.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 } }];
 
     try {
       rect.setBoundVariable('fills', colorVar);
@@ -67,7 +79,7 @@ async function runProbe() {
       results.checks.setBoundVariableForPaint = { ok: false, error: e && e.message ? e.message : String(e) };
     }
 
-    // 3. Plan mode ceiling probe (try adding modes until error or safety cap of 12)
+    // 4. Plan mode ceiling probe (try adding modes until error or safety cap of 12)
     var addedModes = 1;
     var modeLimitError = null;
     for (var i = 2; i <= 12; i++) {

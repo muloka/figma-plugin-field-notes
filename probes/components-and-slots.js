@@ -16,13 +16,13 @@ async function runProbe() {
 
     // 1. Suffixed property keys (TEXT/BOOLEAN) vs unsuffixed VARIANT keys + setProperties
     var c1 = figma.createComponent();
+    root.appendChild(c1);
     c1.name = 'Size=sm';
     c1.resize(80, 32);
     var c2 = figma.createComponent();
+    root.appendChild(c2);
     c2.name = 'Size=lg';
     c2.resize(120, 44);
-    root.appendChild(c1);
-    root.appendChild(c2);
 
     var set = figma.combineAsVariants([c1, c2], root);
     set.name = '__fn_button_set__';
@@ -64,25 +64,53 @@ async function runProbe() {
       results.checks.variantPropertyDefs = { threw: true, error: e && e.message ? e.message : String(e) };
     }
 
-    // 3. addComponentProperty with empty string default for VARIANT
+    // 3. addComponentProperty with empty string default (VARIANT vs TEXT)
+    var emptyDefault = {};
     try {
       set.addComponentProperty('Tone', 'VARIANT', '');
-      results.checks.emptyVariantDefault = { threw: false };
+      emptyDefault.variantThrew = false;
     } catch (e) {
-      results.checks.emptyVariantDefault = { threw: true, error: e && e.message ? e.message : String(e) };
+      emptyDefault.variantThrew = true;
+      emptyDefault.variantError = e && e.message ? e.message : String(e);
     }
+    try {
+      set.addComponentProperty('EmptyText', 'TEXT', '');
+      emptyDefault.textThrew = false;
+    } catch (e) {
+      emptyDefault.textThrew = true;
+      emptyDefault.textError = e && e.message ? e.message : String(e);
+    }
+    results.checks.emptyDefaults = emptyDefault;
 
-    // 4. combineAsVariants on non-"Prop=Value" component names
+    // 4. combineAsVariants on non-"Prop=Value" names and names containing stray "=" / ","
     var plainA = figma.createComponent();
+    root.appendChild(plainA);
     plainA.name = 'Primary';
     var plainB = figma.createComponent();
-    plainB.name = 'Secondary';
-    root.appendChild(plainA);
     root.appendChild(plainB);
+    plainB.name = 'Secondary';
     var derivedSet = figma.combineAsVariants([plainA, plainB], root);
-    results.checks.combineAsVariantsFallback = {
-      derivedDefs: derivedSet.componentPropertyDefinitions,
-      childNames: [plainA.name, plainB.name]
+
+    var commaA = figma.createComponent();
+    root.appendChild(commaA);
+    commaA.name = 'Size=a,b';
+    var commaB = figma.createComponent();
+    root.appendChild(commaB);
+    commaB.name = 'Size=c';
+    var commaSet = figma.combineAsVariants([commaA, commaB], root);
+    var commaCheck = { childNames: [commaA.name, commaB.name] };
+    try {
+      commaCheck.derivedAxes = Object.keys(commaSet.componentPropertyDefinitions);
+      commaCheck.threw = false;
+    } catch (e) {
+      commaCheck.threw = true;
+      commaCheck.error = e && e.message ? e.message : String(e);
+    }
+
+    results.checks.combineAsVariantsParsing = {
+      plainDerivedDefs: derivedSet.componentPropertyDefinitions,
+      plainChildNames: [plainA.name, plainB.name],
+      commaSet: commaCheck
     };
 
     // 5. Figma Slots (SlotNode)
@@ -116,9 +144,9 @@ async function runProbe() {
       var instSlot = slotInst.findOne(function(n) { return n.type === 'SLOT'; });
       if (instSlot) {
         var chip = figma.createRectangle();
+        root.appendChild(chip);
         chip.x = 99;
         chip.y = 77;
-        root.appendChild(chip);
         var cloned = chip.clone();
         instSlot.appendChild(cloned);
         slotInfo.clonePosInNoneLayoutSlot = { x: cloned.x, y: cloned.y, slotLayoutMode: instSlot.layoutMode };
@@ -126,7 +154,7 @@ async function runProbe() {
     }
     results.checks.slots = slotInfo;
 
-    // 6. Annotations read/write asymmetry (label + labelMarkdown)
+    // 6. Annotations read/write asymmetry + clean round-trip
     var annNode = figma.createFrame();
     root.appendChild(annNode);
     if ('annotations' in annNode) {
@@ -139,11 +167,28 @@ async function runProbe() {
         } catch (e) {
           writeBothErr = e && e.message ? e.message : String(e);
         }
+        var cleanRoundTripOk = false;
+        var cleanRoundTripErr = null;
+        try {
+          var cleaned = readBack.map(function(a) {
+            var out = {};
+            if (a.labelMarkdown !== undefined) out.labelMarkdown = a.labelMarkdown;
+            else if (a.label !== undefined) out.label = a.label;
+            if (a.categoryId !== undefined) out.categoryId = a.categoryId;
+            if (a.properties !== undefined) out.properties = a.properties;
+            return out;
+          });
+          annNode.annotations = cleaned;
+          cleanRoundTripOk = true;
+        } catch (e) {
+          cleanRoundTripErr = e && e.message ? e.message : String(e);
+        }
         results.checks.annotations = {
           supported: true,
           readBackKeys: readBack && readBack[0] ? Object.keys(readBack[0]) : [],
-          readBack: readBack,
-          roundTripBothError: writeBothErr
+          roundTripBothError: writeBothErr,
+          cleanRoundTripOk: cleanRoundTripOk,
+          cleanRoundTripErr: cleanRoundTripErr
         };
       } catch (e) {
         results.checks.annotations = { supported: true, writeError: e && e.message ? e.message : String(e) };
