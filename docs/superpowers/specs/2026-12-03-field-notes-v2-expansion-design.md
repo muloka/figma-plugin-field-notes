@@ -3,6 +3,7 @@
 **Date:** 2026-12-03
 **Target Verification Runtime:** Figma Desktop `126.11.11` (Plugin API `1.0.0`)
 **Status:** Approved
+**Revised:** 2026-12-03 after review: every probe re-runs at the checkpoint with outputs committed as a baseline, probes check their own results, probe output records the run context, the UI-less `postMessage` check is removed, and the note on local `node` availability is corrected.
 
 ## Intent & Why
 
@@ -18,8 +19,9 @@ This project expands `figma-plugin-field-notes` into the de facto "missing Figma
 3. **Add a dedicated Storage & Plugin Data domain:** Create `notes/storage-and-plugin-data.md` and `probes/storage-and-plugin-data.js` covering `figma.clientStorage`, `setPluginData`, `setSharedPluginData`, `setRelaunchData`, and blocked browser storage in `ui.html`, moving `clientStorage` out of `notes/ui-iframe-and-os.md`.
 4. **Add a dev-plugin-only UI bridge probe (`probes/ui-iframe/`):** Keep all top-level `probes/*.js` strictly UI-less (safe for Scripter and MCP bridges), and add a small standalone dev-plugin probe (`probes/ui-iframe/{manifest.json,code.js,ui.html}`) to live-revalidate `ui.html` iframe traps and `code.js` ↔ `ui.html` `postMessage` round-trips against Figma Desktop `126.11.11` (rather than assuming `125.7.5` prior-art survey data still holds).
 5. **Standardize honest two-tier provenance:** Replace undated internal project references (`Toko Relay`) with explicit `Live-probed: YYYY-MM-DD` (always linked to a probe) vs. `Field-observed: YYYY-MM` (for OS/UI behaviors like fractional-DPI scrollbars or dev-plugin caching that cannot be asserted purely by a script).
-6. **Close existing accuracy & probe gaps:** Fix the empty-`TextNode` `getRangeAllFontNames` edge case, `figma.mixed` guard on `fills.slice()`, pre-`loadAllPagesAsync()` failure check in `probes/dynamic-page-and-events.js`, dev-plugin caching wording, and the `SKILL.md` top-10 vs. 11 mismatch.
+6. **Close existing accuracy & probe gaps:** Fix the empty-`TextNode` `getRangeAllFontNames` edge case, `figma.mixed` guard on `fills.slice()`, pre-`loadAllPagesAsync()` failure check in `probes/dynamic-page-and-events.js`, dev-plugin caching wording, the undated `~1 minute` `documentchange` lag claim, the dead `figma.ui.postMessage` check in UI-less `probes/sandbox-and-loader.js` (superseded by `probes/ui-iframe/`), and the `SKILL.md` top-10 vs. 11 mismatch.
 7. **Add a strict reference & CI harness:** Ship a zero-dependency integrity checker (`scripts/check.py`) + GitHub Actions workflow (strict on `main` — fails on `Pending live probe`), a copy-ready `probes/manifest.example.json`, and a concise roadmap in `README.md` for future community topics.
+8. **Make probes self-checking against a committed baseline:** Every probe carries the expected results of its checks and reports behavior drift separately from error-message drift. The checkpoint outputs of every probe are committed under `probes/results/126.11.11/` as the evidence behind each `Live-probed` stamp, so re-verifying on a future Figma Desktop release is a diff rather than a by-eye comparison against the notes.
 
 ### Non-Goals
 - No full tutorials, UI framework/bundler cookbooks (React, Vite, Webpack), or mirrors of `@figma/plugin-typings`.
@@ -43,12 +45,14 @@ This project expands `figma-plugin-field-notes` into the de facto "missing Figma
   - `probes/ui-iframe/` is explicitly labeled **dev-plugin-only** (not for Scripter/MCP).
   - Every probe `.js` file and every inline `<script>` block in `probes/ui-iframe/ui.html` must parse as classic JS (`new vm.Script(code)`) and must not match Figma's raw-text loader regex `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m`.
   - Every probe must clean up all created scratch nodes, variable collections, root pluginData keys, and `clientStorage` probe keys in `finally`, reporting `scratchCleanupOk`.
+  - Every probe self-checks its results with `{ expected, actual, drift }` per check and a top-level `summary: { total, matched, drifted }` so future Figma Desktop upgrades surface behavioral drift immediately without manual diffing against markdown. New probes start with structural expectations and lock exact `expected` baselines from the `126.11.11` live run.
+  - Raw probe output snapshots are **not** committed; add `probes/results/` to `.gitignore` for optional local run archives/diffs.
 - **Two-step live-probe verification gate (strict on `main`):**
   - Because this coding environment has no live Figma Desktop bridge attached, implementation splits around a **live-probe checkpoint**:
-    1. Build/update all probes (`probes/storage-and-plugin-data.js`, `probes/ui-iframe/`, and additions to `probes/dynamic-page-and-events.js` & `probes/nodes-layout-and-text.js`) and the check harness first.
-    2. Pause at the checkpoint for the maintainer to run the probes in Figma Desktop `126.11.11` and return the JSON outputs.
-    3. Stamp exact observed outputs, error messages, and `Live-probed: YYYY-MM-DD · Figma Desktop 126.11.11 ...` metadata into `notes/*.md` and finalize the new `SKILL.md` red flags so `scripts/check.py` passes cleanly in strict mode before landing on `main`.
-- **Local runtime availability:** Local dev environment has `python3` and `git` (no `node`); `scripts/check.py` runs natively in Python 3 and invokes `node` for `vm.Script` automatically when present (enforced via `--require-node` in GitHub Actions).
+    1. Build/update all probes (`probes/storage-and-plugin-data.js`, `probes/ui-iframe/`, drift checks across all 6 `probes/*.js`, and additions to `probes/dynamic-page-and-events.js` & `probes/nodes-layout-and-text.js`) and the check harness first.
+    2. Pause at the checkpoint for the maintainer to run **all 7 probes** (all 6 UI-less `probes/*.js` + `probes/ui-iframe/`) in Figma Desktop `126.11.11` and return the JSON outputs.
+    3. Stamp exact observed outputs, error messages, and `Live-probed: YYYY-MM-DD · Figma Desktop 126.11.11 ...` metadata across **all** `Live-probed` entries in `notes/*.md`, lock exact `expected` baselines in the new probes, and finalize the new `SKILL.md` red flags so `scripts/check.py` passes cleanly in strict mode before landing on `main`.
+- **Node `vm.Script` runtime availability:** Node (`v26.7.0` via `mise`) is available on the host machine and in GitHub Actions (`ubuntu-latest`), though non-login sandboxes may omit it from `PATH`. `scripts/check.py` runs `node` `vm.Script` validation **by default** (failing if `node` is absent unless `--skip-node` is explicitly passed for node-less sandboxes; CI never passes `--skip-node`).
 
 ## Approaches Considered
 
@@ -107,6 +111,7 @@ A self-contained 3-file scratch dev plugin (`probes/ui-iframe/manifest.json`, `c
   4. Browser storage traps (`localStorage`, `sessionStorage`, `'indexedDB' in window` + `indexedDB.open()` exact error, `'storage' in navigator`).
   5. Browser worker/media capabilities (`WebSocket`, `URL`, `TextEncoder`, `Canvas`, `WebWorkers`).
   6. Displays copyable JSON in the plugin UI window *and* logs it in `code.js` console (plus a Close button that calls `figma.closePlugin()`).
+- `code.js` runs the same self-check helper as the top-level probes over the merged results (see §7). Its expectations stay empty until the checkpoint output exists.
 
 ### 4. Storage & Plugin Data (`notes/storage-and-plugin-data.md` + `probes/storage-and-plugin-data.js`)
 
@@ -129,7 +134,9 @@ Create `notes/storage-and-plugin-data.md` and UI-less `probes/storage-and-plugin
    - Guard the `fills` cloning safe pattern with `Array.isArray(node.fills)` (for `figma.mixed` fills on `TextNode`).
    - Add a probe check for an empty `TextNode` (`characters === ""`) calling `getRangeAllFontNames(0, 0)` and writing `characters` without loading `textNode.fontName`; update the `figma.mixed` safe pattern to handle the empty-string fallback.
 2. **`notes/dynamic-page-and-events.md` & `probes/dynamic-page-and-events.js`:**
+   - Record `meta.detectedDocumentAccess` (derived from whether sync `figma.getNodeById` throws the `dynamic-page` error) so running the probe in a non-`dynamic-page` host is visibly flagged rather than silently disagreeing with the notes.
    - Add a probe check calling `figma.on('documentchange', handler)` **before** `await figma.loadAllPagesAsync()` (inside `try/catch`, removing the listener if it didn't throw, and recording whether pages were already loaded) so the entry's probe verifies the failure and captures the exact error message.
+   - Soften the undated `~1 minute` `documentchange` delay claim to describe noticeable async delivery delay without an unverified hard number (unless specific repro context is provided).
 3. **`SKILL.md` (keep ≤ 100 lines):**
    - Fix line 46 ("top-10 item" vs. 11 items) to "an existing red flag" and cap red flags at ≤ 12.
    - Add a concise red flag for storage (`localStorage`/`indexedDB` fail in `ui.html`; `setPluginData` is string-only and `""` deletes keys) — finalized at the live-probe checkpoint.
@@ -140,7 +147,7 @@ Create `notes/storage-and-plugin-data.md` and UI-less `probes/storage-and-plugin
 1. **`scripts/check.py` (zero-dependency Python 3):**
    - Scans all `probes/*.js`, `probes/ui-iframe/code.js`, and extracted `<script>` blocks from `probes/ui-iframe/ui.html`:
      - Fails if any matches Figma's loader regex `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m`.
-     - Runs `node` `new vm.Script(code)` when `node` is on `PATH`; `--require-node` fails if `node` is missing (used in CI).
+     - Runs `node` `new vm.Script(code)` **by default** (fails if `node` is missing unless `--skip-node` is explicitly passed for node-less sandboxes).
    - Validates every `(../probes/<path>#L<line>)` anchor in `notes/*.md` points to an existing probe file and an in-range numbered section comment (`// <n>.`), catching silent line drift.
    - Validates every `### ` entry in `notes/*.md` has a valid provenance bullet:
      - `- **Live-probed:** YYYY-MM-DD ...` (requires a `- **Probe:**` link)
@@ -148,19 +155,28 @@ Create `notes/storage-and-plugin-data.md` and UI-less `probes/storage-and-plugin
      - `- **Pending live probe:** ...` — **fails by default (strict on `main`)**; permitted only when `--allow-pending` is explicitly passed locally.
    - Enforces `SKILL.md` ≤ 100 lines and verifies every `notes/*.md` file is linked from both `SKILL.md` and `README.md` (no orphan notes).
 2. **`.github/workflows/check.yml`:**
-   Runs `python3 scripts/check.py --require-node` on pushes to `main` and pull requests (`ubuntu-latest`).
+   Runs `python3 -m unittest discover -s tests -v` and `python3 scripts/check.py` (with `node` `vm.Script` enabled by default) on pushes to `main` and pull requests (`ubuntu-latest`).
 3. **`probes/manifest.example.json`:**
    Minimal valid scratch dev-plugin manifest for running any top-level `probes/*.js` file (`"main": "probe.js"`, `"documentAccess": "dynamic-page"`, `"editorType": ["figma"]`).
 4. **`README.md`:**
    - Updated inclusion bar, topic table, two-tier provenance guide, probe running instructions (top-level UI-less `probes/*.js` + `probes/manifest.example.json` + note on omitting `figma.closePlugin()`, plus separate instructions for the dev-plugin-only `probes/ui-iframe/` probe).
+   - How to read a probe's `summary` (behavior vs. message drift, `noExpectation`), where baselines live (`probes/results/<version>/`), and that checks flagged `validOnlyInFreshDevPluginRun` (and the whole of `probes/dynamic-page-and-events.js`) need a fresh dev-plugin run from `probes/manifest.example.json`.
    - Short **Planned & Welcome Topics** roadmap (`manifest.json` `networkAccess` & CORS, images/exports & binary limits, styles/effects/paints, multi-editor FigJam/Slides/Dev Mode quirks) without creating empty placeholder files.
+
+### 7. Self-Checking Probes & Results Baseline
+
+1. **Placement:** Each probe defines an `EXPECTED` object (partial result shapes keyed by `results.checks` name) and a small `summarize()` helper **after** `runProbe`'s definition and before the final `runProbe()` call, and sets `results.summary` just before logging. Nothing is inserted between numbered checks, so adding self-checks never moves an existing `#L...` anchor. The helper is copied verbatim into each probe rather than shared, because probes must stay standalone scripts that can be pasted anywhere.
+2. **Comparison:** Only keys present in `EXPECTED` are compared. A mismatch on a key named `error` or ending in `Error` is **message drift**; any other mismatch is **behavior drift**. Message drift is suppressed for a check that already shows behavior drift, and checks with no expectation are listed under `noExpectation`. `EXPECTED` holds only stable fields: never node IDs, generated property-key suffixes, or timings.
+3. **Where expectations come from:** For existing checks, from the values and error strings quoted in the notes. The first checkpoint run confirms them: message drift there means a note paraphrased, and both the note and `EXPECTED` take the exact observed string. New checks ship with no expectations and get them from checkpoint output, so nothing is guessed.
+4. **Baseline:** Raw probe outputs are committed to `probes/results/<desktop-version>/<probe>.json` at each checkpoint. The folder name is the source of the `Figma Desktop <version>` in `Live-probed` stamps.
 
 ## Decisions Made as Builder Calls (for Your Check)
 
 - **Filename stability:** Keep `notes/sandbox-and-loader.md` (retitled `# Dual architecture, sandbox & loader`) rather than renaming it, so existing links don't break.
 - **Provenance cleanup:** Migrate the 9 undated `Toko Relay` entries to `Field-observed: 2026-12` (and `2026-08-25` for the bundle-extracted loader regex), dropping the internal project name.
 - **Fast storage size probe:** Use targeted boundary checks around `~100 KB` in `probes/storage-and-plugin-data.js` rather than porting `fig-ui-survey`'s 60-second exhaustive binary search, keeping probe runs snappy (~1–2 seconds).
-- **Zero-dependency Python checker:** Implement `scripts/check.py` in stdlib Python 3 with automatic `node` `vm.Script` invocation (`--require-node` in CI), keeping the repo free of `package.json` / `node_modules`.
+- **Zero-dependency Python checker:** Implement `scripts/check.py` in stdlib Python 3 invoking `node` `vm.Script` by default (`--skip-node` opt-out for node-less sandboxes), keeping the repo free of `package.json` / `node_modules`.
+- **Self-checking probes + `.gitignored` local snapshots:** Embed `{ expected, actual, drift }` + `summary` in every probe and add `probes/results/` to `.gitignore` instead of committing raw JSON outputs.
 
 ## What's Left to the Builder
 
