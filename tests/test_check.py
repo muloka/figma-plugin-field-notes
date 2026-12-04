@@ -1,0 +1,306 @@
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.check import (  # noqa: E402
+    IMPORT_SCANNER_RE,
+    check_probes,
+    check_repo,
+    extract_html_scripts,
+)
+
+SELF_CHECK_BLOCK = """// Self-check block: minimal test fixture
+function finishProbe(results) { return results; }
+// End self-check block
+"""
+
+
+def write_file(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+class CheckRepoTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self._build_valid_fixture()
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def _build_valid_fixture(self) -> None:
+        write_file(
+            self.root / "SKILL.md",
+            "---\nname: figma-plugin-field-notes\n---\n\n- [notes/sample.md](notes/sample.md)\n",
+        )
+        write_file(
+            self.root / "README.md",
+            "# Repo\n\n- [Sample](notes/sample.md)\n",
+        )
+        write_file(
+            self.root / "probes/sample.js",
+            "// Header\n"
+            "// 1. First check\n"
+            "try {\n"
+            "  var x = 1;\n"
+            "} catch (e) {}\n"
+            "\n"
+            + SELF_CHECK_BLOCK,
+        )
+        write_file(
+            self.root / "probes/ui-iframe/code.js",
+            "// 1. Open UI\n"
+            "figma.showUI(__html__);\n"
+            "\n"
+            + SELF_CHECK_BLOCK,
+        )
+        write_file(
+            self.root / "probes/ui-iframe/ui.html",
+            "<!doctype html>\n"
+            "<html><body><script>\n"
+            "// 1. Origin check\n"
+            "var ok = true;\n"
+            "</script></body></html>\n",
+        )
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "## Capability map\n\n"
+            "| Feature | Behavior | Source |\n"
+            "|---|---|---|\n"
+            "| Sample | Works | probe: sample.js check1 |\n\n"
+            "### Sample live-probed entry\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2)\n\n"
+            "**What happens:** Works.\n",
+        )
+
+    def test_valid_fixture_passes(self) -> None:
+        self.assertEqual(check_repo(self.root, skip_node=True), [])
+
+    def test_html_inline_script_import_regex_fails(self) -> None:
+        write_file(
+            self.root / "probes/ui-iframe/ui.html",
+            "<!doctype html>\n"
+            "<html><body><script>\n"
+            "// token-import\n"
+            "// next\n"
+            "var ok = true;\n"
+            "</script></body></html>\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("ui.html" in e and "import" in e for e in errors), errors)
+
+    def test_probe_anchor_not_on_numbered_comment_fails(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Sample live-probed entry\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
+            "- **Probe:** [`probes/sample.js#L3`](../probes/sample.js#L3)\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("#L3" in e for e in errors), errors)
+
+    def test_pending_live_probe_fails_default_and_passes_allow_pending(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Pending entry\n\n"
+            "- **Pending live probe:** waiting on Figma Desktop run\n",
+        )
+        default_errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("Pending live probe" in e for e in default_errors), default_errors)
+        self.assertEqual(check_repo(self.root, skip_node=True, allow_pending=True), [])
+
+    def test_live_probed_missing_probe_link_and_undated_field_observed_fail(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Entry A\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n\n"
+            "### Entry B\n\n"
+            "- **Field-observed:** Figma Desktop\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("Entry A" in e and "Probe" in e for e in errors), errors)
+        self.assertTrue(any("Entry B" in e and "Field-observed" in e for e in errors), errors)
+
+    def test_orphan_note_and_skill_over_100_lines_fail(self) -> None:
+        write_file(
+            self.root / "notes/orphan.md",
+            "# Orphan\n\n"
+            "### Orphan entry\n\n"
+            "- **Field-observed:** 2026-12 · Figma Desktop\n",
+        )
+        write_file(
+            self.root / "SKILL.md",
+            "---\nname: figma-plugin-field-notes\n---\n"
+            + "notes/sample.md\n"
+            + ("line\n" * 97),
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("orphan.md" in e for e in errors), errors)
+        self.assertTrue(any("SKILL.md" in e and "100" in e for e in errors), errors)
+
+    def test_top_level_probe_calling_showui_fails(self) -> None:
+        write_file(
+            self.root / "probes/sample.js",
+            "// Header\n"
+            "// 1. First check\n"
+            "figma.showUI(__html__);\n\n"
+            + SELF_CHECK_BLOCK,
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("showUI" in e for e in errors), errors)
+
+    def test_verified_bullet_fails_even_beside_live_probed(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Legacy bullet entry\n\n"
+            "- **Verified:** 2026-12-03 · Old style\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2)\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("Verified" in e for e in errors), errors)
+
+    def test_probe_link_without_line_anchor_fails(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Folder link entry\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
+            "- **Probe:** [`probes/ui-iframe/`](../probes/ui-iframe/)\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("#L" in e for e in errors), errors)
+
+    def test_headings_inside_code_fences_are_not_entries(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Valid entry with fence\n\n"
+            "- **Field-observed:** 2026-12 · Figma Desktop\n\n"
+            "```md\n"
+            "### Not an entry\n"
+            "- **Verified:** legacy inside fence\n"
+            "| A | B |\n"
+            "|---|---|\n"
+            "| 1 | 2 |\n"
+            "```\n",
+        )
+        self.assertEqual(check_repo(self.root, skip_node=True), [])
+
+    def test_notes_table_without_source_column_fails(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "## Capability map\n\n"
+            "| Feature | Behavior |\n"
+            "|---|---|\n"
+            "| Sample | Works |\n\n"
+            "### Valid entry\n\n"
+            "- **Field-observed:** 2026-12 · Figma Desktop\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("Source" in e for e in errors), errors)
+
+    def test_self_check_block_missing_or_different_fails(self) -> None:
+        # Case A: probes/ui-iframe/code.js block differs by one character
+        write_file(
+            self.root / "probes/ui-iframe/code.js",
+            "// 1. Open UI\n"
+            "figma.showUI(__html__);\n\n"
+            + SELF_CHECK_BLOCK.replace("return results;", "return  results;"),
+        )
+        errors_diff = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("self-check block" in e for e in errors_diff), errors_diff)
+
+        # Case B: probes/sample.js has no block markers at all
+        write_file(
+            self.root / "probes/sample.js",
+            "// Header\n// 1. First check\nvar x = 1;\n",
+        )
+        errors_missing = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("self-check block" in e for e in errors_missing), errors_missing)
+
+    def test_scratch_runner_copy_is_ignored(self) -> None:
+        write_file(
+            self.root / "probes/probe.js",
+            "figma.showUI(__html__);\n// import(\n",
+        )
+        self.assertEqual(check_repo(self.root, skip_node=True), [])
+
+    def test_bad_results_file_fails(self) -> None:
+        write_file(
+            self.root / "probes/results/sample.json",
+            json.dumps(
+                {
+                    "figmaDesktopVersion": "126.11.11",
+                    "runDate": "2026-12-03",
+                    "host": "fresh dev plugin",
+                    "output": {
+                        "meta": {"probe": "other"},
+                        "scratchCleanupOk": False,
+                        "fatalError": "boom",
+                    },
+                }
+            ),
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("sample.json" in e and "meta.probe" in e for e in errors), errors)
+        self.assertTrue(any("sample.json" in e and "scratchCleanupOk" in e for e in errors), errors)
+        self.assertTrue(any("sample.json" in e and "fatalError" in e for e in errors), errors)
+        self.assertTrue(any("ui-iframe.json" in e for e in errors), errors)
+
+    def test_valid_results_files_pass(self) -> None:
+        for stem in ("sample", "ui-iframe"):
+            write_file(
+                self.root / f"probes/results/{stem}.json",
+                json.dumps(
+                    {
+                        "figmaDesktopVersion": "126.11.11",
+                        "runDate": "2026-12-03",
+                        "host": "fresh dev plugin",
+                        "output": {
+                            "meta": {"probe": stem},
+                            "scratchCleanupOk": True,
+                        },
+                    }
+                ),
+            )
+        self.assertEqual(check_repo(self.root, skip_node=True), [])
+
+    def test_extract_html_scripts_skips_src_scripts(self) -> None:
+        html = (
+            '<script src="ext.js">ignored()</script>'
+            "<script>var a = 1;</script>"
+            "<script type=\"text/javascript\">var b = 2;</script>"
+        )
+        scripts = extract_html_scripts(html)
+        self.assertEqual(scripts, ["var a = 1;", "var b = 2;"])
+        self.assertIsNotNone(IMPORT_SCANNER_RE.search("// foo import\n// bar"))
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_node_vm_script_catches_syntax_error(self) -> None:
+        self.assertEqual(check_probes(self.root, skip_node=False), [])
+        write_file(
+            self.root / "probes/sample.js",
+            "// Header\n// 1. Bad JS\nfunction ( {\n" + SELF_CHECK_BLOCK,
+        )
+        errors = check_probes(self.root, skip_node=False)
+        self.assertTrue(any("sample.js" in e for e in errors), errors)
+
+
+if __name__ == "__main__":
+    unittest.main()
