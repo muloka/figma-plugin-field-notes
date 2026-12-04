@@ -1,0 +1,115 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "figma-console-mcp (Toko Relay v1.35.0, dynamic-page)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "probe": "sandbox-and-loader"
+    },
+    "checks": {
+      "globals": {
+        "expected": {
+          "fetch": "function",
+          "WebSocket": "undefined",
+          "URL": "undefined",
+          "URLSearchParams": "undefined",
+          "TextEncoder": "undefined",
+          "TextDecoder": "undefined",
+          "atob": "function",
+          "btoa": "function",
+          "setTimeout": "function",
+          "crypto": "undefined",
+          "structuredClone": "undefined",
+          "figmaBase64Encode": "function",
+          "figmaBase64Decode": "function"
+        },
+        "actual": {
+          "fetch": "function",
+          "WebSocket": "undefined",
+          "URL": "undefined",
+          "URLSearchParams": "undefined",
+          "TextEncoder": "undefined",
+          "TextDecoder": "undefined",
+          "atob": "function",
+          "btoa": "function",
+          "setTimeout": "function",
+          "crypto": "undefined",
+          "structuredClone": "undefined",
+          "figmaBase64Encode": "function",
+          "figmaBase64Decode": "function"
+        },
+        "drift": null
+      },
+      "optionalChaining": {
+        "expected": {
+          "supported": true,
+          "hitValue": 42,
+          "missValue": "fallback"
+        },
+        "actual": {
+          "supported": true,
+          "hitValue": 42,
+          "missValue": "fallback"
+        },
+        "drift": null
+      },
+      "figmaBase64": {
+        "expected": {
+          "ok": true,
+          "encoded": "SGkh",
+          "decodedType": "Uint8Array"
+        },
+        "actual": {
+          "ok": true,
+          "encoded": "SGkh",
+          "decodedType": "Uint8Array"
+        },
+        "drift": null
+      },
+      "sceneNodeSerialization": {
+        "expected": {
+          "jsonStringify": "{\"id\":\"<id>\"}",
+          "ownKeys": [
+            "id"
+          ]
+        },
+        "actual": {
+          "jsonStringify": "{\"id\":\"42:2\"}",
+          "ownKeys": [
+            "id"
+          ]
+        },
+        "drift": null
+      },
+      "browserOnlyGlobals": {
+        "expected": null,
+        "actual": {
+          "localStorage": "undefined",
+          "sessionStorage": "undefined",
+          "indexedDB": "undefined",
+          "Worker": "undefined",
+          "Audio": "undefined",
+          "XMLHttpRequest": "undefined",
+          "document": "undefined",
+          "window": "undefined",
+          "navigator": "undefined"
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 5,
+      "matched": 4,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "browserOnlyGlobals"
+      ]
+    }
+  }
+}

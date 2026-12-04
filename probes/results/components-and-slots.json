@@ -1,0 +1,188 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "figma-console-mcp (Toko Relay v1.35.0, dynamic-page)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "probe": "components-and-slots"
+    },
+    "checks": {
+      "propertyKeys": {
+        "expected": {
+          "definitionKeys": [
+            "Size",
+            "Label#<id>",
+            "Disabled#<id>"
+          ],
+          "returnedTextKey": "Label#<id>",
+          "returnedBoolKey": "Disabled#<id>",
+          "unsuffixedTextError": "in setProperties: Could not find a component property with name: 'Label'",
+          "suffixedTextAndUnsuffixedVariantOk": true
+        },
+        "actual": {
+          "definitionKeys": [
+            "Label#42:0",
+            "Disabled#42:3",
+            "Size"
+          ],
+          "returnedTextKey": "Label#42:0",
+          "returnedBoolKey": "Disabled#42:3",
+          "unsuffixedTextError": "in setProperties: Could not find a component property with name: 'Label'",
+          "suffixedTextAndUnsuffixedVariantOk": true
+        },
+        "drift": "behavior",
+        "mismatches": [
+          {
+            "path": "propertyKeys.definitionKeys",
+            "expected": [
+              "Size",
+              "Label#<id>",
+              "Disabled#<id>"
+            ],
+            "actual": [
+              "Label#42:0",
+              "Disabled#42:3",
+              "Size"
+            ]
+          }
+        ]
+      },
+      "variantPropertyDefs": {
+        "expected": {
+          "threw": true,
+          "error": "in get_componentPropertyDefinitions: Can only get component property definitions of a component set or non-variant component"
+        },
+        "actual": {
+          "threw": true,
+          "error": "in get_componentPropertyDefinitions: Can only get component property definitions of a component set or non-variant component"
+        },
+        "drift": null
+      },
+      "emptyDefaults": {
+        "expected": {
+          "variantThrew": true,
+          "variantError": "in addComponentProperty: Component property default value cannot be empty",
+          "textThrew": false
+        },
+        "actual": {
+          "variantThrew": true,
+          "variantError": "in addComponentProperty: Component property default value cannot be empty",
+          "textThrew": false
+        },
+        "drift": null
+      },
+      "combineAsVariantsParsing": {
+        "expected": {
+          "plainChildNames": [
+            "Property 1=Primary",
+            "Property 1=Secondary"
+          ],
+          "commaSet": {
+            "childNames": [
+              "Property 1=Size=a,b",
+              "Size=c"
+            ],
+            "threw": true,
+            "error": "in get_componentPropertyDefinitions: Component set has existing errors"
+          }
+        },
+        "actual": {
+          "plainDerivedDefs": {
+            "Property 1": {
+              "type": "VARIANT",
+              "defaultValue": "Primary",
+              "variantOptions": [
+                "Primary",
+                "Secondary"
+              ]
+            }
+          },
+          "plainChildNames": [
+            "Property 1=Primary",
+            "Property 1=Secondary"
+          ],
+          "commaSet": {
+            "childNames": [
+              "Property 1=Size=a,b",
+              "Size=c"
+            ],
+            "threw": true,
+            "error": "in get_componentPropertyDefinitions: Component set has existing errors"
+          }
+        },
+        "drift": null
+      },
+      "slots": {
+        "expected": {
+          "createSlotOnSetType": "undefined",
+          "createSlotOnVariantType": "function",
+          "slotPropertyKey": "Content#<id>",
+          "setPropertiesOnSlotThrew": true,
+          "setPropertiesOnSlotError": "in setProperties: Slot component property values cannot be edited",
+          "clonePosInNoneLayoutSlot": {
+            "x": 99,
+            "y": 77,
+            "slotLayoutMode": "NONE"
+          }
+        },
+        "actual": {
+          "createSlotOnSetType": "undefined",
+          "createSlotOnVariantType": "function",
+          "slotPropertyKey": "Content#42:9",
+          "setPropertiesOnSlotThrew": true,
+          "setPropertiesOnSlotError": "in setProperties: Slot component property values cannot be edited",
+          "clonePosInNoneLayoutSlot": {
+            "x": 99,
+            "y": 77,
+            "slotLayoutMode": "NONE"
+          }
+        },
+        "drift": null
+      },
+      "annotations": {
+        "expected": {
+          "supported": true,
+          "readBackKeys": [
+            "label",
+            "labelMarkdown"
+          ],
+          "roundTripBothError": "Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0",
+          "cleanRoundTripOk": true,
+          "cleanRoundTripError": null
+        },
+        "actual": {
+          "supported": true,
+          "readBackKeys": [
+            "label",
+            "labelMarkdown"
+          ],
+          "roundTripBothError": "in set_annotations: Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0",
+          "cleanRoundTripOk": true,
+          "cleanRoundTripError": null
+        },
+        "drift": "message",
+        "mismatches": [
+          {
+            "path": "annotations.roundTripBothError",
+            "expected": "Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0",
+            "actual": "in set_annotations: Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0"
+          }
+        ]
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 6,
+      "matched": 4,
+      "behaviorDrift": [
+        "propertyKeys"
+      ],
+      "messageDrift": [
+        "annotations"
+      ],
+      "noExpectation": []
+    }
+  }
+}

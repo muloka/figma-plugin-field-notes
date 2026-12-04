@@ -1,0 +1,268 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "probe": "nodes-layout-and-text"
+    },
+    "checks": {
+      "fillBeforeAppend": {
+        "expected": {
+          "threw": true,
+          "error": "node must be an auto-layout frame or a child of an auto-layout frame"
+        },
+        "actual": {
+          "threw": true,
+          "error": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
+        },
+        "drift": "message",
+        "mismatches": [
+          {
+            "path": "fillBeforeAppend.error",
+            "expected": "node must be an auto-layout frame or a child of an auto-layout frame",
+            "actual": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
+          }
+        ]
+      },
+      "hugOnNonAutoLayout": {
+        "expected": {
+          "threw": true,
+          "error": "node must be an auto-layout frame or a child of an auto-layout frame"
+        },
+        "actual": {
+          "threw": true,
+          "error": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
+        },
+        "drift": "message",
+        "mismatches": [
+          {
+            "path": "hugOnNonAutoLayout.error",
+            "expected": "node must be an auto-layout frame or a child of an auto-layout frame",
+            "actual": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
+          }
+        ]
+      },
+      "resizeResetsSizing": {
+        "expected": {
+          "fillBefore": "FILL",
+          "fillAfter": "FIXED",
+          "hugBefore": "HUG",
+          "hugAfter": "HUG"
+        },
+        "actual": {
+          "fillBefore": "FILL",
+          "fillAfter": "FIXED",
+          "hugBefore": "HUG",
+          "hugAfter": "HUG"
+        },
+        "drift": null
+      },
+      "frozenArrays": {
+        "expected": {
+          "mutateFillsThrew": true,
+          "mutateFillsError": "'r' is read-only",
+          "pushFillsThrew": true,
+          "pushFillsError": "object is not extensible",
+          "pushStrokesThrew": true,
+          "pushStrokesError": "object is not extensible",
+          "pushEffectsThrew": true,
+          "pushEffectsError": "object is not extensible"
+        },
+        "actual": {
+          "mutateFillsThrew": true,
+          "mutateFillsError": "'r' is read-only",
+          "pushFillsThrew": true,
+          "pushFillsError": "object is not extensible",
+          "pushStrokesThrew": true,
+          "pushStrokesError": "object is not extensible",
+          "pushEffectsThrew": true,
+          "pushEffectsError": "object is not extensible"
+        },
+        "drift": null
+      },
+      "emptyTextNodeFont": {
+        "expected": null,
+        "actual": {
+          "charactersLength": 0,
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "validOnlyInFreshDevPluginRun": true,
+          "rangeFonts": null,
+          "rangeFontsThrew": true,
+          "rangeFontsError": "in getRangeAllFontNames: Empty range selected. 'end' must be greater than 'start'",
+          "threw": true,
+          "error": "in set_characters: Cannot write to node with unloaded font \"Inter Regular\". Please call figma.loadFontAsync({ family: \"Inter\", style: \"Regular\" }) and await the returned promise first."
+        },
+        "drift": null
+      },
+      "fontNoSpace": {
+        "expected": {
+          "loaded": false,
+          "error": "The font \"Inter SemiBold\" could not be loaded"
+        },
+        "actual": {
+          "loaded": false,
+          "error": "The font \"Inter SemiBold\" could not be loaded"
+        },
+        "drift": null
+      },
+      "fontWithSpace": {
+        "expected": {
+          "loaded": true
+        },
+        "actual": {
+          "loaded": true
+        },
+        "drift": null
+      },
+      "textMixedFontName": {
+        "expected": {
+          "isMixedSymbol": true,
+          "typeofFontName": "symbol",
+          "rangeFonts": [
+            {
+              "family": "Inter",
+              "style": "Regular"
+            },
+            {
+              "family": "Inter",
+              "style": "Semi Bold"
+            }
+          ],
+          "loadMixedThrew": true,
+          "loadMixedError": "in loadFontAsync: Cannot unwrap symbol"
+        },
+        "actual": {
+          "isMixedSymbol": true,
+          "typeofFontName": "symbol",
+          "rangeFonts": [
+            {
+              "family": "Inter",
+              "style": "Regular",
+              "variationSettings": {
+                "slnt": 0,
+                "wght": 400
+              }
+            },
+            {
+              "family": "Inter",
+              "style": "Semi Bold",
+              "variationSettings": {
+                "slnt": 0,
+                "wght": 600
+              }
+            }
+          ],
+          "loadMixedThrew": true,
+          "loadMixedError": "in loadFontAsync: Cannot unwrap symbol"
+        },
+        "drift": "behavior",
+        "mismatches": [
+          {
+            "path": "textMixedFontName.rangeFonts",
+            "expected": [
+              {
+                "family": "Inter",
+                "style": "Regular"
+              },
+              {
+                "family": "Inter",
+                "style": "Semi Bold"
+              }
+            ],
+            "actual": [
+              {
+                "family": "Inter",
+                "style": "Regular",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 400
+                }
+              },
+              {
+                "family": "Inter",
+                "style": "Semi Bold",
+                "variationSettings": {
+                  "slnt": 0,
+                  "wght": 600
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reparentCoordinates": {
+        "expected": {
+          "localAfter": {
+            "x": 10,
+            "y": 20
+          },
+          "absBefore": {
+            "x": 110,
+            "y": 70
+          },
+          "absAfter": {
+            "x": 260,
+            "y": 100
+          }
+        },
+        "actual": {
+          "localAfter": {
+            "x": 10,
+            "y": 20
+          },
+          "absBefore": {
+            "x": 110,
+            "y": 70
+          },
+          "absAfter": {
+            "x": 260,
+            "y": 100
+          }
+        },
+        "drift": null
+      },
+      "renderBounds": {
+        "expected": {
+          "emptyFrameBoundingBox": true,
+          "emptyFrameRenderBounds": true,
+          "hiddenRectBoundingBox": true,
+          "hiddenRectRenderBounds": null,
+          "visibleRectRenderBounds": true
+        },
+        "actual": {
+          "emptyFrameBoundingBox": true,
+          "emptyFrameRenderBounds": true,
+          "hiddenRectBoundingBox": true,
+          "hiddenRectRenderBounds": null,
+          "visibleRectRenderBounds": true
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 10,
+      "matched": 6,
+      "behaviorDrift": [
+        "textMixedFontName"
+      ],
+      "messageDrift": [
+        "fillBeforeAppend",
+        "hugOnNonAutoLayout"
+      ],
+      "noExpectation": [
+        "emptyTextNodeFont"
+      ]
+    }
+  }
+}

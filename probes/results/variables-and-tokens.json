@@ -1,0 +1,110 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "figma-console-mcp (Toko Relay v1.35.0, dynamic-page)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "probe": "variables-and-tokens"
+    },
+    "checks": {
+      "variablesApiAvailable": {
+        "expected": true,
+        "actual": true,
+        "drift": null
+      },
+      "variableAlias": {
+        "expected": {
+          "aliasObjectOk": true,
+          "aliasObjectStored": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:<id>"
+          },
+          "bareStringOnColorThrew": true,
+          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+          "bareStringOnStringStored": "VariableID:<id>"
+        },
+        "actual": {
+          "aliasObjectOk": true,
+          "aliasObjectStored": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:42:9"
+          },
+          "bareStringOnColorThrew": true,
+          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode 42:0",
+          "bareStringOnStringStored": "VariableID:42:9"
+        },
+        "drift": null
+      },
+      "directSetBoundVariableFills": {
+        "expected": {
+          "threw": true,
+          "error": "in setBoundVariable: fills and strokes variable bindings must be set on paints directly"
+        },
+        "actual": {
+          "threw": true,
+          "error": "in setBoundVariable: fills and strokes variable bindings must be set on paints directly"
+        },
+        "drift": null
+      },
+      "setBoundVariableForPaint": {
+        "expected": {
+          "ok": true,
+          "boundWidthShape": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:<id>"
+          },
+          "boundFillsShape": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:<id>"
+            }
+          ]
+        },
+        "actual": {
+          "ok": true,
+          "boundWidthShape": {
+            "type": "VARIABLE_ALIAS",
+            "id": "VariableID:42:10"
+          },
+          "boundFillsShape": [
+            {
+              "type": "VARIABLE_ALIAS",
+              "id": "VariableID:42:9"
+            }
+          ],
+          "resolvedAlias": {
+            "value": {
+              "r": 0.10000000149011612,
+              "g": 0.4000000059604645,
+              "b": 0.8999999761581421,
+              "a": 1
+            },
+            "resolvedType": "COLOR"
+          }
+        },
+        "drift": null
+      },
+      "modeLimit": {
+        "expected": null,
+        "actual": {
+          "modesReached": 10,
+          "hitLimit": true,
+          "error": "in addMode: Limited to 10 modes only"
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 5,
+      "matched": 4,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "modeLimit"
+      ]
+    }
+  }
+}

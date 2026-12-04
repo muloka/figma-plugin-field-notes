@@ -1,0 +1,144 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "fresh dev plugin (probes/ui-iframe/manifest.json)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "ui": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Figma/126.12.8 Chrome/152.0.7977.169 Electron/44.11.5 Safari/537.36",
+        "themeClassName": ""
+      },
+      "probe": "ui-iframe"
+    },
+    "checks": {
+      "postFromCodeJs": {
+        "expected": null,
+        "actual": {
+          "node": {
+            "threw": false,
+            "error": null
+          },
+          "bytes": {
+            "threw": false,
+            "error": null
+          },
+          "plain": {
+            "threw": false,
+            "error": null
+          }
+        },
+        "drift": null
+      },
+      "uiOrigin": {
+        "expected": null,
+        "actual": {
+          "origin": "null",
+          "protocol": "data:",
+          "isSecureContext": false,
+          "hasFigmaThemeClass": false
+        },
+        "drift": null
+      },
+      "cryptoApi": {
+        "expected": null,
+        "actual": {
+          "typeofCrypto": "object",
+          "typeofGetRandomValues": "function",
+          "typeofSubtle": "undefined",
+          "typeofRandomUUID": "undefined",
+          "getRandomValuesOk": true
+        },
+        "drift": null
+      },
+      "browserStorage": {
+        "expected": null,
+        "actual": {
+          "storageInNavigator": false,
+          "indexedDBInWindow": true,
+          "localStorage": {
+            "threw": true,
+            "error": "Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+          },
+          "sessionStorage": {
+            "threw": true,
+            "error": "Failed to read the 'sessionStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+          },
+          "indexedDBOpen": {
+            "settled": true,
+            "syncThrew": true,
+            "outcome": "sync-throw",
+            "error": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+          }
+        },
+        "drift": null
+      },
+      "browserApis": {
+        "expected": null,
+        "actual": {
+          "WebSocket": "function",
+          "URL": "function",
+          "TextEncoder": "function",
+          "Worker": "function",
+          "fetch": "function",
+          "Audio": "function",
+          "HTMLCanvasElement": "function",
+          "webgl": true
+        },
+        "drift": null
+      },
+      "receivedPayloads": {
+        "expected": null,
+        "actual": {
+          "node": {
+            "keys": [
+              "id"
+            ],
+            "idType": "string",
+            "nameType": "undefined"
+          },
+          "bytes": {
+            "isUint8Array": true,
+            "byteLength": 3,
+            "values": [
+              1,
+              2,
+              3
+            ]
+          },
+          "plain": {
+            "ok": true
+          },
+          "missingPayloads": []
+        },
+        "drift": null
+      },
+      "unwrappedEnvelope": {
+        "expected": null,
+        "actual": {
+          "received": false
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 7,
+      "matched": 0,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "postFromCodeJs",
+        "uiOrigin",
+        "cryptoApi",
+        "browserStorage",
+        "browserApis",
+        "receivedPayloads",
+        "unwrappedEnvelope"
+      ]
+    }
+  }
+}
