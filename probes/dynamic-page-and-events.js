@@ -58,7 +58,30 @@ async function runProbe() {
       defaultValue: figma.skipInvisibleInstanceChildren
     };
 
-    // 6. documentchange: does editing an unbound variable fire documentchange?
+    // 6. figma.on('documentchange') before loadAllPagesAsync()
+    var preLoadNoop = function () {};
+    var preLoadRegistered = false;
+    try {
+      figma.on('documentchange', preLoadNoop);
+      preLoadRegistered = true;
+      results.checks.documentChangeBeforeLoadAllPages = {
+        threw: false,
+        error: null,
+        validOnlyInFreshDevPluginRun: true
+      };
+    } catch (e) {
+      results.checks.documentChangeBeforeLoadAllPages = {
+        threw: true,
+        error: e && e.message ? e.message : String(e),
+        validOnlyInFreshDevPluginRun: true
+      };
+    } finally {
+      if (preLoadRegistered) {
+        try { figma.off('documentchange', preLoadNoop); } catch (_) {}
+      }
+    }
+
+    // 7. documentchange: does editing an unbound variable fire documentchange?
     await figma.loadAllPagesAsync();
     var capturedTypes = [];
     var handler = function(ev) {
@@ -84,7 +107,7 @@ async function runProbe() {
       figma.off('documentchange', handler);
     }
 
-    // 7. Detached/removed node property read check
+    // 8. Detached/removed node property read check
     var tempRect = figma.createRectangle();
     root.appendChild(tempRect);
     tempRect.remove();
@@ -101,7 +124,7 @@ async function runProbe() {
       detachedResults.fillsError = e && e.message ? e.message : String(e);
     }
     results.checks.detachedNodeRead = detachedResults;
-  } finally {
+  } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (tempCollection) {
       try { tempCollection.remove(); } catch (e) { results.scratchCleanupOk = false; }
     }
@@ -110,8 +133,94 @@ async function runProbe() {
     }
   }
 
+  results.meta.detectedDocumentAccess =
+    results.checks.syncGetNodeById &&
+    results.checks.syncGetNodeById.threw &&
+    String(results.checks.syncGetNodeById.error || '').indexOf('dynamic-page') !== -1
+      ? 'dynamic-page'
+      : 'legacy-or-full-document';
+  finishProbe(results);
+  return results;
+}
+
+var PROBE = 'dynamic-page-and-events';
+var EXPECTED = {
+  syncGetNodeById: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.' },
+  syncMainComponent: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead.' },
+  syncGetStyleById: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead.' },
+  syncCurrentPageSetter: { threw: true, error: 'Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead.' },
+  skipInvisibleInstanceChildren: { type: 'boolean', defaultValue: false },
+  documentChangeOnUnboundVariable: { capturedCount: 0, capturedTypes: [] },
+  detachedNodeRead: {
+    removedFlag: true,
+    nameError: 'The node with id "<id>" does not exist',
+    fillsError: 'The node with id "<id>" does not exist'
+  }
+};
+
+// Self-check block: copy verbatim into every probe, after runProbe() is defined.
+// Needs PROBE (this probe's name) and EXPECTED defined just above it.
+// finishProbe() stamps meta.probe, runs selfCheck() without ever losing the raw
+// output, and logs. selfCheck() wraps each results.checks entry as
+// { expected, actual, drift }, where drift is 'behavior', 'message', or null.
+// A mismatch on a key named "error" or ending in "Error" is message drift; any
+// other mismatch is behavior drift. Figma IDs (digits:digits) compare as <id>.
+function finishProbe(results) {
+  results.meta.probe = PROBE;
+  try {
+    selfCheck(results, EXPECTED);
+  } catch (e) {
+    results.selfCheckError = e && e.message ? e.message : String(e);
+  }
   console.log(JSON.stringify(results, null, 2));
   return results;
 }
 
-runProbe();
+function selfCheck(results, expectedByCheck) {
+  var summary = { total: 0, matched: 0, behaviorDrift: [], messageDrift: [], noExpectation: [] };
+  for (var name in results.checks) {
+    var actual = results.checks[name];
+    var hasExpectation = Object.prototype.hasOwnProperty.call(expectedByCheck, name);
+    var entry = { expected: hasExpectation ? expectedByCheck[name] : null, actual: actual, drift: null };
+    summary.total++;
+    if (!hasExpectation) {
+      summary.noExpectation.push(name);
+    } else {
+      var found = { behavior: [], message: [] };
+      diffShape(name, actual, expectedByCheck[name], found);
+      if (found.behavior.length) {
+        entry.drift = 'behavior';
+        entry.mismatches = found.behavior;
+        summary.behaviorDrift.push(name);
+      } else if (found.message.length) {
+        entry.drift = 'message';
+        entry.mismatches = found.message;
+        summary.messageDrift.push(name);
+      } else {
+        summary.matched++;
+      }
+    }
+    results.checks[name] = entry;
+  }
+  results.summary = summary;
+}
+
+function diffShape(path, actual, want, found) {
+  if (want !== null && typeof want === 'object' && !Array.isArray(want)) {
+    for (var key in want) {
+      diffShape(path + '.' + key, actual !== null && actual !== undefined ? actual[key] : undefined, want[key], found);
+    }
+    return;
+  }
+  if (normalizeIds(JSON.stringify(actual)) === normalizeIds(JSON.stringify(want))) return;
+  var leaf = path.slice(path.lastIndexOf('.') + 1);
+  var bucket = leaf === 'error' || /Error$/.test(leaf) ? found.message : found.behavior;
+  bucket.push({ path: path, expected: want, actual: actual });
+}
+
+function normalizeIds(json) {
+  return typeof json === 'string' ? json.replace(/\d+:\d+/g, '<id>') : json;
+}
+// End self-check block
+
+runProbe().catch(function (e) { console.error('[field-notes probe] ' + PROBE + ' failed outside its checks: ' + (e && e.message ? e.message : String(e))); });

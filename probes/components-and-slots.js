@@ -188,7 +188,7 @@ async function runProbe() {
           readBackKeys: readBack && readBack[0] ? Object.keys(readBack[0]) : [],
           roundTripBothError: writeBothErr,
           cleanRoundTripOk: cleanRoundTripOk,
-          cleanRoundTripErr: cleanRoundTripErr
+          cleanRoundTripError: cleanRoundTripErr
         };
       } catch (e) {
         results.checks.annotations = { supported: true, writeError: e && e.message ? e.message : String(e) };
@@ -196,14 +196,122 @@ async function runProbe() {
     } else {
       results.checks.annotations = { supported: false };
     }
-  } finally {
+  } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
     }
   }
 
+  finishProbe(results);
+  return results;
+}
+
+var PROBE = 'components-and-slots';
+var EXPECTED = {
+  propertyKeys: {
+    definitionKeys: ['Size', 'Label#<id>', 'Disabled#<id>'],
+    returnedTextKey: 'Label#<id>',
+    returnedBoolKey: 'Disabled#<id>',
+    unsuffixedTextError: "in setProperties: Could not find a component property with name: 'Label'",
+    suffixedTextAndUnsuffixedVariantOk: true
+  },
+  variantPropertyDefs: {
+    threw: true,
+    error: 'in get_componentPropertyDefinitions: Can only get component property definitions of a component set or non-variant component'
+  },
+  emptyDefaults: {
+    variantThrew: true,
+    variantError: 'in addComponentProperty: Component property default value cannot be empty',
+    textThrew: false
+  },
+  combineAsVariantsParsing: {
+    plainChildNames: ['Property 1=Primary', 'Property 1=Secondary'],
+    commaSet: {
+      childNames: ['Property 1=Size=a,b', 'Size=c'],
+      threw: true,
+      error: 'in get_componentPropertyDefinitions: Component set has existing errors'
+    }
+  },
+  slots: {
+    createSlotOnSetType: 'undefined',
+    createSlotOnVariantType: 'function',
+    slotPropertyKey: 'Content#<id>',
+    setPropertiesOnSlotThrew: true,
+    setPropertiesOnSlotError: 'in setProperties: Slot component property values cannot be edited',
+    clonePosInNoneLayoutSlot: { x: 99, y: 77, slotLayoutMode: 'NONE' }
+  },
+  annotations: {
+    supported: true,
+    readBackKeys: ['label', 'labelMarkdown'],
+    roundTripBothError: 'Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0',
+    cleanRoundTripOk: true,
+    cleanRoundTripError: null
+  }
+};
+
+// Self-check block: copy verbatim into every probe, after runProbe() is defined.
+// Needs PROBE (this probe's name) and EXPECTED defined just above it.
+// finishProbe() stamps meta.probe, runs selfCheck() without ever losing the raw
+// output, and logs. selfCheck() wraps each results.checks entry as
+// { expected, actual, drift }, where drift is 'behavior', 'message', or null.
+// A mismatch on a key named "error" or ending in "Error" is message drift; any
+// other mismatch is behavior drift. Figma IDs (digits:digits) compare as <id>.
+function finishProbe(results) {
+  results.meta.probe = PROBE;
+  try {
+    selfCheck(results, EXPECTED);
+  } catch (e) {
+    results.selfCheckError = e && e.message ? e.message : String(e);
+  }
   console.log(JSON.stringify(results, null, 2));
   return results;
 }
 
-runProbe();
+function selfCheck(results, expectedByCheck) {
+  var summary = { total: 0, matched: 0, behaviorDrift: [], messageDrift: [], noExpectation: [] };
+  for (var name in results.checks) {
+    var actual = results.checks[name];
+    var hasExpectation = Object.prototype.hasOwnProperty.call(expectedByCheck, name);
+    var entry = { expected: hasExpectation ? expectedByCheck[name] : null, actual: actual, drift: null };
+    summary.total++;
+    if (!hasExpectation) {
+      summary.noExpectation.push(name);
+    } else {
+      var found = { behavior: [], message: [] };
+      diffShape(name, actual, expectedByCheck[name], found);
+      if (found.behavior.length) {
+        entry.drift = 'behavior';
+        entry.mismatches = found.behavior;
+        summary.behaviorDrift.push(name);
+      } else if (found.message.length) {
+        entry.drift = 'message';
+        entry.mismatches = found.message;
+        summary.messageDrift.push(name);
+      } else {
+        summary.matched++;
+      }
+    }
+    results.checks[name] = entry;
+  }
+  results.summary = summary;
+}
+
+function diffShape(path, actual, want, found) {
+  if (want !== null && typeof want === 'object' && !Array.isArray(want)) {
+    for (var key in want) {
+      diffShape(path + '.' + key, actual !== null && actual !== undefined ? actual[key] : undefined, want[key], found);
+    }
+    return;
+  }
+  if (normalizeIds(JSON.stringify(actual)) === normalizeIds(JSON.stringify(want))) return;
+  var leaf = path.slice(path.lastIndexOf('.') + 1);
+  var bucket = leaf === 'error' || /Error$/.test(leaf) ? found.message : found.behavior;
+  bucket.push({ path: path, expected: want, actual: actual });
+}
+
+function normalizeIds(json) {
+  return typeof json === 'string' ? json.replace(/\d+:\d+/g, '<id>') : json;
+}
+// End self-check block
+
+runProbe().catch(function (e) { console.error('[field-notes probe] ' + PROBE + ' failed outside its checks: ' + (e && e.message ? e.message : String(e))); });

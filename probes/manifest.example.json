@@ -1,0 +1,8 @@
+{
+  "name": "Field Notes Probe Runner",
+  "id": "field-notes-probe-runner",
+  "api": "1.0.0",
+  "main": "probe.js",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"]
+}

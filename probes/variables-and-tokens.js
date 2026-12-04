@@ -15,7 +15,7 @@ async function runProbe() {
     // 1. Editor-type check before calling local variables API
     if (figma.editorType !== 'figma' || !figma.variables) {
       results.checks.variablesApiAvailable = false;
-      console.log(JSON.stringify(results, null, 2));
+      finishProbe(results);
       return results;
     }
     results.checks.variablesApiAvailable = true;
@@ -96,7 +96,7 @@ async function runProbe() {
       hitLimit: modeLimitError !== null,
       error: modeLimitError
     };
-  } finally {
+  } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
     }
@@ -105,8 +105,94 @@ async function runProbe() {
     }
   }
 
+  finishProbe(results);
+  return results;
+}
+
+var PROBE = 'variables-and-tokens';
+var EXPECTED = {
+  variablesApiAvailable: true,
+  variableAlias: {
+    aliasObjectOk: true,
+    aliasObjectStored: { type: 'VARIABLE_ALIAS', id: 'VariableID:<id>' },
+    bareStringOnColorThrew: true,
+    bareStringOnColorError: 'in setValueForMode: Mismatched variable resolved type for mode <id>',
+    bareStringOnStringStored: 'VariableID:<id>'
+  },
+  directSetBoundVariableFills: {
+    threw: true,
+    error: 'in setBoundVariable: fills and strokes variable bindings must be set on paints directly'
+  },
+  setBoundVariableForPaint: {
+    ok: true,
+    boundWidthShape: { type: 'VARIABLE_ALIAS', id: 'VariableID:<id>' },
+    boundFillsShape: [{ type: 'VARIABLE_ALIAS', id: 'VariableID:<id>' }]
+  }
+};
+
+// Self-check block: copy verbatim into every probe, after runProbe() is defined.
+// Needs PROBE (this probe's name) and EXPECTED defined just above it.
+// finishProbe() stamps meta.probe, runs selfCheck() without ever losing the raw
+// output, and logs. selfCheck() wraps each results.checks entry as
+// { expected, actual, drift }, where drift is 'behavior', 'message', or null.
+// A mismatch on a key named "error" or ending in "Error" is message drift; any
+// other mismatch is behavior drift. Figma IDs (digits:digits) compare as <id>.
+function finishProbe(results) {
+  results.meta.probe = PROBE;
+  try {
+    selfCheck(results, EXPECTED);
+  } catch (e) {
+    results.selfCheckError = e && e.message ? e.message : String(e);
+  }
   console.log(JSON.stringify(results, null, 2));
   return results;
 }
 
-runProbe();
+function selfCheck(results, expectedByCheck) {
+  var summary = { total: 0, matched: 0, behaviorDrift: [], messageDrift: [], noExpectation: [] };
+  for (var name in results.checks) {
+    var actual = results.checks[name];
+    var hasExpectation = Object.prototype.hasOwnProperty.call(expectedByCheck, name);
+    var entry = { expected: hasExpectation ? expectedByCheck[name] : null, actual: actual, drift: null };
+    summary.total++;
+    if (!hasExpectation) {
+      summary.noExpectation.push(name);
+    } else {
+      var found = { behavior: [], message: [] };
+      diffShape(name, actual, expectedByCheck[name], found);
+      if (found.behavior.length) {
+        entry.drift = 'behavior';
+        entry.mismatches = found.behavior;
+        summary.behaviorDrift.push(name);
+      } else if (found.message.length) {
+        entry.drift = 'message';
+        entry.mismatches = found.message;
+        summary.messageDrift.push(name);
+      } else {
+        summary.matched++;
+      }
+    }
+    results.checks[name] = entry;
+  }
+  results.summary = summary;
+}
+
+function diffShape(path, actual, want, found) {
+  if (want !== null && typeof want === 'object' && !Array.isArray(want)) {
+    for (var key in want) {
+      diffShape(path + '.' + key, actual !== null && actual !== undefined ? actual[key] : undefined, want[key], found);
+    }
+    return;
+  }
+  if (normalizeIds(JSON.stringify(actual)) === normalizeIds(JSON.stringify(want))) return;
+  var leaf = path.slice(path.lastIndexOf('.') + 1);
+  var bucket = leaf === 'error' || /Error$/.test(leaf) ? found.message : found.behavior;
+  bucket.push({ path: path, expected: want, actual: actual });
+}
+
+function normalizeIds(json) {
+  return typeof json === 'string' ? json.replace(/\d+:\d+/g, '<id>') : json;
+}
+// End self-check block
+
+runProbe().catch(function (e) { console.error('[field-notes probe] ' + PROBE + ' failed outside its checks: ' + (e && e.message ? e.message : String(e))); });

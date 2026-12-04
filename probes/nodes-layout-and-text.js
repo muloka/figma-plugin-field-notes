@@ -71,7 +71,26 @@ async function runProbe() {
     try { rect.effects.push(rect.effects[0]); frozenCheck.pushEffectsThrew = false; } catch (e) { frozenCheck.pushEffectsThrew = true; frozenCheck.pushEffectsError = e.message; }
     results.checks.frozenArrays = frozenCheck;
 
-    // 5. figma.mixed on multi-style TextNode + space-sensitive font style names
+    // 5. Empty TextNode getRangeAllFontNames(0, 0) and unloaded default font
+    var emptyText = figma.createText();
+    root.appendChild(emptyText);
+    var emptyTextCheck = {
+      charactersLength: emptyText.characters.length,
+      rangeFonts: emptyText.getRangeAllFontNames(0, emptyText.characters.length),
+      fontName: emptyText.fontName,
+      validOnlyInFreshDevPluginRun: true
+    };
+    try {
+      emptyText.characters = 'x';
+      emptyTextCheck.threw = false;
+      emptyTextCheck.error = null;
+    } catch (e) {
+      emptyTextCheck.threw = true;
+      emptyTextCheck.error = e && e.message ? e.message : String(e);
+    }
+    results.checks.emptyTextNodeFont = emptyTextCheck;
+
+    // 6. figma.mixed on multi-style TextNode + space-sensitive font style names
     var regularFont = { family: 'Inter', style: 'Regular' };
     var semiBoldSpaced = { family: 'Inter', style: 'Semi Bold' };
     var semiBoldNoSpace = { family: 'Inter', style: 'SemiBold' };
@@ -111,7 +130,7 @@ async function runProbe() {
       results.checks.textMixedFontName = mixedCheck;
     }
 
-    // 6. appendChild local coordinate preservation on reparenting
+    // 7. appendChild local coordinate preservation on reparenting
     var boxA = figma.createFrame();
     root.appendChild(boxA);
     boxA.x = 100;
@@ -135,7 +154,7 @@ async function runProbe() {
       absAfter: absAfter
     };
 
-    // 7. absoluteRenderBounds on invisible node vs empty frame vs visible rectangle
+    // 8. absoluteRenderBounds on invisible node vs empty frame vs visible rectangle
     var emptyFrame = figma.createFrame();
     root.appendChild(emptyFrame);
     emptyFrame.fills = [];
@@ -150,7 +169,7 @@ async function runProbe() {
       hiddenRectRenderBounds: hiddenRect.absoluteRenderBounds,
       visibleRectRenderBounds: rect.absoluteRenderBounds !== null
     };
-  } finally {
+  } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (orphanChild && !orphanChild.removed) {
       try { orphanChild.remove(); } catch (e) { results.scratchCleanupOk = false; }
     }
@@ -159,8 +178,111 @@ async function runProbe() {
     }
   }
 
+  finishProbe(results);
+  return results;
+}
+
+var PROBE = 'nodes-layout-and-text';
+var EXPECTED = {
+  fillBeforeAppend: { threw: true, error: 'node must be an auto-layout frame or a child of an auto-layout frame' },
+  hugOnNonAutoLayout: { threw: true, error: 'node must be an auto-layout frame or a child of an auto-layout frame' },
+  resizeResetsSizing: { fillBefore: 'FILL', fillAfter: 'FIXED', hugBefore: 'HUG', hugAfter: 'HUG' },
+  frozenArrays: {
+    mutateFillsThrew: true,
+    mutateFillsError: "'r' is read-only",
+    pushFillsThrew: true,
+    pushFillsError: 'object is not extensible',
+    pushStrokesThrew: true,
+    pushStrokesError: 'object is not extensible',
+    pushEffectsThrew: true,
+    pushEffectsError: 'object is not extensible'
+  },
+  fontNoSpace: { loaded: false, error: 'The font "Inter SemiBold" could not be loaded' },
+  fontWithSpace: { loaded: true },
+  textMixedFontName: {
+    isMixedSymbol: true,
+    typeofFontName: 'symbol',
+    rangeFonts: [{ family: 'Inter', style: 'Regular' }, { family: 'Inter', style: 'Semi Bold' }],
+    loadMixedThrew: true,
+    loadMixedError: 'in loadFontAsync: Cannot unwrap symbol'
+  },
+  reparentCoordinates: {
+    localAfter: { x: 10, y: 20 },
+    absBefore: { x: 110, y: 70 },
+    absAfter: { x: 260, y: 100 }
+  },
+  renderBounds: {
+    emptyFrameBoundingBox: true,
+    emptyFrameRenderBounds: true,
+    hiddenRectBoundingBox: true,
+    hiddenRectRenderBounds: null,
+    visibleRectRenderBounds: true
+  }
+};
+
+// Self-check block: copy verbatim into every probe, after runProbe() is defined.
+// Needs PROBE (this probe's name) and EXPECTED defined just above it.
+// finishProbe() stamps meta.probe, runs selfCheck() without ever losing the raw
+// output, and logs. selfCheck() wraps each results.checks entry as
+// { expected, actual, drift }, where drift is 'behavior', 'message', or null.
+// A mismatch on a key named "error" or ending in "Error" is message drift; any
+// other mismatch is behavior drift. Figma IDs (digits:digits) compare as <id>.
+function finishProbe(results) {
+  results.meta.probe = PROBE;
+  try {
+    selfCheck(results, EXPECTED);
+  } catch (e) {
+    results.selfCheckError = e && e.message ? e.message : String(e);
+  }
   console.log(JSON.stringify(results, null, 2));
   return results;
 }
 
-runProbe();
+function selfCheck(results, expectedByCheck) {
+  var summary = { total: 0, matched: 0, behaviorDrift: [], messageDrift: [], noExpectation: [] };
+  for (var name in results.checks) {
+    var actual = results.checks[name];
+    var hasExpectation = Object.prototype.hasOwnProperty.call(expectedByCheck, name);
+    var entry = { expected: hasExpectation ? expectedByCheck[name] : null, actual: actual, drift: null };
+    summary.total++;
+    if (!hasExpectation) {
+      summary.noExpectation.push(name);
+    } else {
+      var found = { behavior: [], message: [] };
+      diffShape(name, actual, expectedByCheck[name], found);
+      if (found.behavior.length) {
+        entry.drift = 'behavior';
+        entry.mismatches = found.behavior;
+        summary.behaviorDrift.push(name);
+      } else if (found.message.length) {
+        entry.drift = 'message';
+        entry.mismatches = found.message;
+        summary.messageDrift.push(name);
+      } else {
+        summary.matched++;
+      }
+    }
+    results.checks[name] = entry;
+  }
+  results.summary = summary;
+}
+
+function diffShape(path, actual, want, found) {
+  if (want !== null && typeof want === 'object' && !Array.isArray(want)) {
+    for (var key in want) {
+      diffShape(path + '.' + key, actual !== null && actual !== undefined ? actual[key] : undefined, want[key], found);
+    }
+    return;
+  }
+  if (normalizeIds(JSON.stringify(actual)) === normalizeIds(JSON.stringify(want))) return;
+  var leaf = path.slice(path.lastIndexOf('.') + 1);
+  var bucket = leaf === 'error' || /Error$/.test(leaf) ? found.message : found.behavior;
+  bucket.push({ path: path, expected: want, actual: actual });
+}
+
+function normalizeIds(json) {
+  return typeof json === 'string' ? json.replace(/\d+:\d+/g, '<id>') : json;
+}
+// End self-check block
+
+runProbe().catch(function (e) { console.error('[field-notes probe] ' + PROBE + ' failed outside its checks: ' + (e && e.message ? e.message : String(e))); });
