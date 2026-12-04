@@ -76,10 +76,18 @@ async function runProbe() {
     root.appendChild(emptyText);
     var emptyTextCheck = {
       charactersLength: emptyText.characters.length,
-      rangeFonts: emptyText.getRangeAllFontNames(0, emptyText.characters.length),
       fontName: emptyText.fontName,
       validOnlyInFreshDevPluginRun: true
     };
+    try {
+      emptyTextCheck.rangeFonts = emptyText.getRangeAllFontNames(0, emptyText.characters.length);
+      emptyTextCheck.rangeFontsThrew = false;
+      emptyTextCheck.rangeFontsError = null;
+    } catch (e) {
+      emptyTextCheck.rangeFonts = null;
+      emptyTextCheck.rangeFontsThrew = true;
+      emptyTextCheck.rangeFontsError = e && e.message ? e.message : String(e);
+    }
     try {
       emptyText.characters = 'x';
       emptyTextCheck.threw = false;
