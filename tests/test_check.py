@@ -51,7 +51,7 @@ class CheckRepoTests(unittest.TestCase):
             "// Header\n"
             "// 1. First check\n"
             "try {\n"
-            "  var x = 1;\n"
+            "  results.checks.check1 = { ok: true };\n"
             "} catch (e) {}\n"
             "\n"
             + SELF_CHECK_BLOCK,
@@ -60,6 +60,7 @@ class CheckRepoTests(unittest.TestCase):
             self.root / "probes/ui-iframe/code.js",
             "// 1. Open UI\n"
             "figma.showUI(__html__);\n"
+            "results.checks.uiCheck = { ok: true };\n"
             "\n"
             + SELF_CHECK_BLOCK,
         )
@@ -68,7 +69,7 @@ class CheckRepoTests(unittest.TestCase):
             "<!doctype html>\n"
             "<html><body><script>\n"
             "// 1. Origin check\n"
-            "var ok = true;\n"
+            "checks.originCheck = { ok: true };\n"
             "</script></body></html>\n",
         )
         write_file(
@@ -80,7 +81,7 @@ class CheckRepoTests(unittest.TestCase):
             "| Sample | Works | probe: sample.js check1 |\n\n"
             "### Sample live-probed entry\n\n"
             "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
-            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2)\n\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2) (`check1`)\n\n"
             "**What happens:** Works.\n",
         )
 
@@ -130,7 +131,7 @@ class CheckRepoTests(unittest.TestCase):
             "- **Pending live probe:** stray top-level pending note\n\n"
             "### Mixed entry\n\n"
             "- **Live-probed:** 2026-12-03 · Figma Desktop 126.12.8\n"
-            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2)\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2) (`check1`)\n"
             "- **Pending live probe:** follow-up check\n"
             "- **Field-observed:** missing date\n",
         )
@@ -191,7 +192,7 @@ class CheckRepoTests(unittest.TestCase):
             "### Legacy bullet entry\n\n"
             "- **Verified:** 2026-12-03 · Old style\n"
             "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
-            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2)\n",
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2) (`check1`)\n",
         )
         errors = check_repo(self.root, skip_node=True)
         self.assertTrue(any("Verified" in e for e in errors), errors)
@@ -333,7 +334,11 @@ class CheckRepoTests(unittest.TestCase):
         self.assertFalse(any("Inside tilde fence" in e for e in errors), errors)
 
     def test_valid_results_files_pass(self) -> None:
-        for stem in ("sample", "ui-iframe"):
+        checks_by_stem = {
+            "sample": {"check1": {"expected": {"ok": True}, "actual": {"ok": True}, "drift": None}},
+            "ui-iframe": {"uiCheck": {"expected": {"ok": True}, "actual": {"ok": True}, "drift": None}},
+        }
+        for stem, checks in checks_by_stem.items():
             write_file(
                 self.root / f"probes/results/{stem}.json",
                 json.dumps(
@@ -344,11 +349,178 @@ class CheckRepoTests(unittest.TestCase):
                         "output": {
                             "meta": {"probe": stem},
                             "scratchCleanupOk": True,
+                            "checks": checks,
                         },
                     }
                 ),
             )
         self.assertEqual(check_repo(self.root, skip_node=True), [])
+
+    def test_probe_check_key_binding_table_source_and_version_parity(self) -> None:
+        write_file(
+            self.root / "probes/sample.js",
+            "// Header\n"
+            "// 1. First check\n"
+            "results.checks.check1 = { ok: true };\n"
+            "// 2. Second check\n"
+            "results.checks.check2 = { ok: true };\n\n"
+            + SELF_CHECK_BLOCK,
+        )
+        for stem, checks in (
+            ("sample", {"check1": {"ok": True}, "check2": {"ok": True}}),
+            ("ui-iframe", {"uiCheck": {"ok": True}}),
+        ):
+            write_file(
+                self.root / f"probes/results/{stem}.json",
+                json.dumps(
+                    {
+                        "figmaDesktopVersion": "126.12.8",
+                        "runDate": "2026-12-04",
+                        "host": "fresh dev plugin",
+                        "output": {
+                            "meta": {"probe": stem},
+                            "scratchCleanupOk": True,
+                            "checks": checks,
+                        },
+                    }
+                ),
+            )
+
+        # Anchor points to section 1 (assigns check1) while claiming check2,
+        # table Source cites missing check, and Live-probed date/version disagree with results.
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "## Capability map\n\n"
+            "| Feature | Behavior | Source |\n"
+            "|---|---|---|\n"
+            "| Sample | Works | probe: sample.js ghostCheck |\n\n"
+            "### Wrong check binding\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2) (`check2`)\n",
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("ghostCheck" in e for e in errors), errors)
+        self.assertTrue(any("does not assign check 'check2'" in e for e in errors), errors)
+        self.assertTrue(any("runDate" in e for e in errors), errors)
+        self.assertTrue(any("figmaDesktopVersion" in e for e in errors), errors)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_results_replay_catches_behavior_and_message_drift(self) -> None:
+        probe_text = (ROOT_DIR / "probes" / "sandbox-and-loader.js").read_text(encoding="utf-8")
+        start = probe_text.index("// Self-check block:")
+        end = probe_text.index("// End self-check block") + len("// End self-check block")
+        real_block = probe_text[start:end]
+
+        write_file(
+            self.root / "probes/sample.js",
+            "// Header\n"
+            "// 1. First check\n"
+            "results.checks.check1 = { ok: true, error: 'exact msg' };\n\n"
+            "var PROBE = 'sample';\n"
+            "var EXPECTED = { check1: { ok: true, error: 'exact msg' } };\n"
+            + real_block
+            + "\n",
+        )
+        write_file(
+            self.root / "probes/ui-iframe/code.js",
+            "// 1. Open UI\n"
+            "figma.showUI(__html__);\n"
+            "results.checks.uiCheck = { ok: true };\n\n"
+            "var PROBE = 'ui-iframe';\n"
+            "var EXPECTED = { uiCheck: { ok: true } };\n"
+            + real_block
+            + "\n",
+        )
+        write_file(
+            self.root / "probes/results/ui-iframe.json",
+            json.dumps(
+                {
+                    "figmaDesktopVersion": "126.11.11",
+                    "runDate": "2026-12-03",
+                    "host": "fresh dev plugin",
+                    "output": {
+                        "meta": {"probe": "ui-iframe"},
+                        "scratchCleanupOk": True,
+                        "checks": {"uiCheck": {"ok": True}},
+                    },
+                }
+            ),
+        )
+
+        # Case 1: exact match passes even if stored summary was stale/missing
+        write_file(
+            self.root / "probes/results/sample.json",
+            json.dumps(
+                {
+                    "figmaDesktopVersion": "126.11.11",
+                    "runDate": "2026-12-03",
+                    "host": "fresh dev plugin",
+                    "output": {
+                        "meta": {"probe": "sample"},
+                        "scratchCleanupOk": True,
+                        "checks": {
+                            "check1": {
+                                "expected": None,
+                                "actual": {"ok": True, "error": "exact msg"},
+                                "drift": None,
+                            }
+                        },
+                    },
+                }
+            ),
+        )
+        self.assertEqual(check_repo(self.root, skip_node=False), [])
+
+        # Case 2: behaviorDrift fails CI
+        write_file(
+            self.root / "probes/results/sample.json",
+            json.dumps(
+                {
+                    "figmaDesktopVersion": "126.11.11",
+                    "runDate": "2026-12-03",
+                    "host": "fresh dev plugin",
+                    "output": {
+                        "meta": {"probe": "sample"},
+                        "scratchCleanupOk": True,
+                        "checks": {
+                            "check1": {
+                                "expected": {"ok": True, "error": "exact msg"},
+                                "actual": {"ok": False, "error": "exact msg"},
+                                "drift": None,
+                            }
+                        },
+                    },
+                }
+            ),
+        )
+        b_errors = check_repo(self.root, skip_node=False)
+        self.assertTrue(any("behaviorDrift" in e and "check1" in e for e in b_errors), b_errors)
+
+        # Case 3: messageDrift fails CI
+        write_file(
+            self.root / "probes/results/sample.json",
+            json.dumps(
+                {
+                    "figmaDesktopVersion": "126.11.11",
+                    "runDate": "2026-12-03",
+                    "host": "fresh dev plugin",
+                    "output": {
+                        "meta": {"probe": "sample"},
+                        "scratchCleanupOk": True,
+                        "checks": {
+                            "check1": {
+                                "expected": {"ok": True, "error": "exact msg"},
+                                "actual": {"ok": True, "error": "reworded msg"},
+                                "drift": None,
+                            }
+                        },
+                    },
+                }
+            ),
+        )
+        m_errors = check_repo(self.root, skip_node=False)
+        self.assertTrue(any("messageDrift" in e and "check1" in e for e in m_errors), m_errors)
 
     def test_extract_html_scripts_skips_src_scripts(self) -> None:
         html = (

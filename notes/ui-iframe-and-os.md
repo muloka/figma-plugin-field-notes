@@ -7,7 +7,7 @@ Behaviors observed in Figma Desktop's sandboxed `data:` URL `null`-origin Chromi
 ### Non-secure-context feature-detection traps (`crypto.subtle`, `crypto.randomUUID`, `indexedDB`)
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
-- **Probe:** [`probes/ui-iframe/ui.html#L157`](../probes/ui-iframe/ui.html#L157), [`probes/ui-iframe/ui.html#L180`](../probes/ui-iframe/ui.html#L180)
+- **Probe:** [`probes/ui-iframe/ui.html#L157`](../probes/ui-iframe/ui.html#L157) (`cryptoApi`), [`probes/ui-iframe/ui.html#L180`](../probes/ui-iframe/ui.html#L180) (`browserStorage`)
 
 **What happens:** Because `ui.html` loads on a `data:` URL with `window.origin === "null"` and `window.isSecureContext === false`, standard top-level feature checks mislead libraries:
 - `typeof crypto` is `'object'` and `crypto.getRandomValues()` works, but `crypto.subtle` and `crypto.randomUUID` are both **`undefined`**.

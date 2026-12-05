@@ -11,6 +11,7 @@ import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import Any
 
 IMPORT_SCANNER_RE = re.compile(
     r"^(.*)\bimport\s*(\(|//|/\*|<!--|-->)",
@@ -19,8 +20,15 @@ IMPORT_SCANNER_RE = re.compile(
 
 SELF_CHECK_START_RE = re.compile(r"^// Self-check block:.*$", re.MULTILINE)
 SELF_CHECK_END_RE = re.compile(r"^// End self-check block\s*$", re.MULTILINE)
+PROBE_DECL_RE = re.compile(r"^var\s+(?:PROBE|EXPECTED)\s*=", re.MULTILINE)
 NUMBERED_CHECK_RE = re.compile(r"^//\s*\d+\.\s+\S")
+CHECK_ASSIGN_RE = re.compile(
+    r"\b(?:results\.)?checks(?:\.([A-Za-z0-9_]+)|\[['\"]([A-Za-z0-9_]+)['\"]\])\s*="
+)
 LIVE_PROBED_RE = re.compile(r"^- \*\*Live-probed:\*\* \d{4}-\d{2}-\d{2}\b")
+LIVE_PROBED_STAMP_RE = re.compile(
+    r"^- \*\*Live-probed:\*\* (\d{4}-\d{2}-\d{2})\s*·\s*Figma Desktop ([^\s(·]+)"
+)
 LIVE_PROBED_PREFIX_RE = re.compile(r"^- \*\*Live-probed:?\*\*:?")
 FIELD_OBSERVED_RE = re.compile(r"^- \*\*Field-observed:\*\* \d{4}-\d{2}(-\d{2})?\b")
 FIELD_OBSERVED_PREFIX_RE = re.compile(r"^- \*\*Field-observed:?\*\*:?")
@@ -29,9 +37,80 @@ VERIFIED_LEGACY_RE = re.compile(r"^- \*\*Verified:?\*\*:?")
 PROBE_BULLET_RE = re.compile(r"^- \*\*Probe:\*\*")
 PROBE_FILE_ANCHOR_RE = re.compile(r"\(\.\./probes/([^)#\s]+\.(?:js|html))#L(\d+)\)")
 PROBE_ANY_LINK_RE = re.compile(r"\(\.\./probes/[^)\s]+\)")
+PROBE_BOUND_LINK_RE = re.compile(
+    r"\[[^\]]+\]\(\.\./probes/([^)#\s]+\.(?:js|html))#L(\d+)\)\s*\(([^)]+)\)"
+)
 ANY_PROBE_ANCHOR_RE = re.compile(r"\(\.\./probes/([^)#\s]+)#L(\d+)\)")
+BACKTICK_IDENT_RE = re.compile(r"`([A-Za-z0-9_]+)`")
+SOURCE_PROBE_SEG_RE = re.compile(r"^([A-Za-z0-9_./-]+\.(?:js|html))\s+(.+)$")
 TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+_NODE_REPLAY_SCRIPT = r"""
+const fs = require('fs');
+const vm = require('vm');
+
+const payload = JSON.parse(fs.readFileSync(0, 'utf8'));
+const ctx = vm.createContext({
+  console: { log() {}, warn() {}, error() {} },
+  JSON,
+  Object,
+  Array,
+  String,
+  Number,
+  Boolean,
+  RegExp,
+  Math,
+  Date,
+  Error,
+});
+
+vm.runInContext(payload.code, ctx, { filename: payload.label });
+
+if (typeof ctx.EXPECTED === 'undefined') {
+  process.stdout.write(JSON.stringify({ skipped: 'no-expected' }));
+  process.exit(0);
+}
+if (typeof ctx.selfCheck !== 'function') {
+  process.stdout.write(JSON.stringify({ error: 'EXPECTED is defined but selfCheck function is missing' }));
+  process.exit(0);
+}
+
+const rawChecks = {};
+const inputChecks = payload.checks || {};
+for (const key of Object.keys(inputChecks)) {
+  const entry = inputChecks[key];
+  if (
+    entry &&
+    typeof entry === 'object' &&
+    !Array.isArray(entry) &&
+    Object.prototype.hasOwnProperty.call(entry, 'actual') &&
+    Object.prototype.hasOwnProperty.call(entry, 'drift')
+  ) {
+    const wasMissing =
+      entry.actual === null &&
+      Array.isArray(entry.mismatches) &&
+      entry.mismatches.some(
+        (m) => m && m.expected === 'present' && m.actual === 'missing'
+      );
+    if (!wasMissing) {
+      rawChecks[key] = entry.actual;
+    }
+  } else {
+    rawChecks[key] = entry;
+  }
+}
+
+const replayResults = { meta: {}, checks: rawChecks };
+ctx.selfCheck(replayResults, ctx.EXPECTED);
+process.stdout.write(
+  JSON.stringify({
+    summary: replayResults.summary,
+    checks: replayResults.checks,
+    expectedKeys: Object.keys(ctx.EXPECTED),
+  })
+);
+"""
 
 
 class _InlineScriptParser(HTMLParser):
@@ -67,6 +146,134 @@ def extract_html_scripts(html_text: str) -> list[str]:
     return parser.scripts
 
 
+def probe_stem_for_rel(probe_rel: str) -> str:
+    """Map a relative path under probes/ (e.g. 'ui-iframe/ui.html') to its results stem."""
+    if "/" in probe_rel:
+        return probe_rel.split("/", 1)[0]
+    return Path(probe_rel).stem
+
+
+def probe_js_for_stem(root: Path, stem: str) -> Path | None:
+    """Locate the probe JS file containing EXPECTED and selfCheck for a results stem."""
+    top = root / "probes" / f"{stem}.js"
+    if top.is_file():
+        return top
+    nested = root / "probes" / stem / "code.js"
+    if nested.is_file():
+        return nested
+    return None
+
+
+def extract_probe_section_checks(lines: list[str], anchor_line: int) -> set[str]:
+    """Return check keys assigned between anchor_line and the next numbered section."""
+    keys: set[str] = set()
+    for idx in range(anchor_line, len(lines)):
+        line = lines[idx]
+        stripped = line.strip()
+        if idx > anchor_line - 1:
+            if (
+                NUMBERED_CHECK_RE.match(stripped)
+                or SELF_CHECK_START_RE.match(line)
+                or PROBE_DECL_RE.match(line)
+                or stripped.lower().startswith("</script>")
+            ):
+                break
+        for m in CHECK_ASSIGN_RE.finditer(line):
+            key = m.group(1) or m.group(2)
+            if key:
+                keys.add(key)
+    return keys
+
+
+def extract_all_probe_checks(text: str) -> set[str]:
+    """Return all check keys assigned anywhere in a probe file."""
+    keys: set[str] = set()
+    for m in CHECK_ASSIGN_RE.finditer(text):
+        key = m.group(1) or m.group(2)
+        if key:
+            keys.add(key)
+    return keys
+
+
+def parse_probe_bullet_bindings(bullet_line: str) -> list[tuple[str, int, list[str]]]:
+    """Parse '[...](../probes/<rel>#L<line>) (`k1`, `k2`)' bindings from a Probe bullet."""
+    bindings: list[tuple[str, int, list[str]]] = []
+    for m in PROBE_BOUND_LINK_RE.finditer(bullet_line):
+        probe_rel = m.group(1)
+        anchor_line = int(m.group(2))
+        keys_blob = m.group(3).strip()
+        # Require the parenthesized list to consist solely of comma-separated `ident` items.
+        parts = [p.strip() for p in keys_blob.split(",")]
+        keys: list[str] = []
+        valid = bool(parts)
+        for part in parts:
+            km = BACKTICK_IDENT_RE.fullmatch(part)
+            if not km:
+                valid = False
+                break
+            keys.append(km.group(1))
+        if valid and keys:
+            bindings.append((probe_rel, anchor_line, keys))
+    return bindings
+
+
+def _extract_replay_snippet(text: str) -> str | None:
+    end_m = SELF_CHECK_END_RE.search(text)
+    if not end_m:
+        return None
+    starts: list[int] = []
+    for m in (PROBE_DECL_RE.search(text), SELF_CHECK_START_RE.search(text)):
+        if m and m.start() < end_m.start():
+            starts.append(m.start())
+    if not starts:
+        return None
+    return text[min(starts) : end_m.end()]
+
+
+def replay_probe_results(
+    probe_js_path: Path,
+    results_data: dict[str, Any],
+    node_bin: str | None = None,
+) -> dict[str, Any]:
+    """Replay a probe's EXPECTED + selfCheck against committed output.checks via Node."""
+    if node_bin is None:
+        node_bin = shutil.which("node")
+    if not node_bin:
+        return {"error": "node not found on PATH"}
+
+    text = probe_js_path.read_text(encoding="utf-8")
+    snippet = _extract_replay_snippet(text)
+    if snippet is None:
+        return {"skipped": "no-self-check-block"}
+
+    output = results_data.get("output")
+    checks = output.get("checks") if isinstance(output, dict) else None
+    if not isinstance(checks, dict):
+        return {"skipped": "no-checks"}
+
+    proc = subprocess.run(
+        [node_bin, "-e", _NODE_REPLAY_SCRIPT],
+        input=json.dumps(
+            {
+                "code": snippet,
+                "label": probe_js_path.name,
+                "checks": checks,
+            }
+        ),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip().splitlines()
+        msg = detail[0] if detail else f"exit code {proc.returncode}"
+        return {"error": f"node replay failed: {msg}"}
+    try:
+        return json.loads(proc.stdout)
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"invalid node replay JSON: {exc}"}
+
+
 def _validate_js_with_node(node_bin: str, code: str, label: str) -> str | None:
     cmd = [
         node_bin,
@@ -99,7 +306,42 @@ def _extract_self_check_block(text: str) -> str | None:
     return text[start_m.start() : end_m.end()].strip()
 
 
-def _check_results(root: Path, expected_stems: list[str]) -> list[str]:
+def _load_results_map(root: Path) -> dict[str, dict[str, Any]]:
+    results_dir = root / "probes" / "results"
+    loaded: dict[str, dict[str, Any]] = {}
+    if not results_dir.is_dir():
+        return loaded
+    for res_path in sorted(results_dir.glob("*.json")):
+        try:
+            data = json.loads(res_path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if isinstance(data, dict):
+            loaded[res_path.stem] = data
+    return loaded
+
+
+def _format_drift_detail(replay: dict[str, Any], check_names: list[str]) -> str:
+    checks = replay.get("checks") or {}
+    parts: list[str] = []
+    for name in check_names:
+        entry = checks.get(name) or {}
+        mismatches = entry.get("mismatches") or []
+        if mismatches and isinstance(mismatches[0], dict):
+            m0 = mismatches[0]
+            parts.append(
+                f"{name} ({m0.get('path')}: expected {m0.get('expected')!r}, got {m0.get('actual')!r})"
+            )
+        else:
+            parts.append(name)
+    return ", ".join(parts)
+
+
+def _check_results(
+    root: Path,
+    expected_stems: list[str],
+    node_bin: str | None = None,
+) -> list[str]:
     errors: list[str] = []
     results_dir = root / "probes" / "results"
     if not results_dir.exists():
@@ -187,6 +429,27 @@ def _check_results(root: Path, expected_stems: list[str]) -> list[str]:
                         f"{rel}: output.checks.{check_name} never ran (marked missing by selfCheck)"
                     )
 
+        if node_bin:
+            probe_js = probe_js_for_stem(root, res_path.stem)
+            if probe_js is not None:
+                replay = replay_probe_results(probe_js, data, node_bin=node_bin)
+                if "error" in replay:
+                    errors.append(f"{rel}: {replay['error']}")
+                elif "summary" in replay:
+                    summary = replay["summary"]
+                    b_drift = summary.get("behaviorDrift") or []
+                    m_drift = summary.get("messageDrift") or []
+                    if b_drift:
+                        detail = _format_drift_detail(replay, b_drift)
+                        errors.append(
+                            f"{rel}: replay against EXPECTED reported behaviorDrift: {detail}"
+                        )
+                    if m_drift:
+                        detail = _format_drift_detail(replay, m_drift)
+                        errors.append(
+                            f"{rel}: replay against EXPECTED reported messageDrift: {detail}"
+                        )
+
     return errors
 
 
@@ -268,8 +531,65 @@ def check_probes(root: Path, skip_node: bool = False) -> list[str]:
     expected_stems = [p.stem for p in top_level_js]
     if (probes_dir / "ui-iframe").is_dir():
         expected_stems.append("ui-iframe")
-    errors.extend(_check_results(root, expected_stems))
+    errors.extend(_check_results(root, expected_stems, node_bin=node_bin))
 
+    return errors
+
+
+def _validate_source_cell(
+    root: Path,
+    rel: str,
+    line_no: int,
+    source_cell: str,
+    probe_checks_cache: dict[Path, set[str]],
+    results_map: dict[str, dict[str, Any]],
+) -> list[str]:
+    errors: list[str] = []
+    segments = [seg.strip() for seg in source_cell.split(";") if seg.strip()]
+    for seg in segments:
+        is_explicit_probe = seg.lower().startswith("probe:")
+        body = seg[len("probe:") :].strip() if is_explicit_probe else seg
+        m = SOURCE_PROBE_SEG_RE.match(body)
+        if not m:
+            if is_explicit_probe:
+                errors.append(
+                    f"{rel}:{line_no}: malformed probe Source reference {seg!r}"
+                )
+            continue
+        probe_rel = m.group(1)
+        keys_raw = m.group(2)
+        target_path = root / "probes" / probe_rel
+        if not target_path.is_file():
+            errors.append(
+                f"{rel}:{line_no}: table Source references missing probe file 'probes/{probe_rel}'"
+            )
+            continue
+        if target_path not in probe_checks_cache:
+            probe_checks_cache[target_path] = extract_all_probe_checks(
+                target_path.read_text(encoding="utf-8")
+            )
+        assigned = probe_checks_cache[target_path]
+        stem = probe_stem_for_rel(probe_rel)
+        res_data = results_map.get(stem)
+        res_checks = (
+            res_data.get("output", {}).get("checks")
+            if isinstance(res_data, dict) and isinstance(res_data.get("output"), dict)
+            else None
+        )
+
+        for raw_key in keys_raw.split(","):
+            # Strip optional parenthetical notes like "browserApis (fetch)"
+            key = re.sub(r"\([^)]*\)", "", raw_key).strip().strip("`")
+            if not key:
+                continue
+            if key not in assigned:
+                errors.append(
+                    f"{rel}:{line_no}: table Source cites check {key!r} which is not assigned in probes/{probe_rel}"
+                )
+            elif isinstance(res_checks, dict) and key not in res_checks:
+                errors.append(
+                    f"{rel}:{line_no}: table Source cites check {key!r} missing from probes/results/{stem}.json"
+                )
     return errors
 
 
@@ -277,6 +597,7 @@ def _validate_note_file(
     root: Path,
     note_path: Path,
     allow_pending: bool,
+    results_map: dict[str, dict[str, Any]],
 ) -> list[str]:
     errors: list[str] = []
     rel = note_path.relative_to(root).as_posix()
@@ -323,8 +644,17 @@ def _validate_note_file(
                 f"{loc}: Field-observed bullet must start with '- **Field-observed:** YYYY-MM'"
             )
 
-    # 2. Require a Source column on every markdown table outside fences
-    for i in range(len(non_fence_lines) - 1):
+    probe_cache: dict[Path, list[str]] = {}
+    probe_checks_cache: dict[Path, set[str]] = {}
+
+    def get_probe_lines(target_path: Path) -> list[str]:
+        if target_path not in probe_cache:
+            probe_cache[target_path] = target_path.read_text(encoding="utf-8").splitlines()
+        return probe_cache[target_path]
+
+    # 2. Require a Source column on every markdown table outside fences and validate probe: cells
+    i = 0
+    while i < len(non_fence_lines) - 1:
         line_no, header_line = non_fence_lines[i]
         next_no, sep_line = non_fence_lines[i + 1]
         if next_no == line_no + 1 and "|" in header_line and TABLE_SEP_RE.match(sep_line):
@@ -333,9 +663,33 @@ def _validate_note_file(
                 errors.append(
                     f"{rel}:{line_no}: markdown table is missing a 'Source' column"
                 )
+            else:
+                src_idx = cells.index("Source")
+                j = i + 2
+                prev_no = next_no
+                while j < len(non_fence_lines):
+                    row_no, row_line = non_fence_lines[j]
+                    if row_no != prev_no + 1 or "|" not in row_line:
+                        break
+                    row_cells = [c.strip() for c in row_line.strip().strip("|").split("|")]
+                    if src_idx < len(row_cells):
+                        errors.extend(
+                            _validate_source_cell(
+                                root,
+                                rel,
+                                row_no,
+                                row_cells[src_idx],
+                                probe_checks_cache,
+                                results_map,
+                            )
+                        )
+                    prev_no = row_no
+                    j += 1
+                i = j
+                continue
+        i += 1
 
     # 3. Validate every (../probes/<relpath>#L<num>) link outside fences
-    probe_cache: dict[Path, list[str]] = {}
     for line_no, line in non_fence_lines:
         for m in ANY_PROBE_ANCHOR_RE.finditer(line):
             probe_rel = m.group(1)
@@ -346,11 +700,7 @@ def _validate_note_file(
                     f"{rel}:{line_no}: broken probe link '../probes/{probe_rel}#L{target_line}' (file not found)"
                 )
                 continue
-            if target_path not in probe_cache:
-                probe_cache[target_path] = target_path.read_text(
-                    encoding="utf-8"
-                ).splitlines()
-            target_lines = probe_cache[target_path]
+            target_lines = get_probe_lines(target_path)
             if target_line < 1 or target_line > len(target_lines):
                 errors.append(
                     f"{rel}:{line_no}: probe anchor '../probes/{probe_rel}#L{target_line}' is out of range (1..{len(target_lines)})"
@@ -362,7 +712,7 @@ def _validate_note_file(
                     f"{rel}:{line_no}: probe anchor '../probes/{probe_rel}#L{target_line}' does not point to a numbered '// <n>. ...' comment (found {actual!r})"
                 )
 
-    # 4. Validate provenance on every ### entry outside fences
+    # 4. Validate provenance, check-key bindings, and version/date parity on every ### entry
     entries: list[tuple[int, str, list[tuple[int, str]]]] = []
     current_entry: tuple[int, str, list[tuple[int, str]]] | None = None
 
@@ -382,7 +732,8 @@ def _validate_note_file(
         entries.append(current_entry)
 
     for heading_line, heading_text, body in entries:
-        has_live = any(LIVE_PROBED_RE.match(ln) for _, ln in body)
+        live_bullets = [(ln_no, ln) for ln_no, ln in body if LIVE_PROBED_RE.match(ln)]
+        has_live = bool(live_bullets)
         has_field = any(FIELD_OBSERVED_RE.match(ln) for _, ln in body)
         has_pending = any(PENDING_PROBE_RE.match(ln.lstrip()) for _, ln in body)
         has_malformed_prov = any(
@@ -392,7 +743,7 @@ def _validate_note_file(
         )
 
         if has_live:
-            probe_bullets = [ln for _, ln in body if PROBE_BULLET_RE.match(ln)]
+            probe_bullets = [(ln_no, ln) for ln_no, ln in body if PROBE_BULLET_RE.match(ln)]
             if not probe_bullets:
                 errors.append(
                     f"{rel}:{heading_line} ({heading_text}): Live-probed entry is missing a '- **Probe:**' link"
@@ -400,7 +751,7 @@ def _validate_note_file(
             else:
                 all_links = [
                     m.group(0)
-                    for pb in probe_bullets
+                    for _, pb in probe_bullets
                     for m in PROBE_ANY_LINK_RE.finditer(pb)
                 ]
                 if not all_links or not all(
@@ -409,6 +760,70 @@ def _validate_note_file(
                     errors.append(
                         f"{rel}:{heading_line} ({heading_text}): Live-probed '- **Probe:**' bullet must link only to probe files with #L<num> anchors"
                     )
+                else:
+                    all_bindings: list[tuple[int, str, int, list[str]]] = []
+                    for pb_line, pb in probe_bullets:
+                        links_in_pb = list(PROBE_FILE_ANCHOR_RE.finditer(pb))
+                        bindings_in_pb = parse_probe_bullet_bindings(pb)
+                        if len(bindings_in_pb) != len(links_in_pb):
+                            errors.append(
+                                f"{rel}:{pb_line} ({heading_text}): every '- **Probe:**' link must name its check key(s) in backticks, e.g. ([`...#L<n>`](...) (`checkKey`))"
+                            )
+                        for probe_rel, anchor_line, keys in bindings_in_pb:
+                            all_bindings.append((pb_line, probe_rel, anchor_line, keys))
+
+                    linked_stems: set[str] = set()
+                    for pb_line, probe_rel, anchor_line, keys in all_bindings:
+                        target_path = root / "probes" / probe_rel
+                        stem = probe_stem_for_rel(probe_rel)
+                        linked_stems.add(stem)
+                        if not target_path.is_file():
+                            continue
+                        target_lines = get_probe_lines(target_path)
+                        if not (1 <= anchor_line <= len(target_lines)):
+                            continue
+                        section_keys = extract_probe_section_checks(target_lines, anchor_line)
+                        res_data = results_map.get(stem)
+                        res_checks = (
+                            res_data.get("output", {}).get("checks")
+                            if isinstance(res_data, dict)
+                            and isinstance(res_data.get("output"), dict)
+                            else None
+                        )
+                        for key in keys:
+                            if key not in section_keys:
+                                errors.append(
+                                    f"{rel}:{pb_line} ({heading_text}): anchor '../probes/{probe_rel}#L{anchor_line}' does not assign check {key!r} (section assigns {sorted(section_keys)})"
+                                )
+                            if isinstance(res_checks, dict) and key not in res_checks:
+                                errors.append(
+                                    f"{rel}:{pb_line} ({heading_text}): check {key!r} is missing from probes/results/{stem}.json"
+                                )
+
+                    # Cross-check Live-probed date and Figma Desktop version against committed results
+                    for live_line_no, live_line in live_bullets:
+                        sm = LIVE_PROBED_STAMP_RE.match(live_line)
+                        if not sm:
+                            if any(s in results_map for s in linked_stems):
+                                errors.append(
+                                    f"{rel}:{live_line_no} ({heading_text}): Live-probed bullet must include '· Figma Desktop <version>' to match probes/results/"
+                                )
+                            continue
+                        stamp_date, stamp_version = sm.group(1), sm.group(2)
+                        for stem in sorted(linked_stems):
+                            res_data = results_map.get(stem)
+                            if not isinstance(res_data, dict):
+                                continue
+                            res_date = res_data.get("runDate")
+                            res_version = res_data.get("figmaDesktopVersion")
+                            if isinstance(res_date, str) and stamp_date != res_date:
+                                errors.append(
+                                    f"{rel}:{live_line_no} ({heading_text}): Live-probed date {stamp_date!r} does not match probes/results/{stem}.json runDate {res_date!r}"
+                                )
+                            if isinstance(res_version, str) and stamp_version != res_version:
+                                errors.append(
+                                    f"{rel}:{live_line_no} ({heading_text}): Live-probed Figma Desktop version {stamp_version!r} does not match probes/results/{stem}.json figmaDesktopVersion {res_version!r}"
+                                )
 
         if not (has_live or has_field or has_pending or has_malformed_prov):
             errors.append(
@@ -445,6 +860,8 @@ def check_repo(
     else:
         readme_text = readme_path.read_text(encoding="utf-8")
 
+    results_map = _load_results_map(root)
+
     notes_dir = root / "notes"
     if not notes_dir.is_dir():
         errors.append("notes/: directory not found")
@@ -455,7 +872,14 @@ def check_repo(
                 errors.append(f"{note_ref}: not linked in SKILL.md")
             if readme_path.is_file() and note_ref not in readme_text:
                 errors.append(f"{note_ref}: not linked in README.md")
-            errors.extend(_validate_note_file(root, note_path, allow_pending=allow_pending))
+            errors.extend(
+                _validate_note_file(
+                    root,
+                    note_path,
+                    allow_pending=allow_pending,
+                    results_map=results_map,
+                )
+            )
 
     return errors
 
@@ -467,7 +891,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--skip-node",
         action="store_true",
-        help="Skip node vm.Script syntax validation (for node-less sandboxes).",
+        help="Skip node vm.Script and EXPECTED replay validation (for node-less sandboxes).",
     )
     parser.add_argument(
         "--allow-pending",

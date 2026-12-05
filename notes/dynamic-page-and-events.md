@@ -7,7 +7,7 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 ### Sync lookup and page APIs throw under `documentAccess: "dynamic-page"`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L23`](../probes/dynamic-page-and-events.js#L23)
+- **Probe:** [`probes/dynamic-page-and-events.js#L23`](../probes/dynamic-page-and-events.js#L23) (`syncGetNodeById`), [`probes/dynamic-page-and-events.js#L31`](../probes/dynamic-page-and-events.js#L31) (`syncMainComponent`), [`probes/dynamic-page-and-events.js#L39`](../probes/dynamic-page-and-events.js#L39) (`syncGetStyleById`), [`probes/dynamic-page-and-events.js#L47`](../probes/dynamic-page-and-events.js#L47) (`syncCurrentPageSetter`)
 
 **What happens:** Calling legacy synchronous methods under `documentAccess: "dynamic-page"` throws immediately at runtime, even though older snippets and AI training data still generate them:
 - `figma.getNodeById(id)` → `in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.`
@@ -22,7 +22,7 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 ### `figma.skipInvisibleInstanceChildren` defaults to `false`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L55`](../probes/dynamic-page-and-events.js#L55)
+- **Probe:** [`probes/dynamic-page-and-events.js#L55`](../probes/dynamic-page-and-events.js#L55) (`skipInvisibleInstanceChildren`)
 
 **What happens:** `figma.skipInvisibleInstanceChildren` starts as `false`, so `findAll` / `findOne` walks every hidden layer inside component instances across the page — often the biggest source of plugin stalls on large design systems.
 
@@ -33,7 +33,7 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 ### `figma.on('documentchange')` requires `await figma.loadAllPagesAsync()` first
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L61`](../probes/dynamic-page-and-events.js#L61)
+- **Probe:** [`probes/dynamic-page-and-events.js#L61`](../probes/dynamic-page-and-events.js#L61) (`documentChangeBeforeLoadAllPages`)
 
 **What happens:** Under `documentAccess: "dynamic-page"`, calling `figma.on('documentchange', handler)` before loading all pages throws `in on: Cannot register documentchange handler in incremental mode without calling figma.loadAllPagesAsync first.`.
 
@@ -49,7 +49,7 @@ figma.on('documentchange', handler);
 ### `documentchange` does not fire for unbound variable edits
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L84`](../probes/dynamic-page-and-events.js#L84)
+- **Probe:** [`probes/dynamic-page-and-events.js#L84`](../probes/dynamic-page-and-events.js#L84) (`documentChangeOnUnboundVariable`)
 
 **What happens:** Creating a variable collection, creating a variable, and calling `setValueForMode()` on an unbound variable produces **0 `documentchange` events**. Figma has no dedicated variable-change event type.
 
@@ -60,7 +60,7 @@ figma.on('documentchange', handler);
 ### Reading properties on a removed node throws (a common trap inside `documentchange`)
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L110`](../probes/dynamic-page-and-events.js#L110)
+- **Probe:** [`probes/dynamic-page-and-events.js#L110`](../probes/dynamic-page-and-events.js#L110) (`detachedNodeRead`)
 
 **What happens:** After a node is removed (`node.removed === true`), reading properties throws with the getter prefix: `node.name` throws `in get_name: The node with id "<id>" does not exist`, and `node.fills` throws `in get_fills: The node with id "<id>" does not exist`. In a `documentchange` batch where a node is edited and deleted before your handler inspects it, expect the same throw when reading `change.node[prop]`.
 

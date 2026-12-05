@@ -17,7 +17,7 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 ### `setPluginData` rejects non-strings, and writing `""` deletes the key in `setPluginData` and `setSharedPluginData`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/storage-and-plugin-data.js#L21`](../probes/storage-and-plugin-data.js#L21)
+- **Probe:** [`probes/storage-and-plugin-data.js#L21`](../probes/storage-and-plugin-data.js#L21) (`stringOnlyAndEmptyDeletion`)
 
 **What happens:** Passing a non-string value to `setPluginData` throws immediately (`in setPluginData: Property "value" failed validation: Expected string, received number` / `object` / `null`; `setSharedPluginData` is likewise typed as string-only). Writing an empty string `""` does **not** store an empty value — it removes the key from both `getPluginDataKeys()` and `getSharedPluginDataKeys()`.
 
@@ -28,7 +28,7 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 ### `getPluginData(missingKey)` returns `""` (not `undefined` or `null`)
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/storage-and-plugin-data.js#L58`](../probes/storage-and-plugin-data.js#L58)
+- **Probe:** [`probes/storage-and-plugin-data.js#L58`](../probes/storage-and-plugin-data.js#L58) (`missingKeyReads`)
 
 **What happens:** Both `node.getPluginData('nonexistent_key')` and `node.getSharedPluginData(ns, 'nonexistent_key')` return `""` (`typeof === 'string'`) rather than `undefined` or `null`. Passing that straight to `JSON.parse(...)` throws `SyntaxError`.
 
@@ -44,7 +44,7 @@ const meta = raw ? JSON.parse(raw) : null;
 ### `setSharedPluginData` namespace rules reject hyphens and short names (< 3 chars)
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/storage-and-plugin-data.js#L70`](../probes/storage-and-plugin-data.js#L70)
+- **Probe:** [`probes/storage-and-plugin-data.js#L70`](../probes/storage-and-plugin-data.js#L70) (`sharedNamespaceValidation`)
 
 **What happens:** `setSharedPluginData(namespace, key, value)` enforces strict namespace validation at runtime:
 - Namespaces shorter than 3 characters (`""`, `"a"`, `"ab"`) throw `in setSharedPluginData: The namespace must be at least 3 characters`.
@@ -57,7 +57,7 @@ const meta = raw ? JSON.parse(raw) : null;
 ### `node.clone()` copies both `pluginData` and `sharedPluginData`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/storage-and-plugin-data.js#L85`](../probes/storage-and-plugin-data.js#L85)
+- **Probe:** [`probes/storage-and-plugin-data.js#L85`](../probes/storage-and-plugin-data.js#L85) (`cloneInheritance`)
 
 **What happens:** Calling `node.clone()` copies all `pluginData` and `sharedPluginData` keys verbatim onto the clone. Plugins that store unique external IDs or sync keys in `pluginData` silently end up with duplicate IDs pointing at two different nodes.
 
@@ -68,7 +68,7 @@ const meta = raw ? JSON.parse(raw) : null;
 ### Exact 100 KiB per-entry ceiling (including key/namespace bytes) and `clientStorage` value serialization
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/storage-and-plugin-data.js#L99`](../probes/storage-and-plugin-data.js#L99), [`probes/storage-and-plugin-data.js#L207`](../probes/storage-and-plugin-data.js#L207)
+- **Probe:** [`probes/storage-and-plugin-data.js#L99`](../probes/storage-and-plugin-data.js#L99) (`sizeCeiling`), [`probes/storage-and-plugin-data.js#L207`](../probes/storage-and-plugin-data.js#L207) (`clientStorage`)
 
 **What happens:**
 - **100 KiB (`102,400` bytes) per entry, counting metadata length:** Writing key `'k'` (1 byte) accepts up to `102,399` bytes and rejects `102,400` with `in setPluginData: This pluginData entry exceeds 100 kB per entry limit.`. For `setSharedPluginData('fn_probe_ns', 'k', ...)` (11 + 1 = 12 bytes), the maximum accepted value is `102,388` bytes and `102,389` throws `in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.`. The limit is **per entry**, not per node — two 60%-size keys (`61,440` bytes each) succeed on the same node.
@@ -81,7 +81,7 @@ const meta = raw ? JSON.parse(raw) : null;
 ### `localStorage`, `sessionStorage`, and `indexedDB.open()` throw in `ui.html`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
-- **Probe:** [`probes/ui-iframe/ui.html#L180`](../probes/ui-iframe/ui.html#L180)
+- **Probe:** [`probes/ui-iframe/ui.html#L180`](../probes/ui-iframe/ui.html#L180) (`browserStorage`)
 
 **What happens:** Inside `ui.html`'s `data:` URL `null`-origin iframe:
 - Reading the `window.localStorage` or `window.sessionStorage` property itself throws `Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs.` (same for `sessionStorage`).

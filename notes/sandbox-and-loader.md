@@ -35,7 +35,7 @@ new vm.Script(source, { filename: 'code.js' });
 ### QuickJS worker globals: what is actually missing (and what isn't)
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
-- **Probe:** [`probes/sandbox-and-loader.js#L18`](../probes/sandbox-and-loader.js#L18), [`probes/sandbox-and-loader.js#L76`](../probes/sandbox-and-loader.js#L76)
+- **Probe:** [`probes/sandbox-and-loader.js#L18`](../probes/sandbox-and-loader.js#L18) (`globals`), [`probes/sandbox-and-loader.js#L35`](../probes/sandbox-and-loader.js#L35) (`optionalChaining`), [`probes/sandbox-and-loader.js#L50`](../probes/sandbox-and-loader.js#L50) (`figmaBase64`), [`probes/sandbox-and-loader.js#L76`](../probes/sandbox-and-loader.js#L76) (`browserOnlyGlobals`)
 
 **What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On Figma Desktop `126.12.8`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all work**, and `fetch`, `atob`, `btoa`, and `setTimeout` exist as globals (`typeof === 'function'`). What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, `localStorage`, `sessionStorage`, `indexedDB`, `Worker`, `Audio`, `XMLHttpRequest`, `document`, `window`, and `navigator`.
 
@@ -46,7 +46,7 @@ new vm.Script(source, { filename: 'code.js' });
 ### Asymmetric `postMessage` envelope and `data:` URL `null` origin in `ui.html`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
-- **Probe:** [`probes/ui-iframe/code.js#L101`](../probes/ui-iframe/code.js#L101), [`probes/ui-iframe/ui.html#L89`](../probes/ui-iframe/ui.html#L89)
+- **Probe:** [`probes/ui-iframe/code.js#L101`](../probes/ui-iframe/code.js#L101) (`unwrappedEnvelope`), [`probes/ui-iframe/ui.html#L89`](../probes/ui-iframe/ui.html#L89) (`uiOrigin`)
 
 **What happens:** `ui.html` runs inside a `data:` URL iframe (`window.location.protocol === "data:"`, `window.origin === "null"`, `window.isSecureContext === false`). Message envelopes are asymmetric: `figma.ui.postMessage(payload)` arrives in `ui.html` as `event.data.pluginMessage`, while replies from `ui.html` must be wrapped as `parent.postMessage({ pluginMessage: payload }, '*')`. Sending an unwrapped `parent.postMessage(payload, '*')` is silently dropped (`unwrappedEnvelope.received === false`) with no error.
 
@@ -57,7 +57,7 @@ new vm.Script(source, { filename: 'code.js' });
 ### `SceneNode` proxies strip silently to `{ id }` over `postMessage`, while `Uint8Array` crosses intact
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
-- **Probe:** [`probes/sandbox-and-loader.js#L64`](../probes/sandbox-and-loader.js#L64), [`probes/ui-iframe/code.js#L69`](../probes/ui-iframe/code.js#L69), [`probes/ui-iframe/ui.html#L104`](../probes/ui-iframe/ui.html#L104)
+- **Probe:** [`probes/sandbox-and-loader.js#L64`](../probes/sandbox-and-loader.js#L64) (`sceneNodeSerialization`), [`probes/ui-iframe/code.js#L69`](../probes/ui-iframe/code.js#L69) (`postFromCodeJs`), [`probes/ui-iframe/ui.html#L104`](../probes/ui-iframe/ui.html#L104) (`receivedPayloads`)
 
 **What happens:** `SceneNode` properties (`name`, `type`, `x`, `y`, `fills`, etc.) live on prototype getters rather than own enumerable properties — `Object.keys(node)` is `["id"]`, and `JSON.stringify(node)` produces `{"id":"..."}`. Passing a `SceneNode` to `figma.ui.postMessage({ value: node })` does **not** throw (`postFromCodeJs.node.threw === false`), and `ui.html` silently receives `{ id }` (`keys: ["id"]`, `nameType: "undefined"`). By contrast, `new Uint8Array([1, 2, 3])` crosses `postMessage` intact (`instanceof Uint8Array === true`, `byteLength: 3`) without base64 encoding.
 

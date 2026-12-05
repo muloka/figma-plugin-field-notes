@@ -7,7 +7,7 @@ Runtime traps when binding variables to paints, inspecting `boundVariables`, wri
 ### Paint variable bindings cannot use `node.setBoundVariable('fills', variable)`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53)
+- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`directSetBoundVariableFills`, `setBoundVariableForPaint`)
 
 **What happens:** Calling `rect.setBoundVariable('fills', colorVar)` throws `in setBoundVariable: fills and strokes variable bindings must be set on paints directly`. Unlike scalar fields (`width`, `opacity`, `itemSpacing`), paint properties bind per-paint.
 
@@ -24,7 +24,7 @@ rect.fills = fills;
 ### `node.boundVariables` returns different shapes for scalar vs. array properties
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53)
+- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`setBoundVariableForPaint`)
 
 **What happens:** Reading `node.boundVariables.width` returns a **single** `{ type: "VARIABLE_ALIAS", id }` object, whereas `node.boundVariables.fills` returns an **array** `[{ type: "VARIABLE_ALIAS", id }]` (one entry per bound paint). Treating `boundVariables` uniformly as either an object or an array breaks on half of Figma's bindable fields.
 
@@ -35,7 +35,7 @@ rect.fills = fills;
 ### Writing variable aliases requires Figma's `VARIABLE_ALIAS` object
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L32`](../probes/variables-and-tokens.js#L32)
+- **Probe:** [`probes/variables-and-tokens.js#L32`](../probes/variables-and-tokens.js#L32) (`variableAlias`)
 
 **What happens:** `variable.setValueForMode(modeId, value)` creates an alias only when passed `{ type: 'VARIABLE_ALIAS', id: targetVariable.id }`. Passing a bare variable ID string (`"VariableID:..."`) throws `in setValueForMode: Mismatched variable resolved type for mode <modeId>` on a `COLOR` variable, and stores the literal string `"VariableID:..."` on a `STRING` variable.
 
@@ -50,7 +50,7 @@ aliasVar.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: targetVar.id });
 ### `collection.addMode()` limits are enforced only at runtime — roll back partial creates
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (Pro Plan, hit 10-mode ceiling)
-- **Probe:** [`probes/variables-and-tokens.js#L82`](../probes/variables-and-tokens.js#L82)
+- **Probe:** [`probes/variables-and-tokens.js#L82`](../probes/variables-and-tokens.js#L82) (`modeLimit`)
 
 **What happens:** Mode ceilings vary by Figma plan and are not exposed as a readable property before calling `addMode()`. Exceeding the file's ceiling throws at runtime (for example, `in addMode: Limited to 10 modes only` on Pro Plan) **after** the collection and earlier modes were already created, leaving a half-configured orphan collection behind if you don't clean up.
 
