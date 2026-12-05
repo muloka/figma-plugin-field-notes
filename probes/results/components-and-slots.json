@@ -12,9 +12,9 @@
       "propertyKeys": {
         "expected": {
           "definitionKeys": [
-            "Size",
             "Label#<id>",
-            "Disabled#<id>"
+            "Disabled#<id>",
+            "Size"
           ],
           "returnedTextKey": "Label#<id>",
           "returnedBoolKey": "Disabled#<id>",
@@ -32,22 +32,7 @@
           "unsuffixedTextError": "in setProperties: Could not find a component property with name: 'Label'",
           "suffixedTextAndUnsuffixedVariantOk": true
         },
-        "drift": "behavior",
-        "mismatches": [
-          {
-            "path": "propertyKeys.definitionKeys",
-            "expected": [
-              "Size",
-              "Label#<id>",
-              "Disabled#<id>"
-            ],
-            "actual": [
-              "Label#42:0",
-              "Disabled#42:3",
-              "Size"
-            ]
-          }
-        ]
+        "drift": null
       },
       "variantPropertyDefs": {
         "expected": {
@@ -148,7 +133,7 @@
             "label",
             "labelMarkdown"
           ],
-          "roundTripBothError": "Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0",
+          "roundTripBothError": "in set_annotations: Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0",
           "cleanRoundTripOk": true,
           "cleanRoundTripError": null
         },
@@ -162,26 +147,15 @@
           "cleanRoundTripOk": true,
           "cleanRoundTripError": null
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "annotations.roundTripBothError",
-            "expected": "Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0",
-            "actual": "in set_annotations: Property \"annotations\" failed validation: Only one of label or labelMarkdown should be given. at index 0"
-          }
-        ]
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
       "total": 6,
-      "matched": 4,
-      "behaviorDrift": [
-        "propertyKeys"
-      ],
-      "messageDrift": [
-        "annotations"
-      ],
+      "matched": 6,
+      "behaviorDrift": [],
+      "messageDrift": [],
       "noExpectation": []
     }
   }

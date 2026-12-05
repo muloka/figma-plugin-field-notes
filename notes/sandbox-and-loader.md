@@ -8,7 +8,7 @@ Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` U
 |---|---|---|---|
 | `figma.*` scene graph, `clientStorage`, `pluginData` / `sharedPluginData` | Available | Unavailable | docs |
 | `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` enforces both `networkAccess.allowedDomains` and CORS) | Available (`fetch` enforces both `networkAccess.allowedDomains` and `null`-origin CORS) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis (fetch); network-access/code.js workerFetch; network-access/ui.html uiFetch |
-| DOM, `HTMLCanvasElement`, WebGL, `WebSocket`, `URL`, `TextEncoder`, `Worker`, `Audio` | `undefined` | Available | probe: sandbox-and-loader.js globals, browserOnlyGlobals; ui-iframe/ui.html browserApis; docs |
+| DOM, `HTMLCanvasElement`, WebGL, `WebSocket`, `URL`, `TextEncoder`, `Worker`, `Audio` | `undefined` | Present (`typeof` check only; `WebSocket`, `Worker` and `Audio` weren't exercised) | probe: sandbox-and-loader.js globals, browserOnlyGlobals; ui-iframe/ui.html browserApis; docs |
 | `crypto` | `undefined` | `crypto.getRandomValues` works; `crypto.subtle` & `crypto.randomUUID` are `undefined` (`isSecureContext === false`) | probe: sandbox-and-loader.js globals; ui-iframe/ui.html cryptoApi, uiOrigin |
 | `localStorage`, `sessionStorage`, `indexedDB` | `undefined` | Blocked (throws on property read / `indexedDB.open()`) | probe: sandbox-and-loader.js browserOnlyGlobals; ui-iframe/ui.html browserStorage |
 | `structuredClone` | `undefined` | Standard Chromium | probe: sandbox-and-loader.js globals; docs |
@@ -39,7 +39,7 @@ new vm.Script(source, { filename: 'code.js' });
 
 **What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On Figma Desktop `126.12.8`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all work**, and `fetch`, `atob`, `btoa`, and `setTimeout` exist as globals (`typeof === 'function'`). What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, `localStorage`, `sessionStorage`, `indexedDB`, `Worker`, `Audio`, `XMLHttpRequest`, `document`, `window`, and `navigator`.
 
-**Safe pattern:** Use `figma.base64Encode` / `figma.base64Decode` for binary↔base64 in `code.js`, and delegate `WebSocket`, `URL`, `TextEncoder`, `crypto`, or DOM work to `ui.html` over `postMessage`.
+**Safe pattern:** Use `figma.base64Encode` / `figma.base64Decode` for binary↔base64 in `code.js`, and delegate `URL`, `TextEncoder`, `crypto.getRandomValues()` (the only `crypto` method `ui.html` has), or DOM work to `ui.html` over `postMessage`.
 
 ---
 
@@ -48,7 +48,7 @@ new vm.Script(source, { filename: 'code.js' });
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
 - **Probe:** [`probes/ui-iframe/code.js#L101`](../probes/ui-iframe/code.js#L101) (`unwrappedEnvelope`), [`probes/ui-iframe/ui.html#L89`](../probes/ui-iframe/ui.html#L89) (`uiOrigin`)
 
-**What happens:** `ui.html` runs inside a `data:` URL iframe (`window.location.protocol === "data:"`, `window.origin === "null"`, `window.isSecureContext === false`). Message envelopes are asymmetric: `figma.ui.postMessage(payload)` arrives in `ui.html` as `event.data.pluginMessage`, while replies from `ui.html` must be wrapped as `parent.postMessage({ pluginMessage: payload }, '*')`. Sending an unwrapped `parent.postMessage(payload, '*')` is silently dropped (`unwrappedEnvelope.received === false`) with no error.
+**What happens:** `ui.html` runs inside a `data:` URL iframe (`window.location.protocol === "data:"`, `window.origin === "null"`, `window.isSecureContext === false`). Message envelopes are asymmetric: `figma.ui.postMessage(payload)` arrives in `ui.html` as `event.data.pluginMessage`, while replies from `ui.html` must be wrapped as `parent.postMessage({ pluginMessage: payload }, '*')`. An unwrapped `parent.postMessage(payload, '*')` never reaches `figma.ui.onmessage` as a usable message (`unwrappedEnvelope.received === false`), and no error is thrown. (The probe can't tell whether `onmessage` is skipped or called with `undefined`.)
 
 **Safe pattern:** Always unwrap `event.data.pluginMessage` in `ui.html` and always wrap outgoing replies in `{ pluginMessage: ... }` with targetOrigin `'*'`.
 
@@ -92,7 +92,7 @@ parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
 
 - **Field-observed:** 2026-12 · Figma Desktop · `code.js` ↔ `ui.html`
 
-**What happens:** UI-less plugins that need browser APIs (Canvas, WebAudio, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. Calling `figma.closePlugin()` before the iframe finishes immediately destroys the iframe and cancels any in-flight work or replies.
+**What happens:** UI-less plugins that need browser APIs (Canvas, WebAudio, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. Calling `figma.closePlugin()` before the iframe finishes tears the iframe down once the current synchronous turn ends (see [lifecycle-and-commands.md](lifecycle-and-commands.md)), cancelling any in-flight work or replies.
 
 **Safe pattern:** Wait for a `UI_READY` handshake, exchange work over `postMessage`, and call `figma.closePlugin()` only after the iframe posts back a completion message (plus a timeout fallback so errors never hang the plugin).
 

@@ -17,7 +17,9 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.check import (  # noqa: E402
     LIVE_PROBED_STAMP_RE,
+    PROBE_ANY_LINK_RE,
     PROBE_BULLET_RE,
+    VERSION_RE,
     parse_probe_bullet_bindings,
     probe_js_for_stem,
     replay_probe_results,
@@ -53,7 +55,11 @@ def _evaluate_results(
             status_by_stem[stem] = {"error": f"invalid JSON ({exc})"}
             continue
 
-        output = data.get("output") if isinstance(data, dict) else None
+        if not isinstance(data, dict):
+            status_by_stem[stem] = {"error": "top-level JSON must be an object"}
+            continue
+
+        output = data.get("output")
         checks = output.get("checks") if isinstance(output, dict) else None
         available = set(checks.keys()) if isinstance(checks, dict) else set()
         drifted: set[str] = set()
@@ -156,11 +162,28 @@ def restamp_notes(
             if not live_indices:
                 continue
 
+            stray_links = [
+                i + 1
+                for i in body_indices
+                if not in_fence[i]
+                and PROBE_ANY_LINK_RE.search(plain_lines[i])
+                and not PROBE_BULLET_RE.match(plain_lines[i])
+            ]
+            if stray_links:
+                report["held_back"].append(
+                    {
+                        "note": rel,
+                        "heading": heading,
+                        "reason": f"probe link outside the '- **Probe:**' bullet line (line(s) {stray_links}); run scripts/check.py",
+                    }
+                )
+                continue
+
             bindings: list[tuple[str, str]] = []
             for i in body_indices:
                 if PROBE_BULLET_RE.match(plain_lines[i]):
                     for probe_rel, _, keys in parse_probe_bullet_bindings(plain_lines[i]):
-                        for stem in result_stems_for_probe_rel(probe_rel, status_by_stem):
+                        for stem in result_stems_for_probe_rel(root, probe_rel):
                             for key in keys:
                                 bindings.append((stem, key))
 
@@ -199,6 +222,11 @@ def restamp_notes(
             if not reasons and (len(versions) != 1 or len(dates) != 1):
                 reasons.append(
                     f"linked probes disagree on version/date (versions={sorted(versions)}, dates={sorted(dates)})"
+                )
+            bad_versions = sorted(v for v in versions if not VERSION_RE.match(v))
+            if bad_versions:
+                reasons.append(
+                    f"results figmaDesktopVersion {bad_versions} is not digits and dots like '126.12.8'"
                 )
 
             if reasons:

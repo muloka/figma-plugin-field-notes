@@ -6,9 +6,9 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 | API | Scope & sync | Value types | Visibility | Limits | Source |
 |---|---|---|---|---|---|
-| `figma.clientStorage` (`getAsync`/`setAsync`) | Per plugin ID, local machine only (shared across all files, does not sync) | Structured-cloneable JS values (`Object`, `Uint8Array`, primitives, `undefined`; functions throw) | Only this plugin ID | ~5 MB per plugin | field-observed 2026-12; probe: storage-and-plugin-data.js clientStorage; docs |
-| `node.setPluginData` / `figma.root.setPluginData` | Stored on the node / document; travels with file and copies on `node.clone()` | Strings only (`""` deletes key) | Only this plugin ID | 100 KiB (102,400 B) per entry including key length | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, cloneInheritance, sizeCeiling; docs |
-| `node.setSharedPluginData` | Stored on the node / document under a shared namespace; copies on `node.clone()` | Strings (`""` deletes key; string-only per docs) | Any plugin knowing the namespace (`[A-Za-z0-9_.]`, ≥ 3 chars) | 100 KiB (102,400 B) per entry including namespace + key length | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, sharedNamespaceValidation, cloneInheritance, sizeCeiling; docs |
+| `figma.clientStorage` (`getAsync`/`setAsync`) | Per plugin ID, local machine only (shared across all files, does not sync) | Tested: plain objects, `Uint8Array`, primitives and `undefined` round-trip; functions throw (`Cannot unwrap function`, Figma's own serializer) | Only this plugin ID | ~5 MB per plugin | field-observed 2026-12; probe: storage-and-plugin-data.js clientStorage; docs |
+| `node.setPluginData` / `figma.root.setPluginData` | Stored on the node / document; travels with file and copies on `node.clone()` | Strings only (`""` deletes key) | Only this plugin ID | ≈100 KiB per entry (with a 1-char key, 102,399 ASCII chars accepted, 102,400 rejected) | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, cloneInheritance, sizeCeiling; docs |
+| `node.setSharedPluginData` | Stored on the node / document under a shared namespace; copies on `node.clone()` | Strings (`""` deletes key; string-only per docs) | Any plugin knowing the namespace (`[A-Za-z0-9_.]`, ≥ 3 chars) | ≈100 KiB per entry (with an 11-char namespace and 1-char key, 102,388 ASCII chars accepted) | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, sharedNamespaceValidation, cloneInheritance, sizeCeiling; docs |
 | `node.setRelaunchData` | Stored on the node / document; surfaces relaunch buttons in Figma's inspector and copies on `node.clone()` | `{ [command]: description }` strings (`{}` clears) | Visible to all users in Figma UI | Short UI descriptions (command keys not validated against manifest) | probe: lifecycle-and-commands/code.js relaunchData; docs |
 | `ui.html` `localStorage` / `sessionStorage` / `indexedDB` | Unavailable (`data:` `null`-origin iframe) | N/A | N/A | Throws immediately on access / `open()` | probe: ui-iframe/ui.html browserStorage |
 
@@ -50,7 +50,7 @@ const meta = raw ? JSON.parse(raw) : null;
 - Namespaces shorter than 3 characters (`""`, `"a"`, `"ab"`) throw `in setSharedPluginData: The namespace must be at least 3 characters`.
 - Spaces, slashes, **and hyphens (`-`)** (e.g. `"bad space"`, `"bad/slash"`, `"fn_valid_ns.1-2"`) throw `in setSharedPluginData: The namespace can only consist of alphanumeric characters, _ or .`.
 
-**Safe pattern:** Use reverse-domain or snake_case namespaces matching `/^[A-Za-z0-9_.]{3,}$/` (never kebab-case package names with hyphens).
+**Safe pattern:** Use snake_case namespaces of at least 3 characters, like `fn_probe_ns` (accepted in this probe), and never kebab-case package names with hyphens. The error text says `.` is allowed too, but no namespace containing `.` has been probed yet.
 
 ---
 
@@ -65,16 +65,16 @@ const meta = raw ? JSON.parse(raw) : null;
 
 ---
 
-### Exact 100 KiB per-entry ceiling (including key/namespace bytes) and `clientStorage` value serialization
+### ≈100 KiB per-entry ceiling and `clientStorage` value serialization
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L99`](../probes/storage-and-plugin-data.js#L99) (`sizeCeiling`), [`probes/storage-and-plugin-data.js#L207`](../probes/storage-and-plugin-data.js#L207) (`clientStorage`)
 
 **What happens:**
-- **100 KiB (`102,400` bytes) per entry, counting metadata length:** Writing key `'k'` (1 byte) accepts up to `102,399` bytes and rejects `102,400` with `in setPluginData: This pluginData entry exceeds 100 kB per entry limit.`. For `setSharedPluginData('fn_probe_ns', 'k', ...)` (11 + 1 = 12 bytes), the maximum accepted value is `102,388` bytes and `102,389` throws `in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.`. The limit is **per entry**, not per node — two 60%-size keys (`61,440` bytes each) succeed on the same node.
-- **`figma.clientStorage` serialization:** Plain objects and `Uint8Array` round-trip intact (`got instanceof Uint8Array === true`), `setAsync(key, undefined)` succeeds and reads back `undefined`, while non-cloneable values such as functions throw `in setAsync: Cannot unwrap function`.
+- **About 100 KiB per entry:** With key `'k'`, `setPluginData` accepts a value of up to `102,399` characters and rejects `102,400` with `in setPluginData: This pluginData entry exceeds 100 kB per entry limit.`. For `setSharedPluginData('fn_probe_ns', 'k', ...)`, the maximum accepted value is `102,388` characters and `102,389` throws `in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.`. That fits a `102,400`-byte limit that counts the namespace and key, but the probe used only a 1-character key and ASCII values, so it can't separate the key's share from an off-by-one, or bytes from characters. The limit is **per entry**, not per node — two 60%-size values (`61,440` characters each) succeed on the same node.
+- **`figma.clientStorage` serialization:** Plain objects and `Uint8Array` round-trip intact (`got instanceof Uint8Array === true`), `setAsync(key, undefined)` succeeds and reads back `undefined` (the probe can't tell whether the key was stored or deleted), while functions throw `in setAsync: Cannot unwrap function`. Only these value kinds were tested.
 
-**Safe pattern:** Chunk payloads larger than ~95 KiB across numbered keys (leaving headroom for namespace + key length) and strip functions/proxies before passing values to `figma.clientStorage.setAsync()`.
+**Safe pattern:** Chunk payloads larger than ~95 KiB across numbered keys, measuring non-ASCII text in UTF-8 bytes to stay safe (leave headroom for namespace + key length), and strip functions/proxies before passing values to `figma.clientStorage.setAsync()`.
 
 ---
 

@@ -102,7 +102,16 @@
         "drift": null
       },
       "syncStyleSetters": {
-        "expected": null,
+        "expected": {
+          "syncFillStyleId": {
+            "threw": true,
+            "error": "in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead."
+          },
+          "asyncFillStyleId": {
+            "threw": false,
+            "matched": true
+          }
+        },
         "actual": {
           "syncFillStyleId": {
             "threw": true,
@@ -119,12 +128,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 9,
-      "matched": 8,
+      "matched": 9,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "syncStyleSetters"
-      ]
+      "noExpectation": []
     }
   }
 }

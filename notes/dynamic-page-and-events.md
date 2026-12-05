@@ -14,7 +14,7 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 - `instance.mainComponent` → `in get_mainComponent: Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead.`
 - `figma.getStyleById(id)` → `in getStyleById: Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead.`
 - `figma.currentPage = page` → `in set_currentPage: Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead.`
-- `node.fillStyleId = styleId` (plus `strokeStyleId`, `effectStyleId`, `textStyleId`, and `getLocal*Styles()`) → `in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.` (see [styles-and-paints.md](styles-and-paints.md) for the full style list)
+- `node.fillStyleId = styleId` (plus `strokeStyleId`, `effectStyleId`, and `textStyleId`) → `in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.` The `getLocal*Styles()` getters throw their own message, e.g. `in getLocalPaintStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalPaintStylesAsync instead.` (see [styles-and-paints.md](styles-and-paints.md) for the full style list)
 
 **Safe pattern:** Use the `*Async` variants everywhere under `dynamic-page`, and call `await page.loadAsync()` before traversing pages other than `figma.currentPage`.
 
@@ -47,12 +47,12 @@ figma.on('documentchange', handler);
 
 ---
 
-### `documentchange` does not fire for unbound variable edits
+### No `documentchange` event arrived for unbound variable edits
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L84`](../probes/dynamic-page-and-events.js#L84) (`documentChangeOnUnboundVariable`)
 
-**What happens:** Creating a variable collection, creating a variable, and calling `setValueForMode()` on an unbound variable produces **0 `documentchange` events**. Figma has no dedicated variable-change event type.
+**What happens:** Creating a variable collection, creating a variable, and calling `setValueForMode()` on an unbound variable produced **0 `documentchange` events** within the probe's 150 ms listening window. The probe has no positive control (no node edit in the same window to show that events arrive that quickly), so it shows that no event arrived promptly, not that none ever fires. Figma has no dedicated variable-change event type.
 
 **Safe pattern:** Never rely solely on `documentchange` to invalidate variable caches. Invalidate explicitly after your own variable writes, and provide a manual refresh path for edits the user makes by hand in Figma's Variables panel.
 

@@ -53,7 +53,7 @@ const defs = owner.componentPropertyDefinitions;
 
 ---
 
-### Figma Slots (`SlotNode`): `createSlot()` lives on `COMPONENT`, `setProperties()` cannot edit slot content, and clones keep their old coordinates
+### Figma Slots (`SlotNode`): `createSlot()` lives on `COMPONENT`, `setProperties()` cannot edit slot content, and appended nodes keep their old coordinates
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L116`](../probes/components-and-slots.js#L116) (`slots`)
@@ -61,7 +61,7 @@ const defs = owner.componentPropertyDefinitions;
 **What happens:** Three traps around `SlotNode`:
 1. `createSlot()` exists on variant `COMPONENT` nodes (and is typed on standalone `COMPONENT` nodes), **not** on `COMPONENT_SET` (`typeof set.createSlot === 'undefined'`).
 2. Trying to populate a slot via `instance.setProperties({ 'Content#...': ... })` throws `in setProperties: Slot component property values cannot be edited`.
-3. Cloning a node (say at `x=99, y=77`) and calling `instSlot.appendChild(cloned)` inside a `NONE`-layout slot leaves `cloned` at `(99, 77)` — often outside the slot's bounds and clipped invisible.
+3. Appending a node at `x=99, y=77` (a clone, in the probe) to a `NONE`-layout slot with `instSlot.appendChild(cloned)` leaves it at `(99, 77)`, which can put it outside the slot's bounds. This is ordinary reparenting behavior: any `appendChild` keeps local `x`/`y` (see [nodes-layout-and-text.md](nodes-layout-and-text.md)).
 
 **Safe pattern:** Call `variant.createSlot()` on each `COMPONENT`; populate an instance's slot by finding its `SLOT` child node and calling `slotNode.appendChild(child)`; validate source nodes before clearing existing slot children; and reset `child.x = 0; child.y = 0` when `slotNode.layoutMode === 'NONE'`.
 

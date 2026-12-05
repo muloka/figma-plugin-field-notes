@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -712,13 +713,21 @@ class CheckRepoTests(unittest.TestCase):
 
         write_file(
             self.root / "probes/sample.js",
-            "// Header\n// 1. First check\nresults.checks.check1 = { ok: true };\n\n" + real_block + "\n",
+            "// Header\n// 1. First check\nresults.checks.check1 = { ok: true };\n\n"
+            "var PROBE = 'sample';\nvar EXPECTED = { check1: { ok: true } };\n"
+            + real_block
+            + "\n",
         )
         write_file(
             self.root / "probes/ui-iframe/code.js",
             "// 1. Open UI\nfigma.showUI(__html__);\nresults.checks.uiCheck = { ok: true };\n\n"
+            "var PROBE = 'ui-iframe';\nvar EXPECTED = { uiCheck: { ok: true } };\n"
             + real_block
             + "\n",
+        )
+        write_file(
+            self.root / "probes/multi-editor/manifest.json",
+            json.dumps({"name": "fixture", "editorType": ["figma", "dev"]}),
         )
         write_file(
             self.root / "probes/multi-editor/code.js",
@@ -765,6 +774,153 @@ class CheckRepoTests(unittest.TestCase):
             any("Multi-editor entry" in e and "multi-editor-dev.json runDate" in e for e in errors),
             errors,
         )
+        write_result("multi-editor-dev", "dev", {"surface": {"canCreate": False}})
+        self.assertEqual(check_repo(self.root, skip_node=False), [])
+
+        # Required variants come from the manifest, not from whichever results files exist
+        (self.root / "probes/results/multi-editor-dev.json").unlink()
+        errors = check_repo(self.root, skip_node=False)
+        self.assertTrue(
+            any("multi-editor-dev.json: missing committed probe results file" in e for e in errors),
+            errors,
+        )
+
+        # A results file saved under another editor's name is rejected even if its values match
+        write_result("multi-editor-dev", "figma", {"surface": {"canCreate": False}})
+        errors = check_repo(self.root, skip_node=False)
+        self.assertTrue(
+            any("multi-editor-dev.json" in e and "does not match the file's editor 'dev'" in e for e in errors),
+            errors,
+        )
+        write_result("multi-editor-dev", "dev", {"surface": {"canCreate": False}})
+
+        # Stems that only share a probe's prefix are orphans, not variants
+        for orphan in ("multi-editor-slides", "ui-iframe-typo"):
+            write_result(orphan, "slides", {"surface": {"canCreate": True}})
+            errors = check_repo(self.root, skip_node=False)
+            self.assertTrue(
+                any(f"{orphan}.json: no probe produces this results file" in e for e in errors),
+                errors,
+            )
+            (self.root / f"probes/results/{orphan}.json").unlink()
+
+        # A per-editor probe without a manifest editorType list is rejected
+        write_file(self.root / "probes/multi-editor/manifest.json", json.dumps({"name": "fixture"}))
+        errors = check_repo(self.root, skip_node=False)
+        self.assertTrue(
+            any("probes/multi-editor/manifest.json: a per-editor probe" in e for e in errors), errors
+        )
+
+    def test_probe_links_off_the_probe_bullet_and_stamps_outside_entries_fail(self) -> None:
+        base = (self.root / "notes/sample.md").read_text(encoding="utf-8")
+        # A wrapped continuation line's link would never be bound to results, so it is rejected
+        write_file(
+            self.root / "notes/sample.md",
+            base.replace(
+                "(`check1`)\n",
+                "(`check1`),\n  [`probes/sample.js#L2`](../probes/sample.js#L2) (`totallyBogusKey`)\n",
+            ),
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("probe links belong on a single-line '- **Probe:**' bullet" in e for e in errors), errors)
+
+        # A Live-probed stamp under a ## section is never compared with results, so it is rejected
+        write_file(
+            self.root / "notes/sample.md",
+            base.replace(
+                "| Feature | Behavior | Source |",
+                "- **Live-probed:** 2020-01-01 · Figma Desktop 1.0.0 · made up\n\n| Feature | Behavior | Source |",
+            ),
+        )
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("must sit inside a '### ' entry" in e for e in errors), errors)
+
+    def test_table_source_cells_and_doc_links(self) -> None:
+        base = (self.root / "notes/sample.md").read_text(encoding="utf-8")
+        # Escaped pipes stay inside their cell; the Source cell is still found and validated
+        write_file(
+            self.root / "notes/sample.md",
+            base.replace("| Sample | Works |", "| `a \\| b` | Works |"),
+        )
+        self.assertEqual(check_repo(self.root, skip_node=True), [])
+
+        for row in ("| Sample | Works |  |", "| Sample | Works |"):
+            write_file(
+                self.root / "notes/sample.md",
+                base.replace("| Sample | Works | probe: sample.js check1 |", row),
+            )
+            errors = check_repo(self.root, skip_node=True)
+            self.assertTrue(any("empty or missing Source cell" in e for e in errors), (row, errors))
+        write_file(self.root / "notes/sample.md", base)
+
+        skill = (self.root / "SKILL.md").read_text(encoding="utf-8")
+        write_file(self.root / "SKILL.md", skill + "- [Gone](notes/does-not-exist.md)\n")
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(any("SKILL.md: link to notes/does-not-exist.md points to a missing file" in e for e in errors), errors)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_results_without_evidence_fail(self) -> None:
+        probe_text = (ROOT_DIR / "probes" / "sandbox-and-loader.js").read_text(encoding="utf-8")
+        start = probe_text.index("// Self-check block:")
+        end = probe_text.index("// End self-check block") + len("// End self-check block")
+        real_block = probe_text[start:end]
+        sample_probe = (
+            "// Header\n// 1. First check\nresults.checks.check1 = { ok: true };\n\n"
+            "var PROBE = 'sample';\nvar EXPECTED = { check1: { ok: true } };\n" + real_block + "\n"
+        )
+        write_file(self.root / "probes/sample.js", sample_probe)
+        write_file(
+            self.root / "probes/ui-iframe/code.js",
+            "// 1. Open UI\nfigma.showUI(__html__);\nresults.checks.uiCheck = { ok: true };\n\n"
+            "var PROBE = 'ui-iframe';\nvar EXPECTED = { uiCheck: { ok: true } };\n" + real_block + "\n",
+        )
+
+        def write_result(stem: str, output_checks: Any, version: str = "126.11.11") -> None:
+            output: dict[str, Any] = {"meta": {"probe": stem}, "scratchCleanupOk": True}
+            if output_checks is not None:
+                output["checks"] = output_checks
+            write_file(
+                self.root / f"probes/results/{stem}.json",
+                json.dumps(
+                    {
+                        "figmaDesktopVersion": version,
+                        "runDate": "2026-12-03",
+                        "host": "fresh dev plugin",
+                        "output": output,
+                    }
+                ),
+            )
+
+        write_result("ui-iframe", {"uiCheck": {"ok": True}})
+        write_result("sample", {"check1": {"ok": True}})
+        self.assertEqual(check_probes(self.root, skip_node=False), [])
+
+        # Missing, empty, or non-object checks are not evidence
+        for bad in (None, {}, [{"ok": True}]):
+            write_result("sample", bad)
+            errors = check_probes(self.root, skip_node=False)
+            self.assertTrue(
+                any("sample.json: output.checks must be a non-empty object" in e for e in errors),
+                (bad, errors),
+            )
+        write_result("sample", {"check1": {"ok": True}})
+
+        # A probe whose EXPECTED went missing can't be replayed, so its results can't pass
+        write_file(
+            self.root / "probes/sample.js",
+            sample_probe.replace("var EXPECTED = {", "var EXPECTED_DISABLED = {"),
+        )
+        errors = check_probes(self.root, skip_node=False)
+        self.assertTrue(
+            any("sample.json: replay against EXPECTED was skipped (no-expected)" in e for e in errors),
+            errors,
+        )
+        write_file(self.root / "probes/sample.js", sample_probe)
+
+        # Versions must be plain digits and dots, so restamp can rewrite them cleanly
+        write_result("sample", {"check1": {"ok": True}}, version="126.13.0 (beta)")
+        errors = check_probes(self.root, skip_node=False)
+        self.assertTrue(any("figmaDesktopVersion must be digits and dots" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

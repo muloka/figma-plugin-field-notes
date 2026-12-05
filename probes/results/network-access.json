@@ -20,7 +20,22 @@
     },
     "checks": {
       "workerFetch": {
-        "expected": null,
+        "expected": {
+          "allowedCorsOpen": {
+            "threw": false,
+            "ok": true,
+            "status": 200,
+            "type": "cors"
+          },
+          "allowedNoCors": {
+            "threw": true,
+            "error": "Failed to fetch"
+          },
+          "blockedDomain": {
+            "threw": true,
+            "error": "Failed to fetch"
+          }
+        },
         "actual": {
           "allowedCorsOpen": {
             "threw": false,
@@ -40,7 +55,22 @@
         "drift": null
       },
       "uiFetch": {
-        "expected": null,
+        "expected": {
+          "allowedCorsOpen": {
+            "threw": false,
+            "ok": true,
+            "status": 200,
+            "type": "cors"
+          },
+          "allowedNoCors": {
+            "threw": true,
+            "error": "Failed to fetch"
+          },
+          "blockedDomain": {
+            "threw": true,
+            "error": "Failed to fetch"
+          }
+        },
         "actual": {
           "allowedCorsOpen": {
             "threw": false,
@@ -63,13 +93,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 2,
-      "matched": 0,
+      "matched": 2,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "workerFetch",
-        "uiFetch"
-      ]
+      "noExpectation": []
     }
   }
 }

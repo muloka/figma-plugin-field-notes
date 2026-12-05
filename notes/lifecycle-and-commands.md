@@ -18,7 +18,7 @@ Runtime behavior of `figma.on('run')`, `figma.command`, optional `parameters`, `
 ### `figma.on('run')` is not replayed to late listeners, and omits `event.parameters` when launched without parameters
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (`menu` + optional `parameters`, `parameterOnly: false`)
-- **Probe:** [`probes/lifecycle-and-commands/code.js#L11`](../probes/lifecycle-and-commands/code.js#L11) (`runEventAndCommand`)
+- **Probe:** [`probes/lifecycle-and-commands/code.js#L10`](../probes/lifecycle-and-commands/code.js#L10) (`runEventAndCommand`)
 
 **What happens:** Two startup traps:
 1. `figma.on('run', handler)` dispatches once after top-level sync code and initial microtasks (`earlyRunFired: true`, `microtaskListenerFired: true`), and is **not replayed** — any listener registered after `run` has fired (such as after an async timer or IPC wait) silently misses it (`lateListenerFired: false`).
@@ -38,7 +38,7 @@ figma.on('run', async ({ command, parameters }) => {
 ### `setRelaunchData()` silently accepts undeclared commands and `""` keys, and copies on `node.clone()`
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/lifecycle-and-commands/code.js#L122`](../probes/lifecycle-and-commands/code.js#L122) (`relaunchData`)
+- **Probe:** [`probes/lifecycle-and-commands/code.js#L118`](../probes/lifecycle-and-commands/code.js#L118) (`relaunchData`)
 
 **What happens:** `node.setRelaunchData({ 'undeclared-cmd': 'Not in manifest' })` and even `node.setRelaunchData({ '': 'Empty key' })` succeed without throwing and read back verbatim — Figma does **not** validate command keys against `manifest.json`'s `relaunchButtons`, so a typo silently stores dead relaunch data. Empty string descriptions (`{ 'relaunch-test': '' }`) are valid, while non-string descriptions throw `in setRelaunchData: Property "relaunchData" failed validation: Expected string, received number at .<command>`. Like `pluginData`, `node.clone()` copies `relaunchData` verbatim onto the clone (`clonedReadBack` matches the original), and passing `{}` clears all keys (`keysAfterClear: []`).
 
@@ -49,7 +49,7 @@ figma.on('run', async ({ command, parameters }) => {
 ### `figma.notify()` rejects non-strings and negative timeouts, but accepts `""` and `timeout: Infinity`
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/lifecycle-and-commands/code.js#L68`](../probes/lifecycle-and-commands/code.js#L68) (`notifyApi`)
+- **Probe:** [`probes/lifecycle-and-commands/code.js#L64`](../probes/lifecycle-and-commands/code.js#L64) (`notifyApi`)
 
 **What happens:** `figma.notify(message, options)` returns a handle with `.cancel()` (`typeof handle.cancel === 'function'`), accepts an empty string `""` and `{ timeout: Infinity }` without throwing, and rejects non-string messages (`in notify: Property "notify message" failed validation: Expected string, received number`) as well as negative timeouts (`in notify: Property "notify options" failed validation: Too small: expected number to be >=0 at .timeout`).
 
@@ -60,7 +60,7 @@ figma.on('run', async ({ command, parameters }) => {
 ### QuickJS exposes no `onunhandledrejection` / `addEventListener` global — wrap every async entrypoint in `try/catch`
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
-- **Probe:** [`probes/lifecycle-and-commands/code.js#L196`](../probes/lifecycle-and-commands/code.js#L196) (`parametersAndErrors`)
+- **Probe:** [`probes/lifecycle-and-commands/code.js#L192`](../probes/lifecycle-and-commands/code.js#L192) (`parametersAndErrors`)
 
 **What happens:** In `code.js`, both `globalThis.onunhandledrejection` and `globalThis.addEventListener` are **`undefined`**, so standard browser/Node global rejection hooks are absent (`figma.parameters` is exposed as an object with `on`/`once`/`off`, and thrown Figma API errors are standard `Error` instances with `name === 'Error'` and non-empty `.stack`).
 

@@ -11,7 +11,21 @@
     },
     "checks": {
       "runEventAndCommand": {
-        "expected": null,
+        "expected": {
+          "topLevelCommand": "run-probe",
+          "topLevelCommandType": "string",
+          "earlyRunFired": true,
+          "earlyRunEvent": {
+            "keys": [
+              "command"
+            ],
+            "command": "run-probe",
+            "typeofParameters": "undefined",
+            "parametersIsUndefined": true
+          },
+          "microtaskListenerFired": true,
+          "lateListenerFired": false
+        },
         "actual": {
           "topLevelCommand": "run-probe",
           "topLevelCommandType": "string",
@@ -77,7 +91,46 @@
         "drift": null
       },
       "relaunchData": {
-        "expected": null,
+        "expected": {
+          "initialKeys": [],
+          "declaredCommand": {
+            "threw": false,
+            "readBack": {
+              "relaunch-test": "Declared description"
+            }
+          },
+          "undeclaredCommand": {
+            "threw": false,
+            "readBack": {
+              "undeclared-cmd": "Not in manifest"
+            }
+          },
+          "emptyCommandKey": {
+            "threw": false,
+            "readBack": {
+              "": "Empty key"
+            }
+          },
+          "emptyDescription": {
+            "threw": false,
+            "readBack": {
+              "relaunch-test": ""
+            }
+          },
+          "nonStringDescription": {
+            "threw": true,
+            "error": "in setRelaunchData: Property \"relaunchData\" failed validation: Expected string, received number at .relaunch-test"
+          },
+          "cloneInheritance": {
+            "clonedReadBack": {
+              "relaunch-test": "Clone test"
+            }
+          },
+          "clearWithEmptyObject": {
+            "threw": false,
+            "keysAfterClear": []
+          }
+        },
         "actual": {
           "initialKeys": [],
           "declaredCommand": {
@@ -157,13 +210,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 4,
-      "matched": 2,
+      "matched": 4,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "runEventAndCommand",
-        "relaunchData"
-      ]
+      "noExpectation": []
     }
   }
 }

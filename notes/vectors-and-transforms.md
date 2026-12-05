@@ -30,7 +30,7 @@ Runtime traps with `vectorPaths` SVG syntax limits, `rotation` pivot/direction a
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/vectors-and-transforms.js#L60`](../probes/vectors-and-transforms.js#L60) (`rotationAndTransform`)
 
-**What happens:** Setting `rect.rotation = 90` on a `100×40` rectangle at `(100, 100)` keeps `rect.x === 100, rect.y === 100` while rotating **counter-clockwise** around its top-left corner — shifting `absoluteBoundingBox` relative to its parent from `{ x: 100, y: 100, width: 100, height: 40 }` to `{ x: 100, y: 0, width: 40, height: 100 }`. Attempting to mutate `rect.relativeTransform[0][0] = 0` in place throws `'0' is read-only` (in strict mode).
+**What happens:** Setting `rect.rotation = 90` on a `100×40` rectangle at `(100, 100)` keeps `rect.x === 100, rect.y === 100` while rotating **counter-clockwise** around its top-left corner — shifting `absoluteBoundingBox` relative to its parent from `{ x: 100, y: 100, width: 100, height: 40 }` to `{ x: 100, y: 0, width: 40, height: 100 }`. Attempting to mutate `rect.relativeTransform[0][0] = 0` in place throws `'0' is read-only`.
 
 **Safe pattern:** Remember positive `rotation` is counter-clockwise around top-left (compute an explicit translation via `relativeTransform = [[cos, sin, tx], [-sin, cos, ty]]` for center-pivoted rotation), and always assign a fresh 2×3 matrix to `node.relativeTransform`.
 
@@ -50,7 +50,7 @@ Runtime traps with `vectorPaths` SVG syntax limits, `rotation` pivot/direction a
 
 ---
 
-### `rescale(0)` is a silent no-op and `rescale(-1)` flips the node 180° (unlike `resize()` / `resizeWithoutConstraints()`)
+### `rescale(0)` is a silent no-op and `rescale(-1)` flips the node 180°
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/vectors-and-transforms.js#L163`](../probes/vectors-and-transforms.js#L163) (`resizeVsRescale`)

@@ -9,7 +9,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.ingest import extract_probe_json, ingest_probe_output  # noqa: E402
+from scripts.ingest import extract_probe_json, ingest_probe_output, rewrap_results  # noqa: E402
 from scripts.restamp import restamp_notes  # noqa: E402
 
 
@@ -225,6 +225,109 @@ class IngestAndRestampTests(unittest.TestCase):
         self.assertEqual(len(report["updated"]), 0)
         self.assertEqual(len(report["held_back"]), 1)
         self.assertIn("no EXPECTED", report["held_back"][0]["reason"])
+
+
+    def test_ingest_rejects_non_numeric_version(self) -> None:
+        raw = {"meta": {"probe": "sample"}, "scratchCleanupOk": True, "checks": {"checkA": {"ok": True}}}
+        for bad in ("126.13.0 (beta)", "v126.13.0", "126", ""):
+            with self.assertRaises(ValueError, msg=bad):
+                ingest_probe_output(
+                    raw, root=self.root, version=bad, host="fresh dev plugin",
+                    run_date="2026-12-10", skip_node=True,
+                )
+        self.assertFalse((self.root / "probes/results/sample.json").exists())
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_fail_on_drift_never_writes_drifted_or_unreplayed_results(self) -> None:
+        drifted = {
+            "meta": {"probe": "sample"},
+            "scratchCleanupOk": True,
+            "checks": {"checkA": {"ok": True}, "checkB": {"ok": False}},
+        }
+        res = ingest_probe_output(
+            drifted, root=self.root, version="126.13.0", host="fresh dev plugin",
+            run_date="2026-12-10", fail_on_drift=True,
+        )
+        self.assertFalse(res["written"])
+        self.assertIn("behavior drift", res["blocked"])
+        self.assertFalse((self.root / "probes/results/sample.json").exists())
+
+        # Without the replay there is nothing to gate on, so the combination is refused
+        with self.assertRaises(ValueError):
+            ingest_probe_output(
+                drifted, root=self.root, version="126.13.0", host="fresh dev plugin",
+                run_date="2026-12-10", skip_node=True, fail_on_drift=True,
+            )
+
+        clean = {
+            "meta": {"probe": "sample"},
+            "scratchCleanupOk": True,
+            "checks": {"checkA": {"ok": True}, "checkB": {"ok": True}},
+        }
+        res = ingest_probe_output(
+            clean, root=self.root, version="126.13.0", host="fresh dev plugin",
+            run_date="2026-12-10", fail_on_drift=True,
+        )
+        self.assertTrue(res["written"])
+        self.assertIsNone(res["blocked"])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_rewrap_refreshes_stale_wrappers_without_touching_actuals(self) -> None:
+        stale = {
+            "figmaDesktopVersion": "126.13.0",
+            "runDate": "2026-12-10",
+            "host": "fresh dev plugin",
+            "output": {
+                "meta": {"probe": "sample"},
+                "scratchCleanupOk": True,
+                "checks": {
+                    "checkA": {"expected": None, "actual": {"ok": True}, "drift": None},
+                    "checkB": {
+                        "expected": {"ok": False},
+                        "actual": {"ok": True},
+                        "drift": "behavior",
+                        "mismatches": [{"path": "checkB.ok", "expected": False, "actual": True}],
+                    },
+                },
+                "summary": {"total": 2, "matched": 0, "behaviorDrift": ["checkB"], "messageDrift": [], "noExpectation": ["checkA"]},
+            },
+        }
+        dest = self.root / "probes/results/sample.json"
+        write_file(dest, json.dumps(stale, indent=2) + "\n")
+        report = rewrap_results(self.root)
+        self.assertEqual([r["status"] for r in report], ["rewrapped"])
+        saved = json.loads(dest.read_text(encoding="utf-8"))
+        checks = saved["output"]["checks"]
+        self.assertEqual(checks["checkA"], {"expected": {"ok": True}, "actual": {"ok": True}, "drift": None})
+        self.assertEqual(checks["checkB"], {"expected": {"ok": True}, "actual": {"ok": True}, "drift": None})
+        self.assertEqual(saved["output"]["summary"]["matched"], 2)
+        self.assertEqual(saved["figmaDesktopVersion"], "126.13.0")
+        # A second pass has nothing left to change
+        self.assertEqual([r["status"] for r in rewrap_results(self.root)], ["unchanged"])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_restamp_holds_back_wrapped_probe_links_and_survives_non_object_results(self) -> None:
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Entry A\n\n"
+            "- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design\n"
+            "- **Probe:** [`probes/sample.js#L1`](../probes/sample.js#L1) (`checkA`),\n"
+            "  [`probes/sample.js#L3`](../probes/sample.js#L3) (`checkB`)\n",
+        )
+        ingest_probe_output(
+            {"meta": {"probe": "sample"}, "scratchCleanupOk": True,
+             "checks": {"checkA": {"ok": True}, "checkB": {"ok": False}}},
+            root=self.root, version="127.0.0", host="fresh dev plugin", run_date="2027-01-01",
+        )
+        report = restamp_notes(self.root, write=True, skip_node=False)
+        self.assertEqual(report["updated"], [])
+        self.assertIn("outside the '- **Probe:**' bullet line", report["held_back"][0]["reason"])
+        self.assertIn("2026-12-04", (self.root / "notes/sample.md").read_text(encoding="utf-8"))
+
+        write_file(self.root / "probes/results/sample.json", "[]\n")
+        report = restamp_notes(self.root, write=False, skip_node=False)
+        self.assertEqual(report["updated"], [])
 
 
 if __name__ == "__main__":

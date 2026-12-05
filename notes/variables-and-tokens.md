@@ -9,7 +9,7 @@ Runtime traps when binding variables to paints, inspecting `boundVariables`, wri
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`directSetBoundVariableFills`, `setBoundVariableForPaint`)
 
-**What happens:** Calling `rect.setBoundVariable('fills', colorVar)` throws `in setBoundVariable: fills and strokes variable bindings must be set on paints directly`. Unlike scalar fields (`width`, `opacity`, `itemSpacing`), paint properties bind per-paint.
+**What happens:** Calling `rect.setBoundVariable('fills', colorVar)` throws `in setBoundVariable: fills and strokes variable bindings must be set on paints directly`. Unlike scalar fields such as `width` (the one scalar binding probed), paint properties bind per-paint.
 
 **Safe pattern:** Clone the `fills` (or `strokes`) array, bind the color onto the paint object with `figma.variables.setBoundVariableForPaint()`, and reassign the array:
 
@@ -26,7 +26,7 @@ rect.fills = fills;
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`setBoundVariableForPaint`)
 
-**What happens:** Reading `node.boundVariables.width` returns a **single** `{ type: "VARIABLE_ALIAS", id }` object, whereas `node.boundVariables.fills` returns an **array** `[{ type: "VARIABLE_ALIAS", id }]` (one entry per bound paint). Treating `boundVariables` uniformly as either an object or an array breaks on half of Figma's bindable fields.
+**What happens:** Reading `node.boundVariables.width` returns a **single** `{ type: "VARIABLE_ALIAS", id }` object, whereas `node.boundVariables.fills` returns an **array** `[{ type: "VARIABLE_ALIAS", id }]` (probed with a single bound paint). Treating `boundVariables` uniformly as either an object or an array breaks on half of Figma's bindable fields.
 
 **Safe pattern:** Normalize each `boundVariables[field]` entry with `Array.isArray(v) ? v : [v]` when enumerating bindings, and use `variable.resolveForConsumer(node)` when you need the resolved value for the node's active mode (note that `COLOR` channel floats are stored as 32-bit floats, e.g. `0.1` reads back as `0.10000000149011612`).
 

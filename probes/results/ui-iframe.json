@@ -185,14 +185,20 @@
         "drift": null
       },
       "immediatePostBeforeReady": {
-        "expected": null,
+        "expected": {
+          "received": true
+        },
         "actual": {
           "received": true
         },
         "drift": null
       },
       "themeColorsTiming": {
-        "expected": null,
+        "expected": {
+          "syncHasClass": false,
+          "after100msHasClass": true,
+          "mutatedBefore100ms": true
+        },
         "actual": {
           "syncHasClass": false,
           "after100msHasClass": true,
@@ -213,13 +219,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 9,
-      "matched": 7,
+      "matched": 9,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "immediatePostBeforeReady",
-        "themeColorsTiming"
-      ]
+      "noExpectation": []
     }
   }
 }

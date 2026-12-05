@@ -11,7 +11,14 @@
     },
     "checks": {
       "textAutoResizeAndResize": {
-        "expected": null,
+        "expected": {
+          "defaultAutoResize": "WIDTH_AND_HEIGHT",
+          "afterResizeFromWidthAndHeight": "NONE",
+          "afterResizeSameHeightInHeightMode": "HEIGHT",
+          "afterResizeFromHeight": "NONE",
+          "beforeFillAutoResize": "WIDTH_AND_HEIGHT",
+          "afterFillAutoResize": "HEIGHT"
+        },
         "actual": {
           "defaultAutoResize": "WIDTH_AND_HEIGHT",
           "afterResizeFromWidthAndHeight": "NONE",
@@ -23,7 +30,32 @@
         "drift": null
       },
       "utf16RangeIndexing": {
-        "expected": null,
+        "expected": {
+          "charactersLength": 4,
+          "splitSurrogate": {
+            "threw": false,
+            "range1To2": 24,
+            "range2To3": 24,
+            "range1To3": 24
+          },
+          "fullSurrogate": {
+            "threw": false,
+            "range1To3": 28,
+            "wholeNodeMixed": true
+          },
+          "outOfBounds": {
+            "threw": true,
+            "error": "in setRangeFontSize: Range outside of available characters. 'start' must be less than node.characters.length and 'end' must be less than or equal to node.characters.length"
+          },
+          "equalStartEnd": {
+            "threw": true,
+            "error": "in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'"
+          },
+          "reversedRange": {
+            "threw": true,
+            "error": "in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'"
+          }
+        },
         "actual": {
           "charactersLength": 4,
           "splitSurrogate": {
@@ -120,7 +152,77 @@
         "drift": null
       },
       "hyperlinkValidation": {
-        "expected": null,
+        "expected": {
+          "untouchedReadBack": {
+            "typeofVal": "number",
+            "isNull": false,
+            "isMixed": false,
+            "objectTag": "[object Number]",
+            "value": 1
+          },
+          "httpsUrl": {
+            "threw": false,
+            "readBack": {
+              "type": "URL",
+              "value": "https://figma.com"
+            }
+          },
+          "schemelessUrl": {
+            "threw": true,
+            "error": "in setRangeHyperlink: Unsupported or invalid hyperlink url"
+          },
+          "javascriptUrl": {
+            "threw": true,
+            "error": "in setRangeHyperlink: Unsupported or invalid hyperlink url"
+          },
+          "invalidNodeTarget": {
+            "threw": false,
+            "readBack": {
+              "typeofVal": "number",
+              "isNull": false,
+              "isMixed": false,
+              "objectTag": "[object Number]",
+              "value": 1
+            }
+          },
+          "validNodeTarget": {
+            "threw": false,
+            "readBackType": "NODE",
+            "matchesRootId": true
+          },
+          "clearUrlWithNull": {
+            "threw": false,
+            "segmentsBefore": [
+              {
+                "start": 0,
+                "end": 5,
+                "hyperlink": {
+                  "type": "URL",
+                  "value": "https://figma.com"
+                }
+              },
+              {
+                "start": 5,
+                "end": 10,
+                "hyperlink": null
+              }
+            ],
+            "readBackAfter": {
+              "typeofVal": "number",
+              "isNull": false,
+              "isMixed": false,
+              "objectTag": "[object Number]",
+              "value": 1
+            },
+            "segmentsAfter": [
+              {
+                "start": 0,
+                "end": 10,
+                "hyperlink": null
+              }
+            ]
+          }
+        },
         "actual": {
           "untouchedReadBack": {
             "typeofVal": "number",
@@ -198,14 +300,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 4,
-      "matched": 1,
+      "matched": 4,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "textAutoResizeAndResize",
-        "utf16RangeIndexing",
-        "hyperlinkValidation"
-      ]
+      "noExpectation": []
     }
   }
 }

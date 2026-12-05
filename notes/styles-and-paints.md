@@ -9,7 +9,7 @@ Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects
 | Local styles & node style-ID setters (`dynamic-page`) | Sync `getLocal*Styles()` and `node.*StyleId = id` throw; use `*Async` variants | probe: styles-and-paints.js syncStyleApis |
 | `GRADIENT_*` paint | Requires 2×3 `gradientTransform` and RGBA stop colors (`color.a`); 1-stop gradients are accepted | probe: styles-and-paints.js gradientValidation |
 | `Effect` (`DROP_SHADOW`, `LAYER_BLUR`, etc.) | Requires `visible` (plus `blendMode` & RGBA `color` on shadows); errors dump a 7-type union diff | probe: styles-and-paints.js effectValidation |
-| `IMAGE` paint | Validates `imageHash` as SHA-1, requires `scaleMode`, and accepts `imageTransform` without throwing even on `FILL` | probe: styles-and-paints.js imagePaintValidation |
+| `IMAGE` paint | Validates `imageHash` as SHA-1, requires `scaleMode`, and doesn't throw on `imageTransform` with `FILL` (whether it's kept is unverified) | probe: styles-and-paints.js imagePaintValidation |
 
 ---
 
@@ -22,7 +22,7 @@ Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects
 - `figma.getLocalPaintStyles()` → `in getLocalPaintStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalPaintStylesAsync instead.` (same for `getLocalTextStyles` and `getLocalEffectStyles`)
 - `rect.fillStyleId = id` → `in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.` (same for `strokeStyleId`, `effectStyleId`, and `textStyleId`)
 
-**Safe pattern:** Use `await figma.getLocalPaintStylesAsync()` / `getLocalTextStylesAsync()` / `getLocalEffectStylesAsync()` and `await node.setFillStyleIdAsync(id)` / `setStrokeStyleIdAsync(id)` / `setEffectStyleIdAsync(id)` / `setTextStyleIdAsync(id)`. (For `setTextStyleIdAsync`, load the text node's font first.)
+**Safe pattern:** Use `await figma.getLocalPaintStylesAsync()` / `getLocalTextStylesAsync()` / `getLocalEffectStylesAsync()` and `await node.setFillStyleIdAsync(id)` / `setStrokeStyleIdAsync(id)` / `setEffectStyleIdAsync(id)` / `setTextStyleIdAsync(id)`. (For `setTextStyleIdAsync`, load the fonts of both the node and the style first; the probe loaded Inter Regular, which both used, so it doesn't show which one is required.)
 
 ---
 
@@ -70,11 +70,11 @@ node.effects = [{
 
 ---
 
-### `IMAGE` paints validate `imageHash` as SHA-1, require `scaleMode`, and accept `imageTransform` on `FILL`
+### `IMAGE` paints validate `imageHash` as SHA-1, require `scaleMode`, and don't throw on `imageTransform` with `FILL`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/styles-and-paints.js#L256`](../probes/styles-and-paints.js#L256) (`imagePaintValidation`)
 
-**What happens:** Assigning an `IMAGE` paint with an arbitrary non-hash string throws `in set_fills: Invalid SHA1 hash`, and omitting `scaleMode` throws `Invalid option: expected one of "FILL"|"FIT"|"CROP"|"TILE" at [0].scaleMode`. Passing `imageTransform` alongside `scaleMode: 'FILL'` does **not** throw (`threw: false`, and `'imageTransform' in fills[0]` is `true` on read-back), whereas per `@figma/plugin-typings` `imageTransform` is documented only for `scaleMode: 'CROP'`.
+**What happens:** Assigning an `IMAGE` paint with an arbitrary non-hash string throws `in set_fills: Invalid SHA1 hash`, and omitting `scaleMode` throws `Invalid option: expected one of "FILL"|"FIT"|"CROP"|"TILE" at [0].scaleMode`. Passing `imageTransform` alongside `scaleMode: 'FILL'` does **not** throw (`threw: false`), whereas per `@figma/plugin-typings` `imageTransform` is documented only for `scaleMode: 'CROP'`. Whether Figma keeps the transform is unverified: the read-back includes an `imageTransform` key, but it also includes keys the probe never passed (`scalingFactor`, `filters`), so the key's presence proves nothing.
 
 **Safe pattern:** Obtain `imageHash` from `figma.createImage(bytes).hash` (or `figma.createImageAsync(url)`), always set an explicit `scaleMode`, and use `scaleMode: 'CROP'` whenever you intend `imageTransform` to take effect.

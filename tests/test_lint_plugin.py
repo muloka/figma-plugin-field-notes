@@ -207,6 +207,39 @@ class LintPluginTests(unittest.TestCase):
         # Must NOT false-positive on cfg.localStorage, obj.localStorage, or quoted 'pluginMessage'
         self.assertEqual(len(findings), 3, findings)
 
+    def test_jsx_apostrophe_and_typescript_fontname_casts(self) -> None:
+        write_file(
+            self.root / "manifest.json",
+            json.dumps({"name": "TSX", "main": "code.js", "ui": "ui.html", "documentAccess": "dynamic-page"}),
+        )
+        write_file(self.root / "ui.html", "<!doctype html><html><body></body></html>\n")
+        # An apostrophe in JSX text must not swallow the rest of the file as a string
+        write_file(
+            self.root / "App.tsx",
+            "export function App() {\n"
+            "  return <p>Don't store anything here</p>;\n"
+            "}\n"
+            "const v = localStorage.getItem('x');\n"
+            "const u = crypto.randomUUID();\n",
+        )
+        write_file(
+            self.root / "code.ts",
+            "async function go(node: TextNode) {\n"
+            "  await figma.loadFontAsync(node.fontName as FontName);\n"
+            "  await figma.loadFontAsync(node!.fontName!);\n"
+            "  const label = `multi\n"
+            "line template ' still a string`;\n"
+            "  await figma.loadFontAsync({ family: 'Inter', style: 'Regular' });\n"
+            "}\n",
+        )
+        findings = lint_paths([self.root], base_dir=self.root)
+        by_rule = {(f.path, f.line, f.rule) for f in findings}
+        self.assertIn(("App.tsx", 4, "ui-blocked-storage"), by_rule)
+        self.assertIn(("App.tsx", 5, "ui-nonsecure-crypto"), by_rule)
+        self.assertIn(("code.ts", 2, "mixed-font-load"), by_rule)
+        self.assertIn(("code.ts", 3, "mixed-font-load"), by_rule)
+        self.assertEqual(len(findings), 4, findings)
+
 
 if __name__ == "__main__":
     unittest.main()

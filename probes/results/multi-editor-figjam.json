@@ -111,6 +111,28 @@
       },
       "figjamApis": {
         "expected": {
+          "connectorLabel": {
+            "charactersWithNoFontLoaded": {
+              "threw": true,
+              "error": "in set_characters: Cannot write to node with unloaded font \"Inter Medium\". Please call figma.loadFontAsync({ family: \"Inter\", style: \"Medium\" }) and await the returned promise first."
+            },
+            "charactersAfterLoadOnly": {
+              "threw": false,
+              "characters": "probe label",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium"
+              }
+            },
+            "assignFontThenCharacters": {
+              "threw": false,
+              "characters": "probe label",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium"
+              }
+            }
+          },
           "createSticky": {
             "threw": false,
             "defaultFont": {

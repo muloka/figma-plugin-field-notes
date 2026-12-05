@@ -11,7 +11,27 @@
     },
     "checks": {
       "editorSurface": {
-        "expected": null,
+        "expected": {
+          "editorType": "figma",
+          "mode": "default",
+          "typeofApis": {
+            "createRectangle": "function",
+            "createComponent": "function",
+            "createPaintStyle": "function",
+            "createSticky": "undefined",
+            "createConnector": "undefined",
+            "createShapeWithText": "undefined",
+            "createTable": "undefined",
+            "createCodeBlock": "undefined",
+            "createSlide": "undefined",
+            "getSlideGrid": "undefined",
+            "variables": "object"
+          },
+          "codegenGetter": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
         "actual": {
           "editorType": "figma",
           "mode": "default",
@@ -36,7 +56,20 @@
         "drift": null
       },
       "designApis": {
-        "expected": null,
+        "expected": {
+          "createRectangle": {
+            "threw": false,
+            "type": "RECTANGLE"
+          },
+          "createComponent": {
+            "threw": false,
+            "type": "COMPONENT"
+          },
+          "createPaintStyle": {
+            "threw": false,
+            "type": "PAINT"
+          }
+        },
         "actual": {
           "createRectangle": {
             "threw": false,
@@ -54,7 +87,15 @@
         "drift": null
       },
       "variablesApis": {
-        "expected": null,
+        "expected": {
+          "getLocalVariablesAsync": {
+            "threw": false,
+            "isArray": true
+          },
+          "createVariableCollection": {
+            "threw": false
+          }
+        },
         "actual": {
           "getLocalVariablesAsync": {
             "threw": false,
@@ -67,7 +108,20 @@
         "drift": null
       },
       "figjamApis": {
-        "expected": null,
+        "expected": {
+          "createSticky": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createConnector": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createShapeWithText": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
         "actual": {
           "createSticky": {
             "threw": true,
@@ -85,7 +139,16 @@
         "drift": null
       },
       "slidesApis": {
-        "expected": null,
+        "expected": {
+          "getSlideGrid": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createSlide": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
         "actual": {
           "getSlideGrid": {
             "threw": true,
@@ -99,7 +162,14 @@
         "drift": null
       },
       "inspectAndCodegen": {
-        "expected": null,
+        "expected": {
+          "currentPageType": "PAGE",
+          "childrenIsArray": true,
+          "codegenOn": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
         "actual": {
           "currentPageType": "PAGE",
           "childrenIsArray": true,
@@ -114,17 +184,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 6,
-      "matched": 0,
+      "matched": 6,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "editorSurface",
-        "designApis",
-        "variablesApis",
-        "figjamApis",
-        "slidesApis",
-        "inspectAndCodegen"
-      ]
+      "noExpectation": []
     }
   }
 }

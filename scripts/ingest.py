@@ -16,6 +16,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.check import (  # noqa: E402
     DATE_RE,
+    VERSION_RE,
     _format_drift_detail,
     probe_js_for_stem,
     replay_probe_results,
@@ -98,6 +99,25 @@ def _validate_raw_output(output: Any, root: Path) -> tuple[str | None, list[str]
     return stem, errors
 
 
+def replay_problem(replay: dict[str, Any] | None) -> str | None:
+    """Describe why a replay doesn't vouch for the results (no run, error, skip, or drift), else None."""
+    if replay is None:
+        return "replay against EXPECTED did not run"
+    if "error" in replay:
+        return f"replay error: {replay['error']}"
+    if "skipped" in replay:
+        return f"replay against EXPECTED was skipped ({replay['skipped']})"
+    summary = replay.get("summary") or {}
+    parts = []
+    b_drift = summary.get("behaviorDrift") or []
+    m_drift = summary.get("messageDrift") or []
+    if b_drift:
+        parts.append(f"behavior drift: {_format_drift_detail(replay, b_drift)}")
+    if m_drift:
+        parts.append(f"message drift: {_format_drift_detail(replay, m_drift)}")
+    return "; ".join(parts) or None
+
+
 def ingest_probe_output(
     raw_data: dict[str, Any],
     *,
@@ -108,10 +128,15 @@ def ingest_probe_output(
     plan: str | None = None,
     dry_run: bool = False,
     skip_node: bool = False,
+    fail_on_drift: bool = False,
 ) -> dict[str, Any]:
-    """Validate, wrap, replay, and (unless dry_run) write probes/results/<probe>.json."""
-    if not version.strip():
-        raise ValueError("version must be non-empty")
+    """Validate, wrap, replay, and (unless dry_run, or fail_on_drift finds a problem) write probes/results/<probe>.json."""
+    if not VERSION_RE.match(version.strip()):
+        raise ValueError(
+            f"version must be digits and dots as shown in Figma's About dialog, e.g. 126.12.8 (got {version!r})"
+        )
+    if fail_on_drift and skip_node:
+        raise ValueError("fail_on_drift needs the Node replay; don't combine it with skip_node")
     if not host.strip():
         raise ValueError("host must be non-empty")
     if not DATE_RE.match(run_date):
@@ -142,8 +167,11 @@ def ingest_probe_output(
     if not skip_node and probe_js is not None:
         replay = replay_probe_results(probe_js, wrapped)
 
+    blocked = replay_problem(replay) if fail_on_drift else None
+
     dest = root / "probes" / "results" / f"{stem}.json"
-    if not dry_run:
+    written = not dry_run and blocked is None
+    if written:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(wrapped, indent=2) + "\n", encoding="utf-8")
 
@@ -152,8 +180,51 @@ def ingest_probe_output(
         "dest": dest,
         "wrapped": wrapped,
         "replay": replay,
-        "written": not dry_run,
+        "written": written,
+        "blocked": blocked,
     }
+
+
+def rewrap_results(root: Path, *, dry_run: bool = False) -> list[dict[str, Any]]:
+    """Recompute each committed results file's {expected, drift} wrappers and summary.
+
+    The wrappers and summary are derived from the probe's EXPECTED at the time it ran, so they go
+    stale when EXPECTED is corrected later. This replays the committed `actual` values against the
+    current EXPECTED and rewrites only the derived fields; every `actual` value is left as recorded.
+    """
+    report: list[dict[str, Any]] = []
+    results_dir = root / "probes" / "results"
+    for res_path in sorted(results_dir.glob("*.json")):
+        rel = res_path.relative_to(root).as_posix()
+        data = json.loads(res_path.read_text(encoding="utf-8"))
+        probe_js = probe_js_for_stem(root, res_path.stem)
+        output = data.get("output") if isinstance(data, dict) else None
+        if probe_js is None or not isinstance(output, dict) or not isinstance(output.get("checks"), dict):
+            report.append({"file": rel, "status": "skipped", "reason": "no probe or no output.checks"})
+            continue
+        replay = replay_probe_results(probe_js, data)
+        if "summary" not in replay or not isinstance(replay.get("checks"), dict):
+            report.append({"file": rel, "status": "skipped", "reason": replay_problem(replay) or "no replay"})
+            continue
+
+        def actual_of(entry: Any) -> Any:
+            return entry.get("actual") if isinstance(entry, dict) and "drift" in entry else entry
+
+        old_checks = output["checks"]
+        new_checks = replay["checks"]
+        for name, entry in old_checks.items():
+            if name in new_checks and actual_of(entry) != actual_of(new_checks[name]):
+                raise RuntimeError(f"{rel}: rewrap would change the recorded actual of {name!r}")
+
+        if old_checks == new_checks and output.get("summary") == replay["summary"]:
+            report.append({"file": rel, "status": "unchanged"})
+            continue
+        output["checks"] = new_checks
+        output["summary"] = replay["summary"]
+        if not dry_run:
+            res_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        report.append({"file": rel, "status": "rewrapped", "summary": replay["summary"]})
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -168,13 +239,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--version",
-        required=True,
-        help="Figma Desktop version from the About dialog (e.g. 126.13.0).",
+        help="Figma Desktop version from the About dialog (e.g. 126.13.0). Required unless --rewrap.",
     )
     parser.add_argument(
         "--host",
-        required=True,
-        help="Host description (e.g. 'fresh dev plugin (probes/manifest.example.json)').",
+        help="Host description (e.g. 'fresh dev plugin (probes/manifest.example.json)'). Required unless --rewrap.",
     )
     parser.add_argument(
         "--date",
@@ -199,7 +268,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--fail-on-drift",
         action="store_true",
-        help="Exit non-zero if replay detects behaviorDrift or messageDrift.",
+        help="Don't write, and exit non-zero, if the replay drifts, errors, or is skipped.",
+    )
+    parser.add_argument(
+        "--rewrap",
+        action="store_true",
+        help="Instead of ingesting, recompute every committed results file's {expected, drift} wrappers "
+        "and summary against the current EXPECTED (recorded actual values are never changed).",
     )
     parser.add_argument(
         "--root",
@@ -208,6 +283,22 @@ def main(argv: list[str] | None = None) -> int:
         help="Repository root directory.",
     )
     args = parser.parse_args(argv)
+
+    if args.rewrap:
+        try:
+            report = rewrap_results(args.root, dry_run=args.dry_run)
+        except RuntimeError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        for item in report:
+            if item["status"] != "unchanged":
+                print(f"{item['status'].upper():10} {item['file']}" + (f" ({item['reason']})" if "reason" in item else ""))
+        changed = sum(1 for item in report if item["status"] == "rewrapped")
+        print(f"{'Would rewrap' if args.dry_run else 'Rewrapped'} {changed} of {len(report)} results files")
+        return 0
+
+    if not args.version or not args.host:
+        parser.error("--version and --host are required unless --rewrap is given")
 
     try:
         if args.input_file == "-":
@@ -229,12 +320,16 @@ def main(argv: list[str] | None = None) -> int:
             plan=args.plan,
             dry_run=args.dry_run,
             skip_node=args.skip_node,
+            fail_on_drift=args.fail_on_drift,
         )
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    action = "Wrote" if res["written"] else "Validated (dry-run)"
+    if res["blocked"]:
+        action = "NOT written (--fail-on-drift)"
+    else:
+        action = "Wrote" if res["written"] else "Validated (dry-run)"
     rel_dest = res["dest"].relative_to(args.root).as_posix()
     print(f"{action} {rel_dest} (Figma Desktop {args.version}, {args.date})")
 
@@ -243,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(replay, dict):
         if "error" in replay:
             print(f"WARNING: replay error: {replay['error']}", file=sys.stderr)
+        elif "skipped" in replay:
+            print(f"WARNING: replay against EXPECTED was skipped ({replay['skipped']})", file=sys.stderr)
         elif "summary" in replay:
             s = replay["summary"]
             b_drift = s.get("behaviorDrift") or []
@@ -259,6 +356,9 @@ def main(argv: list[str] | None = None) -> int:
                 has_drift = True
                 print(f"DRIFT (message): {_format_drift_detail(replay, m_drift)}")
 
+    if res["blocked"]:
+        print(f"ERROR: {res['blocked']}", file=sys.stderr)
+        return 1
     if args.fail_on_drift and has_drift:
         return 1
     return 0

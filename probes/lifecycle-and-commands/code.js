@@ -5,14 +5,11 @@
 var topLevelCommand = typeof figma.command === 'string' ? figma.command : null;
 var topLevelCommandType = typeof figma.command;
 var earlyRunFired = false;
-var earlyRunFiredSync = false;
 var earlyRunEvent = null;
 
 // 1. figma.command and figma.on('run') timing, payload, and late-registration behavior
-var syncGuard = true;
 figma.on('run', function (event) {
   earlyRunFired = true;
-  if (syncGuard) earlyRunFiredSync = true;
   earlyRunEvent = {
     keys: event && typeof event === 'object' ? Object.keys(event).sort() : null,
     command: event && typeof event.command === 'string' ? event.command : null,
@@ -20,7 +17,6 @@ figma.on('run', function (event) {
     parametersIsUndefined: event ? event.parameters === undefined : null
   };
 });
-syncGuard = false;
 
 function waitMs(ms) {
   return new Promise(function (resolve) {

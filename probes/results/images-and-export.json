@@ -11,7 +11,27 @@
     },
     "checks": {
       "createImageApi": {
-        "expected": null,
+        "expected": {
+          "emptyBytes": {
+            "threw": true,
+            "error": "in createImage: Image type is unsupported"
+          },
+          "garbageBytes": {
+            "threw": true,
+            "error": "in createImage: Image type is unsupported"
+          },
+          "valid1x1": {
+            "threw": false,
+            "hashType": "string",
+            "hashLength": 40,
+            "size": {
+              "width": 1,
+              "height": 1
+            },
+            "bytesIsUint8Array": true,
+            "bytesNonEmpty": true
+          }
+        },
         "actual": {
           "emptyBytes": {
             "threw": true,
@@ -36,7 +56,19 @@
         "drift": null
       },
       "imageDimensionLimit": {
-        "expected": null,
+        "expected": {
+          "width4096": {
+            "threw": false,
+            "size": {
+              "width": 4096,
+              "height": 1
+            }
+          },
+          "width4097": {
+            "threw": true,
+            "error": "in createImage: Image is too large"
+          }
+        },
         "actual": {
           "width4096": {
             "threw": false,
@@ -53,7 +85,38 @@
         "drift": null
       },
       "exportFormats": {
-        "expected": null,
+        "expected": {
+          "PNG": {
+            "threw": false,
+            "isUint8Array": true,
+            "hasPngSignature": true
+          },
+          "JPG": {
+            "threw": false,
+            "isUint8Array": true,
+            "hasJpegSignature": true
+          },
+          "SVG": {
+            "threw": false,
+            "isUint8Array": true,
+            "nonEmpty": true
+          },
+          "SVG_STRING": {
+            "threw": false,
+            "typeofResult": "string",
+            "startsWithSvg": true
+          },
+          "PDF": {
+            "threw": false,
+            "isUint8Array": true,
+            "hasPdfHeader": true
+          },
+          "JSON_REST_V1": {
+            "threw": false,
+            "typeofResult": "object",
+            "hasDocumentKey": true
+          }
+        },
         "actual": {
           "PNG": {
             "threw": false,
@@ -89,7 +152,23 @@
         "drift": null
       },
       "exportEdgeCases": {
-        "expected": null,
+        "expected": {
+          "hiddenNodePng": {
+            "threw": false,
+            "isUint8Array": true
+          },
+          "emptyFramePng": {
+            "threw": false,
+            "isUint8Array": true,
+            "nonEmpty": true
+          },
+          "scaleZero": {
+            "threw": false
+          },
+          "scaleNegative": {
+            "threw": false
+          }
+        },
         "actual": {
           "hiddenNodePng": {
             "threw": false,
@@ -114,15 +193,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 4,
-      "matched": 0,
+      "matched": 4,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "createImageApi",
-        "imageDimensionLimit",
-        "exportFormats",
-        "exportEdgeCases"
-      ]
+      "noExpectation": []
     }
   }
 }

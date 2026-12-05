@@ -21,12 +21,12 @@ child.layoutSizingHorizontal = 'FILL';
 
 ---
 
-### `node.resize()` silently resets `FILL` back to `FIXED`
+### A width-changing `node.resize()` silently resets `FILL` back to `FIXED`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L38`](../probes/nodes-layout-and-text.js#L38) (`resizeResetsSizing`)
 
-**What happens:** Calling `child.resize(w, h)` on an auto-layout child whose `layoutSizingHorizontal` is `'FILL'` succeeds without warning — and silently flips `layoutSizingHorizontal` back to `'FIXED'`. (By contrast, calling `resize()` on an auto-layout parent set to `'HUG'` leaves `layoutSizingHorizontal` as `'HUG'`.)
+**What happens:** Calling `child.resize(120, 40)` on an auto-layout child whose `layoutSizingHorizontal` is `'FILL'` succeeds without warning — and silently flips `layoutSizingHorizontal` back to `'FIXED'`. Only a resize that changes the width was probed; a resize that keeps the width wasn't. (The probe also resized a `'HUG'` auto-layout parent and it stayed `'HUG'`, but it didn't record the width before and after, so that doesn't show whether a width-changing `resize()` keeps `HUG`.)
 
 **Safe pattern:** Call `resize()` first for initial dimensions, then set `layoutSizingHorizontal` / `layoutSizingVertical = 'FILL'` afterwards.
 
@@ -42,7 +42,7 @@ child.layoutSizingHorizontal = 'FILL';
 **Safe pattern:** Guard with `Array.isArray(node.fills)` (for `TextNode` mixed fills), clone both the array and any paint/effect object you modify, then reassign the whole property:
 
 ```js
-if (Array.isArray(node.fills) && node.fills.length > 0) {
+if (Array.isArray(node.fills) && node.fills.length > 0 && node.fills[0].type === 'SOLID') {
   const fills = node.fills.slice();
   fills[0] = Object.assign({}, fills[0], { color: { r: 0, g: 0.5, b: 1 } });
   node.fills = fills;
@@ -76,7 +76,7 @@ for (const font of fonts) await figma.loadFontAsync(font);
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L101`](../probes/nodes-layout-and-text.js#L101) (`fontNoSpace`, `fontWithSpace`)
 
-**What happens:** `figma.loadFontAsync({ family: 'Inter', style: 'SemiBold' })` throws `The font "Inter SemiBold" could not be loaded`, while `{ family: 'Inter', style: 'Semi Bold' }` succeeds. Figma matches exact style names verbatim, including spaces.
+**What happens:** `figma.loadFontAsync({ family: 'Inter', style: 'SemiBold' })` throws `The font "Inter SemiBold" could not be loaded`, while `{ family: 'Inter', style: 'Semi Bold' }` succeeds. Figma matches exact style names verbatim, including spaces. Only Inter was probed, and other families may spell their weights differently, so don't "fix" a `"SemiBold"` that a family actually uses.
 
 **Safe pattern:** Inspect available fonts with `await figma.listAvailableFontsAsync()` (or read existing style strings from the file) rather than guessing camelCase weight names.
 

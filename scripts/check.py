@@ -48,6 +48,8 @@ BACKTICK_IDENT_RE = re.compile(r"`([A-Za-z0-9_]+)`")
 SOURCE_PROBE_SEG_RE = re.compile(r"^([A-Za-z0-9_./-]+\.(?:js|html))\s+(.+)$")
 TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# Figma Desktop version as shown in the About dialog, e.g. 126.12.8 (digits and dots only).
+VERSION_RE = re.compile(r"^\d+(?:\.\d+)+$")
 
 _NODE_REPLAY_SCRIPT = r"""
 const fs = require('fs');
@@ -159,6 +161,41 @@ def probe_stem_for_rel(probe_rel: str) -> str:
     return Path(probe_rel).stem
 
 
+def per_editor_editor_types(pdir: Path) -> list[str] | None:
+    """Return the manifest editorType list of a per-editor probe dir, or None if pdir isn't one.
+
+    A per-editor probe is a dev-plugin dir whose code.js defines EXPECTED_BY_EDITOR; it is run
+    once per editor and saves one results file per editor, named '<dir>-<editorType>.json'.
+    The required editors come from its manifest.json (an empty list means the manifest is
+    missing or lists no editors), never from whichever results files happen to exist.
+    """
+    code_path = pdir / "code.js"
+    if not code_path.is_file() or "EXPECTED_BY_EDITOR" not in code_path.read_text(encoding="utf-8"):
+        return None
+    try:
+        manifest = json.loads((pdir / "manifest.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return []
+    editor_types = manifest.get("editorType") if isinstance(manifest, dict) else None
+    if not isinstance(editor_types, list):
+        return []
+    return [e for e in editor_types if isinstance(e, str) and e]
+
+
+def per_editor_stems(root: Path) -> dict[str, tuple[str, str]]:
+    """Map every required per-editor results stem to (probe dir name, editorType)."""
+    stems: dict[str, tuple[str, str]] = {}
+    probes_dir = root / "probes"
+    if not probes_dir.is_dir():
+        return stems
+    for pdir in sorted(probes_dir.iterdir()):
+        if not pdir.is_dir() or pdir.name == "results":
+            continue
+        for editor in per_editor_editor_types(pdir) or []:
+            stems[f"{pdir.name}-{editor}"] = (pdir.name, editor)
+    return stems
+
+
 def probe_js_for_stem(root: Path, stem: str) -> Path | None:
     """Locate the probe JS file containing EXPECTED and selfCheck for a results stem."""
     top = root / "probes" / f"{stem}.js"
@@ -167,30 +204,24 @@ def probe_js_for_stem(root: Path, stem: str) -> Path | None:
     nested = root / "probes" / stem / "code.js"
     if nested.is_file():
         return nested
-    # Support multi-variant dev-plugin probes like 'multi-editor-figma' -> probes/multi-editor/code.js
-    probes_dir = root / "probes"
-    if probes_dir.is_dir():
-        for pdir in sorted(probes_dir.iterdir()):
-            if (
-                pdir.is_dir()
-                and pdir.name != "results"
-                and stem.startswith(f"{pdir.name}-")
-                and (pdir / "code.js").is_file()
-            ):
-                return pdir / "code.js"
+    variant = per_editor_stems(root).get(stem)
+    if variant is not None:
+        return root / "probes" / variant[0] / "code.js"
     return None
 
 
-def result_stems_for_probe_rel(
-    probe_rel: str,
-    results_map: dict[str, Any],
-) -> list[str]:
-    """Return committed results stem(s) corresponding to a probe path (handles multi-editor variants)."""
+def result_stems_for_probe_rel(root: Path, probe_rel: str) -> list[str]:
+    """Return the results stem(s) a probe path's checks are recorded under.
+
+    A per-editor probe maps to one stem per editor listed in its manifest; any other probe maps
+    to a single stem.
+    """
     stem = probe_stem_for_rel(probe_rel)
-    if stem in results_map:
-        return [stem]
-    variants = sorted(k for k in results_map if k.startswith(f"{stem}-"))
-    return variants if variants else [stem]
+    if "/" in probe_rel:
+        editors = per_editor_editor_types(root / "probes" / stem)
+        if editors:
+            return [f"{stem}-{e}" for e in editors]
+    return [stem]
 
 
 def extract_probe_section_checks(lines: list[str], anchor_line: int) -> set[str]:
@@ -378,6 +409,7 @@ def _check_results(
     expected_stems: list[str],
     node_bin: str | None = None,
     allow_pending: bool = False,
+    per_editor: dict[str, tuple[str, str]] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     results_dir = root / "probes" / "results"
@@ -402,9 +434,18 @@ def _check_results(
             errors.append(f"{rel}: top-level JSON must be an object")
             continue
 
+        if res_path.stem not in expected_stems:
+            errors.append(
+                f"{rel}: no probe produces this results file (expected probes/{res_path.stem}.js, "
+                f"probes/{res_path.stem}/code.js, or a per-editor stem '<dir>-<editorType>' listed "
+                "in a per-editor probe's manifest.json)"
+            )
+
         version = data.get("figmaDesktopVersion")
-        if not isinstance(version, str) or not version.strip():
-            errors.append(f"{rel}: missing or invalid figmaDesktopVersion")
+        if not isinstance(version, str) or not VERSION_RE.match(version):
+            errors.append(
+                f"{rel}: figmaDesktopVersion must be digits and dots like '126.12.8' (got {version!r})"
+            )
 
         run_date = data.get("runDate")
         if not isinstance(run_date, str) or not DATE_RE.match(run_date):
@@ -426,6 +467,14 @@ def _check_results(
                 f"{rel}: output.meta.probe ({probe_name!r}) does not match file stem {res_path.stem!r}"
             )
 
+        variant = (per_editor or {}).get(res_path.stem)
+        if variant is not None:
+            meta_editor = meta.get("editorType") if isinstance(meta, dict) else None
+            if meta_editor != variant[1]:
+                errors.append(
+                    f"{rel}: output.meta.editorType ({meta_editor!r}) does not match the file's editor {variant[1]!r}"
+                )
+
         if output.get("scratchCleanupOk") is not True:
             errors.append(f"{rel}: output.scratchCleanupOk must be true")
 
@@ -444,6 +493,8 @@ def _check_results(
             )
 
         checks = output.get("checks")
+        if not isinstance(checks, dict) or not checks:
+            errors.append(f"{rel}: output.checks must be a non-empty object")
         if isinstance(checks, dict):
             rp = checks.get("receivedPayloads")
             if isinstance(rp, dict):
@@ -473,6 +524,11 @@ def _check_results(
                 replay = replay_probe_results(probe_js, data, node_bin=node_bin)
                 if "error" in replay:
                     errors.append(f"{rel}: {replay['error']}")
+                elif "skipped" in replay:
+                    errors.append(
+                        f"{rel}: replay against EXPECTED was skipped ({replay['skipped']}); "
+                        f"{probe_js.relative_to(root).as_posix()} must define EXPECTED and the self-check block"
+                    )
                 elif "summary" in replay:
                     summary = replay["summary"]
                     b_drift = summary.get("behaviorDrift") or []
@@ -526,6 +582,7 @@ def check_probes(
         if d.is_dir() and d.name != "results" and (d / "code.js").is_file()
     )
 
+    per_editor = per_editor_stems(root)
     js_targets: list[Path] = list(top_level_js)
     html_targets: list[Path] = []
     negative_fixtures: list[Path] = []
@@ -538,18 +595,17 @@ def check_probes(
             negative_fixtures.append(code_path)
             continue
         js_targets.append(code_path)
-        if "EXPECTED_BY_EDITOR" in code_text:
-            # Variant stems (e.g. multi-editor-figma, multi-editor-figjam) are discovered from results
-            variant_stems = sorted(
-                p.stem
-                for p in (probes_dir / "results").glob(f"{pdir.name}-*.json")
-            ) if (probes_dir / "results").is_dir() else []
-            if variant_stems:
-                expected_stems.extend(variant_stems)
-            else:
-                expected_stems.append(f"{pdir.name}-figma")
-        else:
+        editor_types = per_editor_editor_types(pdir)
+        if editor_types is None:
             expected_stems.append(pdir.name)
+        elif not editor_types:
+            errors.append(
+                f"{pdir.relative_to(root).as_posix()}/manifest.json: a per-editor probe (code.js defines "
+                "EXPECTED_BY_EDITOR) needs a manifest.json listing its editors in \"editorType\""
+            )
+        else:
+            # One results file per editor the manifest lists, e.g. multi-editor-figjam.json
+            expected_stems.extend(f"{pdir.name}-{e}" for e in editor_types)
         ui_path = pdir / "ui.html"
         if ui_path.is_file():
             html_targets.append(ui_path)
@@ -630,10 +686,25 @@ def check_probes(
             expected_stems,
             node_bin=node_bin,
             allow_pending=allow_pending,
+            per_editor=per_editor,
         )
     )
 
     return errors
+
+
+_TABLE_CELL_SPLIT_RE = re.compile(r"(?<!\\)\|")
+NOTE_LINK_RE = re.compile(r"\]\((notes/[^)#\s]+)")
+
+
+def _split_table_row(line: str) -> list[str]:
+    """Split a GFM table row into stripped cells, keeping escaped '\\|' inside a cell."""
+    body = line.strip()
+    if body.startswith("|"):
+        body = body[1:]
+    if body.endswith("|") and not body.endswith("\\|"):
+        body = body[:-1]
+    return [c.strip() for c in _TABLE_CELL_SPLIT_RE.split(body)]
 
 
 def _validate_source_cell(
@@ -671,7 +742,7 @@ def _validate_source_cell(
                 target_path.read_text(encoding="utf-8")
             )
         assigned = probe_checks_cache[target_path]
-        stems = result_stems_for_probe_rel(probe_rel, results_map)
+        stems = result_stems_for_probe_rel(root, probe_rel)
 
         for raw_key in keys_raw.split(","):
             key = raw_key.strip().strip("`")
@@ -742,6 +813,10 @@ def _validate_note_file(
             errors.append(
                 f"{loc}: Live-probed bullet must start with '- **Live-probed:** YYYY-MM-DD'"
             )
+        if LIVE_PROBED_PREFIX_RE.match(stripped) and current_heading is None:
+            errors.append(
+                f"{loc}: Live-probed bullet must sit inside a '### ' entry, where its stamp is checked against probes/results/"
+            )
         if FIELD_OBSERVED_PREFIX_RE.match(stripped) and not FIELD_OBSERVED_RE.match(line):
             errors.append(
                 f"{loc}: Field-observed bullet must start with '- **Field-observed:** YYYY-MM'"
@@ -761,7 +836,7 @@ def _validate_note_file(
         line_no, header_line = non_fence_lines[i]
         next_no, sep_line = non_fence_lines[i + 1]
         if next_no == line_no + 1 and "|" in header_line and TABLE_SEP_RE.match(sep_line):
-            cells = [c.strip() for c in header_line.strip().strip("|").split("|")]
+            cells = _split_table_row(header_line)
             if "Source" not in cells:
                 errors.append(
                     f"{rel}:{line_no}: markdown table is missing a 'Source' column"
@@ -774,8 +849,12 @@ def _validate_note_file(
                     row_no, row_line = non_fence_lines[j]
                     if row_no != prev_no + 1 or "|" not in row_line:
                         break
-                    row_cells = [c.strip() for c in row_line.strip().strip("|").split("|")]
-                    if src_idx < len(row_cells):
+                    row_cells = _split_table_row(row_line)
+                    if src_idx >= len(row_cells) or not row_cells[src_idx]:
+                        errors.append(
+                            f"{rel}:{row_no}: table row has an empty or missing Source cell"
+                        )
+                    else:
                         errors.extend(
                             _validate_source_cell(
                                 root,
@@ -794,6 +873,11 @@ def _validate_note_file(
 
     # 3. Validate every (../probes/<relpath>#L<num>) link outside fences
     for line_no, line in non_fence_lines:
+        if PROBE_ANY_LINK_RE.search(line) and not PROBE_BULLET_RE.match(line):
+            errors.append(
+                f"{rel}:{line_no}: probe links belong on a single-line '- **Probe:**' bullet "
+                "(a link on any other line, including a wrapped continuation, is never bound to results)"
+            )
         for m in ANY_PROBE_ANCHOR_RE.finditer(line):
             probe_rel = m.group(1)
             target_line = int(m.group(2))
@@ -878,7 +962,7 @@ def _validate_note_file(
                     linked_stems: set[str] = set()
                     for pb_line, probe_rel, anchor_line, keys in all_bindings:
                         target_path = root / "probes" / probe_rel
-                        stems = result_stems_for_probe_rel(probe_rel, results_map)
+                        stems = result_stems_for_probe_rel(root, probe_rel)
                         linked_stems.update(stems)
                         if not target_path.is_file():
                             continue
@@ -963,6 +1047,11 @@ def check_repo(
         errors.append("README.md: file not found")
     else:
         readme_text = readme_path.read_text(encoding="utf-8")
+
+    for doc_name, doc_text in (("SKILL.md", skill_text), ("README.md", readme_text)):
+        for m in NOTE_LINK_RE.finditer(doc_text):
+            if not (root / m.group(1)).is_file():
+                errors.append(f"{doc_name}: link to {m.group(1)} points to a missing file")
 
     results_map = _load_results_map(root)
 

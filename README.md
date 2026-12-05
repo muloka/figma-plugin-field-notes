@@ -28,7 +28,7 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | Topic | What's inside |
 |---|---|
 | [Dual architecture, sandbox & loader](notes/sandbox-and-loader.md) | Dual-Sandbox Capability Map (`code.js` vs `ui.html`), raw-text `import` loader regex (including comments + CI guard), actual QuickJS globals, asymmetric `postMessage` envelope & `data:` `null` origin, `SceneNode` stripping vs intact `Uint8Array`, hidden-iframe `closePlugin()` teardown, dev-plugin caching |
-| [Storage & plugin data](notes/storage-and-plugin-data.md) | Storage Decision Matrix, string-only `setPluginData` & `""` key deletion (`setPluginData`/`setSharedPluginData`), missing-key `""` reads, namespace validation (no hyphens, ≥ 3 chars), `node.clone()` inheritance, exact 100 KiB per-entry ceiling (counting key/namespace bytes), `clientStorage` serialization & local cross-file scope, blocked `ui.html` storage |
+| [Storage & plugin data](notes/storage-and-plugin-data.md) | Storage Decision Matrix, string-only `setPluginData` & `""` key deletion (`setPluginData`/`setSharedPluginData`), missing-key `""` reads, namespace validation (no hyphens, ≥ 3 chars), `node.clone()` inheritance, ≈100 KiB per-entry ceiling, `clientStorage` serialization & local cross-file scope, blocked `ui.html` storage |
 | [UI iframe & OS quirks](notes/ui-iframe-and-os.md) | Non-secure-context feature-detection traps (`crypto.subtle`/`randomUUID`/`indexedDB`), live `themeColors` mirroring, fractional-DPI 1 px resize scrollbars, textarea clipboard copy focus-ring fix |
 | [Dynamic page & events](notes/dynamic-page-and-events.md) | Sync lookup/page/style API throws under `dynamic-page`, `skipInvisibleInstanceChildren`, `loadAllPagesAsync()` before `documentchange`, variable-edit blind spot, removed-node throws, async delivery delay |
 | [Nodes, layout & text](notes/nodes-layout-and-text.md) | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen `fills`/`strokes`/`effects` arrays + `figma.mixed` fills, `figma.mixed` & empty `TextNode` `getRangeAllFontNames(0, 0)` crashes, space-sensitive font styles, reparenting coordinates, `absoluteRenderBounds` |
@@ -40,7 +40,7 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | [Plugin lifecycle, commands, parameters & errors](notes/lifecycle-and-commands.md) | Lifecycle & Command Surface, `figma.on('run')` late-listener trap & omitted `event.parameters`, `setRelaunchData()` undeclared commands & `clone()`, `figma.notify()` validation, `closePlugin()` non-halting execution, missing QuickJS global rejection hooks |
 | [Vectors, booleans & transforms](notes/vectors-and-transforms.md) | Geometry & Container Mutation Map, `vectorPaths` SVG command restrictions (`m`/`l`/`z`/`H`/`V`/`A` throw), counter-clockwise top-left `rotation` pivot & frozen `relativeTransform`, `group` auto-removal & `flatten()` node destruction, `rescale(0)` no-op & `rescale(-1)` 180° flip |
 | [Rich text ranges & `TextNode` geometry](notes/text-ranges-and-geometry.md) | `TextNode` Range & Sizing Quirks, `textAutoResize` reset on height-changing `resize()`, UTF-16 surrogate-pair `setRange*` indexing, `getStyledTextSegments()`, `getRangeHyperlink()` returning truthy `1` instead of `null` & silent invalid-`NODE` drop |
-| [Multi-editor: Design, FigJam, Slides & Dev Mode](notes/multi-editor-and-dev-mode.md) | Editor Capability Matrix, Dev Mode `typeof === 'function'` write APIs that throw `Can't call "<fn>" in read-only mode`, FigJam's `undefined` `figma.variables`, Slides' missing `createComponent`, FigJam connector `{ family: "", style: "" }` label font, `figma.codegen` getter throws without the `"codegen"` capability |
+| [Multi-editor: Design, FigJam, Slides & Dev Mode](notes/multi-editor-and-dev-mode.md) | Editor Capability Matrix, Dev Mode create APIs that are `typeof 'function'` but throw `Can't call "<fn>" in read-only mode`, FigJam's `undefined` `figma.variables`, Slides' missing `createComponent`, FigJam connector `{ family: "", style: "" }` label font, `figma.codegen` getter throws without the `"codegen"` capability |
 
 ---
 
@@ -104,7 +104,9 @@ The latest checkpoint output for every probe is committed under [`probes/results
 Use the zero-dependency ingest and restamp workflow instead of editing 30+ stamps by hand:
 
 ```bash
-# 1. Ingest each probe's raw console JSON (validates, wraps, and replays EXPECTED)
+# 1. Ingest each probe's raw console JSON (validates, wraps, and replays EXPECTED).
+#    --version must be digits and dots, exactly as Figma's About dialog shows it.
+#    --fail-on-drift refuses to write the file if the replay drifts, errors, or can't run.
 pbpaste | python3 scripts/ingest.py --version 126.13.0 \
   --host "fresh dev plugin (probes/manifest.example.json)"
 
@@ -117,7 +119,9 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check.py
 ```
 
-`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing and replaying each probe's `EXPECTED` + `selfCheck` against `probes/results/*.json`). It enforces zero behavior/message drift, verifies every `- **Probe:**` anchor assigns the check key(s) it claims, validates table `Source` probe references, and checks that every `Live-probed` version/date matches `probes/results/`. Useful flags: `--probes-only`, `--allow-pending`, and `--skip-node` (CI always runs strict mode with Node enabled).
+`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing and replaying each probe's `EXPECTED` + `selfCheck` against `probes/results/*.json`). It enforces zero behavior/message drift and treats a replay that can't run (no `output.checks`, or a probe without `EXPECTED`) as a failure. It requires every results file to belong to a probe, and for a per-editor probe (`probes/multi-editor/`) one results file per editor listed in its `manifest.json`, each with a matching `meta.editorType`. It verifies every `- **Probe:**` anchor assigns the check key(s) it claims (probe links are only allowed on that single bullet line), validates table `Source` cells (none may be empty), and checks that every `Live-probed` version/date, each of which must sit inside a `### ` entry, matches `probes/results/`. Useful flags: `--probes-only`, `--allow-pending`, and `--skip-node` (CI always runs strict mode with Node enabled).
+
+Each results file's `{ expected, drift }` wrappers and `summary` record the probe's `EXPECTED` at the time it ran, so they go stale when `EXPECTED` is corrected later. `python3 scripts/ingest.py --rewrap` replays every committed `actual` against the current `EXPECTED` and rewrites only those derived fields (it refuses to change any recorded `actual`).
 
 ---
 

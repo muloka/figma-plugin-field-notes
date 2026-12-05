@@ -11,7 +11,47 @@
     },
     "checks": {
       "vectorPathSyntax": {
-        "expected": null,
+        "expected": {
+          "validMLZ": {
+            "threw": false
+          },
+          "validQ": {
+            "threw": false
+          },
+          "validC": {
+            "threw": false
+          },
+          "compactNoSpace": {
+            "threw": false
+          },
+          "lowercaseM": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at m"
+          },
+          "lowercaseL": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at l"
+          },
+          "lowercaseZ": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at z"
+          },
+          "cmdH": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at H"
+          },
+          "cmdV": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at V"
+          },
+          "cmdA": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at A"
+          },
+          "missingWindingRule": {
+            "threw": true
+          }
+        },
         "actual": {
           "validMLZ": {
             "threw": false
@@ -149,7 +189,70 @@
         "drift": null
       },
       "resizeVsRescale": {
-        "expected": null,
+        "expected": {
+          "childWidthAfterResize": 180,
+          "childWidthAfterResizeNoConstraints": 180,
+          "afterRescale2": {
+            "width": 100,
+            "height": 50,
+            "strokeWeight": 4,
+            "cornerRadius": 8,
+            "transform": [
+              [
+                1,
+                0,
+                10
+              ],
+              [
+                0,
+                1,
+                20
+              ]
+            ]
+          },
+          "rescaleZero": {
+            "threw": false,
+            "snapshot": {
+              "width": 100,
+              "height": 50,
+              "strokeWeight": 4,
+              "cornerRadius": 8,
+              "transform": [
+                [
+                  1,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  1,
+                  20
+                ]
+              ]
+            }
+          },
+          "rescaleNeg": {
+            "threw": false,
+            "snapshot": {
+              "width": 100,
+              "height": 50,
+              "strokeWeight": 4,
+              "cornerRadius": 8,
+              "transform": [
+                [
+                  -1,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  -1,
+                  20
+                ]
+              ]
+            }
+          }
+        },
         "actual": {
           "childWidthAfterResize": 180,
           "childWidthAfterResizeNoConstraints": 180,
@@ -220,13 +323,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 4,
-      "matched": 2,
+      "matched": 4,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "vectorPathSyntax",
-        "resizeVsRescale"
-      ]
+      "noExpectation": []
     }
   }
 }

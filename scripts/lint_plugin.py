@@ -72,7 +72,8 @@ FROZEN_INDEX_ASSIGN_RE = re.compile(
 )
 
 LOAD_FONT_DIRECT_RE = re.compile(
-    r"\bfigma\.loadFontAsync\s*\(\s*[A-Za-z0-9_$?.]+\.fontName\s*\)"
+    # Also catches TypeScript's `node!.fontName`, `node.fontName!` and `node.fontName as FontName`.
+    r"\bfigma\.loadFontAsync\s*\(\s*[A-Za-z0-9_$?.!]+\.fontName\s*(?:!\s*)?(?:as\s+[A-Za-z0-9_$.]+\s*)?\)"
 )
 EMPTY_RANGE_FONT_RE = re.compile(r"\.getRangeAllFontNames\s*\(\s*0\s*,\s*0\s*\)")
 
@@ -293,6 +294,11 @@ def strip_js_comments(code: str, *, blank_strings: bool = False) -> str:
                 state = "code"
                 prev_sig_char = quote
                 out.append(ch)
+            elif ch == "\n" and quote != "`":
+                # A raw newline can't sit inside a '...' or "..." string, so whatever opened this
+                # "string" (e.g. the apostrophe in JSX text like <p>Don't</p>) ends at the line.
+                state = "code"
+                out.append("\n")
             elif blank_strings:
                 out.append("\n" if ch == "\n" else " ")
             else:

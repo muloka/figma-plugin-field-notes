@@ -8,7 +8,7 @@ Image creation limits (`createImage` 4096 px cap) and `exportAsync` return shape
 |---|---|---|---|
 | `'PNG'` | `Uint8Array` | Raw PNG bytes (`89 50 4E 47`) | probe: images-and-export.js exportFormats |
 | `'JPG'` | `Uint8Array` | Raw JPEG bytes (`FF D8`) | probe: images-and-export.js exportFormats |
-| `'SVG'` | `Uint8Array` | UTF-8 encoded SVG bytes (not a JS string) | probe: images-and-export.js exportFormats |
+| `'SVG'` | `Uint8Array` | Non-empty bytes, not a JS string (the probe didn't decode them) | probe: images-and-export.js exportFormats |
 | `'SVG_STRING'` | `string` | Raw `<svg...` markup string (no `TextDecoder` needed in `code.js`) | probe: images-and-export.js exportFormats |
 | `'PDF'` | `Uint8Array` | Raw PDF bytes (`%PDF`) | probe: images-and-export.js exportFormats |
 | `'JSON_REST_V1'` | `object` | Already-parsed JS object with `.document` (not a `Uint8Array` or JSON string) | probe: images-and-export.js exportFormats |
@@ -31,7 +31,7 @@ Image creation limits (`createImage` 4096 px cap) and `exportAsync` return shape
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/images-and-export.js#L145`](../probes/images-and-export.js#L145) (`exportFormats`)
 
-**What happens:** `node.exportAsync({ format })` does not always return a `Uint8Array`: `'PNG'`, `'JPG'`, `'SVG'`, and `'PDF'` return `Uint8Array`, `'SVG_STRING'` returns a JS `string`, and `'JSON_REST_V1'` returns an already-parsed JS `object` (`'document' in result === true`). Treating `'SVG'` as a string (or trying to `TextDecoder`-decode `'SVG_STRING'` in `code.js`, where `TextDecoder` is `undefined`) breaks immediately.
+**What happens:** `node.exportAsync({ format })` does not always return a `Uint8Array`: `'PNG'`, `'JPG'`, `'SVG'`, and `'PDF'` return `Uint8Array`, `'SVG_STRING'` returns a JS `string`, and `'JSON_REST_V1'` returns an already-parsed JS `object` (`'document' in result === true`). Treating `'SVG'` as a string (or trying to `TextDecoder`-decode `'SVG'` bytes in `code.js`, where `TextDecoder` is `undefined`) breaks immediately.
 
 **Safe pattern:** Use `{ format: 'SVG_STRING' }` whenever you need SVG markup in `code.js` (avoiding `TextDecoder` altogether), handle `'JSON_REST_V1'` as a plain JS object, and pass `Uint8Array` exports directly over `figma.ui.postMessage()` without base64 encoding.
 

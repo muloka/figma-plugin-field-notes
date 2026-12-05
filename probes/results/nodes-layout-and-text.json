@@ -12,38 +12,24 @@
       "fillBeforeAppend": {
         "expected": {
           "threw": true,
-          "error": "node must be an auto-layout frame or a child of an auto-layout frame"
+          "error": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
         },
         "actual": {
           "threw": true,
           "error": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "fillBeforeAppend.error",
-            "expected": "node must be an auto-layout frame or a child of an auto-layout frame",
-            "actual": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
-          }
-        ]
+        "drift": null
       },
       "hugOnNonAutoLayout": {
         "expected": {
           "threw": true,
-          "error": "node must be an auto-layout frame or a child of an auto-layout frame"
+          "error": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
         },
         "actual": {
           "threw": true,
           "error": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "hugOnNonAutoLayout.error",
-            "expected": "node must be an auto-layout frame or a child of an auto-layout frame",
-            "actual": "in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame"
-          }
-        ]
+        "drift": null
       },
       "resizeResetsSizing": {
         "expected": {
@@ -84,7 +70,23 @@
         "drift": null
       },
       "emptyTextNodeFont": {
-        "expected": null,
+        "expected": {
+          "charactersLength": 0,
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular",
+            "variationSettings": {
+              "slnt": 0,
+              "wght": 400
+            }
+          },
+          "validOnlyInFreshDevPluginRun": true,
+          "rangeFonts": null,
+          "rangeFontsThrew": true,
+          "rangeFontsError": "in getRangeAllFontNames: Empty range selected. 'end' must be greater than 'start'",
+          "threw": true,
+          "error": "in set_characters: Cannot write to node with unloaded font \"Inter Regular\". Please call figma.loadFontAsync({ family: \"Inter\", style: \"Regular\" }) and await the returned promise first."
+        },
         "actual": {
           "charactersLength": 0,
           "fontName": {
@@ -131,11 +133,19 @@
           "rangeFonts": [
             {
               "family": "Inter",
-              "style": "Regular"
+              "style": "Regular",
+              "variationSettings": {
+                "slnt": 0,
+                "wght": 400
+              }
             },
             {
               "family": "Inter",
-              "style": "Semi Bold"
+              "style": "Semi Bold",
+              "variationSettings": {
+                "slnt": 0,
+                "wght": 600
+              }
             }
           ],
           "loadMixedThrew": true,
@@ -165,40 +175,7 @@
           "loadMixedThrew": true,
           "loadMixedError": "in loadFontAsync: Cannot unwrap symbol"
         },
-        "drift": "behavior",
-        "mismatches": [
-          {
-            "path": "textMixedFontName.rangeFonts",
-            "expected": [
-              {
-                "family": "Inter",
-                "style": "Regular"
-              },
-              {
-                "family": "Inter",
-                "style": "Semi Bold"
-              }
-            ],
-            "actual": [
-              {
-                "family": "Inter",
-                "style": "Regular",
-                "variationSettings": {
-                  "slnt": 0,
-                  "wght": 400
-                }
-              },
-              {
-                "family": "Inter",
-                "style": "Semi Bold",
-                "variationSettings": {
-                  "slnt": 0,
-                  "wght": 600
-                }
-              }
-            ]
-          }
-        ]
+        "drift": null
       },
       "reparentCoordinates": {
         "expected": {
@@ -252,17 +229,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 10,
-      "matched": 6,
-      "behaviorDrift": [
-        "textMixedFontName"
-      ],
-      "messageDrift": [
-        "fillBeforeAppend",
-        "hugOnNonAutoLayout"
-      ],
-      "noExpectation": [
-        "emptyTextNodeFont"
-      ]
+      "matched": 10,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
     }
   }
 }

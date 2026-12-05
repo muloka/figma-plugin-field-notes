@@ -52,11 +52,11 @@ text.resize(240, text.height);
 
 ---
 
-### `getRangeHyperlink()` returns primitive `1` (not `null`) when no link is set — and `setRangeHyperlink()` silently drops invalid `NODE` IDs
+### `getRangeHyperlink()` returns primitive `1` (not `null`) when no link is set — and `setRangeHyperlink()` accepts invalid `NODE` IDs without throwing
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/text-ranges-and-geometry.js#L142`](../probes/text-ranges-and-geometry.js#L142) (`hyperlinkValidation`)
 
-**What happens:** Contradicting `@figma/plugin-typings` (`HyperlinkTarget | null | typeof figma.mixed`), `text.getRangeHyperlink(start, end)` returns the **truthy primitive number `1`** (`typeof === 'number'`, `=== null` is `false`, `Object.prototype.toString.call(v) === '[object Number]'`) whenever a range has no hyperlink — on a brand-new untouched `TextNode`, after clearing a valid `URL` link with `setRangeHyperlink(0, 5, null)`, and after passing an invalid `NODE` ID (`{ type: 'NODE', value: 'invalid-id' }`, which does not throw and leaves no link stored). By contrast, `text.getStyledTextSegments(['hyperlink'])` accurately reports `hyperlink: null` both before setting and after clearing with `null`. For `URL` links, both schemeless (`'figma.com'`) and `javascript:` URLs throw `in setRangeHyperlink: Unsupported or invalid hyperlink url`.
+**What happens:** Contradicting `@figma/plugin-typings` (`HyperlinkTarget | null | typeof figma.mixed`), `text.getRangeHyperlink(start, end)` returns the **truthy primitive number `1`** (`typeof === 'number'`, `=== null` is `false`, `Object.prototype.toString.call(v) === '[object Number]'`) whenever a range has no hyperlink — on a brand-new untouched `TextNode`, after clearing a valid `URL` link with `setRangeHyperlink(0, 5, null)`, and after passing an invalid `NODE` ID (`{ type: 'NODE', value: 'invalid-id' }`, which does not throw; the probe read that range back only with `getRangeHyperlink`, so whether a link was stored is unverified). By contrast, `text.getStyledTextSegments(['hyperlink'])` accurately reports `hyperlink: null` both before setting and after clearing with `null`. For `URL` links, both schemeless (`'figma.com'`) and `javascript:` URLs throw `in setRangeHyperlink: Unsupported or invalid hyperlink url`.
 
 **Safe pattern:** Never check `if (text.getRangeHyperlink(s, e))` or `!== null` (both are truthy for `1`) — check `link && typeof link === 'object' && 'type' in link`, or read hyperlinks via `text.getStyledTextSegments(['hyperlink'])`. Always include an explicit `https://` scheme on `URL` links and validate `NODE` IDs with `await figma.getNodeByIdAsync(id)` first.
