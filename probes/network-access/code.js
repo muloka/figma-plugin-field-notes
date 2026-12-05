@@ -122,7 +122,18 @@ figma.ui.onmessage = function (msg) {
 runWorkerChecks();
 
 var PROBE = 'network-access';
-var EXPECTED = {};
+var EXPECTED = {
+  workerFetch: {
+    allowedCorsOpen: { threw: false, ok: true, status: 200, type: 'cors' },
+    allowedNoCors: { threw: true, error: 'Failed to fetch' },
+    blockedDomain: { threw: true, error: 'Failed to fetch' }
+  },
+  uiFetch: {
+    allowedCorsOpen: { threw: false, ok: true, status: 200, type: 'cors' },
+    allowedNoCors: { threw: true, error: 'Failed to fetch' },
+    blockedDomain: { threw: true, error: 'Failed to fetch' }
+  }
+};
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.
 // Needs PROBE (this probe's name) and EXPECTED defined just above it.

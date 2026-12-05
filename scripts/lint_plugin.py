@@ -47,6 +47,14 @@ SYNC_API_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         re.compile(r"\bfigma\.currentPage\s*=(?!=)"),
         "figma.currentPage = ... throws under documentAccess: 'dynamic-page'; use await figma.setCurrentPageAsync(page).",
     ),
+    (
+        re.compile(r"\bfigma\.getLocal(Paint|Text|Effect|Grid)Styles\s*\("),
+        "figma.getLocal*Styles() throws under documentAccess: 'dynamic-page'; use await figma.getLocal*StylesAsync().",
+    ),
+    (
+        re.compile(r"\.\s*(fill|stroke|effect|text|grid)StyleId\s*=(?!=)"),
+        "Assigning node.*StyleId directly throws under documentAccess: 'dynamic-page'; use await node.set*StyleIdAsync(id).",
+    ),
 ]
 
 DOCUMENTCHANGE_ON_RE = re.compile(r"\bfigma\.on\s*\(\s*(['\"])documentchange\1")

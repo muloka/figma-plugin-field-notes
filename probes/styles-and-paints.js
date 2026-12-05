@@ -317,7 +317,61 @@ async function runProbe() {
 }
 
 var PROBE = 'styles-and-paints';
-var EXPECTED = {};
+var EXPECTED = {
+  syncStyleApis: {
+    syncGetLocalPaintStyles: { threw: true, error: 'in getLocalPaintStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalPaintStylesAsync instead.' },
+    syncGetLocalTextStyles: { threw: true, error: 'in getLocalTextStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalTextStylesAsync instead.' },
+    syncGetLocalEffectStyles: { threw: true, error: 'in getLocalEffectStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalEffectStylesAsync instead.' },
+    syncSetFillStyleId: { threw: true, error: 'in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.' },
+    asyncSetFillStyleId: { threw: false, matched: true },
+    syncSetStrokeStyleId: { threw: true, error: 'in set_strokeStyleId: Cannot call with documentAccess: dynamic-page. Use node.setStrokeStyleIdAsync instead.' },
+    asyncSetStrokeStyleId: { threw: false, matched: true },
+    syncSetEffectStyleId: { threw: true, error: 'in set_effectStyleId: Cannot call with documentAccess: dynamic-page. Use node.setEffectStyleIdAsync instead.' },
+    asyncSetEffectStyleId: { threw: false, matched: true },
+    syncSetTextStyleId: { threw: true, error: 'in set_textStyleId: Cannot call with documentAccess: dynamic-page. Use node.setTextStyleIdAsync instead.' },
+    asyncSetTextStyleId: { threw: false, matched: true }
+  },
+  gradientValidation: {
+    missingTransform: {
+      threw: true,
+      error: 'in set_fills: Property "fills" failed validation: Expected [0].gradientTransform to be one of the following, but none matched:\n  Required value missing at [0].gradientTransform'
+    },
+    matrix3x3: {
+      threw: true,
+      error: 'in set_fills: Property "fills" failed validation: Expected [0].gradientTransform to be one of the following, but none matched:\n  Too big: expected array to have exactly 2 items at [0].gradientTransform\n  Expected object, received array at [0].gradientTransform'
+    },
+    singleStop: { threw: false },
+    rgbWithoutAlpha: {
+      threw: true,
+      error: 'in set_fills: Property "fills" failed validation: Required value missing at [0].gradientStops[0].color.a\nRequired value missing at [0].gradientStops[1].color.a'
+    },
+    validGradient: {
+      threw: false,
+      readBackKeys: ['blendMode', 'gradientStops', 'gradientTransform', 'opacity', 'type', 'visible']
+    }
+  },
+  effectValidation: {
+    dropShadowMissingVisibleAndBlendMode: { threw: true },
+    dropShadowRgbWithoutAlpha: { threw: true },
+    validDropShadow: {
+      threw: false,
+      readBackKeys: ['blendMode', 'boundVariables', 'color', 'offset', 'radius', 'showShadowBehindNode', 'spread', 'type', 'visible']
+    },
+    layerBlurMissingVisible: { threw: true }
+  },
+  imagePaintValidation: {
+    invalidImageHash: { threw: true, error: 'in set_fills: Invalid SHA1 hash' },
+    missingScaleMode: {
+      threw: true,
+      error: 'in set_fills: Property "fills" failed validation: Invalid option: expected one of "FILL"|"FIT"|"CROP"|"TILE" at [0].scaleMode'
+    },
+    imageTransformOnFillMode: { threw: false, hasImageTransformOnReadBack: true },
+    validCropWithTransform: {
+      threw: false,
+      readBackKeys: ['blendMode', 'filters', 'imageHash', 'imageTransform', 'opacity', 'scaleMode', 'scalingFactor', 'type', 'visible']
+    }
+  }
+};
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.
 // Needs PROBE (this probe's name) and EXPECTED defined just above it.

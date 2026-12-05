@@ -17,11 +17,12 @@ Behaviors observed in Figma Desktop's sandboxed `data:` URL `null`-origin Chromi
 
 ---
 
-### Mirroring Figma's light/dark theme live with `themeColors: true`
+### Mirroring Figma's light/dark theme live with `themeColors: true` (injected asynchronously)
 
-- **Field-observed:** 2026-12 · Figma Desktop Chromium iframe · `ui.html`
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
+- **Probe:** [`probes/ui-iframe/ui.html#L278`](../probes/ui-iframe/ui.html#L278) (`themeColorsTiming`)
 
-**What happens:** Passing `{ themeColors: true }` to `figma.showUI(__html__, { themeColors: true })` injects Figma CSS variables (such as `--figma-color-bg`) and sets a `figma-light` or `figma-dark` class on `<html>` — updating that class live when the user switches themes (note: an immediate synchronous read at the top of `<script>` in `probes/ui-iframe/ui.html` saw `className === ""`, so do not rely on a single synchronous on-load read). Relying only on `@media (prefers-color-scheme: ...)` drifts whenever Figma's theme differs from the OS theme.
+**What happens:** Passing `{ themeColors: true }` to `figma.showUI(__html__, { themeColors: true })` injects Figma CSS variables (such as `--figma-color-bg`) and sets `figma-light` or `figma-dark` on `<html>` **asynchronously** — synchronous `<script>` execution sees `document.documentElement.className === ""` (`syncHasClass: false`), and the theme class arrives via DOM mutation shortly after load (`mutatedBefore100ms: true`, `after100msHasClass: true`), updating live whenever the user switches themes. Relying only on a single synchronous read on load or `@media (prefers-color-scheme: ...)` misses or drifts from Figma's theme.
 
 **Safe pattern:** Read `document.documentElement.classList` (`figma-light` / `figma-dark`), use `var(--figma-color-bg, ...)` for the window background, and watch `<html>` with a `MutationObserver` on `attributeFilter: ['class']`:
 

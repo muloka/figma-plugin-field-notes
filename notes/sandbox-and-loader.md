@@ -7,7 +7,7 @@ Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` U
 | Capability | `code.js` (QuickJS worker) | `ui.html` (`data:` `null`-origin iframe) | Source |
 |---|---|---|---|
 | `figma.*` scene graph, `clientStorage`, `pluginData` / `sharedPluginData` | Available | Unavailable | docs |
-| `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` gated by `networkAccess.allowedDomains`) | Available (`fetch` also subject to `null`-origin CORS) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis (fetch); docs |
+| `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` enforces both `networkAccess.allowedDomains` and CORS) | Available (`fetch` enforces both `networkAccess.allowedDomains` and `null`-origin CORS) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis (fetch); network-access/code.js workerFetch; network-access/ui.html uiFetch |
 | DOM, `HTMLCanvasElement`, WebGL, `WebSocket`, `URL`, `TextEncoder`, `Worker`, `Audio` | `undefined` | Available | probe: sandbox-and-loader.js globals, browserOnlyGlobals; ui-iframe/ui.html browserApis; docs |
 | `crypto` | `undefined` | `crypto.getRandomValues` works; `crypto.subtle` & `crypto.randomUUID` are `undefined` (`isSecureContext === false`) | probe: sandbox-and-loader.js globals; ui-iframe/ui.html cryptoApi, uiOrigin |
 | `localStorage`, `sessionStorage`, `indexedDB` | `undefined` | Blocked (throws on property read / `indexedDB.open()`) | probe: sandbox-and-loader.js browserOnlyGlobals; ui-iframe/ui.html browserStorage |
@@ -18,9 +18,9 @@ Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` U
 
 ### Raw-text `import`-expression loader scanner matches comments and reports line 1
 
-- **Field-observed:** 2026-08-25 · Extracted from Figma Desktop bundle (`2672-34a06396b425865c.min.js`) & CI guard · Load-time check (`code.js` and inline `<script>` in `ui.html`)
+- **Field-observed:** 2026-12-04 · Figma Desktop 126.12.8 · Live repro via `probes/loader-regex/` (load-time crash cannot emit probe JSON; regex originally extracted from Figma Desktop bundle)
 
-**What happens:** Before executing a plugin, Figma's loader runs `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m` against the **raw source text** (comments included) and rejects the file with `SyntaxError: possible import expression rejected`. A harmless comment ending in the word `import` (such as `// token-import`) directly above another `//` comment line matches across the newline — and Figma reports line 1 because `(.*)` does not span newlines.
+**What happens:** Before executing a plugin, Figma's loader runs `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m` against the **raw source text** (comments included) and rejects the file with `Error: SyntaxError: possible import expression rejected around line 1`. A harmless comment ending in the word `import` (such as `// token-import` on line 6 of `probes/loader-regex/code.js`) directly above another `//` comment line matches across the newline — and Figma reports `around line 1` because `(.*)` does not span newlines.
 
 **Safe pattern:** Never end a comment line with the standalone word `import` above another comment, and guard `code.js` (and extracted `<script>` blocks from `ui.html`) in CI with both `vm.Script` and Figma's exact regex:
 
@@ -72,13 +72,14 @@ figma.ui.postMessage({
 
 ---
 
-### `postMessage` fired immediately after `figma.showUI()` can race iframe startup
+### `postMessage` right after `figma.showUI()` queues for sync listeners, but races async UI setup
 
-- **Field-observed:** 2026-12 · Figma Desktop · `code.js` ↔ `ui.html`
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
+- **Probe:** [`probes/ui-iframe/ui.html#L278`](../probes/ui-iframe/ui.html#L278) (`immediatePostBeforeReady`)
 
-**What happens:** `figma.showUI(__html__)` creates the iframe asynchronously. Calling `figma.ui.postMessage(...)` synchronously right after `showUI()` can fire before `ui.html` finishes parsing and attaches `window.onmessage`, dropping initial state.
+**What happens:** Calling `figma.ui.postMessage(...)` immediately after `figma.showUI(__html__)` **is queued** by Figma and delivered once the iframe loads when `ui.html` attaches `window.onmessage` synchronously during initial `<script>` execution (`immediatePostBeforeReady.received === true`). However, if your UI attaches its `message` listener asynchronously (for example inside a React `useEffect`, `DOMContentLoaded`, or deferred module), Figma can flush queued messages before the listener exists and silently drop initial state.
 
-**Safe pattern:** Have `ui.html` send a ready/request message once its `window.onmessage` listener is attached, and let `code.js` reply from `figma.ui.onmessage`:
+**Safe pattern:** Have `ui.html` send an explicit `UI_READY` message after its listener is mounted, and let `code.js` send initial state from `figma.ui.onmessage`:
 
 ```js
 // ui.html (after assigning window.onmessage)

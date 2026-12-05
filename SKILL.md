@@ -10,7 +10,7 @@ Empirical, live-verified runtime quirks of Figma Desktop's plugin environment (`
 ## High-Cost Red Flags (Check Before Writing Code)
 
 1. **Figma's raw-text loader regex blocks comments too:** Never write the standalone word `import` followed by `(`, `//`, `/*`, `<!--`, or `-->` (even across a newline in comments) in `code.js` or inline `ui.html` scripts — Figma rejects the file with a bogus line-1 `SyntaxError`.
-2. **Never call sync lookup/page APIs under `documentAccess: "dynamic-page"`:** Use `getNodeByIdAsync`, `getMainComponentAsync`, `getStyleByIdAsync`, `setCurrentPageAsync`, and `await page.loadAsync()` before scanning non-current pages.
+2. **Never call sync lookup, page, or style APIs under `documentAccess: "dynamic-page"`:** Use `getNodeByIdAsync`, `getMainComponentAsync`, `getStyleByIdAsync`, `setCurrentPageAsync`, `getLocal*StylesAsync`, `set*StyleIdAsync`, and `await page.loadAsync()` before scanning non-current pages.
 3. **Call `await figma.loadAllPagesAsync()` before `figma.on('documentchange', ...)`:** And guard property reads on `change.node` with `!change.node.removed` + `try/catch`; removed nodes throw on property access, and unbound variable edits fire **0** `documentchange` events.
 4. **Append to an auto-layout parent before setting `FILL`, and set `FILL` after `resize()`:** Setting `layoutSizingHorizontal = 'FILL'` before `appendChild` throws, and calling `node.resize()` silently resets `FILL` back to `FIXED`.
 5. **Clone before mutating `fills`, `strokes`, or `effects`:** Both the arrays and the paint objects inside them are frozen (and `TextNode.fills` can be `figma.mixed`, so check `Array.isArray(node.fills)` first).
@@ -35,6 +35,9 @@ Read only the file(s) relevant to your task:
 | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen paint arrays + `figma.mixed` fills, `figma.mixed` & empty `TextNode` fonts, font style spacing, reparenting `x`/`y`, `absoluteRenderBounds` | [notes/nodes-layout-and-text.md](notes/nodes-layout-and-text.md) |
 | Paint variable binding (`setBoundVariableForPaint`), `boundVariables` shapes, `VARIABLE_ALIAS`, `addMode` runtime ceilings + rollback, `editorType` gating | [notes/variables-and-tokens.md](notes/variables-and-tokens.md) |
 | Suffixed component property keys, `componentPropertyDefinitions` on variants, `addComponentProperty` defaults, `combineAsVariants` parsing, Slots (`SlotNode`), annotations | [notes/components-and-slots.md](notes/components-and-slots.md) |
+| `manifest.json` `networkAccess.allowedDomains` & `devAllowedDomains`, `code.js` & `ui.html` CORS enforcement, generic `"Failed to fetch"` ambiguity | [notes/network-access-and-cors.md](notes/network-access-and-cors.md) |
+| `dynamic-page` async style APIs, `GRADIENT_*` 2×3 `gradientTransform` & RGBA stops, `Effect` required fields (`visible`/`blendMode`/RGBA), `IMAGE` paint SHA-1 & `scaleMode` | [notes/styles-and-paints.md](notes/styles-and-paints.md) |
+| `createImage` 4096 px limit & byte errors, `exportAsync` return shapes (`Uint8Array` vs `SVG_STRING` vs `JSON_REST_V1`), silent hidden/empty/`scale <= 0` exports | [notes/images-and-export.md](notes/images-and-export.md) |
 
 ## Static Linter & Live Verification Probes
 

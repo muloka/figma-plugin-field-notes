@@ -268,7 +268,38 @@ async function runProbe() {
 }
 
 var PROBE = 'images-and-export';
-var EXPECTED = {};
+var EXPECTED = {
+  createImageApi: {
+    emptyBytes: { threw: true, error: 'in createImage: Image type is unsupported' },
+    garbageBytes: { threw: true, error: 'in createImage: Image type is unsupported' },
+    valid1x1: {
+      threw: false,
+      hashType: 'string',
+      hashLength: 40,
+      size: { width: 1, height: 1 },
+      bytesIsUint8Array: true,
+      bytesNonEmpty: true
+    }
+  },
+  imageDimensionLimit: {
+    width4096: { threw: false, size: { width: 4096, height: 1 } },
+    width4097: { threw: true, error: 'in createImage: Image is too large' }
+  },
+  exportFormats: {
+    PNG: { threw: false, isUint8Array: true, hasPngSignature: true },
+    JPG: { threw: false, isUint8Array: true, hasJpegSignature: true },
+    SVG: { threw: false, isUint8Array: true, nonEmpty: true },
+    SVG_STRING: { threw: false, typeofResult: 'string', startsWithSvg: true },
+    PDF: { threw: false, isUint8Array: true, hasPdfHeader: true },
+    JSON_REST_V1: { threw: false, typeofResult: 'object', hasDocumentKey: true }
+  },
+  exportEdgeCases: {
+    hiddenNodePng: { threw: false, isUint8Array: true },
+    emptyFramePng: { threw: false, isUint8Array: true, nonEmpty: true },
+    scaleZero: { threw: false },
+    scaleNegative: { threw: false }
+  }
+};
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.
 // Needs PROBE (this probe's name) and EXPECTED defined just above it.

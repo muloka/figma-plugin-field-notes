@@ -184,6 +184,10 @@ var EXPECTED = {
     removedFlag: true,
     nameError: 'in get_name: The node with id "<id>" does not exist',
     fillsError: 'in get_fills: The node with id "<id>" does not exist'
+  },
+  syncStyleSetters: {
+    syncFillStyleId: { threw: true, error: 'in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.' },
+    asyncFillStyleId: { threw: false, matched: true }
   }
 };
 

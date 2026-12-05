@@ -85,6 +85,8 @@ class LintPluginTests(unittest.TestCase):
             "// triggers Figma raw-text scanner\n"
             "const a = figma.getNodeById('1:2');\n"
             "const b = figma.getStyleById('S:1');\n"
+            "const styles = figma.getLocalPaintStyles();\n"
+            "rect.fillStyleId = 'S:1';\n"
             "const c = inst.mainComponent;\n"
             "figma.currentPage = otherPage;\n"
             "figma.on('documentchange', () => {});\n"

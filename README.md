@@ -30,10 +30,13 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | [Dual architecture, sandbox & loader](notes/sandbox-and-loader.md) | Dual-Sandbox Capability Map (`code.js` vs `ui.html`), raw-text `import` loader regex (including comments + CI guard), actual QuickJS globals, asymmetric `postMessage` envelope & `data:` `null` origin, `SceneNode` stripping vs intact `Uint8Array`, hidden-iframe `closePlugin()` teardown, dev-plugin caching |
 | [Storage & plugin data](notes/storage-and-plugin-data.md) | Storage Decision Matrix, string-only `setPluginData` & `""` key deletion (`setPluginData`/`setSharedPluginData`), missing-key `""` reads, namespace validation (no hyphens, ≥ 3 chars), `node.clone()` inheritance, exact 100 KiB per-entry ceiling (counting key/namespace bytes), `clientStorage` serialization & local cross-file scope, blocked `ui.html` storage |
 | [UI iframe & OS quirks](notes/ui-iframe-and-os.md) | Non-secure-context feature-detection traps (`crypto.subtle`/`randomUUID`/`indexedDB`), live `themeColors` mirroring, fractional-DPI 1 px resize scrollbars, textarea clipboard copy focus-ring fix |
-| [Dynamic page & events](notes/dynamic-page-and-events.md) | Sync API throws under `dynamic-page`, `skipInvisibleInstanceChildren`, `loadAllPagesAsync()` before `documentchange`, variable-edit blind spot, removed-node throws, async delivery delay |
+| [Dynamic page & events](notes/dynamic-page-and-events.md) | Sync lookup/page/style API throws under `dynamic-page`, `skipInvisibleInstanceChildren`, `loadAllPagesAsync()` before `documentchange`, variable-edit blind spot, removed-node throws, async delivery delay |
 | [Nodes, layout & text](notes/nodes-layout-and-text.md) | Auto Layout `FILL`/`HUG` ordering and `resize()` resets, frozen `fills`/`strokes`/`effects` arrays + `figma.mixed` fills, `figma.mixed` & empty `TextNode` `getRangeAllFontNames(0, 0)` crashes, space-sensitive font styles, reparenting coordinates, `absoluteRenderBounds` |
 | [Variables & tokens](notes/variables-and-tokens.md) | `setBoundVariableForPaint` vs. `setBoundVariable('fills', ...)`, `boundVariables` shape asymmetries, `VARIABLE_ALIAS` format, `addMode` runtime ceilings & rollback, `editorType` gating |
 | [Components, properties, slots & annotations](notes/components-and-slots.md) | Suffixed property keys vs. unsuffixed `VARIANT` keys, `componentPropertyDefinitions` on variants, empty `VARIANT` defaults, `combineAsVariants` parsing, Slots (`SlotNode`), annotations read/write asymmetry |
+| [Network access & CORS](notes/network-access-and-cors.md) | Network Access & CORS Matrix, `code.js` `fetch()` CORS enforcement, identical generic `"Failed to fetch"` for manifest blocks & CORS errors, `manifest.json` caching & `devAllowedDomains` |
+| [Styles, effects & paints](notes/styles-and-paints.md) | Paints/Effects/Styles Shape Quirks, `dynamic-page` sync style getter/setter throws, 2×3 `gradientTransform` & RGBA stop colors, `Effect` required fields (`visible`/`blendMode`/RGBA), `IMAGE` paint SHA-1 & `scaleMode` |
+| [Images & `exportAsync`](notes/images-and-export.md) | `exportAsync` Return Shapes (`Uint8Array` vs `SVG_STRING` vs `JSON_REST_V1`), `createImage` 4096 px dimension cap & invalid-byte errors, silent hidden/empty/`scale <= 0` exports |
 
 ---
 
@@ -64,11 +67,11 @@ Top-level `probes/*.js` never call `figma.showUI()` or `figma.closePlugin()`, so
 1. **Fresh dev-plugin runner (required for `validOnlyInFreshDevPluginRun` checks and all of `probes/dynamic-page-and-events.js`):** create a scratch folder **outside this repo** (e.g. `~/figma-probe-runner/`), copy [`probes/manifest.example.json`](probes/manifest.example.json) there as `manifest.json`, and import it once via **Plugins → Development → Import plugin from manifest…**. Copy any `probes/*.js` file over `probe.js`, run the plugin in a scratch file, inspect the JSON in **Plugins → Development → Open Console**, and **stop the plugin** before copying the next probe (probes omit `figma.closePlugin()` for Scripter/MCP compatibility).
 2. **Script runners / MCP bridges:** stateless probes (`sandbox-and-loader.js`, `storage-and-plugin-data.js`, `variables-and-tokens.js`, `components-and-slots.js`) can also run in Scripter or via `figma_execute` (`@muloka/figma-console-mcp`). Do **not** rely on a long-lived session for checks flagged `validOnlyInFreshDevPluginRun` (pages or fonts may already be loaded).
 
-### Dev-plugin-only UI bridge probe (`probes/ui-iframe/`)
+### Dev-plugin-only probes (`probes/ui-iframe/`, `probes/network-access/`, `probes/loader-regex/`)
 
-> **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` calls `figma.showUI()`, which will fail or replace the host plugin's UI.
+> **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` and `probes/network-access/code.js` call `figma.showUI()`, and `probes/loader-regex/code.js` is a deliberate load-time negative fixture.
 
-Import [`probes/ui-iframe/manifest.json`](probes/ui-iframe/manifest.json) via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file, click **Copy JSON** (or read **Open Console**), then click **Close**.
+Import each folder's `manifest.json` via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file, click **Copy JSON** (or read **Open Console**), then click **Close**. (`probes/loader-regex/` intentionally fails at load time with `SyntaxError: possible import expression rejected around line 1`.)
 
 ### Reading self-check output & committed results
 
@@ -126,10 +129,8 @@ Pull requests and re-verification updates are welcome:
 ## Planned & welcome topics
 
 Areas not yet covered that are good candidates for future `notes/*.md` + `probes/` additions:
-- `manifest.json` `networkAccess` (`allowedDomains`, `devAllowedDomains`, `reasoning`) & `ui.html` `null`-origin CORS
-- Images, `exportAsync`, and binary size/dimension limits
-- Styles, effects, and gradient/image paints
-- Multi-editor quirks across FigJam, Figma Slides, and Dev Mode
+- Multi-editor quirks across FigJam, Figma Slides, and Dev Mode (`figma.codegen`, read-only mode)
+- Plugin lifecycle, `figma.command`, parameters, and unhandled rejection surfacing
 
 ## License
 

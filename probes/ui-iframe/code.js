@@ -174,7 +174,9 @@ var EXPECTED = {
     plain: { ok: true },
     missingPayloads: []
   },
-  unwrappedEnvelope: { received: false }
+  unwrappedEnvelope: { received: false },
+  immediatePostBeforeReady: { received: true },
+  themeColorsTiming: { syncHasClass: false, after100msHasClass: true, mutatedBefore100ms: true }
 };
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.

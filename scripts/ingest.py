@@ -22,6 +22,39 @@ from scripts.check import (  # noqa: E402
 )
 
 
+def extract_probe_json(raw_text: str) -> dict[str, Any]:
+    """Parse probe JSON from clean input or noisy Figma DevTools console output."""
+    try:
+        parsed = json.loads(raw_text)
+        if isinstance(parsed, dict):
+            return parsed
+    except json.JSONDecodeError:
+        pass
+
+    decoder = json.JSONDecoder()
+    candidates: list[dict[str, Any]] = []
+    idx = 0
+    while True:
+        brace = raw_text.find("{", idx)
+        if brace == -1:
+            break
+        try:
+            obj, end = decoder.raw_decode(raw_text, brace)
+        except json.JSONDecodeError:
+            idx = brace + 1
+            continue
+        if isinstance(obj, dict) and (
+            isinstance(obj.get("meta"), dict)
+            or isinstance(obj.get("output"), dict)
+        ):
+            candidates.append(obj)
+        idx = end
+
+    if candidates:
+        return candidates[-1]
+    raise ValueError("no valid probe JSON object found in input")
+
+
 def _validate_raw_output(output: Any, root: Path) -> tuple[str | None, list[str]]:
     errors: list[str] = []
     if not isinstance(output, dict):
@@ -174,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
             raw_text = sys.stdin.read()
         else:
             raw_text = Path(args.input_file).read_text(encoding="utf-8")
-        raw_data = json.loads(raw_text)
+        raw_data = extract_probe_json(raw_text)
     except Exception as exc:  # noqa: BLE001
         print(f"ERROR: failed to read JSON input: {exc}", file=sys.stderr)
         return 1

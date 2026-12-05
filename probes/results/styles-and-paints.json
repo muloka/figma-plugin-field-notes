@@ -1,0 +1,174 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "probe": "styles-and-paints"
+    },
+    "checks": {
+      "syncStyleApis": {
+        "expected": null,
+        "actual": {
+          "syncGetLocalPaintStyles": {
+            "threw": true,
+            "error": "in getLocalPaintStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalPaintStylesAsync instead."
+          },
+          "syncGetLocalTextStyles": {
+            "threw": true,
+            "error": "in getLocalTextStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalTextStylesAsync instead."
+          },
+          "syncGetLocalEffectStyles": {
+            "threw": true,
+            "error": "in getLocalEffectStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalEffectStylesAsync instead."
+          },
+          "syncSetFillStyleId": {
+            "threw": true,
+            "error": "in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead."
+          },
+          "asyncSetFillStyleId": {
+            "threw": false,
+            "matched": true
+          },
+          "syncSetStrokeStyleId": {
+            "threw": true,
+            "error": "in set_strokeStyleId: Cannot call with documentAccess: dynamic-page. Use node.setStrokeStyleIdAsync instead."
+          },
+          "asyncSetStrokeStyleId": {
+            "threw": false,
+            "matched": true
+          },
+          "syncSetEffectStyleId": {
+            "threw": true,
+            "error": "in set_effectStyleId: Cannot call with documentAccess: dynamic-page. Use node.setEffectStyleIdAsync instead."
+          },
+          "asyncSetEffectStyleId": {
+            "threw": false,
+            "matched": true
+          },
+          "syncSetTextStyleId": {
+            "threw": true,
+            "error": "in set_textStyleId: Cannot call with documentAccess: dynamic-page. Use node.setTextStyleIdAsync instead."
+          },
+          "asyncSetTextStyleId": {
+            "threw": false,
+            "matched": true
+          }
+        },
+        "drift": null
+      },
+      "gradientValidation": {
+        "expected": null,
+        "actual": {
+          "missingTransform": {
+            "threw": true,
+            "error": "in set_fills: Property \"fills\" failed validation: Expected [0].gradientTransform to be one of the following, but none matched:\n  Required value missing at [0].gradientTransform"
+          },
+          "matrix3x3": {
+            "threw": true,
+            "error": "in set_fills: Property \"fills\" failed validation: Expected [0].gradientTransform to be one of the following, but none matched:\n  Too big: expected array to have exactly 2 items at [0].gradientTransform\n  Expected object, received array at [0].gradientTransform"
+          },
+          "singleStop": {
+            "threw": false
+          },
+          "rgbWithoutAlpha": {
+            "threw": true,
+            "error": "in set_fills: Property \"fills\" failed validation: Required value missing at [0].gradientStops[0].color.a\nRequired value missing at [0].gradientStops[1].color.a"
+          },
+          "validGradient": {
+            "threw": false,
+            "readBackKeys": [
+              "blendMode",
+              "gradientStops",
+              "gradientTransform",
+              "opacity",
+              "type",
+              "visible"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "effectValidation": {
+        "expected": null,
+        "actual": {
+          "dropShadowMissingVisibleAndBlendMode": {
+            "threw": true,
+            "error": "in set_effects: Property \"effects\" failed validation: Expected [0] to be one of the following, but none matched:\n  Multiple issues at [0]:\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n    Invalid input: expected \"INNER_SHADOW\" at [0].type\n  Multiple issues at [0]:\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n  Expected [0] to be one of the following, but none matched:\n    Multiple issues at [0]:\n      Invalid option: expected one of \"LAYER_BLUR\"|\"BACKGROUND_BLUR\" at [0].type\n      Required value missing at [0].visible\n      Unrecognized keys: \"color\", \"offset\" at index 0\n    Multiple issues at [0]:\n      Invalid option: expected one of \"LAYER_BLUR\"|\"BACKGROUND_BLUR\" at [0].type\n      Invalid input: expected \"PROGRESSIVE\" at [0].blurType\n      Required value missing at [0].visible\n      Required value missing at [0].startOffset\n      Required value missing at [0].endOffset\n      Required value missing at [0].startRadius\n      Unrecognized keys: \"color\", \"offset\" at index 0\n  Expected [0] to be one of the following, but none matched:\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].visible\n      Invalid input: expected \"DUOTONE\" at [0].noiseType\n      Required value missing at [0].secondaryColor\n      Unrecognized keys: \"offset\", \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].visible\n      Invalid input: expected \"MULTITONE\" at [0].noiseType\n      Required value missing at [0].opacity\n      Unrecognized keys: \"offset\", \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].visible\n      Invalid input: expected \"MONOTONE\" at [0].noiseType\n      Unrecognized keys: \"offset\", \"radius\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"TEXTURE\" at [0].type\n    Required value missing at [0].noiseSize\n    Required value missing at [0].clipToShape\n    Required value missing at [0].visible\n    Unrecognized keys: \"color\", \"offset\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"GLASS\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].refraction\n    Required value missing at [0].depth\n    Required value missing at [0].lightIntensity\n    Required value missing at [0].lightAngle\n    Required value missing at [0].dispersion\n    Unrecognized keys: \"color\", \"offset\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"SHADER\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].id\n    Unrecognized keys: \"color\", \"offset\", \"radius\" at index 0"
+          },
+          "dropShadowRgbWithoutAlpha": {
+            "threw": true,
+            "error": "in set_effects: Property \"effects\" failed validation: Expected [0] to be one of the following, but none matched:\n  Multiple issues at [0]:\n    Required value missing at [0].color.a\n    Invalid input: expected \"INNER_SHADOW\" at [0].type\n  Required value missing at [0].color.a\n  Expected [0] to be one of the following, but none matched:\n    Multiple issues at [0]:\n      Invalid option: expected one of \"LAYER_BLUR\"|\"BACKGROUND_BLUR\" at [0].type\n      Unrecognized keys: \"color\", \"offset\", \"blendMode\" at index 0\n    Multiple issues at [0]:\n      Invalid option: expected one of \"LAYER_BLUR\"|\"BACKGROUND_BLUR\" at [0].type\n      Invalid input: expected \"PROGRESSIVE\" at [0].blurType\n      Required value missing at [0].startOffset\n      Required value missing at [0].endOffset\n      Required value missing at [0].startRadius\n      Unrecognized keys: \"color\", \"offset\", \"blendMode\" at index 0\n  Expected [0] to be one of the following, but none matched:\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color.a\n      Invalid input: expected \"DUOTONE\" at [0].noiseType\n      Required value missing at [0].secondaryColor\n      Unrecognized keys: \"offset\", \"radius\", \"blendMode\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color.a\n      Invalid input: expected \"MULTITONE\" at [0].noiseType\n      Required value missing at [0].opacity\n      Unrecognized keys: \"offset\", \"radius\", \"blendMode\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color.a\n      Invalid input: expected \"MONOTONE\" at [0].noiseType\n      Unrecognized keys: \"offset\", \"radius\", \"blendMode\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"TEXTURE\" at [0].type\n    Required value missing at [0].noiseSize\n    Required value missing at [0].clipToShape\n    Unrecognized keys: \"color\", \"offset\", \"blendMode\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"GLASS\" at [0].type\n    Required value missing at [0].refraction\n    Required value missing at [0].depth\n    Required value missing at [0].lightIntensity\n    Required value missing at [0].lightAngle\n    Required value missing at [0].dispersion\n    Unrecognized keys: \"color\", \"offset\", \"blendMode\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"SHADER\" at [0].type\n    Required value missing at [0].id\n    Unrecognized keys: \"color\", \"offset\", \"radius\", \"blendMode\" at index 0"
+          },
+          "validDropShadow": {
+            "threw": false,
+            "readBackKeys": [
+              "blendMode",
+              "boundVariables",
+              "color",
+              "offset",
+              "radius",
+              "showShadowBehindNode",
+              "spread",
+              "type",
+              "visible"
+            ]
+          },
+          "layerBlurMissingVisible": {
+            "threw": true,
+            "error": "in set_effects: Property \"effects\" failed validation: Expected [0] to be one of the following, but none matched:\n  Multiple issues at [0]:\n    Required value missing at [0].offset\n    Required value missing at [0].color\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n    Invalid input: expected \"INNER_SHADOW\" at [0].type\n  Multiple issues at [0]:\n    Required value missing at [0].offset\n    Required value missing at [0].color\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n    Invalid input: expected \"DROP_SHADOW\" at [0].type\n  Expected [0] to be one of the following, but none matched:\n    Required value missing at [0].visible\n    Multiple issues at [0]:\n      Invalid input: expected \"PROGRESSIVE\" at [0].blurType\n      Required value missing at [0].visible\n      Required value missing at [0].startOffset\n      Required value missing at [0].endOffset\n      Required value missing at [0].startRadius\n  Expected [0] to be one of the following, but none matched:\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"DUOTONE\" at [0].noiseType\n      Required value missing at [0].secondaryColor\n      Unrecognized key: \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"MULTITONE\" at [0].noiseType\n      Required value missing at [0].opacity\n      Unrecognized key: \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"MONOTONE\" at [0].noiseType\n      Unrecognized keys: \"radius\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"TEXTURE\" at [0].type\n    Required value missing at [0].noiseSize\n    Required value missing at [0].clipToShape\n    Required value missing at [0].visible\n  Multiple issues at [0]:\n    Invalid input: expected \"GLASS\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].refraction\n    Required value missing at [0].depth\n    Required value missing at [0].lightIntensity\n    Required value missing at [0].lightAngle\n    Required value missing at [0].dispersion\n  Multiple issues at [0]:\n    Invalid input: expected \"SHADER\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].id\n    Unrecognized key: \"radius\" at index 0"
+          }
+        },
+        "drift": null
+      },
+      "imagePaintValidation": {
+        "expected": null,
+        "actual": {
+          "invalidImageHash": {
+            "threw": true,
+            "error": "in set_fills: Invalid SHA1 hash"
+          },
+          "missingScaleMode": {
+            "threw": true,
+            "error": "in set_fills: Property \"fills\" failed validation: Invalid option: expected one of \"FILL\"|\"FIT\"|\"CROP\"|\"TILE\" at [0].scaleMode"
+          },
+          "imageTransformOnFillMode": {
+            "threw": false,
+            "hasImageTransformOnReadBack": true
+          },
+          "validCropWithTransform": {
+            "threw": false,
+            "readBackKeys": [
+              "blendMode",
+              "filters",
+              "imageHash",
+              "imageTransform",
+              "opacity",
+              "scaleMode",
+              "scalingFactor",
+              "type",
+              "visible"
+            ]
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 4,
+      "matched": 0,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "syncStyleApis",
+        "gradientValidation",
+        "effectValidation",
+        "imagePaintValidation"
+      ]
+    }
+  }
+}

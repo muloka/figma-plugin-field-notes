@@ -2,21 +2,33 @@
   "figmaDesktopVersion": "126.12.8",
   "runDate": "2026-12-04",
   "host": "fresh dev plugin (probes/ui-iframe/manifest.json)",
-  "figmaPlan": "Pro Plan",
   "output": {
     "meta": {
       "editorType": "figma",
       "apiVersion": "1.0.0",
       "mode": "default",
       "ui": {
-        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Figma/126.12.8 Chrome/152.0.7977.169 Electron/44.11.5 Safari/537.36",
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Figma/126.12.8 Chrome/152.0.7977.169 Electron/44.11.5 Safari/537.36 FigmaARM",
         "themeClassName": ""
       },
       "probe": "ui-iframe"
     },
     "checks": {
       "postFromCodeJs": {
-        "expected": null,
+        "expected": {
+          "node": {
+            "threw": false,
+            "error": null
+          },
+          "bytes": {
+            "threw": false,
+            "error": null
+          },
+          "plain": {
+            "threw": false,
+            "error": null
+          }
+        },
         "actual": {
           "node": {
             "threw": false,
@@ -34,7 +46,11 @@
         "drift": null
       },
       "uiOrigin": {
-        "expected": null,
+        "expected": {
+          "origin": "null",
+          "protocol": "data:",
+          "isSecureContext": false
+        },
         "actual": {
           "origin": "null",
           "protocol": "data:",
@@ -44,7 +60,13 @@
         "drift": null
       },
       "cryptoApi": {
-        "expected": null,
+        "expected": {
+          "typeofCrypto": "object",
+          "typeofGetRandomValues": "function",
+          "typeofSubtle": "undefined",
+          "typeofRandomUUID": "undefined",
+          "getRandomValuesOk": true
+        },
         "actual": {
           "typeofCrypto": "object",
           "typeofGetRandomValues": "function",
@@ -55,7 +77,24 @@
         "drift": null
       },
       "browserStorage": {
-        "expected": null,
+        "expected": {
+          "storageInNavigator": false,
+          "indexedDBInWindow": true,
+          "localStorage": {
+            "threw": true,
+            "error": "Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+          },
+          "sessionStorage": {
+            "threw": true,
+            "error": "Failed to read the 'sessionStorage' property from 'Window': Storage is disabled inside 'data:' URLs."
+          },
+          "indexedDBOpen": {
+            "settled": true,
+            "syncThrew": true,
+            "outcome": "sync-throw",
+            "error": "Failed to execute 'open' on 'IDBFactory': access to the Indexed Database API is denied in this context."
+          }
+        },
         "actual": {
           "storageInNavigator": false,
           "indexedDBInWindow": true,
@@ -77,7 +116,15 @@
         "drift": null
       },
       "browserApis": {
-        "expected": null,
+        "expected": {
+          "WebSocket": "function",
+          "URL": "function",
+          "TextEncoder": "function",
+          "Worker": "function",
+          "fetch": "function",
+          "Audio": "function",
+          "HTMLCanvasElement": "function"
+        },
         "actual": {
           "WebSocket": "function",
           "URL": "function",
@@ -91,7 +138,28 @@
         "drift": null
       },
       "receivedPayloads": {
-        "expected": null,
+        "expected": {
+          "node": {
+            "keys": [
+              "id"
+            ],
+            "idType": "string",
+            "nameType": "undefined"
+          },
+          "bytes": {
+            "isUint8Array": true,
+            "byteLength": 3,
+            "values": [
+              1,
+              2,
+              3
+            ]
+          },
+          "plain": {
+            "ok": true
+          },
+          "missingPayloads": []
+        },
         "actual": {
           "node": {
             "keys": [
@@ -116,8 +184,26 @@
         },
         "drift": null
       },
-      "unwrappedEnvelope": {
+      "immediatePostBeforeReady": {
         "expected": null,
+        "actual": {
+          "received": true
+        },
+        "drift": null
+      },
+      "themeColorsTiming": {
+        "expected": null,
+        "actual": {
+          "syncHasClass": false,
+          "after100msHasClass": true,
+          "mutatedBefore100ms": true
+        },
+        "drift": null
+      },
+      "unwrappedEnvelope": {
+        "expected": {
+          "received": false
+        },
         "actual": {
           "received": false
         },
@@ -126,18 +212,13 @@
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 7,
-      "matched": 0,
+      "total": 9,
+      "matched": 7,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": [
-        "postFromCodeJs",
-        "uiOrigin",
-        "cryptoApi",
-        "browserStorage",
-        "browserApis",
-        "receivedPayloads",
-        "unwrappedEnvelope"
+        "immediatePostBeforeReady",
+        "themeColorsTiming"
       ]
     }
   }

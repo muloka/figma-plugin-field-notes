@@ -1,0 +1,80 @@
+# Styles, effects & paints
+
+Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects (`DROP_SHADOW` / `LAYER_BLUR`), and `IMAGE` paints.
+
+## Paints, Effects & Styles Shape Quirks
+
+| Feature | Runtime requirement / surprise | Source |
+|---|---|---|
+| Local styles & node style-ID setters (`dynamic-page`) | Sync `getLocal*Styles()` and `node.*StyleId = id` throw; use `*Async` variants | probe: styles-and-paints.js syncStyleApis |
+| `GRADIENT_*` paint | Requires 2×3 `gradientTransform` and RGBA stop colors (`color.a`); 1-stop gradients are accepted | probe: styles-and-paints.js gradientValidation |
+| `Effect` (`DROP_SHADOW`, `LAYER_BLUR`, etc.) | Requires `visible` (plus `blendMode` & RGBA `color` on shadows); errors dump a 7-type union diff | probe: styles-and-paints.js effectValidation |
+| `IMAGE` paint | Validates `imageHash` as SHA-1, requires `scaleMode`, and preserves `imageTransform` even on `FILL` | probe: styles-and-paints.js imagePaintValidation |
+
+---
+
+### Sync local style getters and node style-ID setters throw under `documentAccess: "dynamic-page"`
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/styles-and-paints.js#L33`](../probes/styles-and-paints.js#L33) (`syncStyleApis`)
+
+**What happens:** Under `documentAccess: "dynamic-page"`, both local style list getters and property assignments for style IDs throw immediately:
+- `figma.getLocalPaintStyles()` → `in getLocalPaintStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalPaintStylesAsync instead.` (same for `getLocalTextStyles` and `getLocalEffectStyles`)
+- `rect.fillStyleId = id` → `in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.` (same for `strokeStyleId`, `effectStyleId`, and `textStyleId`)
+
+**Safe pattern:** Use `await figma.getLocalPaintStylesAsync()` / `getLocalTextStylesAsync()` / `getLocalEffectStylesAsync()` and `await node.setFillStyleIdAsync(id)` / `setStrokeStyleIdAsync(id)` / `setEffectStyleIdAsync(id)` / `setTextStyleIdAsync(id)`. (For `setTextStyleIdAsync`, load the text node's font first.)
+
+---
+
+### Gradient paints require a 2×3 `gradientTransform` and RGBA stop colors (and allow 1 stop)
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/styles-and-paints.js#L123`](../probes/styles-and-paints.js#L123) (`gradientValidation`)
+
+**What happens:** Unlike `SOLID` paints (whose `color` is `{ r, g, b }` with a separate paint-level `opacity`), gradient stops require **`RGBA`** (`{ r, g, b, a }`) — omitting `a` throws `in set_fills: Property "fills" failed validation: Required value missing at [0].gradientStops[0].color.a`. `gradientTransform` is also required and strictly a **2×3** affine matrix (passing a 3×3 matrix throws `Too big: expected array to have exactly 2 items at [0].gradientTransform`). Contrary to common assumptions, Figma accepts a 1-stop gradient (`singleStop.threw === false`).
+
+**Safe pattern:** Always include `a` on every `gradientStops[i].color` and pass a 2-row, 3-column `gradientTransform` (default identity `[[1, 0, 0], [0, 1, 0]]`):
+
+```js
+node.fills = [{
+  type: 'GRADIENT_LINEAR',
+  gradientTransform: [[1, 0, 0], [0, 1, 0]],
+  gradientStops: [
+    { position: 0, color: { r: 1, g: 0, b: 0, a: 1 } },
+    { position: 1, color: { r: 0, g: 0, b: 1, a: 1 } }
+  ]
+}];
+```
+
+---
+
+### `Effect` objects require `visible` (and `blendMode` + RGBA `color` on shadows), or fail with a giant 7-type union error
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/styles-and-paints.js#L200`](../probes/styles-and-paints.js#L200) (`effectValidation`)
+
+**What happens:** Omitting `visible` on `LAYER_BLUR` — or omitting `visible`, `blendMode`, or `color.a` (RGBA alpha) on `DROP_SHADOW` — fails validation and dumps a multi-kilobyte union error listing mismatches against all 7 effect schemas (`INNER_SHADOW`, `DROP_SHADOW`, `LAYER_BLUR`/`BACKGROUND_BLUR`, `NOISE`, `TEXTURE`, `GLASS`, `SHADER`), burying the actual missing field in the middle of the message. On read-back, Figma populates additional keys (`boundVariables`, `showShadowBehindNode`, `spread`).
+
+**Safe pattern:** Always specify `visible: true` on every effect, and include `blendMode: 'NORMAL'` plus 4-channel RGBA `color: { r, g, b, a }` on `DROP_SHADOW` / `INNER_SHADOW`:
+
+```js
+node.effects = [{
+  type: 'DROP_SHADOW',
+  color: { r: 0, g: 0, b: 0, a: 0.25 },
+  offset: { x: 0, y: 4 },
+  radius: 8,
+  visible: true,
+  blendMode: 'NORMAL'
+}];
+```
+
+---
+
+### `IMAGE` paints validate `imageHash` as SHA-1, require `scaleMode`, and preserve `imageTransform` on `FILL`
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/styles-and-paints.js#L256`](../probes/styles-and-paints.js#L256) (`imagePaintValidation`)
+
+**What happens:** Assigning an `IMAGE` paint with an arbitrary non-hash string throws `in set_fills: Invalid SHA1 hash`, and omitting `scaleMode` throws `Invalid option: expected one of "FILL"|"FIT"|"CROP"|"TILE" at [0].scaleMode`. Passing `imageTransform` alongside `scaleMode: 'FILL'` does **not** throw and is retained on read-back (`hasImageTransformOnReadBack: true`), though Figma only applies `imageTransform` visually under `CROP`.
+
+**Safe pattern:** Obtain `imageHash` from `figma.createImage(bytes).hash` (or `figma.createImageAsync(url)`), always set an explicit `scaleMode`, and use `scaleMode: 'CROP'` whenever setting `imageTransform`.

@@ -1,8 +1,7 @@
 {
   "figmaDesktopVersion": "126.12.8",
   "runDate": "2026-12-04",
-  "host": "figma-console-mcp (Toko Relay v1.35.0, dynamic-page)",
-  "figmaPlan": "Pro Plan",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
       "editorType": "figma",
@@ -78,7 +77,7 @@
           ]
         },
         "actual": {
-          "jsonStringify": "{\"id\":\"42:2\"}",
+          "jsonStringify": "{\"id\":\"128:39\"}",
           "ownKeys": [
             "id"
           ]
@@ -86,7 +85,17 @@
         "drift": null
       },
       "browserOnlyGlobals": {
-        "expected": null,
+        "expected": {
+          "localStorage": "undefined",
+          "sessionStorage": "undefined",
+          "indexedDB": "undefined",
+          "Worker": "undefined",
+          "Audio": "undefined",
+          "XMLHttpRequest": "undefined",
+          "document": "undefined",
+          "window": "undefined",
+          "navigator": "undefined"
+        },
         "actual": {
           "localStorage": "undefined",
           "sessionStorage": "undefined",
@@ -104,12 +113,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 5,
-      "matched": 4,
+      "matched": 5,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "browserOnlyGlobals"
-      ]
+      "noExpectation": []
     }
   }
 }

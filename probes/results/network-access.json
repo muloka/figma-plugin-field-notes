@@ -1,0 +1,75 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "fresh dev plugin (probes/network-access/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "allowedDomains": [
+        "https://example.com",
+        "https://api.github.com"
+      ],
+      "ui": {
+        "origin": "null",
+        "protocol": "data:",
+        "isSecureContext": false
+      },
+      "probe": "network-access"
+    },
+    "checks": {
+      "workerFetch": {
+        "expected": null,
+        "actual": {
+          "allowedCorsOpen": {
+            "threw": false,
+            "ok": true,
+            "status": 200,
+            "type": "cors"
+          },
+          "allowedNoCors": {
+            "threw": true,
+            "error": "Failed to fetch"
+          },
+          "blockedDomain": {
+            "threw": true,
+            "error": "Failed to fetch"
+          }
+        },
+        "drift": null
+      },
+      "uiFetch": {
+        "expected": null,
+        "actual": {
+          "allowedCorsOpen": {
+            "threw": false,
+            "ok": true,
+            "status": 200,
+            "type": "cors"
+          },
+          "allowedNoCors": {
+            "threw": true,
+            "error": "Failed to fetch"
+          },
+          "blockedDomain": {
+            "threw": true,
+            "error": "Failed to fetch"
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 0,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "workerFetch",
+        "uiFetch"
+      ]
+    }
+  }
+}

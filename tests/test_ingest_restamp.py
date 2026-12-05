@@ -9,7 +9,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.ingest import ingest_probe_output  # noqa: E402
+from scripts.ingest import extract_probe_json, ingest_probe_output  # noqa: E402
 from scripts.restamp import restamp_notes  # noqa: E402
 
 
@@ -71,6 +71,20 @@ class IngestAndRestampTests(unittest.TestCase):
                 run_date="2026-12-10",
                 skip_node=True,
             )
+
+    def test_extract_probe_json_handles_noisy_devtools_console(self) -> None:
+        noisy = (
+            "compiled_wasm.js.br:2 Canvas2D warning\n"
+            "vendor-abc.min.js.br:144 {\n"
+            '  "meta": { "probe": "sample" },\n'
+            '  "checks": { "checkA": { "ok": true } },\n'
+            '  "scratchCleanupOk": true\n'
+            "}\n"
+            "trailing noise\n"
+        )
+        parsed = extract_probe_json(noisy)
+        self.assertEqual(parsed["meta"]["probe"], "sample")
+        self.assertTrue(parsed["scratchCleanupOk"])
 
     def test_ingest_dry_run_and_write(self) -> None:
         raw = {

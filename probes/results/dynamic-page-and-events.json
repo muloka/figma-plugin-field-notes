@@ -2,7 +2,6 @@
   "figmaDesktopVersion": "126.12.8",
   "runDate": "2026-12-04",
   "host": "fresh dev plugin (probes/manifest.example.json)",
-  "figmaPlan": "Pro Plan",
   "output": {
     "meta": {
       "editorType": "figma",
@@ -13,74 +12,46 @@
       "syncGetNodeById": {
         "expected": {
           "threw": true,
-          "error": "Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
         },
         "actual": {
           "threw": true,
           "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "syncGetNodeById.error",
-            "expected": "Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.",
-            "actual": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
-          }
-        ]
+        "drift": null
       },
       "syncMainComponent": {
         "expected": {
           "threw": true,
-          "error": "Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead."
+          "error": "in get_mainComponent: Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead."
         },
         "actual": {
           "threw": true,
           "error": "in get_mainComponent: Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead."
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "syncMainComponent.error",
-            "expected": "Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead.",
-            "actual": "in get_mainComponent: Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead."
-          }
-        ]
+        "drift": null
       },
       "syncGetStyleById": {
         "expected": {
           "threw": true,
-          "error": "Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead."
+          "error": "in getStyleById: Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead."
         },
         "actual": {
           "threw": true,
           "error": "in getStyleById: Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead."
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "syncGetStyleById.error",
-            "expected": "Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead.",
-            "actual": "in getStyleById: Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead."
-          }
-        ]
+        "drift": null
       },
       "syncCurrentPageSetter": {
         "expected": {
           "threw": true,
-          "error": "Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead."
+          "error": "in set_currentPage: Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead."
         },
         "actual": {
           "threw": true,
           "error": "in set_currentPage: Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead."
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "syncCurrentPageSetter.error",
-            "expected": "Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead.",
-            "actual": "in set_currentPage: Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead."
-          }
-        ]
+        "drift": null
       },
       "skipInvisibleInstanceChildren": {
         "expected": {
@@ -94,7 +65,11 @@
         "drift": null
       },
       "documentChangeBeforeLoadAllPages": {
-        "expected": null,
+        "expected": {
+          "threw": true,
+          "error": "in on: Cannot register documentchange handler in incremental mode without calling figma.loadAllPagesAsync first.",
+          "validOnlyInFreshDevPluginRun": true
+        },
         "actual": {
           "threw": true,
           "error": "in on: Cannot register documentchange handler in incremental mode without calling figma.loadAllPagesAsync first.",
@@ -116,43 +91,39 @@
       "detachedNodeRead": {
         "expected": {
           "removedFlag": true,
-          "nameError": "The node with id \"<id>\" does not exist",
-          "fillsError": "The node with id \"<id>\" does not exist"
+          "nameError": "in get_name: The node with id \"<id>\" does not exist",
+          "fillsError": "in get_fills: The node with id \"<id>\" does not exist"
         },
         "actual": {
           "removedFlag": true,
-          "nameError": "in get_name: The node with id \"45:7\" does not exist",
-          "fillsError": "in get_fills: The node with id \"45:7\" does not exist"
+          "nameError": "in get_name: The node with id \"128:36\" does not exist",
+          "fillsError": "in get_fills: The node with id \"128:36\" does not exist"
         },
-        "drift": "message",
-        "mismatches": [
-          {
-            "path": "detachedNodeRead.nameError",
-            "expected": "The node with id \"<id>\" does not exist",
-            "actual": "in get_name: The node with id \"45:7\" does not exist"
+        "drift": null
+      },
+      "syncStyleSetters": {
+        "expected": null,
+        "actual": {
+          "syncFillStyleId": {
+            "threw": true,
+            "error": "in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead."
           },
-          {
-            "path": "detachedNodeRead.fillsError",
-            "expected": "The node with id \"<id>\" does not exist",
-            "actual": "in get_fills: The node with id \"45:7\" does not exist"
+          "asyncFillStyleId": {
+            "threw": false,
+            "matched": true
           }
-        ]
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 8,
-      "matched": 2,
+      "total": 9,
+      "matched": 8,
       "behaviorDrift": [],
-      "messageDrift": [
-        "syncGetNodeById",
-        "syncMainComponent",
-        "syncGetStyleById",
-        "syncCurrentPageSetter",
-        "detachedNodeRead"
-      ],
+      "messageDrift": [],
       "noExpectation": [
-        "documentChangeBeforeLoadAllPages"
+        "syncStyleSetters"
       ]
     }
   }

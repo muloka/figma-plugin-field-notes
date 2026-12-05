@@ -4,16 +4,17 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 ---
 
-### Sync lookup and page APIs throw under `documentAccess: "dynamic-page"`
+### Sync lookup, page, and style APIs throw under `documentAccess: "dynamic-page"`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L23`](../probes/dynamic-page-and-events.js#L23) (`syncGetNodeById`), [`probes/dynamic-page-and-events.js#L31`](../probes/dynamic-page-and-events.js#L31) (`syncMainComponent`), [`probes/dynamic-page-and-events.js#L39`](../probes/dynamic-page-and-events.js#L39) (`syncGetStyleById`), [`probes/dynamic-page-and-events.js#L47`](../probes/dynamic-page-and-events.js#L47) (`syncCurrentPageSetter`)
+- **Probe:** [`probes/dynamic-page-and-events.js#L23`](../probes/dynamic-page-and-events.js#L23) (`syncGetNodeById`), [`probes/dynamic-page-and-events.js#L31`](../probes/dynamic-page-and-events.js#L31) (`syncMainComponent`), [`probes/dynamic-page-and-events.js#L39`](../probes/dynamic-page-and-events.js#L39) (`syncGetStyleById`), [`probes/dynamic-page-and-events.js#L47`](../probes/dynamic-page-and-events.js#L47) (`syncCurrentPageSetter`), [`probes/dynamic-page-and-events.js#L128`](../probes/dynamic-page-and-events.js#L128) (`syncStyleSetters`)
 
 **What happens:** Calling legacy synchronous methods under `documentAccess: "dynamic-page"` throws immediately at runtime, even though older snippets and AI training data still generate them:
 - `figma.getNodeById(id)` → `in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.`
 - `instance.mainComponent` → `in get_mainComponent: Cannot call with documentAccess: dynamic-page. Use node.getMainComponentAsync instead.`
 - `figma.getStyleById(id)` → `in getStyleById: Cannot call with documentAccess: dynamic-page. Use figma.getStyleByIdAsync instead.`
 - `figma.currentPage = page` → `in set_currentPage: Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead.`
+- `node.fillStyleId = styleId` (plus `strokeStyleId`, `effectStyleId`, `textStyleId`, and `getLocal*Styles()`) → `in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.` (see [styles-and-paints.md](styles-and-paints.md) for the full style list)
 
 **Safe pattern:** Use the `*Async` variants everywhere under `dynamic-page`, and call `await page.loadAsync()` before traversing pages other than `figma.currentPage`.
 
