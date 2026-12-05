@@ -26,6 +26,8 @@ SKIP_DIRS = {
     "__pycache__",
     ".next",
     ".turbo",
+    "dist",
+    "build",
 }
 JS_EXTS = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"}
 HTML_EXTS = {".html", ".htm"}
@@ -64,7 +66,7 @@ FROZEN_MUTATE_METHOD_RE = re.compile(
     r"\.(?:fills|strokes|effects)\.(?:push|pop|shift|unshift|splice|sort|reverse)\s*\("
 )
 FROZEN_INDEX_ASSIGN_RE = re.compile(
-    r"\.(?:fills|strokes|effects)\s*\[\s*[^\]]+\s*\](?:\.[A-Za-z0-9_$]+)+\s*=(?!=)"
+    r"\.(?:fills|strokes|effects)\s*\[\s*[^\]]+\s*\](?:\.[A-Za-z0-9_$]+)*\s*=(?!=)"
 )
 
 LOAD_FONT_DIRECT_RE = re.compile(
@@ -81,7 +83,9 @@ SHARED_DATA_NS_RE = re.compile(
 )
 VALID_SHARED_NS_RE = re.compile(r"^[A-Za-z0-9_.]{3,}$")
 
-UI_WEB_STORAGE_RE = re.compile(r"\b(?:window\.)?(localStorage|sessionStorage)\b")
+UI_WEB_STORAGE_RE = re.compile(
+    r"(?<![.\w$])(?:(?:window|globalThis)\.)?(localStorage|sessionStorage)(?!\s*:)"
+)
 UI_INDEXEDDB_OPEN_RE = re.compile(r"\bindexedDB\.open\s*\(")
 UI_NONSECURE_CRYPTO_RE = re.compile(r"\bcrypto\.(subtle\s*\.|randomUUID\s*\()")
 UI_PARENT_POSTMSG_OBJ_RE = re.compile(r"\bparent\.postMessage\s*\(\s*\{")
@@ -112,7 +116,8 @@ class _PositionedScriptParser(HTMLParser):
             if "src" not in attr_names:
                 self._capturing = True
                 self._chunks = []
-                self._start_line = self.getpos()[0]
+                start_text = self.get_starttag_text() or ""
+                self._start_line = self.getpos()[0] + start_text.count("\n")
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "script" and self._capturing:
@@ -132,33 +137,95 @@ def extract_html_scripts_with_lines(html_text: str) -> list[tuple[int, str]]:
     return parser.scripts
 
 
+_REGEX_PRECEDING_KEYWORDS = {
+    "return",
+    "case",
+    "throw",
+    "in",
+    "of",
+    "typeof",
+    "void",
+    "delete",
+    "new",
+    "else",
+    "do",
+    "yield",
+    "await",
+}
+_REGEX_PRECEDING_CHARS = set("([{,;:?=!&|^~+-*%<>")
+
+
+def _can_start_regex(prev_sig_char: str, prev_word: str) -> bool:
+    if prev_sig_char == "":
+        return True
+    if prev_sig_char in _REGEX_PRECEDING_CHARS:
+        return True
+    if prev_word in _REGEX_PRECEDING_KEYWORDS:
+        return True
+    return False
+
+
 def strip_js_comments(code: str, *, blank_strings: bool = False) -> str:
-    """Replace JS/TS comments (and optionally string contents) with spaces, preserving line numbers."""
+    """Replace JS/TS comments (and optionally string/regex contents) with spaces, preserving line numbers."""
     out: list[str] = []
     i = 0
     n = len(code)
     state = "code"
     quote = ""
+    in_regex_class = False
+    prev_sig_char = ""
+    prev_word = ""
+    cur_word: list[str] = []
+
+    def flush_word() -> None:
+        nonlocal prev_word
+        if cur_word:
+            prev_word = "".join(cur_word)
+            cur_word.clear()
+
     while i < n:
         ch = code[i]
         nxt = code[i + 1] if i + 1 < n else ""
         if state == "code":
             if ch == "/" and nxt == "/":
+                flush_word()
                 state = "line_comment"
                 out.append("  ")
                 i += 2
                 continue
             if ch == "/" and nxt == "*":
+                flush_word()
                 state = "block_comment"
                 out.append("  ")
                 i += 2
                 continue
+            if ch == "/" and nxt not in ("/", "*") and _can_start_regex(prev_sig_char, prev_word):
+                flush_word()
+                state = "regex"
+                in_regex_class = False
+                out.append("/")
+                prev_sig_char = "/"
+                prev_word = ""
+                i += 1
+                continue
             if ch in ("'", '"', "`"):
+                flush_word()
                 state = "string"
                 quote = ch
                 out.append(ch)
+                prev_sig_char = ch
+                prev_word = ""
                 i += 1
                 continue
+            if ch.isalnum() or ch in ("_", "$"):
+                cur_word.append(ch)
+                prev_sig_char = ch
+            else:
+                if cur_word:
+                    flush_word()
+                if not ch.isspace():
+                    prev_sig_char = ch
+                    prev_word = ""
             out.append(ch)
             i += 1
         elif state == "line_comment":
@@ -179,6 +246,38 @@ def strip_js_comments(code: str, *, blank_strings: bool = False) -> str:
             else:
                 out.append(" ")
                 i += 1
+        elif state == "regex":
+            if ch == "\\" and i + 1 < n:
+                if blank_strings:
+                    out.append("\n" if code[i + 1] == "\n" else "  ")
+                else:
+                    out.append(ch)
+                    out.append(code[i + 1])
+                i += 2
+                continue
+            if ch == "\n":
+                state = "code"
+                out.append("\n")
+                i += 1
+                continue
+            if ch == "[" and not in_regex_class:
+                in_regex_class = True
+                out.append(" " if blank_strings else ch)
+                i += 1
+                continue
+            if ch == "]" and in_regex_class:
+                in_regex_class = False
+                out.append(" " if blank_strings else ch)
+                i += 1
+                continue
+            if ch == "/" and not in_regex_class:
+                state = "code"
+                prev_sig_char = "/"
+                out.append("/")
+                i += 1
+                continue
+            out.append(" " if blank_strings else ch)
+            i += 1
         elif state == "string":
             if ch == "\\" and i + 1 < n:
                 if blank_strings:
@@ -190,6 +289,7 @@ def strip_js_comments(code: str, *, blank_strings: bool = False) -> str:
                 continue
             if ch == quote:
                 state = "code"
+                prev_sig_char = quote
                 out.append(ch)
             elif blank_strings:
                 out.append("\n" if ch == "\n" else " ")
@@ -239,9 +339,12 @@ def _collect_targets(
             manifest_path = candidate
             manifest_dir = paths[0]
 
-    manifest = _load_manifest(manifest_path) if manifest_path and manifest_path.is_file() else {}
-    doc_access = manifest.get("documentAccess")
-    dynamic_page = True if doc_access is None else (doc_access == "dynamic-page")
+    has_manifest = bool(manifest_path and manifest_path.is_file())
+    manifest = _load_manifest(manifest_path) if has_manifest and manifest_path is not None else {}
+    if has_manifest:
+        dynamic_page = manifest.get("documentAccess") == "dynamic-page"
+    else:
+        dynamic_page = True
 
     manifest_workers: set[Path] = set()
     manifest_uis: set[Path] = set()
@@ -277,11 +380,12 @@ def _collect_targets(
         elif ext in {".tsx", ".jsx"}:
             role = "ui"
         else:
-            # Inspect lightly to distinguish UI scripts from code.js worker files
+            # Inspect stripped code (not comments/strings) to distinguish UI scripts from code.js worker files
             try:
-                sample = resolved.read_text(encoding="utf-8", errors="ignore")
+                raw_sample = resolved.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 return
+            sample = strip_js_comments(raw_sample, blank_strings=True)
             has_figma = "figma." in sample
             has_dom_or_parent = (
                 "parent.postMessage" in sample
@@ -303,8 +407,10 @@ def _collect_targets(
         if target.is_file():
             register(target)
         elif target.is_dir():
+            target_resolved = target.resolve()
             for child in sorted(target.rglob("*")):
-                if any(part in SKIP_DIRS for part in child.parts):
+                rel_parts = child.resolve().relative_to(target_resolved).parts
+                if any(part in SKIP_DIRS for part in rel_parts):
                     continue
                 if child.is_file():
                     register(child)
@@ -473,16 +579,16 @@ def _lint_code_chunk(
                 )
             )
 
-        # 10. Unwrapped parent.postMessage({ ... }, '*')
-        for m in UI_PARENT_POSTMSG_OBJ_RE.finditer(code_only):
+        # 10. Unwrapped parent.postMessage({ ... }, '*') — inspect cleaned (keep string keys like 'pluginMessage')
+        for m in UI_PARENT_POSTMSG_OBJ_RE.finditer(cleaned):
             brace_idx = m.end() - 1
-            obj_literal = _extract_balanced_brace_object(code_only, brace_idx)
+            obj_literal = _extract_balanced_brace_object(cleaned, brace_idx)
             if "pluginMessage" not in obj_literal:
                 findings.append(
                     LintFinding(
                         rule="ui-unwrapped-postmessage",
                         path=display_path,
-                        line=_line_of(code_only, m.start(), base_line),
+                        line=_line_of(cleaned, m.start(), base_line),
                         message="parent.postMessage() without a { pluginMessage: ... } wrapper is silently dropped by Figma.",
                         note="notes/sandbox-and-loader.md",
                     )

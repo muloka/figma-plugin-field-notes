@@ -17,12 +17,12 @@ Behaviors observed in Figma Desktop's sandboxed `data:` URL `null`-origin Chromi
 
 ---
 
-### Mirroring Figma's light/dark theme live with `themeColors: true` (injected asynchronously)
+### `themeColors: true` injects `figma-light`/`figma-dark` onto `<html>` asynchronously (observe with `MutationObserver`)
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
 - **Probe:** [`probes/ui-iframe/ui.html#L278`](../probes/ui-iframe/ui.html#L278) (`themeColorsTiming`)
 
-**What happens:** Passing `{ themeColors: true }` to `figma.showUI(__html__, { themeColors: true })` injects Figma CSS variables (such as `--figma-color-bg`) and sets `figma-light` or `figma-dark` on `<html>` **asynchronously** — synchronous `<script>` execution sees `document.documentElement.className === ""` (`syncHasClass: false`), and the theme class arrives via DOM mutation shortly after load (`mutatedBefore100ms: true`, `after100msHasClass: true`), updating live whenever the user switches themes. Relying only on a single synchronous read on load or `@media (prefers-color-scheme: ...)` misses or drifts from Figma's theme.
+**What happens:** With `figma.showUI(__html__, { themeColors: true })`, synchronous `<script>` execution sees `document.documentElement.className === ""` (`syncHasClass: false`), and Figma injects `figma-light` or `figma-dark` onto `<html>` asynchronously via DOM mutation shortly after load (`mutatedBefore100ms: true`, `after100msHasClass: true`). Per Figma docs and field observation, `themeColors: true` also injects `--figma-color-*` CSS variables and updates the `<html>` class when the user switches themes — whereas `@media (prefers-color-scheme: ...)` follows the OS theme and drifts when Figma's theme differs.
 
 **Safe pattern:** Read `document.documentElement.classList` (`figma-light` / `figma-dark`), use `var(--figma-color-bg, ...)` for the window background, and watch `<html>` with a `MutationObserver` on `attributeFilter: ['class']`:
 

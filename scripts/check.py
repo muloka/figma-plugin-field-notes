@@ -23,8 +23,11 @@ SELF_CHECK_END_RE = re.compile(r"^// End self-check block\s*$", re.MULTILINE)
 PROBE_DECL_RE = re.compile(r"^var\s+(?:PROBE|EXPECTED)\s*=", re.MULTILINE)
 NUMBERED_CHECK_RE = re.compile(r"^//\s*\d+\.\s+\S")
 CHECK_ASSIGN_RE = re.compile(
-    r"\b(?:results\.)?checks(?:\.([A-Za-z0-9_]+)|\[['\"]([A-Za-z0-9_]+)['\"]\])\s*="
+    r"\b(?:results\.)?checks(?:\.([A-Za-z0-9_]+)|\[['\"]([A-Za-z0-9_]+)['\"]\])\s*=(?!=)"
 )
+PLAN_TIER_NO_EXPECTATION: set[tuple[str, str]] = {
+    ("variables-and-tokens", "modeLimit"),
+}
 LIVE_PROBED_RE = re.compile(r"^- \*\*Live-probed:\*\* \d{4}-\d{2}-\d{2}\b")
 LIVE_PROBED_STAMP_RE = re.compile(
     r"^- \*\*Live-probed:\*\* (\d{4}-\d{2}-\d{2})\s*·\s*Figma Desktop ([^\s(·]+)"
@@ -170,15 +173,15 @@ def extract_probe_section_checks(lines: list[str], anchor_line: int) -> set[str]
     for idx in range(anchor_line, len(lines)):
         line = lines[idx]
         stripped = line.strip()
-        if idx > anchor_line - 1:
-            if (
-                NUMBERED_CHECK_RE.match(stripped)
-                or SELF_CHECK_START_RE.match(line)
-                or PROBE_DECL_RE.match(line)
-                or stripped.lower().startswith("</script>")
-            ):
-                break
-        for m in CHECK_ASSIGN_RE.finditer(line):
+        if (
+            NUMBERED_CHECK_RE.match(stripped)
+            or SELF_CHECK_START_RE.match(line)
+            or PROBE_DECL_RE.match(line)
+            or stripped.lower().startswith("</script>")
+        ):
+            break
+        code_part = line.split("//", 1)[0]
+        for m in CHECK_ASSIGN_RE.finditer(code_part):
             key = m.group(1) or m.group(2)
             if key:
                 keys.add(key)
@@ -188,10 +191,12 @@ def extract_probe_section_checks(lines: list[str], anchor_line: int) -> set[str]
 def extract_all_probe_checks(text: str) -> set[str]:
     """Return all check keys assigned anywhere in a probe file."""
     keys: set[str] = set()
-    for m in CHECK_ASSIGN_RE.finditer(text):
-        key = m.group(1) or m.group(2)
-        if key:
-            keys.add(key)
+    for line in text.splitlines():
+        code_part = line.split("//", 1)[0]
+        for m in CHECK_ASSIGN_RE.finditer(code_part):
+            key = m.group(1) or m.group(2)
+            if key:
+                keys.add(key)
     return keys
 
 
@@ -441,6 +446,7 @@ def _check_results(
                     summary = replay["summary"]
                     b_drift = summary.get("behaviorDrift") or []
                     m_drift = summary.get("messageDrift") or []
+                    no_exp = summary.get("noExpectation") or []
                     if b_drift:
                         detail = _format_drift_detail(replay, b_drift)
                         errors.append(
@@ -451,11 +457,20 @@ def _check_results(
                         errors.append(
                             f"{rel}: replay against EXPECTED reported messageDrift: {detail}"
                         )
+                    unallowed_no_exp = [
+                        k for k in no_exp if (res_path.stem, k) not in PLAN_TIER_NO_EXPECTATION
+                    ]
+                    if unallowed_no_exp:
+                        errors.append(
+                            f"{rel}: checks missing from EXPECTED (not in PLAN_TIER_NO_EXPECTATION): {unallowed_no_exp}"
+                        )
 
     return errors
 
 
-def _is_negative_import_fixture(text: str) -> bool:
+def _is_negative_import_fixture(pdir: Path, text: str) -> bool:
+    if pdir.name != "loader-regex":
+        return False
     first_lines = "\n".join(text.splitlines()[:3])
     return "NEGATIVE-FIXTURE: import-loader-regex" in first_lines
 
@@ -488,7 +503,7 @@ def check_probes(
     for pdir in plugin_dirs:
         code_path = pdir / "code.js"
         code_text = code_path.read_text(encoding="utf-8")
-        if _is_negative_import_fixture(code_text):
+        if _is_negative_import_fixture(pdir, code_text):
             negative_fixtures.append(code_path)
             continue
         js_targets.append(code_path)
@@ -590,17 +605,19 @@ def _validate_source_cell(
     errors: list[str] = []
     segments = [seg.strip() for seg in source_cell.split(";") if seg.strip()]
     for seg in segments:
-        is_explicit_probe = seg.lower().startswith("probe:")
+        low = seg.lower()
+        if low == "docs" or low.startswith("field-observed"):
+            continue
+        is_explicit_probe = low.startswith("probe:")
         body = seg[len("probe:") :].strip() if is_explicit_probe else seg
         m = SOURCE_PROBE_SEG_RE.match(body)
         if not m:
-            if is_explicit_probe:
-                errors.append(
-                    f"{rel}:{line_no}: malformed probe Source reference {seg!r}"
-                )
+            errors.append(
+                f"{rel}:{line_no}: malformed table Source reference {seg!r} (expected 'docs', 'field-observed ...', or 'probe: <file> <checkKeys>')"
+            )
             continue
         probe_rel = m.group(1)
-        keys_raw = m.group(2)
+        keys_raw = re.sub(r"\([^)]*\)", "", m.group(2))
         target_path = root / "probes" / probe_rel
         if not target_path.is_file():
             errors.append(
@@ -621,8 +638,7 @@ def _validate_source_cell(
         )
 
         for raw_key in keys_raw.split(","):
-            # Strip optional parenthetical notes like "browserApis (fetch)"
-            key = re.sub(r"\([^)]*\)", "", raw_key).strip().strip("`")
+            key = raw_key.strip().strip("`")
             if not key:
                 continue
             if key not in assigned:

@@ -20,9 +20,9 @@ Image creation limits (`createImage` 4096 px cap) and `exportAsync` return shape
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/images-and-export.js#L92`](../probes/images-and-export.js#L92) (`createImageApi`), [`probes/images-and-export.js#L126`](../probes/images-and-export.js#L126) (`imageDimensionLimit`)
 
-**What happens:** `figma.createImage(bytes)` accepts images up to **4096 px** (`4096×1` succeeds and `await img.getSizeAsync()` returns `{ width: 4096, height: 1 }`), and rejects `4097×1` immediately with `in createImage: Image is too large`. Empty `new Uint8Array(0)` or unrecognized byte headers throw `in createImage: Image type is unsupported`. On success, `img.hash` is a 40-character SHA-1 string and `await img.getBytesAsync()` returns a `Uint8Array`.
+**What happens:** `figma.createImage(bytes)` accepts a `4096×1` PNG (`await img.getSizeAsync()` returns `{ width: 4096, height: 1 }`), and rejects a `4097×1` PNG immediately with `in createImage: Image is too large` (per Figma docs, the 4096 px limit applies to both width and height). Empty `new Uint8Array(0)` or unrecognized byte headers throw `in createImage: Image type is unsupported`. On success, `img.hash` is a 40-character SHA-1 string and `await img.getBytesAsync()` returns a `Uint8Array`.
 
-**Safe pattern:** Validate byte length and downscale images exceeding 4096 px on either axis (using `<canvas>` in `ui.html`) before calling `figma.createImage(bytes)`, and catch `Image is too large` / `Image type is unsupported` explicitly.
+**Safe pattern:** Validate byte length and downscale images exceeding 4096 px (using `<canvas>` in `ui.html`) before calling `figma.createImage(bytes)`, and catch `Image is too large` / `Image type is unsupported` explicitly.
 
 ---
 
@@ -37,11 +37,11 @@ Image creation limits (`createImage` 4096 px cap) and `exportAsync` return shape
 
 ---
 
-### `exportAsync` exports hidden nodes, empty frames, and `scale <= 0` silently without throwing
+### `exportAsync` does not throw on hidden nodes, empty frames, or `scale <= 0`
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/images-and-export.js#L214`](../probes/images-and-export.js#L214) (`exportEdgeCases`)
 
-**What happens:** Unlike `absoluteRenderBounds` (which is `null` on hidden nodes), calling `node.exportAsync({ format: 'PNG' })` on a node with `visible = false` does **not** throw and still returns a non-empty `Uint8Array` PNG. Likewise, empty transparent frames (`fills = []`) and invalid scale constraints (`{ type: 'SCALE', value: 0 }` and `{ type: 'SCALE', value: -1 }`) succeed silently instead of throwing validation errors.
+**What happens:** Unlike `absoluteRenderBounds` (which is `null` on hidden nodes), calling `node.exportAsync({ format: 'PNG' })` on a node with `visible = false` does **not** throw and resolves to a `Uint8Array` (`byteLength: 149` in the probe). Empty transparent frames (`fills = []`) also resolve to a non-empty `Uint8Array`, and invalid scale constraints (`{ type: 'SCALE', value: 0 }` and `{ type: 'SCALE', value: -1 }`) resolve without throwing (`threw: false`; exported bytes for non-positive scales were not inspected).
 
 **Safe pattern:** Filter out `node.visible === false` yourself if hidden layers should not be exported, and validate `constraint.value > 0` before calling `exportAsync()`.

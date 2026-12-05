@@ -64,13 +64,43 @@ class IngestAndRestampTests(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             ingest_probe_output(
-                {"meta": {"probe": "unknown"}, "scratchCleanupOk": True, "checks": {}},
+                {"meta": {"probe": "unknown"}, "scratchCleanupOk": True, "checks": {"a": 1}},
                 root=self.root,
                 version="126.13.0",
                 host="fresh dev plugin",
                 run_date="2026-12-10",
                 skip_node=True,
             )
+        # Reject empty checks
+        with self.assertRaises(ValueError):
+            ingest_probe_output(
+                {"meta": {"probe": "sample"}, "scratchCleanupOk": True, "checks": {}},
+                root=self.root,
+                version="126.13.0",
+                host="fresh dev plugin",
+                run_date="2026-12-10",
+                skip_node=True,
+            )
+        # Reject re-wrapping an already-wrapped results envelope
+        with self.assertRaises(ValueError):
+            ingest_probe_output(
+                {
+                    "figmaDesktopVersion": "126.12.8",
+                    "runDate": "2026-12-04",
+                    "host": "fresh dev plugin",
+                    "output": {"meta": {"probe": "sample"}, "scratchCleanupOk": True, "checks": {"checkA": {"ok": True}}},
+                },
+                root=self.root,
+                version="999.0.0",
+                host="fresh dev plugin",
+                run_date="2027-01-01",
+                skip_node=True,
+            )
+
+    def test_extract_probe_json_rejects_multiple_objects(self) -> None:
+        multi = '{"meta": {"probe": "a"}, "checks": {}}\n{"meta": {"probe": "b"}, "checks": {}}'
+        with self.assertRaises(ValueError):
+            extract_probe_json(multi)
 
     def test_extract_probe_json_handles_noisy_devtools_console(self) -> None:
         noisy = (
@@ -157,6 +187,44 @@ class IngestAndRestampTests(unittest.TestCase):
         after = (self.root / "notes/sample.md").read_text(encoding="utf-8")
         self.assertIn("2026-12-10 · Figma Desktop 126.13.0 (Plugin API 1.0.0) · Design", after)
         self.assertIn("2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design", after)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_restamp_holds_back_no_expectation_checks(self) -> None:
+        write_file(
+            self.root / "probes/sample.js",
+            "// 1. Check A\n"
+            "results.checks.checkA = { ok: true };\n"
+            "// 2. Plan-tier check without EXPECTED\n"
+            "results.checks.modeLimit = { limit: 10 };\n\n"
+            "var PROBE = 'sample';\n"
+            "var EXPECTED = { checkA: { ok: true } };\n"
+            + self.self_check_block
+            + "\n",
+        )
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n"
+            "### Plan-tier entry\n\n"
+            "- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 · Design\n"
+            "- **Probe:** [`probes/sample.js#L3`](../probes/sample.js#L3) (`modeLimit`)\n",
+        )
+        ingest_probe_output(
+            {
+                "meta": {"probe": "sample"},
+                "scratchCleanupOk": True,
+                "checks": {"checkA": {"ok": True}, "modeLimit": {"limit": 999}},
+            },
+            root=self.root,
+            version="127.0.0",
+            host="fresh dev plugin",
+            run_date="2026-12-20",
+            dry_run=False,
+            skip_node=False,
+        )
+        report = restamp_notes(self.root, write=False, skip_node=False)
+        self.assertEqual(len(report["updated"]), 0)
+        self.assertEqual(len(report["held_back"]), 1)
+        self.assertIn("no EXPECTED", report["held_back"][0]["reason"])
 
 
 if __name__ == "__main__":

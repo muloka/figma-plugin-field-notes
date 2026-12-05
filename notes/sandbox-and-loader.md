@@ -72,12 +72,12 @@ figma.ui.postMessage({
 
 ---
 
-### `postMessage` right after `figma.showUI()` queues for sync listeners, but races async UI setup
+### `postMessage` right after `figma.showUI()` is queued for sync listeners (still handshake for async UI setup)
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
 - **Probe:** [`probes/ui-iframe/ui.html#L278`](../probes/ui-iframe/ui.html#L278) (`immediatePostBeforeReady`)
 
-**What happens:** Calling `figma.ui.postMessage(...)` immediately after `figma.showUI(__html__)` **is queued** by Figma and delivered once the iframe loads when `ui.html` attaches `window.onmessage` synchronously during initial `<script>` execution (`immediatePostBeforeReady.received === true`). However, if your UI attaches its `message` listener asynchronously (for example inside a React `useEffect`, `DOMContentLoaded`, or deferred module), Figma can flush queued messages before the listener exists and silently drop initial state.
+**What happens:** Calling `figma.ui.postMessage(...)` immediately after `figma.showUI(__html__)` is queued by Figma and delivered when `ui.html` attaches `window.onmessage` synchronously during initial `<script>` execution (`immediatePostBeforeReady.received === true`). Even so, relying on queue timing is fragile when a UI framework registers its `message` listener asynchronously (such as inside a component mount hook or after async initialization).
 
 **Safe pattern:** Have `ui.html` send an explicit `UI_READY` message after its listener is mounted, and let `code.js` send initial state from `figma.ui.onmessage`:
 

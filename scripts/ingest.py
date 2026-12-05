@@ -50,8 +50,12 @@ def extract_probe_json(raw_text: str) -> dict[str, Any]:
             candidates.append(obj)
         idx = end
 
-    if candidates:
-        return candidates[-1]
+    if len(candidates) > 1:
+        raise ValueError(
+            f"found {len(candidates)} probe JSON objects in input; paste one probe run at a time"
+        )
+    if len(candidates) == 1:
+        return candidates[0]
     raise ValueError("no valid probe JSON object found in input")
 
 
@@ -81,7 +85,9 @@ def _validate_raw_output(output: Any, root: Path) -> tuple[str | None, list[str]
         errors.append(f"output contains selfCheckError: {output['selfCheckError']!r}")
 
     checks = output.get("checks")
-    if isinstance(checks, dict):
+    if not isinstance(checks, dict) or len(checks) == 0:
+        errors.append("output.checks must be a non-empty object")
+    else:
         rp = checks.get("receivedPayloads")
         if isinstance(rp, dict):
             rp_actual = rp.get("actual") if isinstance(rp.get("actual"), dict) else rp
@@ -111,11 +117,12 @@ def ingest_probe_output(
     if not DATE_RE.match(run_date):
         raise ValueError(f"run_date must match YYYY-MM-DD (got {run_date!r})")
 
-    # Accept either raw probe output or an already-wrapped results envelope.
-    if isinstance(raw_data, dict) and isinstance(raw_data.get("output"), dict) and "meta" not in raw_data:
-        output = raw_data["output"]
-    else:
-        output = raw_data
+    # Reject already-wrapped probes/results/ envelopes so old evidence cannot be silently relabeled.
+    if isinstance(raw_data, dict) and isinstance(raw_data.get("output"), dict) and "figmaDesktopVersion" in raw_data:
+        raise ValueError(
+            "input is already a wrapped probes/results/ file; pass raw Figma console output instead"
+        )
+    output = raw_data
 
     stem, errors = _validate_raw_output(output, root)
     if errors or stem is None:

@@ -34,7 +34,13 @@ def _evaluate_results(
     skip_node: bool = False,
 ) -> dict[str, dict[str, Any]]:
     results_dir = root / "probes" / "results"
-    node_bin = None if skip_node else shutil.which("node")
+    node_bin: str | None = None
+    if not skip_node:
+        node_bin = shutil.which("node")
+        if not node_bin:
+            raise RuntimeError(
+                "node not found on PATH: install Node.js or pass --skip-node explicitly"
+            )
     status_by_stem: dict[str, dict[str, Any]] = {}
     if not results_dir.is_dir():
         return status_by_stem
@@ -51,6 +57,7 @@ def _evaluate_results(
         checks = output.get("checks") if isinstance(output, dict) else None
         available = set(checks.keys()) if isinstance(checks, dict) else set()
         drifted: set[str] = set()
+        no_expectation: set[str] = set()
         replay_error: str | None = None
 
         probe_js = probe_js_for_stem(root, stem)
@@ -62,16 +69,19 @@ def _evaluate_results(
                 summary = replay["summary"]
                 drifted.update(summary.get("behaviorDrift") or [])
                 drifted.update(summary.get("messageDrift") or [])
+                no_expectation.update(summary.get("noExpectation") or [])
         elif isinstance(output, dict) and isinstance(output.get("summary"), dict):
             summary = output["summary"]
             drifted.update(summary.get("behaviorDrift") or [])
             drifted.update(summary.get("messageDrift") or [])
+            no_expectation.update(summary.get("noExpectation") or [])
 
         status_by_stem[stem] = {
             "version": data.get("figmaDesktopVersion"),
             "runDate": data.get("runDate"),
             "available": available,
             "drifted": drifted,
+            "no_expectation": no_expectation,
             "error": replay_error,
         }
 
@@ -179,6 +189,8 @@ def restamp_notes(
                     reasons.append(f"{stem}.{key} missing from results")
                 elif key in st["drifted"]:
                     reasons.append(f"{stem}.{key} drifted")
+                elif key in st.get("no_expectation", set()):
+                    reasons.append(f"{stem}.{key} has no EXPECTED baseline (manual review required)")
                 if isinstance(st.get("version"), str):
                     versions.add(st["version"])
                 if isinstance(st.get("runDate"), str):

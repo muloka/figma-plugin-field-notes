@@ -620,6 +620,72 @@ class CheckRepoTests(unittest.TestCase):
         neg_errors = check_repo(self.root, skip_node=True, allow_pending=True)
         self.assertTrue(any("loader-regex" in e and "IMPORT_SCANNER_RE" in e for e in neg_errors), neg_errors)
 
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_unlisted_no_expectation_check_fails_strict_replay(self) -> None:
+        probe_text = (ROOT_DIR / "probes" / "sandbox-and-loader.js").read_text(encoding="utf-8")
+        start = probe_text.index("// Self-check block:")
+        end = probe_text.index("// End self-check block") + len("// End self-check block")
+        real_block = probe_text[start:end]
+
+        write_file(
+            self.root / "probes/sample.js",
+            "// 1. First check\n"
+            "results.checks.check1 = { ok: true };\n"
+            "results.checks.unverifiedCheck = { ok: true };\n\n"
+            "var PROBE = 'sample';\n"
+            "var EXPECTED = { check1: { ok: true } };\n"
+            + real_block
+            + "\n",
+        )
+        write_file(
+            self.root / "probes/ui-iframe/code.js",
+            "// 1. Open UI\n"
+            "figma.showUI(__html__);\n"
+            "results.checks.uiCheck = { ok: true };\n\n"
+            "var PROBE = 'ui-iframe';\n"
+            "var EXPECTED = { uiCheck: { ok: true } };\n"
+            + real_block
+            + "\n",
+        )
+        write_file(
+            self.root / "probes/results/ui-iframe.json",
+            json.dumps(
+                {
+                    "figmaDesktopVersion": "126.11.11",
+                    "runDate": "2026-12-03",
+                    "host": "fresh dev plugin",
+                    "output": {
+                        "meta": {"probe": "ui-iframe"},
+                        "scratchCleanupOk": True,
+                        "checks": {"uiCheck": {"ok": True}},
+                    },
+                }
+            ),
+        )
+        write_file(
+            self.root / "probes/results/sample.json",
+            json.dumps(
+                {
+                    "figmaDesktopVersion": "126.11.11",
+                    "runDate": "2026-12-03",
+                    "host": "fresh dev plugin",
+                    "output": {
+                        "meta": {"probe": "sample"},
+                        "scratchCleanupOk": True,
+                        "checks": {
+                            "check1": {"ok": True},
+                            "unverifiedCheck": {"ok": True},
+                        },
+                    },
+                }
+            ),
+        )
+        errors = check_probes(self.root, skip_node=False)
+        self.assertTrue(
+            any("unverifiedCheck" in e and "PLAN_TIER_NO_EXPECTATION" in e for e in errors),
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

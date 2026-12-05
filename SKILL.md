@@ -41,7 +41,7 @@ Read only the file(s) relevant to your task:
 
 ## Static Linter & Live Verification Probes
 
-- **Static plugin linter:** Run `python3 scripts/lint_plugin.py <plugin-dir>` (zero dependencies, Python 3 stdlib) on Figma plugin code you write or review to statically catch high-cost red flags (#1–3, #5–7, #11–12).
+- **Static plugin linter:** Run `python3 scripts/lint_plugin.py <plugin-dir>` (zero dependencies, Python 3 stdlib) on Figma plugin code you write or review to statically catch `import`-scanner traps, `dynamic-page` sync APIs/style setters, `documentchange` without `loadAllPagesAsync`, frozen paint mutations, unchecked `loadFontAsync`/`getRangeAllFontNames(0, 0)`, `setBoundVariable('fills'|'strokes')`, invalid shared namespaces, blocked UI storage/`crypto.subtle`/`randomUUID`, and unwrapped `parent.postMessage`.
 - **Live verification probes:** Standalone verification scripts (`probes/*.js`), the dev-plugin-only UI bridge probe (`probes/ui-iframe/`), and committed latest outputs (`probes/results/*.json`) live under `probes/`. Do **not** load anything under `probes/` into context unless you are actively re-verifying behavior against live Figma Desktop (ingest with `scripts/ingest.py`, restamp with `scripts/restamp.py`).
 
 ## Adding New Notes

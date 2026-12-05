@@ -154,6 +154,57 @@ class LintPluginTests(unittest.TestCase):
             [],
         )
 
+    def test_legacy_manifest_without_document_access_does_not_flag_dynamic_page(self) -> None:
+        write_file(
+            self.root / "manifest.json",
+            json.dumps({"name": "Legacy", "main": "code.js"}),
+        )
+        write_file(
+            self.root / "code.js",
+            "const a = figma.getNodeById('1:2');\n"
+            "figma.currentPage = otherPage;\n",
+        )
+        self.assertEqual(lint_paths([self.root], base_dir=self.root), [])
+
+    def test_regex_literal_direct_index_assign_quoted_pluginmessage_and_multiline_script(self) -> None:
+        write_file(
+            self.root / "manifest.json",
+            json.dumps(
+                {
+                    "name": "Edge Cases",
+                    "main": "code.js",
+                    "ui": "ui.html",
+                    "documentAccess": "dynamic-page",
+                }
+            ),
+        )
+        write_file(
+            self.root / "code.js",
+            "// comment mentioning window.localStorage should not flip role to UI\n"
+            "const cleaned = url.replace(/\\/*$/, '');\n"
+            "const n = figma.getNodeById('1:2');\n"
+            "node.fills[0] = solidPaint;\n",
+        )
+        write_file(
+            self.root / "ui.html",
+            "<!doctype html>\n"
+            "<html><body>\n"
+            "<script\n"
+            "  type=\"text/javascript\">\n"
+            "const cfg = { localStorage: true };\n"
+            "const x = obj.localStorage;\n"
+            "parent.postMessage({ 'pluginMessage': { type: 'OK' } }, '*');\n"
+            "parent.postMessage({ type: 'BAD' }, '*');\n"
+            "</script></body></html>\n",
+        )
+        findings = lint_paths([self.root], base_dir=self.root)
+        by_rule = {(f.path, f.line, f.rule) for f in findings}
+        self.assertIn(("code.js", 3, "dynamic-page-sync-api"), by_rule)
+        self.assertIn(("code.js", 4, "frozen-paint-mutation"), by_rule)
+        self.assertIn(("ui.html", 8, "ui-unwrapped-postmessage"), by_rule)
+        # Must NOT false-positive on cfg.localStorage, obj.localStorage, or quoted 'pluginMessage'
+        self.assertEqual(len(findings), 3, findings)
+
 
 if __name__ == "__main__":
     unittest.main()
