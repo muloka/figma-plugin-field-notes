@@ -38,6 +38,8 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | [Styles, effects & paints](notes/styles-and-paints.md) | Paints/Effects/Styles Shape Quirks, `dynamic-page` sync style getter/setter throws, 2×3 `gradientTransform` & RGBA stop colors, `Effect` required fields (`visible`/`blendMode`/RGBA), `IMAGE` paint SHA-1 & `scaleMode` |
 | [Images & `exportAsync`](notes/images-and-export.md) | `exportAsync` Return Shapes (`Uint8Array` vs `SVG_STRING` vs `JSON_REST_V1`), `createImage` 4096 px dimension cap & invalid-byte errors, silent hidden/empty/`scale <= 0` exports |
 | [Plugin lifecycle, commands, parameters & errors](notes/lifecycle-and-commands.md) | Lifecycle & Command Surface, `figma.on('run')` late-listener trap & omitted `event.parameters`, `setRelaunchData()` undeclared commands & `clone()`, `figma.notify()` validation, `closePlugin()` non-halting execution, missing QuickJS global rejection hooks |
+| [Vectors, booleans & transforms](notes/vectors-and-transforms.md) | Geometry & Container Mutation Map, `vectorPaths` SVG command restrictions (`m`/`H`/`A` throw), counter-clockwise top-left `rotation` pivot & frozen `relativeTransform`, `group` auto-removal & `flatten()` node destruction, `resize` vs `resizeWithoutConstraints` vs `rescale` |
+| [Rich text ranges & `TextNode` geometry](notes/text-ranges-and-geometry.md) | `TextNode` Range & Sizing Quirks, `textAutoResize` reset on `resize()`, UTF-16 surrogate-pair `setRange*` indexing, `setRangeFills` `figma.mixed` & `getStyledTextSegments()`, `setRangeHyperlink()` URL/NODE rules & `null`-clear `1` read-back |
 
 ---
 
@@ -66,7 +68,7 @@ Because Figma runs `code.js` inside a QuickJS WASM sandbox rather than V8 DevToo
 Top-level `probes/*.js` never call `figma.showUI()` or `figma.closePlugin()`, so they work in a scratch dev plugin, Scripter, or an MCP execution bridge (`figma_execute`):
 
 1. **Fresh dev-plugin runner (required for `validOnlyInFreshDevPluginRun` checks and all of `probes/dynamic-page-and-events.js`):** create a scratch folder **outside this repo** (e.g. `~/figma-probe-runner/`), copy [`probes/manifest.example.json`](probes/manifest.example.json) there as `manifest.json`, and import it once via **Plugins → Development → Import plugin from manifest…**. Copy any `probes/*.js` file over `probe.js`, run the plugin in a scratch file, inspect the JSON in **Plugins → Development → Open Console**, and **stop the plugin** before copying the next probe (probes omit `figma.closePlugin()` for Scripter/MCP compatibility).
-2. **Script runners / MCP bridges:** stateless probes (`sandbox-and-loader.js`, `storage-and-plugin-data.js`, `variables-and-tokens.js`, `components-and-slots.js`, `styles-and-paints.js`, `images-and-export.js`) can also run in Scripter or via `figma_execute` (`@muloka/figma-console-mcp`) when running under `dynamic-page`. Do **not** rely on a long-lived session for checks flagged `validOnlyInFreshDevPluginRun` (pages or fonts may already be loaded) or for QuickJS global inventories (bridge bundles may add polyfills).
+2. **Script runners / MCP bridges:** stateless probes (`sandbox-and-loader.js`, `storage-and-plugin-data.js`, `variables-and-tokens.js`, `components-and-slots.js`, `styles-and-paints.js`, `images-and-export.js`, `vectors-and-transforms.js`, `text-ranges-and-geometry.js`) can also run in Scripter or via `figma_execute` (`@muloka/figma-console-mcp`) when running under `dynamic-page`. Do **not** rely on a long-lived session for checks flagged `validOnlyInFreshDevPluginRun` (pages or fonts may already be loaded) or for QuickJS global inventories (bridge bundles may add polyfills).
 
 ### Dev-plugin-only probes (`probes/ui-iframe/`, `probes/network-access/`, `probes/lifecycle-and-commands/`, `probes/loader-regex/`)
 
@@ -131,8 +133,7 @@ Pull requests and re-verification updates are welcome:
 
 Areas not yet covered that are good candidates for future `notes/*.md` + `probes/` additions:
 - Multi-editor quirks across FigJam, Figma Slides, and Dev Mode (`figma.codegen`, read-only mode)
-- Vectors, booleans & transforms (`vectorPaths` SVG command restrictions, `rotation` pivot, `group`/`union`/`flatten`)
-- Rich text ranges & `TextNode` geometry (`textAutoResize`, UTF-16 surrogate-pair indexing, `getStyledTextSegments`)
+- Selection, viewport, undo/history & team-library `import*ByKeyAsync` quirks
 
 ## License
 

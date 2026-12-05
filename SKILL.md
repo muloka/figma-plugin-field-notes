@@ -39,6 +39,8 @@ Read only the file(s) relevant to your task:
 | `dynamic-page` async style APIs, `GRADIENT_*` 2×3 `gradientTransform` & RGBA stops, `Effect` required fields (`visible`/`blendMode`/RGBA), `IMAGE` paint SHA-1 & `scaleMode` | [notes/styles-and-paints.md](notes/styles-and-paints.md) |
 | `createImage` 4096 px limit & byte errors, `exportAsync` return shapes (`Uint8Array` vs `SVG_STRING` vs `JSON_REST_V1`), silent hidden/empty/`scale <= 0` exports | [notes/images-and-export.md](notes/images-and-export.md) |
 | `figma.on('run')` late-listener trap & `undefined` `event.parameters`, `setRelaunchData()` undeclared keys & `clone()`, `figma.notify()`, `closePlugin()` non-halting execution, missing QuickJS rejection hooks | [notes/lifecycle-and-commands.md](notes/lifecycle-and-commands.md) |
+| `vectorPaths` SVG command restrictions (`M`/`L`/`Q`/`C`/`Z`), `rotation` top-left counter-clockwise pivot & frozen `relativeTransform`, `group`/`union`/`flatten` lifecycle, `resize` vs `rescale` | [notes/vectors-and-transforms.md](notes/vectors-and-transforms.md) |
+| `textAutoResize` resets on `resize()` & Auto Layout `FILL`, UTF-16 `setRange*` surrogate pairs, `setRangeFills` `figma.mixed` & `getStyledTextSegments()`, `setRangeHyperlink()` validation & `null`-clear `1` read-back | [notes/text-ranges-and-geometry.md](notes/text-ranges-and-geometry.md) |
 
 ## Static Linter & Live Verification Probes
 

@@ -1,0 +1,60 @@
+# Vectors, booleans & transforms
+
+Runtime traps with `vectorPaths` SVG syntax limits, `rotation` pivot/direction and frozen `relativeTransform`, `group`/`union`/`flatten` node consumption, and `resize` vs `resizeWithoutConstraints` vs `rescale`.
+
+## Geometry & Container Mutation Map
+
+| Operation | What actually happens | Source |
+|---|---|---|
+| `vec.vectorPaths = [...]` | Accepts uppercase `M`/`L`/`Q`/`C`/`Z` (with or without spaces after commands) + required `windingRule`; rejects `m`, `H`, `V`, `A` | probe: vectors-and-transforms.js vectorPathSyntax |
+| `node.rotation = 90` | Rotates **counter-clockwise** around top-left `(x, y)` while `x`/`y` stay unchanged; `relativeTransform` is frozen | probe: vectors-and-transforms.js rotationAndTransform |
+| `figma.group()` | Rejects `[]`; children keep parent-frame coordinates (not `0, 0`), and emptying a group auto-removes it | probe: vectors-and-transforms.js groupBooleanFlatten |
+| `figma.union()` vs `figma.flatten()` | `union` keeps inputs alive as children; `flatten` destroys/removes input nodes (`removed === true`) | probe: vectors-and-transforms.js groupBooleanFlatten |
+| `resize()` vs `resizeWithoutConstraints()` vs `rescale()` | `resize()` applies child constraints; `resizeWithoutConstraints()` ignores them; `rescale()` scales `strokeWeight` & `cornerRadius` too (and `<= 0` does not throw) | probe: vectors-and-transforms.js resizeVsRescale |
+
+---
+
+### `vectorPaths` rejects lowercase relative commands, `H`/`V`, and SVG arcs (`A`), and requires `windingRule`
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/vectors-and-transforms.js#L24`](../probes/vectors-and-transforms.js#L24) (`vectorPathSyntax`)
+
+**What happens:** Figma's `vectorPaths` parser supports only a strict subset of SVG path syntax (absolute `M`, `L`, `Q`, `C`, `Z`; compact spacing like `M0 0 L10 0 L10 10 Z` is accepted). Passing raw SVG `d` strings with lowercase relative commands (`m`, `l`, `z`), `H`/`V` shorthands, or elliptical arcs (`A`) throws `in set_vectorPaths: Failed to convert path. Invalid command at <cmd>` (`m`, `H`, `A`). Omitting `windingRule` throws a validation error requiring `"NONZERO"`, `"EVENODD"`, or `"NONE"`.
+
+**Safe pattern:** Normalize arbitrary SVG paths to absolute `M`/`L`/`Q`/`C`/`Z` commands (or use `figma.createNodeFromSvg(svgString)` when importing full SVGs), and always set an explicit `windingRule`.
+
+---
+
+### `node.rotation` pivots counter-clockwise around top-left `(x, y)` and `relativeTransform` is frozen
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/vectors-and-transforms.js#L72`](../probes/vectors-and-transforms.js#L72) (`rotationAndTransform`)
+
+**What happens:** Setting `rect.rotation = 90` on a `100×40` rectangle at `(100, 100)` keeps `rect.x === 100, rect.y === 100` while rotating **counter-clockwise** around its top-left corner — shifting `absoluteBoundingBox` relative to its parent from `{ x: 100, y: 100, width: 100, height: 40 }` to `{ x: 100, y: 0, width: 40, height: 100 }`. Attempting to mutate `rect.relativeTransform[0][0] = 0` in place throws `'0' is read-only`.
+
+**Safe pattern:** Remember positive `rotation` is counter-clockwise around top-left (compute an explicit translation via `relativeTransform = [[cos, sin, tx], [-sin, cos, ty]]` if you want center-pivoted rotation), and always assign a fresh 2×3 matrix to `node.relativeTransform`.
+
+---
+
+### `figma.group()` keeps parent coordinates and auto-deletes when emptied; `figma.flatten()` destroys input nodes
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/vectors-and-transforms.js#L112`](../probes/vectors-and-transforms.js#L112) (`groupBooleanFlatten`)
+
+**What happens:** Three container/boolean lifecycle traps:
+1. `figma.group([], parent)` throws `in group: First argument to group() must be an array of at least one node`. Unlike a `FrameNode`, children inside a `GroupNode` keep coordinates relative to the group's parent (`groupX: 50, child1X: 50`, not `0`), and removing all children automatically removes the group itself (`group.removed === true`).
+2. `figma.union([u1, u2], parent)` reparents `u1` and `u2` inside the new `BooleanOperationNode` (`u1.removed === false`, `unionChildCount === 2`).
+3. `figma.flatten([f1, f2], parent)` **consumes and removes** the original nodes (`f1.removed === true`, `f2.removed === true`), returning a new `VECTOR` node (`flatRemoved === false`).
+
+**Safe pattern:** Guard non-empty node arrays before `figma.group()`, never hold stale references to a `GroupNode` after removing its last child, and stop accessing input node references (or clone them first) before calling `figma.flatten()`.
+
+---
+
+### `resize()` applies child constraints, `resizeWithoutConstraints()` ignores them, and `rescale()` scales strokes & radii
+
+- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/vectors-and-transforms.js#L175`](../probes/vectors-and-transforms.js#L175) (`resizeVsRescale`)
+
+**What happens:** Resizing a `100×100` frame to `200×200` via `frame.resize(200, 200)` stretches a `STRETCH`-constrained `80×80` child to `180`, whereas `frame.resizeWithoutConstraints(100, 100)` leaves the child at `180`. Calling `rect.rescale(2)` scales `width` (`50 → 100`), `height` (`25 → 50`), `strokeWeight` (`2 → 4`), and `cornerRadius` (`4 → 8`). Calling `rescale(0)` or `rescale(-1)` does **not** throw (`threw: false`).
+
+**Safe pattern:** Use `resizeWithoutConstraints()` when adjusting a container frame without distorting constrained children, use `rescale(factor)` (guarded with `factor > 0`) when scaling strokes and corner radii proportionally with geometry, and validate positive scale factors yourself.
