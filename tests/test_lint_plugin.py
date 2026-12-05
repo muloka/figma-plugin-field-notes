@@ -43,6 +43,7 @@ class LintPluginTests(unittest.TestCase):
             "  figma.on('documentchange', function () {});\n"
             "  const node = await figma.getNodeByIdAsync('1:2');\n"
             "  const mc = await inst.getMainComponentAsync();\n"
+            "  props.mainComponent = { id: mc.id };\n"
             "  await figma.setCurrentPageAsync(page);\n"
             "  const fills = node.fills.slice();\n"
             "  fills[0] = figma.variables.setBoundVariableForPaint(fills[0], 'color', v);\n"

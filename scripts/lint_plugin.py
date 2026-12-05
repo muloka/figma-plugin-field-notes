@@ -42,7 +42,7 @@ SYNC_API_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         "figma.getStyleById() throws under documentAccess: 'dynamic-page'; use await figma.getStyleByIdAsync().",
     ),
     (
-        re.compile(r"\.\s*mainComponent\b(?!\s*Async)"),
+        re.compile(r"\.\s*mainComponent\b(?!\s*Async|\s*=(?!=))"),
         "instance.mainComponent throws under documentAccess: 'dynamic-page'; use await instance.getMainComponentAsync().",
     ),
     (
