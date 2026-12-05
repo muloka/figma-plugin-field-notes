@@ -41,6 +41,7 @@ Read only the file(s) relevant to your task:
 | `figma.on('run')` non-replayed listeners & omitted `event.parameters`, `setRelaunchData()` undeclared keys & `clone()`, `figma.notify()`, `closePlugin()` non-halting execution, missing QuickJS rejection globals | [notes/lifecycle-and-commands.md](notes/lifecycle-and-commands.md) |
 | `vectorPaths` SVG command restrictions (`M`/`L`/`Q`/`C`/`Z`), `rotation` top-left counter-clockwise pivot & frozen `relativeTransform`, `group`/`union`/`flatten` lifecycle, `rescale(0)` no-op & `rescale(-1)` 180° flip | [notes/vectors-and-transforms.md](notes/vectors-and-transforms.md) |
 | `textAutoResize` resets on `resize()` (while `FILL` sets `'HEIGHT'`), UTF-16 `setRange*` surrogate pairs, `getStyledTextSegments()`, `getRangeHyperlink()` returning truthy `1` instead of `null` | [notes/text-ranges-and-geometry.md](notes/text-ranges-and-geometry.md) |
+| Multi-editor plugins (Design/FigJam/Slides/Dev Mode): Dev Mode write APIs that are `function` but throw `read-only mode`, FigJam's missing `figma.variables`, Slides' missing `createComponent`, empty-font FigJam connectors, `figma.codegen` getter throws | [notes/multi-editor-and-dev-mode.md](notes/multi-editor-and-dev-mode.md) |
 
 ## Static Linter & Live Verification Probes
 

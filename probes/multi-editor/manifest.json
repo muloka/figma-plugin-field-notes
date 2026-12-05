@@ -1,0 +1,9 @@
+{
+  "name": "Field Notes — Multi-Editor Probe",
+  "id": "field-notes-multi-editor-probe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma", "figjam", "slides", "dev"],
+  "capabilities": ["inspect"],
+  "documentAccess": "dynamic-page"
+}

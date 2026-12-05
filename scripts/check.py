@@ -56,6 +56,9 @@ const vm = require('vm');
 const payload = JSON.parse(fs.readFileSync(0, 'utf8'));
 const ctx = vm.createContext({
   console: { log() {}, warn() {}, error() {} },
+  figma: {
+    editorType: payload.meta && typeof payload.meta.editorType === 'string' ? payload.meta.editorType : undefined,
+  },
   JSON,
   Object,
   Array,
@@ -164,7 +167,30 @@ def probe_js_for_stem(root: Path, stem: str) -> Path | None:
     nested = root / "probes" / stem / "code.js"
     if nested.is_file():
         return nested
+    # Support multi-variant dev-plugin probes like 'multi-editor-figma' -> probes/multi-editor/code.js
+    probes_dir = root / "probes"
+    if probes_dir.is_dir():
+        for pdir in sorted(probes_dir.iterdir()):
+            if (
+                pdir.is_dir()
+                and pdir.name != "results"
+                and stem.startswith(f"{pdir.name}-")
+                and (pdir / "code.js").is_file()
+            ):
+                return pdir / "code.js"
     return None
+
+
+def result_stems_for_probe_rel(
+    probe_rel: str,
+    results_map: dict[str, Any],
+) -> list[str]:
+    """Return committed results stem(s) corresponding to a probe path (handles multi-editor variants)."""
+    stem = probe_stem_for_rel(probe_rel)
+    if stem in results_map:
+        return [stem]
+    variants = sorted(k for k in results_map if k.startswith(f"{stem}-"))
+    return variants if variants else [stem]
 
 
 def extract_probe_section_checks(lines: list[str], anchor_line: int) -> set[str]:
@@ -227,7 +253,11 @@ def _extract_replay_snippet(text: str) -> str | None:
     if not end_m:
         return None
     starts: list[int] = []
-    for m in (PROBE_DECL_RE.search(text), SELF_CHECK_START_RE.search(text)):
+    for m in (
+        re.search(r"^var\s+EDITOR_TYPE\s*=", text, re.MULTILINE),
+        PROBE_DECL_RE.search(text),
+        SELF_CHECK_START_RE.search(text),
+    ):
         if m and m.start() < end_m.start():
             starts.append(m.start())
     if not starts:
@@ -262,6 +292,7 @@ def replay_probe_results(
             {
                 "code": snippet,
                 "label": probe_js_path.name,
+                "meta": output.get("meta") if isinstance(output, dict) else {},
                 "checks": checks,
             }
         ),
@@ -507,7 +538,18 @@ def check_probes(
             negative_fixtures.append(code_path)
             continue
         js_targets.append(code_path)
-        expected_stems.append(pdir.name)
+        if "EXPECTED_BY_EDITOR" in code_text:
+            # Variant stems (e.g. multi-editor-figma, multi-editor-figjam) are discovered from results
+            variant_stems = sorted(
+                p.stem
+                for p in (probes_dir / "results").glob(f"{pdir.name}-*.json")
+            ) if (probes_dir / "results").is_dir() else []
+            if variant_stems:
+                expected_stems.extend(variant_stems)
+            else:
+                expected_stems.append(f"{pdir.name}-figma")
+        else:
+            expected_stems.append(pdir.name)
         ui_path = pdir / "ui.html"
         if ui_path.is_file():
             html_targets.append(ui_path)
@@ -629,13 +671,7 @@ def _validate_source_cell(
                 target_path.read_text(encoding="utf-8")
             )
         assigned = probe_checks_cache[target_path]
-        stem = probe_stem_for_rel(probe_rel)
-        res_data = results_map.get(stem)
-        res_checks = (
-            res_data.get("output", {}).get("checks")
-            if isinstance(res_data, dict) and isinstance(res_data.get("output"), dict)
-            else None
-        )
+        stems = result_stems_for_probe_rel(probe_rel, results_map)
 
         for raw_key in keys_raw.split(","):
             key = raw_key.strip().strip("`")
@@ -645,10 +681,18 @@ def _validate_source_cell(
                 errors.append(
                     f"{rel}:{line_no}: table Source cites check {key!r} which is not assigned in probes/{probe_rel}"
                 )
-            elif isinstance(res_checks, dict) and key not in res_checks:
-                errors.append(
-                    f"{rel}:{line_no}: table Source cites check {key!r} missing from probes/results/{stem}.json"
-                )
+            else:
+                for stem in stems:
+                    res_data = results_map.get(stem)
+                    res_checks = (
+                        res_data.get("output", {}).get("checks")
+                        if isinstance(res_data, dict) and isinstance(res_data.get("output"), dict)
+                        else None
+                    )
+                    if isinstance(res_checks, dict) and key not in res_checks:
+                        errors.append(
+                            f"{rel}:{line_no}: table Source cites check {key!r} missing from probes/results/{stem}.json"
+                        )
     return errors
 
 
@@ -834,30 +878,31 @@ def _validate_note_file(
                     linked_stems: set[str] = set()
                     for pb_line, probe_rel, anchor_line, keys in all_bindings:
                         target_path = root / "probes" / probe_rel
-                        stem = probe_stem_for_rel(probe_rel)
-                        linked_stems.add(stem)
+                        stems = result_stems_for_probe_rel(probe_rel, results_map)
+                        linked_stems.update(stems)
                         if not target_path.is_file():
                             continue
                         target_lines = get_probe_lines(target_path)
                         if not (1 <= anchor_line <= len(target_lines)):
                             continue
                         section_keys = extract_probe_section_checks(target_lines, anchor_line)
-                        res_data = results_map.get(stem)
-                        res_checks = (
-                            res_data.get("output", {}).get("checks")
-                            if isinstance(res_data, dict)
-                            and isinstance(res_data.get("output"), dict)
-                            else None
-                        )
                         for key in keys:
                             if key not in section_keys:
                                 errors.append(
                                     f"{rel}:{pb_line} ({heading_text}): anchor '../probes/{probe_rel}#L{anchor_line}' does not assign check {key!r} (section assigns {sorted(section_keys)})"
                                 )
-                            if isinstance(res_checks, dict) and key not in res_checks:
-                                errors.append(
-                                    f"{rel}:{pb_line} ({heading_text}): check {key!r} is missing from probes/results/{stem}.json"
+                            for stem in stems:
+                                res_data = results_map.get(stem)
+                                res_checks = (
+                                    res_data.get("output", {}).get("checks")
+                                    if isinstance(res_data, dict)
+                                    and isinstance(res_data.get("output"), dict)
+                                    else None
                                 )
+                                if isinstance(res_checks, dict) and key not in res_checks:
+                                    errors.append(
+                                        f"{rel}:{pb_line} ({heading_text}): check {key!r} is missing from probes/results/{stem}.json"
+                                    )
 
                     # Cross-check Live-probed date and Figma Desktop version against committed results
                     for live_line_no, live_line in live_bullets:

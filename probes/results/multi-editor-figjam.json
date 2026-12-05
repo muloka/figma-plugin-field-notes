@@ -1,0 +1,255 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-05",
+  "host": "fresh dev plugin (probes/multi-editor/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "figjam",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "probe": "multi-editor-figjam"
+    },
+    "checks": {
+      "editorSurface": {
+        "expected": {
+          "editorType": "figjam",
+          "mode": "default",
+          "typeofApis": {
+            "createRectangle": "function",
+            "createComponent": "undefined",
+            "createPaintStyle": "undefined",
+            "createSticky": "function",
+            "createConnector": "function",
+            "createShapeWithText": "function",
+            "createTable": "function",
+            "createCodeBlock": "function",
+            "createSlide": "undefined",
+            "getSlideGrid": "undefined",
+            "variables": "undefined"
+          },
+          "codegenGetter": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
+        "actual": {
+          "editorType": "figjam",
+          "mode": "default",
+          "typeofApis": {
+            "createRectangle": "function",
+            "createComponent": "undefined",
+            "createPaintStyle": "undefined",
+            "createSticky": "function",
+            "createConnector": "function",
+            "createShapeWithText": "function",
+            "createTable": "function",
+            "createCodeBlock": "function",
+            "createSlide": "undefined",
+            "getSlideGrid": "undefined",
+            "variables": "undefined"
+          },
+          "codegenGetter": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
+        "drift": null
+      },
+      "designApis": {
+        "expected": {
+          "createRectangle": {
+            "threw": false,
+            "type": "RECTANGLE"
+          },
+          "createComponent": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createPaintStyle": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
+        "actual": {
+          "createRectangle": {
+            "threw": false,
+            "type": "RECTANGLE"
+          },
+          "createComponent": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createPaintStyle": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
+        "drift": null
+      },
+      "variablesApis": {
+        "expected": {
+          "getLocalVariablesAsync": {
+            "threw": true,
+            "error": "cannot read property 'getLocalVariablesAsync' of undefined"
+          },
+          "createVariableCollection": {
+            "threw": true,
+            "error": "cannot read property 'createVariableCollection' of undefined"
+          }
+        },
+        "actual": {
+          "getLocalVariablesAsync": {
+            "threw": true,
+            "error": "cannot read property 'getLocalVariablesAsync' of undefined"
+          },
+          "createVariableCollection": {
+            "threw": true,
+            "error": "cannot read property 'createVariableCollection' of undefined"
+          }
+        },
+        "drift": null
+      },
+      "figjamApis": {
+        "expected": {
+          "createSticky": {
+            "threw": false,
+            "defaultFont": {
+              "family": "Inter",
+              "style": "Medium"
+            },
+            "loadDefaultFont": {
+              "threw": false
+            }
+          },
+          "createConnector": {
+            "threw": false,
+            "defaultFont": {
+              "family": "",
+              "style": ""
+            },
+            "loadDefaultFont": {
+              "threw": true,
+              "error": "Cannot load font family \"\": family is not available. Pass a specific style with figma.loadFontAsync({ family: \"\", style: \"Regular\" })."
+            }
+          },
+          "createShapeWithText": {
+            "threw": false,
+            "defaultFont": {
+              "family": "Inter",
+              "style": "Medium"
+            },
+            "loadDefaultFont": {
+              "threw": false
+            }
+          }
+        },
+        "actual": {
+          "connectorLabel": {
+            "charactersWithNoFontLoaded": {
+              "threw": true,
+              "error": "in set_characters: Cannot write to node with unloaded font \"Inter Medium\". Please call figma.loadFontAsync({ family: \"Inter\", style: \"Medium\" }) and await the returned promise first."
+            },
+            "charactersAfterLoadOnly": {
+              "threw": false,
+              "characters": "probe label",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium"
+              }
+            },
+            "assignFontThenCharacters": {
+              "threw": false,
+              "characters": "probe label",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium"
+              }
+            }
+          },
+          "createSticky": {
+            "threw": false,
+            "defaultFont": {
+              "family": "Inter",
+              "style": "Medium"
+            },
+            "loadDefaultFont": {
+              "threw": false
+            }
+          },
+          "createConnector": {
+            "threw": false,
+            "defaultFont": {
+              "family": "",
+              "style": ""
+            },
+            "loadDefaultFont": {
+              "threw": true,
+              "error": "Cannot load font family \"\": family is not available. Pass a specific style with figma.loadFontAsync({ family: \"\", style: \"Regular\" })."
+            }
+          },
+          "createShapeWithText": {
+            "threw": false,
+            "defaultFont": {
+              "family": "Inter",
+              "style": "Medium"
+            },
+            "loadDefaultFont": {
+              "threw": false
+            }
+          }
+        },
+        "drift": null
+      },
+      "slidesApis": {
+        "expected": {
+          "getSlideGrid": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createSlide": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
+        "actual": {
+          "getSlideGrid": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createSlide": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
+        "drift": null
+      },
+      "inspectAndCodegen": {
+        "expected": {
+          "currentPageType": "PAGE",
+          "childrenIsArray": true,
+          "codegenOn": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
+        "actual": {
+          "currentPageType": "PAGE",
+          "childrenIsArray": true,
+          "codegenOn": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 6,
+      "matched": 6,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

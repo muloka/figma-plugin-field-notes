@@ -20,8 +20,8 @@ from scripts.check import (  # noqa: E402
     PROBE_BULLET_RE,
     parse_probe_bullet_bindings,
     probe_js_for_stem,
-    probe_stem_for_rel,
     replay_probe_results,
+    result_stems_for_probe_rel,
 )
 
 _STAMP_REPLACE_RE = re.compile(
@@ -160,9 +160,9 @@ def restamp_notes(
             for i in body_indices:
                 if PROBE_BULLET_RE.match(plain_lines[i]):
                     for probe_rel, _, keys in parse_probe_bullet_bindings(plain_lines[i]):
-                        stem = probe_stem_for_rel(probe_rel)
-                        for key in keys:
-                            bindings.append((stem, key))
+                        for stem in result_stems_for_probe_rel(probe_rel, status_by_stem):
+                            for key in keys:
+                                bindings.append((stem, key))
 
             if not bindings:
                 report["held_back"].append(

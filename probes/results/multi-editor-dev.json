@@ -1,0 +1,131 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-05",
+  "host": "fresh dev plugin (probes/multi-editor/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "dev",
+      "apiVersion": "1.0.0",
+      "mode": "inspect",
+      "probe": "multi-editor-dev"
+    },
+    "checks": {
+      "editorSurface": {
+        "expected": null,
+        "actual": {
+          "editorType": "dev",
+          "mode": "inspect",
+          "typeofApis": {
+            "createRectangle": "function",
+            "createComponent": "function",
+            "createPaintStyle": "function",
+            "createSticky": "undefined",
+            "createConnector": "undefined",
+            "createShapeWithText": "undefined",
+            "createTable": "undefined",
+            "createCodeBlock": "undefined",
+            "createSlide": "undefined",
+            "getSlideGrid": "undefined",
+            "variables": "object"
+          },
+          "codegenGetter": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
+        "drift": null
+      },
+      "designApis": {
+        "expected": null,
+        "actual": {
+          "createRectangle": {
+            "threw": true,
+            "error": "in createRectangle: Can't call \"createRectangle\" in read-only mode"
+          },
+          "createComponent": {
+            "threw": true,
+            "error": "in createComponent: Can't call \"createComponent\" in read-only mode"
+          },
+          "createPaintStyle": {
+            "threw": true,
+            "error": "in createPaintStyle: Can't call \"createPaintStyle\" in read-only mode"
+          }
+        },
+        "drift": null
+      },
+      "variablesApis": {
+        "expected": null,
+        "actual": {
+          "getLocalVariablesAsync": {
+            "threw": false,
+            "isArray": true
+          },
+          "createVariableCollection": {
+            "threw": true,
+            "error": "in createVariableCollection: Can't call \"createVariableCollection\" in read-only mode"
+          }
+        },
+        "drift": null
+      },
+      "figjamApis": {
+        "expected": null,
+        "actual": {
+          "createSticky": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createConnector": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createShapeWithText": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
+        "drift": null
+      },
+      "slidesApis": {
+        "expected": null,
+        "actual": {
+          "getSlideGrid": {
+            "threw": true,
+            "error": "not a function"
+          },
+          "createSlide": {
+            "threw": true,
+            "error": "not a function"
+          }
+        },
+        "drift": null
+      },
+      "inspectAndCodegen": {
+        "expected": null,
+        "actual": {
+          "currentPageType": "PAGE",
+          "childrenIsArray": true,
+          "codegenOn": {
+            "threw": true,
+            "error": "in get_codegen: \"codegen\" capability is not specified in manifest.json. Add the following to your manifest.json: \"capabilities\": [\"codegen\"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details."
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 6,
+      "matched": 0,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "editorSurface",
+        "designApis",
+        "variablesApis",
+        "figjamApis",
+        "slidesApis",
+        "inspectAndCodegen"
+      ]
+    }
+  }
+}

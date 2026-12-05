@@ -69,10 +69,14 @@ try {
 
 ---
 
-### FigJam and Slides have no local variables API — gate on `figma.editorType`
+### FigJam has no `figma.variables` and Dev Mode is read-only, but Slides supports local variables
 
-- **Field-observed:** 2026-12 · Multi-editor plugin (`code.js`) · `manifest.json` `editorType: ["figma", "figjam", "slides", "dev"]`
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, Dev Mode, FigJam and Slides (`manifest.json` `editorType: ["figma", "figjam", "slides", "dev"]`)
+- **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`)
 
-**What happens:** If your `manifest.json` includes `"figjam"` or `"slides"` in `editorType`, calling local variables APIs unconditionally on startup fails in those editors because they do not support local variable collections.
+**What happens:** Variables support differs in three ways across editors:
+1. **FigJam:** `figma.variables` itself is `undefined`, so `figma.variables.getLocalVariablesAsync()` throws `cannot read property 'getLocalVariablesAsync' of undefined`.
+2. **Dev Mode:** `getLocalVariablesAsync()` resolves to an array, but `createVariableCollection()` throws `in createVariableCollection: Can't call "createVariableCollection" in read-only mode`.
+3. **Slides:** behaves like Design. Both the read and `createVariableCollection()` work.
 
-**Safe pattern:** Check `figma.editorType === 'figma'` (or `'dev'` for reads) before calling `figma.variables.getLocalVariablesAsync()` / `getLocalVariableCollectionsAsync()`.
+**Safe pattern:** Check `figma.variables` before reading, and check `figma.editorType !== 'dev'` before writing. Don't gate on `figma.editorType === 'figma'`, which needlessly locks out Slides. See [multi-editor-and-dev-mode.md](multi-editor-and-dev-mode.md) for the full editor matrix.

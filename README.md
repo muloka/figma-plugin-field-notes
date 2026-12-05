@@ -40,6 +40,7 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | [Plugin lifecycle, commands, parameters & errors](notes/lifecycle-and-commands.md) | Lifecycle & Command Surface, `figma.on('run')` late-listener trap & omitted `event.parameters`, `setRelaunchData()` undeclared commands & `clone()`, `figma.notify()` validation, `closePlugin()` non-halting execution, missing QuickJS global rejection hooks |
 | [Vectors, booleans & transforms](notes/vectors-and-transforms.md) | Geometry & Container Mutation Map, `vectorPaths` SVG command restrictions (`m`/`l`/`z`/`H`/`V`/`A` throw), counter-clockwise top-left `rotation` pivot & frozen `relativeTransform`, `group` auto-removal & `flatten()` node destruction, `rescale(0)` no-op & `rescale(-1)` 180° flip |
 | [Rich text ranges & `TextNode` geometry](notes/text-ranges-and-geometry.md) | `TextNode` Range & Sizing Quirks, `textAutoResize` reset on height-changing `resize()`, UTF-16 surrogate-pair `setRange*` indexing, `getStyledTextSegments()`, `getRangeHyperlink()` returning truthy `1` instead of `null` & silent invalid-`NODE` drop |
+| [Multi-editor: Design, FigJam, Slides & Dev Mode](notes/multi-editor-and-dev-mode.md) | Editor Capability Matrix, Dev Mode `typeof === 'function'` write APIs that throw `Can't call "<fn>" in read-only mode`, FigJam's `undefined` `figma.variables`, Slides' missing `createComponent`, FigJam connector `{ family: "", style: "" }` label font, `figma.codegen` getter throws without the `"codegen"` capability |
 
 ---
 
@@ -70,11 +71,11 @@ Top-level `probes/*.js` never call `figma.showUI()` or `figma.closePlugin()`, so
 1. **Fresh dev-plugin runner (required for `validOnlyInFreshDevPluginRun` checks and all of `probes/dynamic-page-and-events.js`):** create a scratch folder **outside this repo** (e.g. `~/figma-probe-runner/`), copy [`probes/manifest.example.json`](probes/manifest.example.json) there as `manifest.json`, and import it once via **Plugins → Development → Import plugin from manifest…**. Copy any `probes/*.js` file over `probe.js`, run the plugin in a scratch file, inspect the JSON in **Plugins → Development → Open Console**, and **stop the plugin** before copying the next probe (probes omit `figma.closePlugin()` for Scripter/MCP compatibility).
 2. **Script runners / MCP bridges:** stateless probes (`sandbox-and-loader.js`, `storage-and-plugin-data.js`, `variables-and-tokens.js`, `components-and-slots.js`, `styles-and-paints.js`, `images-and-export.js`, `vectors-and-transforms.js`, `text-ranges-and-geometry.js`) can also run in Scripter or via `figma_execute` (`@muloka/figma-console-mcp`) when running under `dynamic-page`. Do **not** rely on a long-lived session for checks flagged `validOnlyInFreshDevPluginRun` (pages or fonts may already be loaded) or for QuickJS global inventories (bridge bundles may add polyfills).
 
-### Dev-plugin-only probes (`probes/ui-iframe/`, `probes/network-access/`, `probes/lifecycle-and-commands/`, `probes/loader-regex/`)
+### Dev-plugin-only probes (`probes/ui-iframe/`, `probes/network-access/`, `probes/lifecycle-and-commands/`, `probes/multi-editor/`, `probes/loader-regex/`)
 
-> **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` and `probes/network-access/code.js` call `figma.showUI()`, `probes/lifecycle-and-commands/code.js` relies on its manifest's `menu`/`parameters`/`relaunchButtons` and calls `figma.closePlugin()`, and `probes/loader-regex/code.js` is a deliberate load-time negative fixture.
+> **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` and `probes/network-access/code.js` call `figma.showUI()`, `probes/lifecycle-and-commands/code.js` relies on its manifest's `menu`/`parameters`/`relaunchButtons` and calls `figma.closePlugin()`, `probes/multi-editor/code.js` relies on its manifest's four `editorType`s plus `"capabilities": ["inspect"]` and calls `figma.closePlugin()`, and `probes/loader-regex/code.js` is a deliberate load-time negative fixture.
 
-Import each folder's `manifest.json` via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file (for `lifecycle-and-commands`, run **Run Lifecycle Probe** from the menu without entering parameters), copy the JSON (from the UI's **Copy JSON** button or **Open Console**), and close/stop the plugin. (`probes/loader-regex/` intentionally fails at load time with `SyntaxError: possible import expression rejected around line 1`.)
+Import each folder's `manifest.json` via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file (for `lifecycle-and-commands`, run **Run Lifecycle Probe** from the menu without entering parameters; for `multi-editor`, run it once each in a Design file, a FigJam board, a Slides deck, and Dev Mode — launched from the Plugins tab of Dev Mode's right-hand panel; confirm the output reports `"editorType": "dev"` before ingesting — and each run stamps its own `meta.probe` = `multi-editor-<editorType>` so `scripts/ingest.py` writes `probes/results/multi-editor-<editorType>.json`), copy the JSON (from the UI's **Copy JSON** button or **Open Console**), and close/stop the plugin. (`probes/loader-regex/` intentionally fails at load time with `SyntaxError: possible import expression rejected around line 1`.)
 
 ### Reading self-check output & committed results
 
@@ -132,7 +133,6 @@ Pull requests and re-verification updates are welcome:
 ## Planned & welcome topics
 
 Areas not yet covered that are good candidates for future `notes/*.md` + `probes/` additions:
-- Multi-editor quirks across FigJam, Figma Slides, and Dev Mode (`figma.codegen`, read-only mode)
 - Selection, viewport, undo/history & team-library `import*ByKeyAsync` quirks
 
 ## License

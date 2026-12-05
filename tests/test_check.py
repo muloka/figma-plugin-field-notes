@@ -686,6 +686,86 @@ class CheckRepoTests(unittest.TestCase):
             errors,
         )
 
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_multi_editor_variants_replay_per_editor_and_bind_every_variant(self) -> None:
+        probe_text = (ROOT_DIR / "probes" / "sandbox-and-loader.js").read_text(encoding="utf-8")
+        start = probe_text.index("// Self-check block:")
+        end = probe_text.index("// End self-check block") + len("// End self-check block")
+        real_block = probe_text[start:end]
+
+        def write_result(stem: str, editor: str, checks: dict, run_date: str = "2026-12-03") -> None:
+            write_file(
+                self.root / f"probes/results/{stem}.json",
+                json.dumps(
+                    {
+                        "figmaDesktopVersion": "126.11.11",
+                        "runDate": run_date,
+                        "host": "fresh dev plugin",
+                        "output": {
+                            "meta": {"probe": stem, "editorType": editor},
+                            "scratchCleanupOk": True,
+                            "checks": checks,
+                        },
+                    }
+                ),
+            )
+
+        write_file(
+            self.root / "probes/sample.js",
+            "// Header\n// 1. First check\nresults.checks.check1 = { ok: true };\n\n" + real_block + "\n",
+        )
+        write_file(
+            self.root / "probes/ui-iframe/code.js",
+            "// 1. Open UI\nfigma.showUI(__html__);\nresults.checks.uiCheck = { ok: true };\n\n"
+            + real_block
+            + "\n",
+        )
+        write_file(
+            self.root / "probes/multi-editor/code.js",
+            "// 1. Editor surface\n"
+            "results.checks.surface = { canCreate: true };\n\n"
+            "var EDITOR_TYPE = typeof figma.editorType === 'string' ? figma.editorType : 'unknown';\n"
+            "var PROBE = 'multi-editor-' + EDITOR_TYPE;\n"
+            "var EXPECTED_BY_EDITOR = {\n"
+            "  figma: { surface: { canCreate: true } },\n"
+            "  dev: { surface: { canCreate: false } }\n"
+            "};\n"
+            "var EXPECTED = EXPECTED_BY_EDITOR[EDITOR_TYPE] || {};\n"
+            + real_block
+            + "\n",
+        )
+        write_result("sample", "figma", {"check1": {"ok": True}})
+        write_result("ui-iframe", "figma", {"uiCheck": {"ok": True}})
+        write_result("multi-editor-figma", "figma", {"surface": {"canCreate": True}})
+        write_result("multi-editor-dev", "dev", {"surface": {"canCreate": False}})
+        write_file(
+            self.root / "notes/sample.md",
+            (self.root / "notes/sample.md").read_text(encoding="utf-8")
+            + "\n### Multi-editor entry\n\n"
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
+            "- **Probe:** [`probes/multi-editor/code.js#L1`](../probes/multi-editor/code.js#L1) (`surface`)\n\n"
+            "**What happens:** Differs per editor.\n",
+        )
+
+        # Each variant replays against its own editor's EXPECTED, so differing actuals both pass
+        self.assertEqual(check_repo(self.root, skip_node=False), [])
+
+        # A variant whose output matches another editor's baseline is behavior drift for that variant only
+        write_result("multi-editor-dev", "dev", {"surface": {"canCreate": True}})
+        errors = check_repo(self.root, skip_node=False)
+        self.assertTrue(
+            any("multi-editor-dev.json" in e and "behaviorDrift" in e for e in errors), errors
+        )
+        self.assertFalse(any("multi-editor-figma.json" in e for e in errors), errors)
+
+        # Note stamps are cross-checked against every variant's runDate
+        write_result("multi-editor-dev", "dev", {"surface": {"canCreate": False}}, run_date="2026-12-04")
+        errors = check_repo(self.root, skip_node=False)
+        self.assertTrue(
+            any("Multi-editor entry" in e and "multi-editor-dev.json runDate" in e for e in errors),
+            errors,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
