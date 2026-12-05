@@ -359,9 +359,9 @@ def _collect_targets(
         if target.is_file():
             register(target)
         elif target.is_dir():
-            target_resolved = target.resolve()
             for child in sorted(target.rglob("*")):
-                rel_parts = child.resolve().relative_to(target_resolved).parts
+                # Skip by the path as walked, not the resolved one: a symlink may point outside the target
+                rel_parts = child.relative_to(target).parts
                 if any(part in SKIP_DIRS for part in rel_parts):
                     continue
                 if child.is_file():

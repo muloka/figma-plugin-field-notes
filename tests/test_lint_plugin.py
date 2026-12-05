@@ -101,6 +101,17 @@ class LintPluginTests(unittest.TestCase):
         write_file(self.root / "boot.js", "export async function boot() { await figma.loadAllPagesAsync(); }\n")
         self.assertEqual(lint_paths([self.root], base_dir=self.root), [])
 
+    def test_symlink_pointing_outside_the_folder_does_not_crash(self) -> None:
+        write_file(self.root / "outside/shared.js", "const n = figma.getNodeById('1:2');\n")
+        write_file(self.root / "plugin/code.js", "const m = figma.getNodeById('3:4');\n")
+        (self.root / "plugin/shared.js").symlink_to(self.root / "outside/shared.js")
+        (self.root / "plugin/node_modules").mkdir()
+        (self.root / "plugin/node_modules/dep.js").symlink_to(self.root / "outside/shared.js")
+        findings = lint_paths([self.root / "plugin"], base_dir=self.root / "plugin")
+        # The symlinked file is linted once under its real path; the one under node_modules is skipped
+        self.assertEqual(sorted(f.line for f in findings), [1, 1])
+        self.assertEqual(len({f.path for f in findings}), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
