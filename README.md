@@ -38,8 +38,8 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | [Styles, effects & paints](notes/styles-and-paints.md) | Paints/Effects/Styles Shape Quirks, `dynamic-page` sync style getter/setter throws, 2×3 `gradientTransform` & RGBA stop colors, `Effect` required fields (`visible`/`blendMode`/RGBA), `IMAGE` paint SHA-1 & `scaleMode` |
 | [Images & `exportAsync`](notes/images-and-export.md) | `exportAsync` Return Shapes (`Uint8Array` vs `SVG_STRING` vs `JSON_REST_V1`), `createImage` 4096 px dimension cap & invalid-byte errors, silent hidden/empty/`scale <= 0` exports |
 | [Plugin lifecycle, commands, parameters & errors](notes/lifecycle-and-commands.md) | Lifecycle & Command Surface, `figma.on('run')` late-listener trap & omitted `event.parameters`, `setRelaunchData()` undeclared commands & `clone()`, `figma.notify()` validation, `closePlugin()` non-halting execution, missing QuickJS global rejection hooks |
-| [Vectors, booleans & transforms](notes/vectors-and-transforms.md) | Geometry & Container Mutation Map, `vectorPaths` SVG command restrictions (`m`/`H`/`A` throw), counter-clockwise top-left `rotation` pivot & frozen `relativeTransform`, `group` auto-removal & `flatten()` node destruction, `resize` vs `resizeWithoutConstraints` vs `rescale` |
-| [Rich text ranges & `TextNode` geometry](notes/text-ranges-and-geometry.md) | `TextNode` Range & Sizing Quirks, `textAutoResize` reset on `resize()`, UTF-16 surrogate-pair `setRange*` indexing, `setRangeFills` `figma.mixed` & `getStyledTextSegments()`, `setRangeHyperlink()` URL/NODE rules & `null`-clear `1` read-back |
+| [Vectors, booleans & transforms](notes/vectors-and-transforms.md) | Geometry & Container Mutation Map, `vectorPaths` SVG command restrictions (`m`/`l`/`z`/`H`/`V`/`A` throw), counter-clockwise top-left `rotation` pivot & frozen `relativeTransform`, `group` auto-removal & `flatten()` node destruction, `rescale(0)` no-op & `rescale(-1)` 180° flip |
+| [Rich text ranges & `TextNode` geometry](notes/text-ranges-and-geometry.md) | `TextNode` Range & Sizing Quirks, `textAutoResize` reset on height-changing `resize()`, UTF-16 surrogate-pair `setRange*` indexing, `getStyledTextSegments()`, `getRangeHyperlink()` returning truthy `1` instead of `null` & silent invalid-`NODE` drop |
 
 ---
 
@@ -74,7 +74,7 @@ Top-level `probes/*.js` never call `figma.showUI()` or `figma.closePlugin()`, so
 
 > **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` and `probes/network-access/code.js` call `figma.showUI()`, `probes/lifecycle-and-commands/code.js` relies on its manifest's `menu`/`parameters`/`relaunchButtons` and calls `figma.closePlugin()`, and `probes/loader-regex/code.js` is a deliberate load-time negative fixture.
 
-Import each folder's `manifest.json` via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file, copy the JSON (from the UI's **Copy JSON** button or **Open Console**), and close/stop the plugin. (`probes/loader-regex/` intentionally fails at load time with `SyntaxError: possible import expression rejected around line 1`.)
+Import each folder's `manifest.json` via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file (for `lifecycle-and-commands`, run **Run Lifecycle Probe** from the menu without entering parameters), copy the JSON (from the UI's **Copy JSON** button or **Open Console**), and close/stop the plugin. (`probes/loader-regex/` intentionally fails at load time with `SyntaxError: possible import expression rejected around line 1`.)
 
 ### Reading self-check output & committed results
 

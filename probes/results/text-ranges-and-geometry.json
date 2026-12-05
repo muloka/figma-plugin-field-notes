@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
+  "runDate": "2026-12-05",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -15,6 +15,7 @@
         "actual": {
           "defaultAutoResize": "WIDTH_AND_HEIGHT",
           "afterResizeFromWidthAndHeight": "NONE",
+          "afterResizeSameHeightInHeightMode": "HEIGHT",
           "afterResizeFromHeight": "NONE",
           "beforeFillAutoResize": "WIDTH_AND_HEIGHT",
           "afterFillAutoResize": "HEIGHT"
@@ -40,6 +41,10 @@
             "threw": true,
             "error": "in setRangeFontSize: Range outside of available characters. 'start' must be less than node.characters.length and 'end' must be less than or equal to node.characters.length"
           },
+          "equalStartEnd": {
+            "threw": true,
+            "error": "in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'"
+          },
           "reversedRange": {
             "threw": true,
             "error": "in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'"
@@ -48,7 +53,38 @@
         "drift": null
       },
       "mixedFillsAndSegments": {
-        "expected": null,
+        "expected": {
+          "fillsIsMixed": true,
+          "fillsIsArray": false,
+          "segmentCount": 3,
+          "firstSegmentKeys": [
+            "characters",
+            "end",
+            "fills",
+            "start"
+          ],
+          "segmentRanges": [
+            [
+              0,
+              5,
+              "Hello"
+            ],
+            [
+              5,
+              6,
+              " "
+            ],
+            [
+              6,
+              11,
+              "World"
+            ]
+          ],
+          "emptyTextGetStyledSegments": {
+            "threw": false,
+            "length": 0
+          }
+        },
         "actual": {
           "fillsIsMixed": true,
           "fillsIsArray": false,
@@ -86,6 +122,13 @@
       "hyperlinkValidation": {
         "expected": null,
         "actual": {
+          "untouchedReadBack": {
+            "typeofVal": "number",
+            "isNull": false,
+            "isMixed": false,
+            "objectTag": "[object Number]",
+            "value": 1
+          },
           "httpsUrl": {
             "threw": false,
             "readBack": {
@@ -102,16 +145,51 @@
             "error": "in setRangeHyperlink: Unsupported or invalid hyperlink url"
           },
           "invalidNodeTarget": {
-            "threw": false
+            "threw": false,
+            "readBack": {
+              "typeofVal": "number",
+              "isNull": false,
+              "isMixed": false,
+              "objectTag": "[object Number]",
+              "value": 1
+            }
           },
           "validNodeTarget": {
             "threw": false,
             "readBackType": "NODE",
             "matchesRootId": true
           },
-          "clearWithNull": {
+          "clearUrlWithNull": {
             "threw": false,
-            "readBack": 1
+            "segmentsBefore": [
+              {
+                "start": 0,
+                "end": 5,
+                "hyperlink": {
+                  "type": "URL",
+                  "value": "https://figma.com"
+                }
+              },
+              {
+                "start": 5,
+                "end": 10,
+                "hyperlink": null
+              }
+            ],
+            "readBackAfter": {
+              "typeofVal": "number",
+              "isNull": false,
+              "isMixed": false,
+              "objectTag": "[object Number]",
+              "value": 1
+            },
+            "segmentsAfter": [
+              {
+                "start": 0,
+                "end": 10,
+                "hyperlink": null
+              }
+            ]
           }
         },
         "drift": null
@@ -120,13 +198,12 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 4,
-      "matched": 0,
+      "matched": 1,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": [
         "textAutoResizeAndResize",
         "utf16RangeIndexing",
-        "mixedFillsAndSegments",
         "hyperlinkValidation"
       ]
     }

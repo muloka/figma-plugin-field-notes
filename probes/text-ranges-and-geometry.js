@@ -32,6 +32,10 @@ async function runProbe() {
     var afterResizeFromWidthAndHeight = t1.textAutoResize;
 
     t1.textAutoResize = 'HEIGHT';
+    t1.resize(150, t1.height);
+    var afterResizeSameHeightInHeightMode = t1.textAutoResize;
+
+    t1.textAutoResize = 'HEIGHT';
     t1.resize(150, 50);
     var afterResizeFromHeight = t1.textAutoResize;
 
@@ -49,12 +53,13 @@ async function runProbe() {
     results.checks.textAutoResizeAndResize = {
       defaultAutoResize: defaultAutoResize,
       afterResizeFromWidthAndHeight: afterResizeFromWidthAndHeight,
+      afterResizeSameHeightInHeightMode: afterResizeSameHeightInHeightMode,
       afterResizeFromHeight: afterResizeFromHeight,
       beforeFillAutoResize: beforeFillAutoResize,
       afterFillAutoResize: afterFillAutoResize
     };
 
-    // 2. UTF-16 code-unit indexing on setRange* (surrogate pairs, out-of-bounds, reversed range)
+    // 2. UTF-16 code-unit indexing on setRange* (surrogate pairs, out-of-bounds, equal/reversed range)
     var tUtf = figma.createText();
     tUtf.characters = 'A\uD83D\uDE00B';
     root.appendChild(tUtf);
@@ -93,6 +98,13 @@ async function runProbe() {
     }
 
     try {
+      tUtf.setRangeFontSize(2, 2, 16);
+      utfCheck.equalStartEnd = { threw: false };
+    } catch (e) {
+      utfCheck.equalStartEnd = { threw: true, error: e && e.message ? e.message : String(e) };
+    }
+
+    try {
       tUtf.setRangeFontSize(3, 1, 16);
       utfCheck.reversedRange = { threw: false };
     } catch (e) {
@@ -127,11 +139,23 @@ async function runProbe() {
       emptyTextGetStyledSegments: emptySegsResult
     };
 
-    // 4. setRangeHyperlink() validation (https URL, schemeless URL, javascript:, NODE target, null clear)
+    // 4. setRangeHyperlink() validation (https URL, schemeless URL, javascript:, NODE target, isolated null clear)
+    function describeLinkVal(v) {
+      return {
+        typeofVal: typeof v,
+        isNull: v === null,
+        isMixed: v === figma.mixed,
+        objectTag: Object.prototype.toString.call(v),
+        value: v === figma.mixed ? 'figma.mixed' : v
+      };
+    }
+
     var tLink = figma.createText();
     tLink.characters = 'Click here';
     root.appendChild(tLink);
     var linkCheck = {};
+
+    linkCheck.untouchedReadBack = describeLinkVal(tLink.getRangeHyperlink(0, 5));
 
     try {
       tLink.setRangeHyperlink(0, 5, { type: 'URL', value: 'https://figma.com' });
@@ -154,16 +178,25 @@ async function runProbe() {
       linkCheck.javascriptUrl = { threw: true, error: e && e.message ? e.message : String(e) };
     }
 
+    var tInvalidNode = figma.createText();
+    tInvalidNode.characters = 'Click here';
+    root.appendChild(tInvalidNode);
     try {
-      tLink.setRangeHyperlink(0, 5, { type: 'NODE', value: 'invalid-id' });
-      linkCheck.invalidNodeTarget = { threw: false };
+      tInvalidNode.setRangeHyperlink(0, 5, { type: 'NODE', value: 'invalid-id' });
+      linkCheck.invalidNodeTarget = {
+        threw: false,
+        readBack: describeLinkVal(tInvalidNode.getRangeHyperlink(0, 5))
+      };
     } catch (e) {
       linkCheck.invalidNodeTarget = { threw: true, error: e && e.message ? e.message : String(e) };
     }
 
+    var tValidNode = figma.createText();
+    tValidNode.characters = 'Click here';
+    root.appendChild(tValidNode);
     try {
-      tLink.setRangeHyperlink(0, 5, { type: 'NODE', value: root.id });
-      var nodeLink = tLink.getRangeHyperlink(0, 5);
+      tValidNode.setRangeHyperlink(0, 5, { type: 'NODE', value: root.id });
+      var nodeLink = tValidNode.getRangeHyperlink(0, 5);
       linkCheck.validNodeTarget = {
         threw: false,
         readBackType: nodeLink ? nodeLink.type : null,
@@ -173,14 +206,28 @@ async function runProbe() {
       linkCheck.validNodeTarget = { threw: true, error: e && e.message ? e.message : String(e) };
     }
 
+    // Isolated fresh text node: set only a URL link, then clear with null, and verify via both APIs
+    var tClear = figma.createText();
+    tClear.characters = 'Click here';
+    root.appendChild(tClear);
     try {
-      tLink.setRangeHyperlink(0, 5, null);
-      linkCheck.clearWithNull = {
+      tClear.setRangeHyperlink(0, 5, { type: 'URL', value: 'https://figma.com' });
+      var segBefore = tClear.getStyledTextSegments(['hyperlink']).map(function (s) {
+        return { start: s.start, end: s.end, hyperlink: s.hyperlink };
+      });
+      tClear.setRangeHyperlink(0, 5, null);
+      var afterClear = tClear.getRangeHyperlink(0, 5);
+      var segAfter = tClear.getStyledTextSegments(['hyperlink']).map(function (s) {
+        return { start: s.start, end: s.end, hyperlink: s.hyperlink };
+      });
+      linkCheck.clearUrlWithNull = {
         threw: false,
-        readBack: tLink.getRangeHyperlink(0, 5)
+        segmentsBefore: segBefore,
+        readBackAfter: describeLinkVal(afterClear),
+        segmentsAfter: segAfter
       };
     } catch (e) {
-      linkCheck.clearWithNull = { threw: true, error: e && e.message ? e.message : String(e) };
+      linkCheck.clearUrlWithNull = { threw: true, error: e && e.message ? e.message : String(e) };
     }
     results.checks.hyperlinkValidation = linkCheck;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
@@ -198,6 +245,7 @@ var EXPECTED = {
   textAutoResizeAndResize: {
     defaultAutoResize: 'WIDTH_AND_HEIGHT',
     afterResizeFromWidthAndHeight: 'NONE',
+    afterResizeSameHeightInHeightMode: 'HEIGHT',
     afterResizeFromHeight: 'NONE',
     beforeFillAutoResize: 'WIDTH_AND_HEIGHT',
     afterFillAutoResize: 'HEIGHT'
@@ -209,6 +257,10 @@ var EXPECTED = {
     outOfBounds: {
       threw: true,
       error: "in setRangeFontSize: Range outside of available characters. 'start' must be less than node.characters.length and 'end' must be less than or equal to node.characters.length"
+    },
+    equalStartEnd: {
+      threw: true,
+      error: "in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'"
     },
     reversedRange: {
       threw: true,
@@ -224,12 +276,24 @@ var EXPECTED = {
     emptyTextGetStyledSegments: { threw: false, length: 0 }
   },
   hyperlinkValidation: {
+    untouchedReadBack: { typeofVal: 'number', isNull: false, isMixed: false, objectTag: '[object Number]', value: 1 },
     httpsUrl: { threw: false, readBack: { type: 'URL', value: 'https://figma.com' } },
     schemelessUrl: { threw: true, error: 'in setRangeHyperlink: Unsupported or invalid hyperlink url' },
     javascriptUrl: { threw: true, error: 'in setRangeHyperlink: Unsupported or invalid hyperlink url' },
-    invalidNodeTarget: { threw: false },
+    invalidNodeTarget: {
+      threw: false,
+      readBack: { typeofVal: 'number', isNull: false, isMixed: false, objectTag: '[object Number]', value: 1 }
+    },
     validNodeTarget: { threw: false, readBackType: 'NODE', matchesRootId: true },
-    clearWithNull: { threw: false, readBack: 1 }
+    clearUrlWithNull: {
+      threw: false,
+      segmentsBefore: [
+        { start: 0, end: 5, hyperlink: { type: 'URL', value: 'https://figma.com' } },
+        { start: 5, end: 10, hyperlink: null }
+      ],
+      readBackAfter: { typeofVal: 'number', isNull: false, isMixed: false, objectTag: '[object Number]', value: 1 },
+      segmentsAfter: [{ start: 0, end: 10, hyperlink: null }]
+    }
   }
 };
 

@@ -1,65 +1,62 @@
 # Rich text ranges & `TextNode` geometry
 
-Runtime traps with `textAutoResize` resets, UTF-16 surrogate-pair range indexing, `setRangeFills` / `getStyledTextSegments()`, and `setRangeHyperlink()` validation and clear read-back.
+Runtime traps with `textAutoResize` resets, UTF-16 surrogate-pair range indexing, `getStyledTextSegments()`, and `getRangeHyperlink()` returning primitive `1` instead of `null`.
 
 ## `TextNode` Range & Sizing Quirks
 
 | API / Behavior | Actual runtime behavior | Source |
 |---|---|---|
-| `text.resize(w, h)` | Resets `textAutoResize` from both `'WIDTH_AND_HEIGHT'` and `'HEIGHT'` back to `'NONE'` | probe: text-ranges-and-geometry.js textAutoResizeAndResize |
+| `text.resize(w, h)` | Resets `textAutoResize` from `'WIDTH_AND_HEIGHT'` to `'NONE'`; in `'HEIGHT'` mode, changing `h` resets to `'NONE'` while `resize(w, text.height)` keeps `'HEIGHT'` | probe: text-ranges-and-geometry.js textAutoResizeAndResize |
 | `text.layoutSizingHorizontal = 'FILL'` | Switches `textAutoResize` from `'WIDTH_AND_HEIGHT'` to `'HEIGHT'` | probe: text-ranges-and-geometry.js textAutoResizeAndResize |
-| `setRange*` on emoji / surrogate pairs | Uses UTF-16 code units (`'A😀B'.length === 4`); splitting a surrogate pair `(1, 2)` expands across the whole emoji `(1, 3)` | probe: text-ranges-and-geometry.js utf16RangeIndexing |
+| `setRange*` on emoji / surrogate pairs | Uses UTF-16 code units (`'A😀B'.length === 4`); splitting a surrogate pair `(1, 2)` expands across `(1, 3)`; `start >= end` and `end > length` throw | probe: text-ranges-and-geometry.js utf16RangeIndexing |
 | `setRangeFills` + `getStyledTextSegments` | Turns `text.fills` into `figma.mixed`; `getStyledTextSegments()` returns `[]` cleanly on empty text | probe: text-ranges-and-geometry.js mixedFillsAndSegments |
-| `setRangeHyperlink()` | Rejects schemeless & `javascript:` URLs, accepts invalid `NODE` IDs without throwing, and `getRangeHyperlink()` reads back `1` (not `null`) after clearing with `null` | probe: text-ranges-and-geometry.js hyperlinkValidation |
+| `getRangeHyperlink()` & `setRangeHyperlink()` | `getRangeHyperlink()` returns primitive number **`1`** (not `null`) on untouched, cleared, or invalid-`NODE` ranges; `getStyledTextSegments(['hyperlink'])` returns `null` | probe: text-ranges-and-geometry.js hyperlinkValidation |
 
 ---
 
-### `text.resize()` silently resets `textAutoResize` to `'NONE'`, while `layoutSizingHorizontal = 'FILL'` sets `'HEIGHT'`
+### Changing height with `text.resize()` resets `textAutoResize` to `'NONE'`, while `layoutSizingHorizontal = 'FILL'` sets `'HEIGHT'`
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/text-ranges-and-geometry.js#L26`](../probes/text-ranges-and-geometry.js#L26) (`textAutoResizeAndResize`)
 
-**What happens:** A newly created `TextNode` starts with `textAutoResize === 'WIDTH_AND_HEIGHT'`. Calling `text.resize(w, h)` silently resets `textAutoResize` to **`'NONE'`** — even if you explicitly set `text.textAutoResize = 'HEIGHT'` right before `resize()` to establish a wrap width. Inside a horizontal Auto Layout frame, setting `text.layoutSizingHorizontal = 'FILL'` automatically changes `textAutoResize` from `'WIDTH_AND_HEIGHT'` to `'HEIGHT'`.
+**What happens:** A newly created `TextNode` starts with `textAutoResize === 'WIDTH_AND_HEIGHT'`. Calling `text.resize(200, 50)` resets `textAutoResize` to `'NONE'`. When `textAutoResize` is `'HEIGHT'`, calling `text.resize(150, text.height)` (preserving the current height) keeps `'HEIGHT'`, whereas passing a different height (`text.resize(150, 50)`) silently resets `textAutoResize` back to `'NONE'`. Inside a horizontal Auto Layout frame, assigning `text.layoutSizingHorizontal = 'FILL'` switches `textAutoResize` from `'WIDTH_AND_HEIGHT'` to `'HEIGHT'`.
 
-**Safe pattern:** Always call `text.resize(wrapWidth, height)` **before** setting `text.textAutoResize = 'HEIGHT'` (and in Auto Layout, set `layoutSizingHorizontal = 'FILL'` after `appendChild()`):
+**Safe pattern:** Either call `text.resize(wrapWidth, height)` **before** setting `text.textAutoResize = 'HEIGHT'`, or pass `text.height` as the second argument when resizing width in `'HEIGHT'` mode:
 
 ```js
-text.resize(240, 20);
 text.textAutoResize = 'HEIGHT';
+text.resize(240, text.height);
 ```
 
 ---
 
-### `setRange*` uses UTF-16 code units, silently expands split surrogate pairs, and throws on out-of-bounds or reversed ranges
+### `setRange*` uses UTF-16 code units, silently expands split surrogate pairs, and throws on `start >= end` or out-of-bounds
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/text-ranges-and-geometry.js#L57`](../probes/text-ranges-and-geometry.js#L57) (`utf16RangeIndexing`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/text-ranges-and-geometry.js#L62`](../probes/text-ranges-and-geometry.js#L62) (`utf16RangeIndexing`)
 
-**What happens:** `TextNode` range APIs index by JavaScript UTF-16 code units (`'A😀B'.length === 4`, with `'😀'` spanning indices `[1, 3)`). Calling `setRangeFontSize(1, 2, 24)` — slicing halfway through the surrogate pair — does **not** throw and expands the style to cover the whole emoji (`getRangeFontSize(1, 3) === 24`). Passing `end > characters.length` throws `in setRangeFontSize: Range outside of available characters. 'start' must be less than node.characters.length and 'end' must be less than or equal to node.characters.length`, and passing `start >= end` throws `in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'`.
+**What happens:** `TextNode` range APIs index by JavaScript UTF-16 code units (`'A😀B'.length === 4`, with `'😀'` spanning indices `[1, 3)`). Calling `setRangeFontSize(1, 2, 24)` — slicing halfway through the surrogate pair — does **not** throw and expands the style across the whole emoji (`getRangeFontSize(1, 3) === 24`). Passing `end > characters.length` throws `in setRangeFontSize: Range outside of available characters. 'start' must be less than node.characters.length and 'end' must be less than or equal to node.characters.length`, and passing either `start === end` (`(2, 2)`) or `start > end` (`(3, 1)`) throws `in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'`.
 
 **Safe pattern:** Compute offsets against `text.characters.length` (UTF-16 code units, not Unicode code points or grapheme counts), clamp `0 <= start < end <= text.characters.length`, and avoid slicing inside surrogate pairs.
 
 ---
 
-### `setRangeFills()` turns `text.fills` into `figma.mixed`, and `getStyledTextSegments()` safely returns `[]` on empty text
+### `getStyledTextSegments()` safely returns `[]` on empty text and handles `figma.mixed` range fills cleanly
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/text-ranges-and-geometry.js#L103`](../probes/text-ranges-and-geometry.js#L103) (`mixedFillsAndSegments`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/text-ranges-and-geometry.js#L115`](../probes/text-ranges-and-geometry.js#L115) (`mixedFillsAndSegments`)
 
-**What happens:** Styling different character ranges with `setRangeFills()` makes `text.fills === figma.mixed` (`Array.isArray(text.fills) === false`), breaking naive `text.fills.slice()` reads. Calling `text.getStyledTextSegments(['fills'])` returns cleanly partitioned runs with keys `['characters', 'end', 'fills', 'start']` — and unlike `getRangeAllFontNames(0, 0)` (which throws on empty text), calling `getStyledTextSegments(['fills', 'fontName'])` on an empty `TextNode` returns `[]` without throwing.
+**What happens:** Styling character ranges with `setRangeFills()` makes `text.fills === figma.mixed` (`Array.isArray(text.fills) === false`; see [nodes-layout-and-text.md](nodes-layout-and-text.md)). Calling `text.getStyledTextSegments(['fills'])` partitions `'Hello World'` into 3 segments (`[0, 5]`, `[5, 6]`, `[6, 11]`) with keys `['characters', 'end', 'fills', 'start']` — and unlike `getRangeAllFontNames(0, 0)` (which throws on empty text), `getStyledTextSegments(['fills', 'fontName'])` returns `[]` without throwing on an empty `TextNode`.
 
-**Safe pattern:** Guard `Array.isArray(text.fills)` before slicing, or use `text.getStyledTextSegments(['fills', 'fontName'])` to inspect styled runs cleanly across both mixed and empty `TextNode`s.
+**Safe pattern:** Prefer `text.getStyledTextSegments(['fills', 'fontName', 'hyperlink'])` when inspecting styled runs across mixed or potentially empty `TextNode`s.
 
 ---
 
-### `setRangeHyperlink()` rejects schemeless/`javascript:` URLs, ignores invalid `NODE` IDs, and reads back `1` after clearing with `null`
+### `getRangeHyperlink()` returns primitive `1` (not `null`) when no link is set — and `setRangeHyperlink()` silently drops invalid `NODE` IDs
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/text-ranges-and-geometry.js#L130`](../probes/text-ranges-and-geometry.js#L130) (`hyperlinkValidation`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/text-ranges-and-geometry.js#L142`](../probes/text-ranges-and-geometry.js#L142) (`hyperlinkValidation`)
 
-**What happens:** `setRangeHyperlink(start, end, target)` has three sharp edges on Figma Desktop `126.12.8`:
-1. Both schemeless URLs (`{ type: 'URL', value: 'figma.com' }`) and `javascript:` URLs throw `in setRangeHyperlink: Unsupported or invalid hyperlink url`; full `https://...` URLs succeed.
-2. `{ type: 'NODE', value: 'invalid-id' }` does **not** throw (`threw: false`), silently accepting a bogus node ID.
-3. Clearing a hyperlink with `setRangeHyperlink(0, 5, null)` succeeds (`threw: false`), but reading `getRangeHyperlink(0, 5)` back returns the number **`1`** rather than `null` (a QuickJS binding quirk on `126.12.8`).
+**What happens:** Contradicting `@figma/plugin-typings` (`HyperlinkTarget | null | typeof figma.mixed`), `text.getRangeHyperlink(start, end)` returns the **truthy primitive number `1`** (`typeof === 'number'`, `=== null` is `false`, `Object.prototype.toString.call(v) === '[object Number]'`) whenever a range has no hyperlink — on a brand-new untouched `TextNode`, after clearing a valid `URL` link with `setRangeHyperlink(0, 5, null)`, and after passing an invalid `NODE` ID (`{ type: 'NODE', value: 'invalid-id' }`, which does not throw and leaves no link stored). By contrast, `text.getStyledTextSegments(['hyperlink'])` accurately reports `hyperlink: null` both before setting and after clearing with `null`. For `URL` links, both schemeless (`'figma.com'`) and `javascript:` URLs throw `in setRangeHyperlink: Unsupported or invalid hyperlink url`.
 
-**Safe pattern:** Include an explicit `https://` scheme on `URL` links, validate target node IDs with `await figma.getNodeByIdAsync(id)` before setting `NODE` links, and check `link && typeof link === 'object' && 'type' in link` (not merely `link !== null`) when reading `getRangeHyperlink()`.
+**Safe pattern:** Never check `if (text.getRangeHyperlink(s, e))` or `!== null` (both are truthy for `1`) — check `link && typeof link === 'object' && 'type' in link`, or read hyperlinks via `text.getStyledTextSegments(['hyperlink'])`. Always include an explicit `https://` scheme on `URL` links and validate `NODE` IDs with `await figma.getNodeByIdAsync(id)` first.

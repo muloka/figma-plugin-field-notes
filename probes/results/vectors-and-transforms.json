@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
+  "runDate": "2026-12-05",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -13,24 +13,41 @@
       "vectorPathSyntax": {
         "expected": null,
         "actual": {
-          "validUppercase": {
-            "threw": false,
-            "count": 1
+          "validMLZ": {
+            "threw": false
           },
-          "lowercaseRelative": {
-            "threw": true,
-            "error": "in set_vectorPaths: Failed to convert path. Invalid command at m"
+          "validQ": {
+            "threw": false
           },
-          "hvShorthand": {
-            "threw": true,
-            "error": "in set_vectorPaths: Failed to convert path. Invalid command at H"
-          },
-          "arcCommand": {
-            "threw": true,
-            "error": "in set_vectorPaths: Failed to convert path. Invalid command at A"
+          "validC": {
+            "threw": false
           },
           "compactNoSpace": {
             "threw": false
+          },
+          "lowercaseM": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at m"
+          },
+          "lowercaseL": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at l"
+          },
+          "lowercaseZ": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at z"
+          },
+          "cmdH": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at H"
+          },
+          "cmdV": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at V"
+          },
+          "cmdA": {
+            "threw": true,
+            "error": "in set_vectorPaths: Failed to convert path. Invalid command at A"
           },
           "missingWindingRule": {
             "threw": true,
@@ -40,7 +57,25 @@
         "drift": null
       },
       "rotationAndTransform": {
-        "expected": null,
+        "expected": {
+          "xAfterRotate90": 100,
+          "yAfterRotate90": 100,
+          "rotationReadBack": 90,
+          "relBoxBefore": {
+            "x": 100,
+            "y": 100,
+            "width": 100,
+            "height": 40
+          },
+          "relBoxAfter90": {
+            "x": 100,
+            "y": 0,
+            "width": 40,
+            "height": 100
+          },
+          "mutateTransformThrew": true,
+          "mutateTransformError": "'0' is read-only"
+        },
         "actual": {
           "xAfterRotate90": 100,
           "yAfterRotate90": 100,
@@ -63,7 +98,30 @@
         "drift": null
       },
       "groupBooleanFlatten": {
-        "expected": null,
+        "expected": {
+          "emptyGroup": {
+            "threw": true,
+            "error": "in group: First argument to group() must be an array of at least one node"
+          },
+          "groupCoords": {
+            "groupX": 50,
+            "groupY": 60,
+            "child1X": 50,
+            "child1Y": 60
+          },
+          "groupAutoRemovedWhenEmptied": true,
+          "unionKeepsInputsAsChildren": {
+            "u1Removed": false,
+            "u2Removed": false,
+            "unionChildCount": 2
+          },
+          "flattenConsumesInputs": {
+            "f1Removed": true,
+            "f2Removed": true,
+            "flatType": "VECTOR",
+            "flatRemoved": false
+          }
+        },
         "actual": {
           "emptyGroup": {
             "threw": true,
@@ -99,13 +157,61 @@
             "width": 100,
             "height": 50,
             "strokeWeight": 4,
-            "cornerRadius": 8
+            "cornerRadius": 8,
+            "transform": [
+              [
+                1,
+                0,
+                10
+              ],
+              [
+                0,
+                1,
+                20
+              ]
+            ]
           },
           "rescaleZero": {
-            "threw": false
+            "threw": false,
+            "snapshot": {
+              "width": 100,
+              "height": 50,
+              "strokeWeight": 4,
+              "cornerRadius": 8,
+              "transform": [
+                [
+                  1,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  1,
+                  20
+                ]
+              ]
+            }
           },
           "rescaleNeg": {
-            "threw": false
+            "threw": false,
+            "snapshot": {
+              "width": 100,
+              "height": 50,
+              "strokeWeight": 4,
+              "cornerRadius": 8,
+              "transform": [
+                [
+                  -1,
+                  0,
+                  10
+                ],
+                [
+                  0,
+                  -1,
+                  20
+                ]
+              ]
+            }
           }
         },
         "drift": null
@@ -114,13 +220,11 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 4,
-      "matched": 0,
+      "matched": 2,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": [
         "vectorPathSyntax",
-        "rotationAndTransform",
-        "groupBooleanFlatten",
         "resizeVsRescale"
       ]
     }

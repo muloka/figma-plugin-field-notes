@@ -1,6 +1,6 @@
 // DEV-PLUGIN-ONLY probe — import probes/lifecycle-and-commands/manifest.json in Figma Desktop
 // Figma Plugin Field Notes — Plugin Lifecycle, Commands, Parameters & Error Surfacing Probe
-// Cleans up all temporary nodes and notifications in `finally`, logs JSON, then calls figma.closePlugin().
+// Cancels test notifications inline, cleans up scratch nodes in `finally`, logs JSON, then calls figma.closePlugin().
 
 var topLevelCommand = typeof figma.command === 'string' ? figma.command : null;
 var topLevelCommandType = typeof figma.command;
@@ -28,6 +28,12 @@ function waitMs(ms) {
   });
 }
 
+var microtaskRunFired = false;
+Promise.resolve().then(function () {
+  var h = function () { microtaskRunFired = true; };
+  figma.on('run', h);
+});
+
 async function runProbe() {
   var results = {
     meta: {
@@ -54,8 +60,8 @@ async function runProbe() {
       topLevelCommand: topLevelCommand,
       topLevelCommandType: topLevelCommandType,
       earlyRunFired: earlyRunFired,
-      earlyRunFiredSync: earlyRunFiredSync,
       earlyRunEvent: earlyRunEvent,
+      microtaskListenerFired: microtaskRunFired,
       lateListenerFired: lateRunFired
     };
 
@@ -146,9 +152,16 @@ async function runProbe() {
 
     try {
       rect.setRelaunchData({ '': 'Empty key' });
-      relaunchCheck.emptyCommandKey = { threw: false };
+      relaunchCheck.emptyCommandKey = { threw: false, readBack: rect.getRelaunchData() };
     } catch (e) {
       relaunchCheck.emptyCommandKey = { threw: true, error: e && e.message ? e.message : String(e) };
+    }
+
+    try {
+      rect.setRelaunchData({ 'relaunch-test': '' });
+      relaunchCheck.emptyDescription = { threw: false, readBack: rect.getRelaunchData() };
+    } catch (e) {
+      relaunchCheck.emptyDescription = { threw: true, error: e && e.message ? e.message : String(e) };
     }
 
     try {
@@ -227,13 +240,13 @@ var EXPECTED = {
     topLevelCommand: 'run-probe',
     topLevelCommandType: 'string',
     earlyRunFired: true,
-    earlyRunFiredSync: false,
     earlyRunEvent: {
       keys: ['command'],
       command: 'run-probe',
       typeofParameters: 'undefined',
       parametersIsUndefined: true
     },
+    microtaskListenerFired: true,
     lateListenerFired: false
   },
   notifyApi: {
@@ -264,7 +277,14 @@ var EXPECTED = {
       threw: false,
       readBack: { 'undeclared-cmd': 'Not in manifest' }
     },
-    emptyCommandKey: { threw: false },
+    emptyCommandKey: {
+      threw: false,
+      readBack: { '': 'Empty key' }
+    },
+    emptyDescription: {
+      threw: false,
+      readBack: { 'relaunch-test': '' }
+    },
     nonStringDescription: {
       threw: true,
       error: 'in setRelaunchData: Property "relaunchData" failed validation: Expected string, received number at .relaunch-test'

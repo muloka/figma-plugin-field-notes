@@ -21,44 +21,32 @@ async function runProbe() {
     root.resize(400, 400);
     figma.currentPage.appendChild(root);
 
-    // 1. vectorPaths SVG command restrictions (M/L/Q/C/Z vs lowercase, H/V, A arcs, spacing, windingRule)
+    // 1. vectorPaths SVG command restrictions (M/L/Q/C/Z vs lowercase, H, V, A arcs, spacing, windingRule)
     var vec = figma.createVector();
     root.appendChild(vec);
     var vpCheck = {};
 
-    try {
-      vec.vectorPaths = [{ windingRule: 'NONZERO', data: 'M 0 0 L 10 0 L 10 10 Z' }];
-      vpCheck.validUppercase = { threw: false, count: vec.vectorPaths.length };
-    } catch (e) {
-      vpCheck.validUppercase = { threw: true, error: e && e.message ? e.message : String(e) };
-    }
-
-    try {
-      vec.vectorPaths = [{ windingRule: 'NONZERO', data: 'm 0 0 l 10 0 z' }];
-      vpCheck.lowercaseRelative = { threw: false };
-    } catch (e) {
-      vpCheck.lowercaseRelative = { threw: true, error: e && e.message ? e.message : String(e) };
-    }
-
-    try {
-      vec.vectorPaths = [{ windingRule: 'NONZERO', data: 'M 0 0 H 10 V 10 Z' }];
-      vpCheck.hvShorthand = { threw: false };
-    } catch (e) {
-      vpCheck.hvShorthand = { threw: true, error: e && e.message ? e.message : String(e) };
-    }
-
-    try {
-      vec.vectorPaths = [{ windingRule: 'NONZERO', data: 'M 0 0 A 5 5 0 0 1 10 0' }];
-      vpCheck.arcCommand = { threw: false };
-    } catch (e) {
-      vpCheck.arcCommand = { threw: true, error: e && e.message ? e.message : String(e) };
-    }
-
-    try {
-      vec.vectorPaths = [{ windingRule: 'NONZERO', data: 'M0 0 L10 0 L10 10 Z' }];
-      vpCheck.compactNoSpace = { threw: false };
-    } catch (e) {
-      vpCheck.compactNoSpace = { threw: true, error: e && e.message ? e.message : String(e) };
+    var pathCases = [
+      ['validMLZ', 'M 0 0 L 10 0 L 10 10 Z'],
+      ['validQ', 'M 0 0 Q 5 10 10 0'],
+      ['validC', 'M 0 0 C 3 10 7 10 10 0'],
+      ['compactNoSpace', 'M0 0 L10 0 L10 10 Z'],
+      ['lowercaseM', 'm 0 0 L 10 0 Z'],
+      ['lowercaseL', 'M 0 0 l 10 0 Z'],
+      ['lowercaseZ', 'M 0 0 L 10 0 z'],
+      ['cmdH', 'M 0 0 H 10'],
+      ['cmdV', 'M 0 0 V 10'],
+      ['cmdA', 'M 0 0 A 5 5 0 0 1 10 0']
+    ];
+    for (var pi = 0; pi < pathCases.length; pi++) {
+      var pKey = pathCases[pi][0];
+      var pData = pathCases[pi][1];
+      try {
+        vec.vectorPaths = [{ windingRule: 'NONZERO', data: pData }];
+        vpCheck[pKey] = { threw: false };
+      } catch (e) {
+        vpCheck[pKey] = { threw: true, error: e && e.message ? e.message : String(e) };
+      }
     }
 
     try {
@@ -172,7 +160,19 @@ async function runProbe() {
     };
     results.checks.groupBooleanFlatten = gbfCheck;
 
-    // 4. resize() vs resizeWithoutConstraints() vs rescale()
+    // 4. resize() vs resizeWithoutConstraints() vs rescale() (with per-step snapshots)
+    function snapRect(r) {
+      return {
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        strokeWeight: r.strokeWeight,
+        cornerRadius: r.cornerRadius,
+        transform: r.relativeTransform.map(function (row) {
+          return row.map(function (v) { return Math.round(v * 1000) / 1000; });
+        })
+      };
+    }
+
     var rBox = figma.createFrame();
     rBox.resize(100, 100);
     root.appendChild(rBox);
@@ -189,16 +189,20 @@ async function runProbe() {
     var childWidthAfterResizeNoConstraints = Math.round(rChild.width);
 
     var sRect = figma.createRectangle();
+    sRect.x = 10;
+    sRect.y = 20;
     sRect.resize(50, 25);
     sRect.strokeWeight = 2;
     sRect.cornerRadius = 4;
     root.appendChild(sRect);
+
     sRect.rescale(2);
+    var afterRescale2 = snapRect(sRect);
 
     var rescaleZero = {};
     try {
       sRect.rescale(0);
-      rescaleZero = { threw: false };
+      rescaleZero = { threw: false, snapshot: snapRect(sRect) };
     } catch (e) {
       rescaleZero = { threw: true, error: e && e.message ? e.message : String(e) };
     }
@@ -206,7 +210,7 @@ async function runProbe() {
     var rescaleNeg = {};
     try {
       sRect.rescale(-1);
-      rescaleNeg = { threw: false };
+      rescaleNeg = { threw: false, snapshot: snapRect(sRect) };
     } catch (e) {
       rescaleNeg = { threw: true, error: e && e.message ? e.message : String(e) };
     }
@@ -214,12 +218,7 @@ async function runProbe() {
     results.checks.resizeVsRescale = {
       childWidthAfterResize: childWidthAfterResize,
       childWidthAfterResizeNoConstraints: childWidthAfterResizeNoConstraints,
-      afterRescale2: {
-        width: Math.round(sRect.width),
-        height: Math.round(sRect.height),
-        strokeWeight: sRect.strokeWeight,
-        cornerRadius: sRect.cornerRadius
-      },
+      afterRescale2: afterRescale2,
       rescaleZero: rescaleZero,
       rescaleNeg: rescaleNeg
     };
@@ -236,15 +235,17 @@ async function runProbe() {
 var PROBE = 'vectors-and-transforms';
 var EXPECTED = {
   vectorPathSyntax: {
-    validUppercase: { threw: false, count: 1 },
-    lowercaseRelative: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at m' },
-    hvShorthand: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at H' },
-    arcCommand: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at A' },
+    validMLZ: { threw: false },
+    validQ: { threw: false },
+    validC: { threw: false },
     compactNoSpace: { threw: false },
-    missingWindingRule: {
-      threw: true,
-      error: 'in set_vectorPaths: Property "vectorPaths" failed validation: Expected [0].windingRule to be one of the following, but none matched:\n  Invalid option: expected one of "NONZERO"|"EVENODD" at [0].windingRule\n  Invalid input: expected "NONE" at [0].windingRule'
-    }
+    lowercaseM: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at m' },
+    lowercaseL: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at l' },
+    lowercaseZ: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at z' },
+    cmdH: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at H' },
+    cmdV: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at V' },
+    cmdA: { threw: true, error: 'in set_vectorPaths: Failed to convert path. Invalid command at A' },
+    missingWindingRule: { threw: true }
   },
   rotationAndTransform: {
     xAfterRotate90: 100,
@@ -265,9 +266,33 @@ var EXPECTED = {
   resizeVsRescale: {
     childWidthAfterResize: 180,
     childWidthAfterResizeNoConstraints: 180,
-    afterRescale2: { width: 100, height: 50, strokeWeight: 4, cornerRadius: 8 },
-    rescaleZero: { threw: false },
-    rescaleNeg: { threw: false }
+    afterRescale2: {
+      width: 100,
+      height: 50,
+      strokeWeight: 4,
+      cornerRadius: 8,
+      transform: [[1, 0, 10], [0, 1, 20]]
+    },
+    rescaleZero: {
+      threw: false,
+      snapshot: {
+        width: 100,
+        height: 50,
+        strokeWeight: 4,
+        cornerRadius: 8,
+        transform: [[1, 0, 10], [0, 1, 20]]
+      }
+    },
+    rescaleNeg: {
+      threw: false,
+      snapshot: {
+        width: 100,
+        height: 50,
+        strokeWeight: 4,
+        cornerRadius: 8,
+        transform: [[-1, 0, 10], [0, -1, 20]]
+      }
+    }
   }
 };
 

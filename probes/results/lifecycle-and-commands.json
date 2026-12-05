@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
+  "runDate": "2026-12-05",
   "host": "fresh dev plugin (probes/lifecycle-and-commands/manifest.json)",
   "output": {
     "meta": {
@@ -16,7 +16,6 @@
           "topLevelCommand": "run-probe",
           "topLevelCommandType": "string",
           "earlyRunFired": true,
-          "earlyRunFiredSync": false,
           "earlyRunEvent": {
             "keys": [
               "command"
@@ -25,12 +24,34 @@
             "typeofParameters": "undefined",
             "parametersIsUndefined": true
           },
+          "microtaskListenerFired": true,
           "lateListenerFired": false
         },
         "drift": null
       },
       "notifyApi": {
-        "expected": null,
+        "expected": {
+          "validNotify": {
+            "threw": false,
+            "typeofHandle": "object",
+            "hasCancelFn": true,
+            "cancelOk": true
+          },
+          "emptyMessage": {
+            "threw": false
+          },
+          "nonStringMessage": {
+            "threw": true,
+            "error": "in notify: Property \"notify message\" failed validation: Expected string, received number"
+          },
+          "timeoutInfinity": {
+            "threw": false
+          },
+          "timeoutNegative": {
+            "threw": true,
+            "error": "in notify: Property \"notify options\" failed validation: Too small: expected number to be >=0 at .timeout"
+          }
+        },
         "actual": {
           "validNotify": {
             "threw": false,
@@ -72,7 +93,16 @@
             }
           },
           "emptyCommandKey": {
-            "threw": false
+            "threw": false,
+            "readBack": {
+              "": "Empty key"
+            }
+          },
+          "emptyDescription": {
+            "threw": false,
+            "readBack": {
+              "relaunch-test": ""
+            }
           },
           "nonStringDescription": {
             "threw": true,
@@ -91,7 +121,21 @@
         "drift": null
       },
       "parametersAndErrors": {
-        "expected": null,
+        "expected": {
+          "typeofParameters": "object",
+          "typeofParametersOn": "function",
+          "typeofParametersOnce": "function",
+          "typeofParametersOff": "function",
+          "typeofClosePlugin": "function",
+          "typeofGlobalOnUnhandledRejection": "undefined",
+          "typeofGlobalAddEventListener": "undefined",
+          "apiErrorShape": {
+            "threw": true,
+            "isErrorInstance": true,
+            "name": "Error",
+            "hasStack": true
+          }
+        },
         "actual": {
           "typeofParameters": "object",
           "typeofParametersOn": "function",
@@ -113,14 +157,12 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 4,
-      "matched": 0,
+      "matched": 2,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": [
         "runEventAndCommand",
-        "notifyApi",
-        "relaunchData",
-        "parametersAndErrors"
+        "relaunchData"
       ]
     }
   }
