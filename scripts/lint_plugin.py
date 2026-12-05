@@ -42,10 +42,6 @@ SYNC_API_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         "figma.getStyleById() throws under documentAccess: 'dynamic-page'; use await figma.getStyleByIdAsync().",
     ),
     (
-        re.compile(r"\.\s*mainComponent\b(?!\s*Async|\s*=(?!=))"),
-        "instance.mainComponent throws under documentAccess: 'dynamic-page'; use await instance.getMainComponentAsync().",
-    ),
-    (
         re.compile(r"\bfigma\.currentPage\s*=(?!=)"),
         "figma.currentPage = ... throws under documentAccess: 'dynamic-page'; use await figma.setCurrentPageAsync(page).",
     ),
@@ -58,6 +54,12 @@ SYNC_API_PATTERNS: list[tuple[re.Pattern[str], str]] = [
         "Assigning node.*StyleId directly throws under documentAccess: 'dynamic-page'; use await node.set*StyleIdAsync(id).",
     ),
 ]
+
+MAIN_COMPONENT_DTO_ASSIGN_RE = re.compile(r"\b([A-Za-z0-9_$]+)\.\s*mainComponent\s*=\s*\{")
+MAIN_COMPONENT_READ_RE = re.compile(
+    r"(?:\b([A-Za-z0-9_$]+))?\.\s*mainComponent\b(?!\s*Async|\s*=(?!=))"
+)
+MAIN_COMPONENT_DTO_WINDOW_LINES = 25
 
 DOCUMENTCHANGE_ON_RE = re.compile(r"\bfigma\.on\s*\(\s*(['\"])documentchange\1")
 LOAD_ALL_PAGES_RE = re.compile(r"\bloadAllPagesAsync\s*\(")
@@ -460,6 +462,29 @@ def _lint_code_chunk(
                             note="notes/dynamic-page-and-events.md",
                         )
                     )
+
+            dto_mc_lines: dict[str, list[int]] = {}
+            for dm in MAIN_COMPONENT_DTO_ASSIGN_RE.finditer(code_only):
+                dto_mc_lines.setdefault(dm.group(1), []).append(
+                    code_only[: dm.start()].count("\n")
+                )
+            for m in MAIN_COMPONENT_READ_RE.finditer(code_only):
+                recv = m.group(1)
+                rel_line = code_only[: m.start()].count("\n")
+                if recv and any(
+                    0 <= rel_line - assign_line <= MAIN_COMPONENT_DTO_WINDOW_LINES
+                    for assign_line in dto_mc_lines.get(recv, ())
+                ):
+                    continue
+                findings.append(
+                    LintFinding(
+                        rule="dynamic-page-sync-api",
+                        path=display_path,
+                        line=base_line + rel_line,
+                        message="instance.mainComponent throws under documentAccess: 'dynamic-page'; use await instance.getMainComponentAsync().",
+                        note="notes/dynamic-page-and-events.md",
+                    )
+                )
 
             # 3. documentchange registered without loadAllPagesAsync anywhere in worker code
             if not project_has_load_all:
