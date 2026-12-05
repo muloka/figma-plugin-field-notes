@@ -32,7 +32,7 @@ figma.on('close', function () {
 });
 
 // 1. Open UI iframe and wait for UI_READY handshake
-figma.showUI(__html__, { width: 520, height: 420, themeColors: true });
+figma.showUI(__html__, { width: 520, height: 420, themeColors: true }); try { figma.ui.postMessage({ type: 'IMMEDIATE_BEFORE_READY' }); } catch (_) {}
 
 var timeoutId = setTimeout(function () {
   if (finished) return;

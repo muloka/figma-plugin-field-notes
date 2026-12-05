@@ -1,0 +1,8 @@
+{
+  "name": "Field Notes — Loader Regex Negative Fixture",
+  "id": "field-notes-loader-regex-fixture",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page"
+}

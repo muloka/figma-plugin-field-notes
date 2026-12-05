@@ -341,16 +341,18 @@ def _check_results(
     root: Path,
     expected_stems: list[str],
     node_bin: str | None = None,
+    allow_pending: bool = False,
 ) -> list[str]:
     errors: list[str] = []
     results_dir = root / "probes" / "results"
     if not results_dir.exists():
         return errors
 
-    for stem in expected_stems:
-        expected_file = results_dir / f"{stem}.json"
-        if not expected_file.is_file():
-            errors.append(f"probes/results/{stem}.json: missing committed probe results file")
+    if not allow_pending:
+        for stem in expected_stems:
+            expected_file = results_dir / f"{stem}.json"
+            if not expected_file.is_file():
+                errors.append(f"probes/results/{stem}.json: missing committed probe results file")
 
     for res_path in sorted(results_dir.glob("*.json")):
         rel = res_path.relative_to(root).as_posix()
@@ -453,7 +455,16 @@ def _check_results(
     return errors
 
 
-def check_probes(root: Path, skip_node: bool = False) -> list[str]:
+def _is_negative_import_fixture(text: str) -> bool:
+    first_lines = "\n".join(text.splitlines()[:3])
+    return "NEGATIVE-FIXTURE: import-loader-regex" in first_lines
+
+
+def check_probes(
+    root: Path,
+    skip_node: bool = False,
+    allow_pending: bool = False,
+) -> list[str]:
     """Validate probe scripts, inline UI scripts, self-check parity, and committed results."""
     errors: list[str] = []
     probes_dir = root / "probes"
@@ -463,12 +474,28 @@ def check_probes(root: Path, skip_node: bool = False) -> list[str]:
     top_level_js = sorted(
         p for p in probes_dir.glob("*.js") if p.name != "probe.js"
     )
-    ui_code = probes_dir / "ui-iframe" / "code.js"
-    ui_html = probes_dir / "ui-iframe" / "ui.html"
+    plugin_dirs = sorted(
+        d
+        for d in probes_dir.iterdir()
+        if d.is_dir() and d.name != "results" and (d / "code.js").is_file()
+    )
 
     js_targets: list[Path] = list(top_level_js)
-    if ui_code.is_file():
-        js_targets.append(ui_code)
+    html_targets: list[Path] = []
+    negative_fixtures: list[Path] = []
+    expected_stems: list[str] = [p.stem for p in top_level_js]
+
+    for pdir in plugin_dirs:
+        code_path = pdir / "code.js"
+        code_text = code_path.read_text(encoding="utf-8")
+        if _is_negative_import_fixture(code_text):
+            negative_fixtures.append(code_path)
+            continue
+        js_targets.append(code_path)
+        expected_stems.append(pdir.name)
+        ui_path = pdir / "ui.html"
+        if ui_path.is_file():
+            html_targets.append(ui_path)
 
     node_bin: str | None = None
     if not skip_node:
@@ -483,6 +510,18 @@ def check_probes(root: Path, skip_node: bool = False) -> list[str]:
         text = js_path.read_text(encoding="utf-8")
         if "figma.showUI(" in text:
             errors.append(f"{rel}: top-level probe must stay UI-less (found figma.showUI())")
+
+    for neg_path in negative_fixtures:
+        rel = neg_path.relative_to(root).as_posix()
+        text = neg_path.read_text(encoding="utf-8")
+        if not IMPORT_SCANNER_RE.search(text):
+            errors.append(
+                f"{rel}: negative import-loader-regex fixture must match IMPORT_SCANNER_RE"
+            )
+        if node_bin:
+            node_err = _validate_js_with_node(node_bin, text, rel)
+            if node_err:
+                errors.append(node_err)
 
     first_block_file: str | None = None
     first_block_text: str | None = None
@@ -512,9 +551,9 @@ def check_probes(root: Path, skip_node: bool = False) -> list[str]:
         elif block != first_block_text:
             errors.append(f"{rel}: self-check block differs from {first_block_file}")
 
-    if ui_html.is_file():
-        rel = ui_html.relative_to(root).as_posix()
-        html_text = ui_html.read_text(encoding="utf-8")
+    for html_path in html_targets:
+        rel = html_path.relative_to(root).as_posix()
+        html_text = html_path.read_text(encoding="utf-8")
         for idx, script in enumerate(extract_html_scripts(html_text), start=1):
             label = f"{rel} <script #{idx}>"
             m = IMPORT_SCANNER_RE.search(script)
@@ -528,10 +567,14 @@ def check_probes(root: Path, skip_node: bool = False) -> list[str]:
                 if node_err:
                     errors.append(node_err)
 
-    expected_stems = [p.stem for p in top_level_js]
-    if (probes_dir / "ui-iframe").is_dir():
-        expected_stems.append("ui-iframe")
-    errors.extend(_check_results(root, expected_stems, node_bin=node_bin))
+    errors.extend(
+        _check_results(
+            root,
+            expected_stems,
+            node_bin=node_bin,
+            allow_pending=allow_pending,
+        )
+    )
 
     return errors
 
@@ -840,7 +883,7 @@ def check_repo(
 ) -> list[str]:
     """Run all repository integrity checks and return a list of error strings."""
     errors: list[str] = []
-    errors.extend(check_probes(root, skip_node=skip_node))
+    errors.extend(check_probes(root, skip_node=skip_node, allow_pending=allow_pending))
 
     skill_path = root / "SKILL.md"
     readme_path = root / "README.md"
@@ -912,7 +955,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.probes_only:
-        errors = check_probes(args.root, skip_node=args.skip_node)
+        errors = check_probes(
+            args.root,
+            skip_node=args.skip_node,
+            allow_pending=args.allow_pending,
+        )
     else:
         errors = check_repo(
             args.root,

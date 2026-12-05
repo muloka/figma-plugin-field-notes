@@ -10,7 +10,7 @@ async function runProbe() {
   };
 
   var root = null;
-  var tempCollection = null;
+  var tempCollection = null, tempPaintStyle = null;
   try {
     root = figma.createFrame();
     root.name = '__field_notes_probe_dynamic__';
@@ -124,7 +124,31 @@ async function runProbe() {
       detachedResults.fillsError = e && e.message ? e.message : String(e);
     }
     results.checks.detachedNodeRead = detachedResults;
+
+    // 9. Sync style setters vs async setters under dynamic-page
+    var styleSetterResults = {};
+    tempPaintStyle = figma.createPaintStyle();
+    tempPaintStyle.name = '__fn_probe_dyn_style__';
+    tempPaintStyle.paints = [{ type: 'SOLID', color: { r: 0.1, g: 0.2, b: 0.3 } }];
+    var styleRect = figma.createRectangle();
+    root.appendChild(styleRect);
+    try {
+      styleRect.fillStyleId = tempPaintStyle.id;
+      styleSetterResults.syncFillStyleId = { threw: false };
+    } catch (e) {
+      styleSetterResults.syncFillStyleId = { threw: true, error: e && e.message ? e.message : String(e) };
+    }
+    try {
+      await styleRect.setFillStyleIdAsync(tempPaintStyle.id);
+      styleSetterResults.asyncFillStyleId = { threw: false, matched: styleRect.fillStyleId === tempPaintStyle.id };
+    } catch (e) {
+      styleSetterResults.asyncFillStyleId = { threw: true, error: e && e.message ? e.message : String(e) };
+    }
+    results.checks.syncStyleSetters = styleSetterResults;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
+    if (tempPaintStyle) {
+      try { tempPaintStyle.remove(); } catch (e) { results.scratchCleanupOk = false; }
+    }
     if (tempCollection) {
       try { tempCollection.remove(); } catch (e) { results.scratchCleanupOk = false; }
     }

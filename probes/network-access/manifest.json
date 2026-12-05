@@ -1,0 +1,13 @@
+{
+  "name": "Field Notes — Network Access & CORS Probe",
+  "id": "field-notes-network-access-probe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://example.com", "https://api.github.com"],
+    "reasoning": "Live probe comparing allowed vs blocked domains and code.js fetch vs ui.html null-origin CORS."
+  }
+}

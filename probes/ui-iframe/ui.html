@@ -104,7 +104,7 @@
       // 2. Received SceneNode proxy vs Uint8Array postMessage serialization
       window.onmessage = function (event) {
         var msg = event && event.data ? event.data.pluginMessage : null;
-        if (!msg || typeof msg !== 'object') return;
+        if (!msg || typeof msg !== 'object') return; if (msg.type === 'IMMEDIATE_BEFORE_READY') { window.__fnImmediateReceived = true; return; }
 
         if (msg.type === 'PAYLOAD') {
           try {
@@ -271,8 +271,34 @@
       }
 
       // 6. Reply envelope: unwrapped message first, then the wrapped UI_RESULTS
+      var timingDone = false;
+      var themeMutated = false;
+      var themeObserver = null;
+
+      // 7. Early postMessage before UI_READY + themeColors class timing
+      if (typeof MutationObserver === 'function' && document.documentElement) {
+        themeObserver = new MutationObserver(function () {
+          if (/figma-(light|dark)/.test(document.documentElement.className)) {
+            themeMutated = true;
+          }
+        });
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      }
+      setTimeout(function () {
+        if (themeObserver) themeObserver.disconnect();
+        var afterClass = document.documentElement ? document.documentElement.className : '';
+        checks.immediatePostBeforeReady = { received: !!window.__fnImmediateReceived };
+        checks.themeColorsTiming = {
+          syncHasClass: !!(checks.uiOrigin && checks.uiOrigin.hasFigmaThemeClass),
+          after100msHasClass: /figma-(light|dark)/.test(afterClass),
+          mutatedBefore100ms: themeMutated
+        };
+        timingDone = true;
+        maybeSendResults();
+      }, 100);
+
       function maybeSendResults() {
-        if (sentResults || !payloadsDone || !storageSettled) return;
+        if (sentResults || !payloadsDone || !storageSettled || !timingDone) return;
         sentResults = true;
         parent.postMessage({ type: 'UNWRAPPED_TEST' }, '*');
         setTimeout(function () {

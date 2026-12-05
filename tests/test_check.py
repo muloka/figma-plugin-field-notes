@@ -575,6 +575,51 @@ class CheckRepoTests(unittest.TestCase):
         self.assertIn("neverRan", out["summary"]["behaviorDrift"])
         self.assertEqual(out["summary"]["messageDrift"], ["rewordedErr"])
 
+    def test_multi_dev_plugin_discovery_and_negative_fixture(self) -> None:
+        write_file(
+            self.root / "probes/network-access/code.js",
+            "// 1. Fetch\nresults.checks.workerFetch = { ok: true };\n\n" + SELF_CHECK_BLOCK,
+        )
+        write_file(
+            self.root / "probes/network-access/ui.html",
+            "<!doctype html><html><body><script>\nvar ok = true;\n</script></body></html>\n",
+        )
+        write_file(
+            self.root / "probes/loader-regex/code.js",
+            "// NEGATIVE-FIXTURE: import-loader-regex\n// token-import\n// next\nvar x = 1;\n",
+        )
+        # Valid negative fixture + new dev plugin pass when no probes/results/ dir exists yet
+        self.assertEqual(check_repo(self.root, skip_node=True), [])
+
+        # Once probes/results/ exists, strict mode requires network-access.json (not loader-regex.json)
+        for stem, checks in (
+            ("sample", {"check1": {"ok": True}}),
+            ("ui-iframe", {"uiCheck": {"ok": True}}),
+        ):
+            write_file(
+                self.root / f"probes/results/{stem}.json",
+                json.dumps(
+                    {
+                        "figmaDesktopVersion": "126.11.11",
+                        "runDate": "2026-12-03",
+                        "host": "fresh dev plugin",
+                        "output": {"meta": {"probe": stem}, "scratchCleanupOk": True, "checks": checks},
+                    }
+                ),
+            )
+        strict_errors = check_repo(self.root, skip_node=True, allow_pending=False)
+        self.assertTrue(any("network-access.json" in e for e in strict_errors), strict_errors)
+        self.assertFalse(any("loader-regex" in e for e in strict_errors), strict_errors)
+        self.assertEqual(check_repo(self.root, skip_node=True, allow_pending=True), [])
+
+        # A negative fixture that fails to match IMPORT_SCANNER_RE must error
+        write_file(
+            self.root / "probes/loader-regex/code.js",
+            "// NEGATIVE-FIXTURE: import-loader-regex\nvar harmless = 1;\n",
+        )
+        neg_errors = check_repo(self.root, skip_node=True, allow_pending=True)
+        self.assertTrue(any("loader-regex" in e and "IMPORT_SCANNER_RE" in e for e in neg_errors), neg_errors)
+
 
 if __name__ == "__main__":
     unittest.main()

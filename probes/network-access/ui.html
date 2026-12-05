@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Field Notes — Network Access &amp; CORS Probe</title>
+  <style>
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      margin: 12px;
+      background: var(--figma-color-bg, #1e1e1e);
+      color: var(--figma-color-text, #f0f0f0);
+    }
+    .bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    button {
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    pre {
+      margin: 0;
+      padding: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 4px;
+      overflow: auto;
+      max-height: 340px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="copyBtn" type="button" disabled>Copy JSON</button>
+    <button id="closeBtn" type="button">Close</button>
+    <span id="status">Running networkAccess &amp; CORS checks...</span>
+  </div>
+  <pre id="out">{}</pre>
+  <script>
+    (function () {
+      var outEl = document.getElementById('out');
+      var statusEl = document.getElementById('status');
+      var copyBtn = document.getElementById('copyBtn');
+      var closeBtn = document.getElementById('closeBtn');
+      var latestJson = '';
+
+      closeBtn.addEventListener('click', function () {
+        parent.postMessage({ pluginMessage: { type: 'CLOSE_PLUGIN' } }, '*');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!latestJson) return;
+        var ta = document.createElement('textarea');
+        ta.value = latestJson;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          statusEl.textContent = 'Copied JSON to clipboard.';
+        } catch (e) {
+          statusEl.textContent = 'Copy failed: ' + (e && e.message ? e.message : String(e));
+        }
+        document.body.removeChild(ta);
+      });
+
+      // 1. Run browser fetch() from data: null-origin iframe against allowed/blocked/CORS targets
+      async function probeUiFetch(url) {
+        try {
+          var resp = await fetch(url);
+          return {
+            threw: false,
+            ok: !!resp.ok,
+            status: typeof resp.status === 'number' ? resp.status : null,
+            type: typeof resp.type === 'string' ? resp.type : null
+          };
+        } catch (e) {
+          return {
+            threw: true,
+            error: e && e.message ? e.message : String(e)
+          };
+        }
+      }
+
+      window.onmessage = function (event) {
+        var msg = event && event.data ? event.data.pluginMessage : null;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'RUN_UI_FETCH') {
+          var targets = msg.targets || {};
+          Promise.all([
+            probeUiFetch(targets.allowedCorsOpen),
+            probeUiFetch(targets.allowedNoCors),
+            probeUiFetch(targets.blockedDomain)
+          ]).then(function (vals) {
+            var checks = {};
+            checks.uiFetch = {
+              allowedCorsOpen: vals[0],
+              allowedNoCors: vals[1],
+              blockedDomain: vals[2]
+            };
+            parent.postMessage({
+              pluginMessage: {
+                type: 'UI_FETCH_RESULTS',
+                uiFetch: checks.uiFetch,
+                context: {
+                  origin: String(window.origin),
+                  protocol: String(window.location.protocol),
+                  isSecureContext: !!window.isSecureContext
+                }
+              }
+            }, '*');
+          });
+          return;
+        }
+
+        if (msg.type === 'SHOW_FINAL_JSON') {
+          latestJson = JSON.stringify(msg.results, null, 2);
+          outEl.textContent = latestJson;
+          copyBtn.disabled = false;
+          statusEl.textContent = 'Done (also logged in code.js console).';
+        }
+      };
+
+      parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
+    })();
+  </script>
+</body>
+</html>
