@@ -36,13 +36,14 @@ Read only the file(s) relevant to your task:
 | Paint variable binding (`setBoundVariableForPaint`), `boundVariables` shapes, `VARIABLE_ALIAS`, `addMode` runtime ceilings + rollback, `editorType` gating | [notes/variables-and-tokens.md](notes/variables-and-tokens.md) |
 | Suffixed component property keys, `componentPropertyDefinitions` on variants, `addComponentProperty` defaults, `combineAsVariants` parsing, Slots (`SlotNode`), annotations | [notes/components-and-slots.md](notes/components-and-slots.md) |
 
-## Live Verification Probes
+## Static Linter & Live Verification Probes
 
-Standalone verification scripts (`probes/*.js`), the dev-plugin-only UI bridge probe (`probes/ui-iframe/`), and committed latest outputs (`probes/results/*.json`) live under `probes/`. Do **not** load anything under `probes/` into context unless you are actively re-verifying behavior against live Figma Desktop (when re-verifying, compare against `probes/results/<probe>.json`).
+- **Static plugin linter:** Run `python3 scripts/lint_plugin.py <plugin-dir>` (zero dependencies, Python 3 stdlib) on Figma plugin code you write or review to statically catch high-cost red flags (#1–3, #5–7, #11–12).
+- **Live verification probes:** Standalone verification scripts (`probes/*.js`), the dev-plugin-only UI bridge probe (`probes/ui-iframe/`), and committed latest outputs (`probes/results/*.json`) live under `probes/`. Do **not** load anything under `probes/` into context unless you are actively re-verifying behavior against live Figma Desktop (ingest with `scripts/ingest.py`, restamp with `scripts/restamp.py`).
 
 ## Adding New Notes
 
 When you discover a new runtime quirk while working on a Figma plugin:
 1. Verify it live against Figma Desktop and capture the exact error message or return shape.
-2. Add the entry to the matching `notes/*.md` file with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` plus a `- **Probe:**` link to a probe file and `#L<num>` (or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert), add a cleanup-safe check to the matching probe, and add its `EXPECTED` entry only from live output (Figma IDs as `<id>`).
+2. Add the entry to the matching `notes/*.md` file with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` plus a `- **Probe:**` link to a probe file and `#L<num>` naming its check key(s) in backticks (e.g. ``(`checkKey`)``), or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert; add a cleanup-safe check to the matching probe, lock its `EXPECTED` entry from live output (Figma IDs as `<id>`), ingest with `scripts/ingest.py`, and run `python3 scripts/check.py`.
 3. Leave this `SKILL.md` file untouched unless a new topic file is added or a red flag replaces an existing red flag (keep ≤ 100 lines).

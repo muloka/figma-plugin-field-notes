@@ -17,7 +17,7 @@ No happy-path API mirrors, no UI framework/bundler tutorials, and no unverified 
 ### Two-tier provenance standard
 
 Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforced by `scripts/check.py`):
-- **`Live-probed: YYYY-MM-DD · Figma Desktop <version> ...`** — empirically executed against live Figma Desktop and paired with a `- **Probe:**` link to a numbered check (`#L<num>`) and committed evidence in [`probes/results/`](probes/results/).
+- **`Live-probed: YYYY-MM-DD · Figma Desktop <version> ...`** — empirically executed against live Figma Desktop and paired with a `- **Probe:**` link to a numbered check (`#L<num>`) naming its check key(s) in backticks (e.g. ``(`checkKey`)``) and matching committed evidence in [`probes/results/`](probes/results/).
 - **`Field-observed: YYYY-MM · <environment>`** — observed in real Figma Desktop usage for behaviors a probe script cannot assert on its own (such as fractional-DPI scrollbars, focus-ring UX, dev-plugin caching, or bundle-extracted loader regexes).
 - **`Pending live probe:`** — permitted only locally via `python3 scripts/check.py --allow-pending` while drafting; **fails strict CI on `main`**.
 
@@ -44,6 +44,10 @@ This repository ships a lean, fixed-size [SKILL.md](SKILL.md) at the repo root (
 - **Install as a skill:** clone or copy this repo directly into your agent's skills directory (for example `~/.claude/skills/figma-plugin-field-notes` or your project's `.gemini/skills/figma-plugin-field-notes`). The lowercase repository name matches `SKILL.md`'s `name` field.
 - **Reference directly:** point your coding agent at `SKILL.md` or link individual `notes/*.md` files in your plugin project's `AGENTS.md` / `CLAUDE.md`.
 - **Pairing with MCP execution bridges:** installing this skill alongside tools like [`@muloka/figma-console-mcp`](https://github.com/muloka/figma-console-mcp) helps coding agents write working `figma_execute` scripts on the first try (every `figma_execute` call runs in Figma's QuickJS `dynamic-page` sandbox). Keep two bridge-specific caveats in mind: never call `figma.showUI()` or `figma.closePlugin()` from `figma_execute` (it would hijack or close the bridge), and remember `figma_execute` uses `eval()` — so code tested there still needs the load-time `import`-regex check before shipping in a standalone `code.js`.
+- **Lint plugin code statically:** run the zero-dependency linter against any Figma plugin directory or file to catch high-cost runtime traps before testing in Figma Desktop:
+  ```bash
+  python3 scripts/lint_plugin.py /path/to/your-plugin
+  ```
 
 ---
 
@@ -88,14 +92,25 @@ The latest checkpoint output for every probe is committed under [`probes/results
 }
 ```
 
-### Local repo integrity check
+### Re-verifying on a new Figma Desktop release
+
+Use the zero-dependency ingest and restamp workflow instead of editing 30+ stamps by hand:
 
 ```bash
+# 1. Ingest each probe's raw console JSON (validates, wraps, and replays EXPECTED)
+pbpaste | python3 scripts/ingest.py --version 126.13.0 \
+  --host "fresh dev plugin (probes/manifest.example.json)"
+
+# 2. Preview which Live-probed stamps can be updated cleanly (drifted checks are held back)
+python3 scripts/restamp.py
+python3 scripts/restamp.py --write
+
+# 3. Verify everything passes strict CI
 python3 -m unittest discover -s tests -v
 python3 scripts/check.py
 ```
 
-`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing). Useful flags: `--probes-only` (validate only probes and `probes/results/`), `--allow-pending` (allow `Pending live probe` locally while drafting), and `--skip-node` (for node-less sandboxes; CI always runs strict mode with Node enabled).
+`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing and replaying each probe's `EXPECTED` + `selfCheck` against `probes/results/*.json`). It enforces zero behavior/message drift, verifies every `- **Probe:**` anchor assigns the check key(s) it claims, validates table `Source` probe references, and checks that every `Live-probed` version/date matches `probes/results/`. Useful flags: `--probes-only`, `--allow-pending`, and `--skip-node` (CI always runs strict mode with Node enabled).
 
 ---
 
@@ -103,7 +118,7 @@ python3 scripts/check.py
 
 Pull requests and re-verification updates are welcome:
 
-1. **Verify live first** against Figma Desktop and stamp entries with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` + a `- **Probe:**` `#L<num>` link (or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert). Opening mental-model tables sit under `## ` and carry a `Source` column.
+1. **Verify live first** against Figma Desktop and stamp entries with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` + a `- **Probe:**` `#L<num>` link naming its check key(s) in backticks (e.g. ``(`checkKey`)``), or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert. Opening mental-model tables sit under `## ` and carry a `Source` column.
 2. **Keep `notes/*.md` tight:** state *what happens* (with exact error text when it throws) and the *safe pattern*. Put runnable repro code in `probes/`, not inline inside `notes/*.md`.
 3. **Follow probe hygiene:** clean up every scratch node, variable collection, and `clientStorage` key in `finally`; name every error-text result field `error` or `*Error`; add `EXPECTED` entries only from live output (Figma IDs as `<id>`, never plan-tier or theme-dependent values); commit updated checkpoint runs to `probes/results/`; pass `python3 scripts/check.py`.
 4. **Keep `SKILL.md` compact** — add entries to `notes/*.md` without growing `SKILL.md` beyond its 100-line router budget.
