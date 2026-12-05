@@ -116,6 +116,14 @@
               "threw": true,
               "error": "in set_characters: Cannot write to node with unloaded font \"Inter Medium\". Please call figma.loadFontAsync({ family: \"Inter\", style: \"Medium\" }) and await the returned promise first."
             },
+            "assignOtherFontThenCharacters": {
+              "threw": false,
+              "characters": "probe label",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium"
+              }
+            },
             "charactersAfterLoadOnly": {
               "threw": false,
               "characters": "probe label",
@@ -170,6 +178,14 @@
             "charactersWithNoFontLoaded": {
               "threw": true,
               "error": "in set_characters: Cannot write to node with unloaded font \"Inter Medium\". Please call figma.loadFontAsync({ family: \"Inter\", style: \"Medium\" }) and await the returned promise first."
+            },
+            "assignOtherFontThenCharacters": {
+              "threw": false,
+              "characters": "probe label",
+              "fontName": {
+                "family": "Inter",
+                "style": "Medium"
+              }
             },
             "charactersAfterLoadOnly": {
               "threw": false,
@@ -263,12 +279,39 @@
           }
         },
         "drift": null
+      },
+      "pluginDataWrites": {
+        "expected": {
+          "setPluginData": {
+            "threw": false,
+            "readBack": "v1"
+          },
+          "setRelaunchData": {
+            "threw": false,
+            "readBack": {
+              "fn_probe_relaunch": "Field Notes probe"
+            }
+          }
+        },
+        "actual": {
+          "setPluginData": {
+            "threw": false,
+            "readBack": "v1"
+          },
+          "setRelaunchData": {
+            "threw": false,
+            "readBack": {
+              "fn_probe_relaunch": "Field Notes probe"
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 6,
-      "matched": 6,
+      "total": 7,
+      "matched": 7,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

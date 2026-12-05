@@ -1,7 +1,7 @@
 // DEV-PLUGIN-ONLY probe — import probes/multi-editor/manifest.json once, then run in Design, FigJam, Slides, and Dev Mode
 // Figma Plugin Field Notes — Multi-Editor Capability & Throw Matrix Probe
 // Stamps meta.probe as "multi-editor-<editorType>" so each editor saves its own probes/results/ file.
-// Cleans up all created nodes, styles, and variable collections in `finally`, logs JSON, then calls figma.closePlugin().
+// Cleans up all created nodes, styles, variable collections, and the page's probe plugin/relaunch data in `finally`, logs JSON, then calls figma.closePlugin().
 
 async function runProbe() {
   var results = {
@@ -106,6 +106,24 @@ async function runProbe() {
         labelCheck.charactersWithNoFontLoaded = { threw: false, characters: bareConn.text.characters };
       } catch (e) {
         labelCheck.charactersWithNoFontLoaded = { threw: true, error: e && e.message ? e.message : String(e) };
+      }
+
+      // A different font, still before Inter Medium is loaded: does the hidden default need loading too?
+      try {
+        var otherFont = { family: 'Inter', style: 'Regular' };
+        await figma.loadFontAsync(otherFont);
+        var otherConn = figma.createConnector();
+        createdNodes.push(otherConn);
+        otherConn.text.fontName = otherFont;
+        otherConn.text.characters = 'probe label';
+        var otherReadBack = otherConn.text.fontName;
+        labelCheck.assignOtherFontThenCharacters = {
+          threw: false,
+          characters: otherConn.text.characters,
+          fontName: otherReadBack === figma.mixed ? 'mixed' : { family: otherReadBack.family, style: otherReadBack.style }
+        };
+      } catch (e) {
+        labelCheck.assignOtherFontThenCharacters = { threw: true, error: e && e.message ? e.message : String(e) };
       }
 
       var labelFont = { family: 'Inter', style: 'Medium' };
@@ -240,6 +258,25 @@ async function runProbe() {
       inspectCheck.codegenOn = { threw: true, error: e && e.message ? e.message : String(e) };
     }
     results.checks.inspectAndCodegen = inspectCheck;
+
+    // 7. Plugin data and relaunch data writes on the current page (exists in every editor, Dev Mode included)
+    var page = figma.currentPage;
+    var pageWrites = {};
+    try {
+      page.setPluginData('fn_probe_key', 'v1');
+      pageWrites.setPluginData = { threw: false, readBack: page.getPluginData('fn_probe_key') };
+      try { page.setPluginData('fn_probe_key', ''); } catch (ce) { results.scratchCleanupOk = false; }
+    } catch (e) {
+      pageWrites.setPluginData = { threw: true, error: e && e.message ? e.message : String(e) };
+    }
+    try {
+      page.setRelaunchData({ fn_probe_relaunch: 'Field Notes probe' });
+      pageWrites.setRelaunchData = { threw: false, readBack: page.getRelaunchData() };
+      try { page.setRelaunchData({}); } catch (ce) { results.scratchCleanupOk = false; }
+    } catch (e) {
+      pageWrites.setRelaunchData = { threw: true, error: e && e.message ? e.message : String(e) };
+    }
+    results.checks.pluginDataWrites = pageWrites;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     for (var i = createdCollections.length - 1; i >= 0; i--) {
       try { createdCollections[i].remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -340,6 +377,18 @@ var EXPECTED_BY_EDITOR = {
         threw: true,
         error: 'in get_codegen: "codegen" capability is not specified in manifest.json. Add the following to your manifest.json: "capabilities": ["codegen"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details.'
       }
+    },
+    pluginDataWrites: {
+      setPluginData: {
+        threw: false,
+        readBack: 'v1'
+      },
+      setRelaunchData: {
+        threw: false,
+        readBack: {
+          fn_probe_relaunch: 'Field Notes probe'
+        }
+      }
     }
   },
   figjam: {
@@ -393,6 +442,14 @@ var EXPECTED_BY_EDITOR = {
         charactersWithNoFontLoaded: {
           threw: true,
           error: 'in set_characters: Cannot write to node with unloaded font "Inter Medium". Please call figma.loadFontAsync({ family: "Inter", style: "Medium" }) and await the returned promise first.'
+        },
+        assignOtherFontThenCharacters: {
+          threw: false,
+          characters: 'probe label',
+          fontName: {
+            family: 'Inter',
+            style: 'Medium'
+          }
         },
         charactersAfterLoadOnly: {
           threw: false,
@@ -459,6 +516,18 @@ var EXPECTED_BY_EDITOR = {
       codegenOn: {
         threw: true,
         error: 'in get_codegen: "codegen" capability is not specified in manifest.json. Add the following to your manifest.json: "capabilities": ["codegen"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details.'
+      }
+    },
+    pluginDataWrites: {
+      setPluginData: {
+        threw: false,
+        readBack: 'v1'
+      },
+      setRelaunchData: {
+        threw: false,
+        readBack: {
+          fn_probe_relaunch: 'Field Notes probe'
+        }
       }
     }
   },
@@ -538,6 +607,18 @@ var EXPECTED_BY_EDITOR = {
         threw: true,
         error: 'in get_codegen: "codegen" capability is not specified in manifest.json. Add the following to your manifest.json: "capabilities": ["codegen"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details.'
       }
+    },
+    pluginDataWrites: {
+      setPluginData: {
+        threw: false,
+        readBack: 'v1'
+      },
+      setRelaunchData: {
+        threw: false,
+        readBack: {
+          fn_probe_relaunch: 'Field Notes probe'
+        }
+      }
     }
   },
   dev: {
@@ -616,6 +697,18 @@ var EXPECTED_BY_EDITOR = {
       codegenOn: {
         threw: true,
         error: 'in get_codegen: "codegen" capability is not specified in manifest.json. Add the following to your manifest.json: "capabilities": ["codegen"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details.'
+      }
+    },
+    pluginDataWrites: {
+      setPluginData: {
+        threw: false,
+        readBack: 'v1'
+      },
+      setRelaunchData: {
+        threw: false,
+        readBack: {
+          fn_probe_relaunch: 'Field Notes probe'
+        }
       }
     }
   }

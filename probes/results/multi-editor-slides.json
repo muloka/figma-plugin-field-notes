@@ -179,12 +179,39 @@
           }
         },
         "drift": null
+      },
+      "pluginDataWrites": {
+        "expected": {
+          "setPluginData": {
+            "threw": false,
+            "readBack": "v1"
+          },
+          "setRelaunchData": {
+            "threw": false,
+            "readBack": {
+              "fn_probe_relaunch": "Field Notes probe"
+            }
+          }
+        },
+        "actual": {
+          "setPluginData": {
+            "threw": false,
+            "readBack": "v1"
+          },
+          "setRelaunchData": {
+            "threw": false,
+            "readBack": {
+              "fn_probe_relaunch": "Field Notes probe"
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 6,
-      "matched": 6,
+      "total": 7,
+      "matched": 7,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

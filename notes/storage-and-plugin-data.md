@@ -6,9 +6,9 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 | API | Scope & sync | Value types | Visibility | Limits | Source |
 |---|---|---|---|---|---|
-| `figma.clientStorage` (`getAsync`/`setAsync`) | Per plugin ID, local machine only (shared across all files, does not sync) | Tested: plain objects, `Uint8Array`, primitives and `undefined` round-trip; functions throw (`Cannot unwrap function`, Figma's own serializer) | Only this plugin ID | ~5 MB per plugin | field-observed 2026-12; probe: storage-and-plugin-data.js clientStorage; docs |
-| `node.setPluginData` / `figma.root.setPluginData` | Stored on the node / document; travels with file and copies on `node.clone()` | Strings only (`""` deletes key) | Only this plugin ID | ≈100 KiB per entry (with a 1-char key, 102,399 ASCII chars accepted, 102,400 rejected) | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, cloneInheritance, sizeCeiling; docs |
-| `node.setSharedPluginData` | Stored on the node / document under a shared namespace; copies on `node.clone()` | Strings (`""` deletes key; string-only per docs) | Any plugin knowing the namespace (`[A-Za-z0-9_.]`, ≥ 3 chars) | ≈100 KiB per entry (with an 11-char namespace and 1-char key, 102,388 ASCII chars accepted) | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, sharedNamespaceValidation, cloneInheritance, sizeCeiling; docs |
+| `figma.clientStorage` (`getAsync`/`setAsync`) | Per plugin ID, local machine only (shared across all files, does not sync) | Tested: plain objects, `Uint8Array`, primitives and `undefined` round-trip; functions throw (`Cannot unwrap function`, Figma's own serializer) | Only this plugin ID | 5 MB per plugin ID across all keys, counted in characters/elements, not UTF-8 bytes; no key-length or key-count limit found (1 MiB key, 5,000 keys) | field-observed 2026-12; probe: storage-and-plugin-data.js clientStorage, clientStorageLimits, keyLengthLimits; docs |
+| `node.setPluginData` / `figma.root.setPluginData` | Stored on the node / document; travels with file, copies on `node.clone()`, and instances read their main component's data | Strings only (`""` deletes key; `''` is a valid key) | Only this plugin ID | key + value ≤ 102,400 UTF-8 bytes per entry (same on nodes, pages, and `figma.root`); no per-node limit found up to 10,000 keys or ~5 MB | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, cloneInheritance, sizeCeiling, keyLengthLimits, perNodeTotals, documentAndPageCeiling, instancePluginData; docs |
+| `node.setSharedPluginData` | Stored on the node / document under a shared namespace; copies on `node.clone()`, and instances read their main component's data | Strings (`""` deletes key; string-only per docs) | Any plugin knowing the namespace (`[A-Za-z0-9_.]`, 3–1,000 chars) | namespace + key + value ≤ 102,400 UTF-8 bytes per entry; no per-node limit found up to 10,000 keys or ~5 MB | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, sharedNamespaceValidation, cloneInheritance, sizeCeiling, keyLengthLimits, perNodeTotals, instancePluginData; docs |
 | `node.setRelaunchData` | Stored on the node / document; surfaces relaunch buttons in Figma's inspector and copies on `node.clone()` | `{ [command]: description }` strings (`{}` clears) | Visible to all users in Figma UI | Short UI descriptions (command keys not validated against manifest) | probe: lifecycle-and-commands/code.js relaunchData; docs |
 | `ui.html` `localStorage` / `sessionStorage` / `indexedDB` | Unavailable (`data:` `null`-origin iframe) | N/A | N/A | Throws immediately on access / `open()` | probe: ui-iframe/ui.html browserStorage |
 
@@ -16,7 +16,7 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 ### `setPluginData` rejects non-strings, and writing `""` deletes the key in `setPluginData` and `setSharedPluginData`
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L21`](../probes/storage-and-plugin-data.js#L21) (`stringOnlyAndEmptyDeletion`)
 
 **What happens:** Passing a non-string value to `setPluginData` throws immediately (`in setPluginData: Property "value" failed validation: Expected string, received number` / `object` / `null`; `setSharedPluginData` is likewise typed as string-only). Writing an empty string `""` does **not** store an empty value — it removes the key from both `getPluginDataKeys()` and `getSharedPluginDataKeys()`.
@@ -27,7 +27,7 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 ### `getPluginData(missingKey)` returns `""` (not `undefined` or `null`)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L58`](../probes/storage-and-plugin-data.js#L58) (`missingKeyReads`)
 
 **What happens:** Both `node.getPluginData('nonexistent_key')` and `node.getSharedPluginData(ns, 'nonexistent_key')` return `""` (`typeof === 'string'`) rather than `undefined` or `null`. Passing that straight to `JSON.parse(...)` throws `SyntaxError`.
@@ -41,22 +41,24 @@ const meta = raw ? JSON.parse(raw) : null;
 
 ---
 
-### `setSharedPluginData` namespace rules reject hyphens and short names (< 3 chars)
+### `setSharedPluginData` namespaces must be 3–1,000 characters of letters, digits, `_`, or `.` (no hyphens)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/storage-and-plugin-data.js#L70`](../probes/storage-and-plugin-data.js#L70) (`sharedNamespaceValidation`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/storage-and-plugin-data.js#L70`](../probes/storage-and-plugin-data.js#L70) (`sharedNamespaceValidation`), [`probes/storage-and-plugin-data.js#L269`](../probes/storage-and-plugin-data.js#L269) (`keyLengthLimits`)
 
 **What happens:** `setSharedPluginData(namespace, key, value)` enforces strict namespace validation at runtime:
 - Namespaces shorter than 3 characters (`""`, `"a"`, `"ab"`) throw `in setSharedPluginData: The namespace must be at least 3 characters`.
 - Spaces, slashes, **and hyphens (`-`)** (e.g. `"bad space"`, `"bad/slash"`, `"fn_valid_ns.1-2"`) throw `in setSharedPluginData: The namespace can only consist of alphanumeric characters, _ or .`.
+- Namespaces longer than 1,000 characters throw `in setSharedPluginData: The namespace can be at most 1000 characters`.
+- Dots are accepted (`"fn.probe.ns"`), and so are underscores (`"fn_probe_ns"`).
 
-**Safe pattern:** Use snake_case namespaces of at least 3 characters, like `fn_probe_ns` (accepted in this probe), and never kebab-case package names with hyphens. The error text says `.` is allowed too, but no namespace containing `.` has been probed yet.
+**Safe pattern:** Use snake_case or dotted namespaces of 3 or more characters (e.g. `fn_probe_ns`, `com.example_plugin`), and never kebab-case package names with hyphens. Keep namespaces short: their length also counts toward each entry's 102,400-byte limit (see below).
 
 ---
 
 ### `node.clone()` copies both `pluginData` and `sharedPluginData`
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L85`](../probes/storage-and-plugin-data.js#L85) (`cloneInheritance`)
 
 **What happens:** Calling `node.clone()` copies all `pluginData` and `sharedPluginData` keys verbatim onto the clone. Plugins that store unique external IDs or sync keys in `pluginData` silently end up with duplicate IDs pointing at two different nodes.
@@ -65,16 +67,48 @@ const meta = raw ? JSON.parse(raw) : null;
 
 ---
 
-### ≈100 KiB per-entry ceiling and `clientStorage` value serialization
+### Each `pluginData` entry is capped at 102,400 UTF-8 bytes, and the key (and namespace) count toward it
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/storage-and-plugin-data.js#L99`](../probes/storage-and-plugin-data.js#L99) (`sizeCeiling`), [`probes/storage-and-plugin-data.js#L207`](../probes/storage-and-plugin-data.js#L207) (`clientStorage`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/storage-and-plugin-data.js#L99`](../probes/storage-and-plugin-data.js#L99) (`sizeCeiling`), [`probes/storage-and-plugin-data.js#L269`](../probes/storage-and-plugin-data.js#L269) (`keyLengthLimits`), [`probes/storage-and-plugin-data.js#L368`](../probes/storage-and-plugin-data.js#L368) (`perNodeTotals`), [`probes/storage-and-plugin-data.js#L469`](../probes/storage-and-plugin-data.js#L469) (`documentAndPageCeiling`)
+
+**What happens:** Every write is checked against one budget per entry, **102,400 UTF-8 bytes** (100 KiB), covering the key, the value, and for shared data the namespace. Going over throws `in setPluginData: This pluginData entry exceeds 100 kB per entry limit.` (or `in setSharedPluginData: ...`). The longest accepted values were:
+
+- `setPluginData('k', …)`: 102,399 × `x` (1 + 102,399 = 102,400).
+- `setPluginData('fn_key_10c', …)`: 102,390 × `x` (10 + 102,390 = 102,400).
+- `setSharedPluginData('fn_probe_ns', 'k', …)`: 102,388 × `x` (11 + 1 + 102,388 = 102,400).
+- `setPluginData('k', …)` with `€` (3 UTF-8 bytes each): 34,133 × `€` (1 + 3 × 34,133 = 102,400).
+- `figma.root.setPluginData('fn_probe_doc', …)` and the same on `figma.currentPage`: 102,388 × `x` (12 + 102,388 = 102,400).
+
+There's no separate key limit: with a 1-byte value, a key can use the rest of the budget (102,399 ASCII characters, or 34,133 `€`, for `setPluginData`). The empty string `''` is a valid key in both `setPluginData` and `setSharedPluginData`, and it shows up in `getPluginDataKeys()` as `''`. The limit is **per entry**: one node accepted 10,000 keys, and separately 50 values of 100,000 bytes each (about 5 MB), with no error, in both `setPluginData` and `setSharedPluginData`. Those were the probe's caps, so a per-node limit, if there is one, is higher.
+
+**Safe pattern:** Measure payloads with `new TextEncoder().encode(key + value).length` (add the namespace for shared data), not `.length`, because non-ASCII text uses up to 3 bytes per character. Chunk anything near 100 KiB across numbered keys, and treat an empty computed key as a bug.
+
+---
+
+### `figma.clientStorage` has a 5 MB quota per plugin ID, counted in characters rather than bytes
+
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (a plugin with no other `clientStorage` keys)
+- **Probe:** [`probes/storage-and-plugin-data.js#L226`](../probes/storage-and-plugin-data.js#L226) (`clientStorage`), [`probes/storage-and-plugin-data.js#L269`](../probes/storage-and-plugin-data.js#L269) (`keyLengthLimits`), [`probes/storage-and-plugin-data.js#L417`](../probes/storage-and-plugin-data.js#L417) (`clientStorageLimits`)
 
 **What happens:**
-- **About 100 KiB per entry:** With key `'k'`, `setPluginData` accepts a value of up to `102,399` characters and rejects `102,400` with `in setPluginData: This pluginData entry exceeds 100 kB per entry limit.`. For `setSharedPluginData('fn_probe_ns', 'k', ...)`, the maximum accepted value is `102,388` characters and `102,389` throws `in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.`. That fits a `102,400`-byte limit that counts the namespace and key, but the probe used only a 1-character key and ASCII values, so it can't separate the key's share from an off-by-one, or bytes from characters. The limit is **per entry**, not per node — two 60%-size values (`61,440` characters each) succeed on the same node.
-- **`figma.clientStorage` serialization:** Plain objects and `Uint8Array` round-trip intact (`got instanceof Uint8Array === true`), `setAsync(key, undefined)` succeeds and reads back `undefined` (the probe can't tell whether the key was stored or deleted), while functions throw `in setAsync: Cannot unwrap function`. Only these value kinds were tested.
+- **Quota:** Going over throws `Failed to set client storage key "<key>": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.`. The quota covers all of the plugin's keys together: four 1 MiB string values fit, and the fifth throws.
+- **Counted per character, not per byte:** Under the 16-character key `fn_probe_cs_size`, the largest single value was 5,242,862 for an ASCII string, for a string of `€` (3 UTF-8 bytes each), and for a `Uint8Array` (bytes). That's 18 short of 5 MiB (5,242,880), so the key and a little overhead seem to count too. This is unlike `pluginData`, which counts UTF-8 bytes.
+- **Keys:** The empty key `''` works, a 1 MiB key worked (the probe's cap), and 5,000 one-character values under separate keys worked (also the cap).
+- **Serialization:** Plain objects and `Uint8Array` round-trip intact (`got instanceof Uint8Array === true`), `setAsync(key, undefined)` succeeds and reads back `undefined` (the probe can't tell whether the key was stored or deleted), while functions throw `in setAsync: Cannot unwrap function`. Only these value kinds were tested.
 
-**Safe pattern:** Chunk payloads larger than ~95 KiB across numbered keys, measuring non-ASCII text in UTF-8 bytes to stay safe (leave headroom for namespace + key length), and strip functions/proxies before passing values to `figma.clientStorage.setAsync()`.
+**Safe pattern:** Budget `clientStorage` as one 5 MB pool shared by every key your plugin stores, catch quota errors on `setAsync`, and strip functions/proxies before passing values to `figma.clientStorage.setAsync()`.
+
+---
+
+### Instances read their main component's `pluginData` and `sharedPluginData`, and the link is live
+
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/storage-and-plugin-data.js#L483`](../probes/storage-and-plugin-data.js#L483) (`instancePluginData`)
+
+**What happens:** After `main.setPluginData('fn_main', 'main-val')` and `mainChild.setPluginData('fn_child', 'child-val')` (plus the same with `setSharedPluginData`), an instance created with `main.createInstance()` returns `'main-val'` from `instance.getPluginData('fn_main')` and lists `fn_main` in `getPluginDataKeys()`. Its matching sublayer returns `'child-val'` the same way, and shared data behaves the same. Data written to the main component *after* the instance exists shows up on the instance too. Writing to an instance sublayer works (`instChild.setPluginData(...)` reads back on the instance) and doesn't reach the main component's child.
+
+**Safe pattern:** Don't treat `getPluginData()` on a node as proof that your plugin tagged *that* node. If you tag a component, every instance reads as tagged too. Check `node.type === 'INSTANCE'` (and whether the node sits inside an instance) before trusting a tag, or store the tagged node's `id` in the value and compare it with `node.id`.
 
 ---
 

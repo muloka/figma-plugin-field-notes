@@ -1,8 +1,7 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
+  "runDate": "2026-12-05",
   "host": "fresh dev plugin (probes/manifest.example.json)",
-  "figmaPlan": "Pro Plan",
   "output": {
     "meta": {
       "editorType": "figma",
@@ -36,13 +35,49 @@
           "fillBefore": "FILL",
           "fillAfter": "FIXED",
           "hugBefore": "HUG",
-          "hugAfter": "HUG"
+          "hugAfter": "HUG",
+          "hugWidthBefore": 300,
+          "hugWidthAfter": 300,
+          "fillWidthBefore": 100,
+          "fillWidthAfter": 120,
+          "hugResizedToNewWidth": {
+            "sizingBefore": "HUG",
+            "widthBefore": 50,
+            "requestedWidth": 150,
+            "sizingAfter": "FIXED",
+            "widthAfter": 150
+          },
+          "fillResizedToSameWidth": {
+            "sizingBefore": "FILL",
+            "widthBefore": 300,
+            "sizingAfter": "FILL",
+            "widthAfter": 300,
+            "heightAfter": 40
+          }
         },
         "actual": {
           "fillBefore": "FILL",
           "fillAfter": "FIXED",
           "hugBefore": "HUG",
-          "hugAfter": "HUG"
+          "hugAfter": "HUG",
+          "hugWidthBefore": 300,
+          "hugWidthAfter": 300,
+          "fillWidthBefore": 100,
+          "fillWidthAfter": 120,
+          "hugResizedToNewWidth": {
+            "sizingBefore": "HUG",
+            "widthBefore": 50,
+            "requestedWidth": 150,
+            "sizingAfter": "FIXED",
+            "widthAfter": 150
+          },
+          "fillResizedToSameWidth": {
+            "sizingBefore": "FILL",
+            "widthBefore": 300,
+            "sizingAfter": "FILL",
+            "widthAfter": 300,
+            "heightAfter": 40
+          }
         },
         "drift": null
       },

@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
+  "runDate": "2026-12-05",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -80,11 +80,35 @@
       "documentChangeOnUnboundVariable": {
         "expected": {
           "capturedCount": 0,
-          "capturedTypes": []
+          "capturedTypes": [],
+          "capturedCountAt1000ms": 0,
+          "capturedTypesAt1000ms": [],
+          "positiveControlNodeRename": {
+            "capturedCountAt150ms": 1,
+            "capturedCountAt1000ms": 1,
+            "capturedTypes": [
+              "PROPERTY_CHANGE"
+            ],
+            "capturedOrigins": [
+              "LOCAL"
+            ]
+          }
         },
         "actual": {
           "capturedCount": 0,
-          "capturedTypes": []
+          "capturedTypes": [],
+          "capturedCountAt1000ms": 0,
+          "capturedTypesAt1000ms": [],
+          "positiveControlNodeRename": {
+            "capturedCountAt150ms": 1,
+            "capturedCountAt1000ms": 1,
+            "capturedTypes": [
+              "PROPERTY_CHANGE"
+            ],
+            "capturedOrigins": [
+              "LOCAL"
+            ]
+          }
         },
         "drift": null
       },
@@ -96,8 +120,8 @@
         },
         "actual": {
           "removedFlag": true,
-          "nameError": "in get_name: The node with id \"128:36\" does not exist",
-          "fillsError": "in get_fills: The node with id \"128:36\" does not exist"
+          "nameError": "in get_name: The node with id \"143:138\" does not exist",
+          "fillsError": "in get_fills: The node with id \"143:138\" does not exist"
         },
         "drift": null
       },

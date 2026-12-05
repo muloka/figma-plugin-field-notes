@@ -6,7 +6,7 @@ Runtime traps with Auto Layout sizing order, frozen paint/effect arrays, `figma.
 
 ### `layoutSizingHorizontal = 'FILL'` throws before appending, and `'HUG'` throws on non-auto-layout frames
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L19`](../probes/nodes-layout-and-text.js#L19) (`fillBeforeAppend`), [`probes/nodes-layout-and-text.js#L28`](../probes/nodes-layout-and-text.js#L28) (`hugOnNonAutoLayout`)
 
 **What happens:** Setting `node.layoutSizingHorizontal = 'FILL'` before appending `node` to an auto-layout parent — or setting `'HUG'` on a frame whose `layoutMode` is `'NONE'` — throws `in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame` (the same ordering rule applies to `layoutSizingVertical` per `@figma/plugin-typings`).
@@ -21,21 +21,25 @@ child.layoutSizingHorizontal = 'FILL';
 
 ---
 
-### A width-changing `node.resize()` silently resets `FILL` back to `FIXED`
+### A width-changing `node.resize()` silently resets `FILL` and `HUG` to `FIXED`
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L38`](../probes/nodes-layout-and-text.js#L38) (`resizeResetsSizing`)
 
-**What happens:** Calling `child.resize(120, 40)` on an auto-layout child whose `layoutSizingHorizontal` is `'FILL'` succeeds without warning — and silently flips `layoutSizingHorizontal` back to `'FIXED'`. Only a resize that changes the width was probed; a resize that keeps the width wasn't. (The probe also resized a `'HUG'` auto-layout parent and it stayed `'HUG'`, but it didn't record the width before and after, so that doesn't show whether a width-changing `resize()` keeps `HUG`.)
+**What happens:** `node.resize()` succeeds without warning, but when it changes the node's width it silently sets `layoutSizingHorizontal` to `'FIXED'`:
+- A `'FILL'` auto-layout child resized from width 100 to 120 became `'FIXED'`.
+- A `'HUG'` auto-layout frame (with a 50 px child) resized from width 50 to 150 became `'FIXED'` and kept the new width of 150.
 
-**Safe pattern:** Call `resize()` first for initial dimensions, then set `layoutSizingHorizontal` / `layoutSizingVertical = 'FILL'` afterwards.
+A resize that leaves the width alone keeps the sizing: a `'FILL'` child resized to its current width of 300 (changing only the height, to 40) stayed `'FILL'`, and a `'HUG'` frame resized to its current size (300 × 100) stayed `'HUG'`. Only the horizontal axis was recorded.
+
+**Safe pattern:** Call `resize()` first for initial dimensions, then set `layoutSizingHorizontal` / `layoutSizingVertical` (`'FILL'` or `'HUG'`) afterwards. After any later `resize()` that may change the width, set the sizing again.
 
 ---
 
 ### `fills`, `strokes`, and `effects` are frozen arrays (and `node.fills` can be `figma.mixed`)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L61`](../probes/nodes-layout-and-text.js#L61) (`frozenArrays`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/nodes-layout-and-text.js#L110`](../probes/nodes-layout-and-text.js#L110) (`frozenArrays`)
 
 **What happens:** Figma freezes both the array and the paint objects inside `node.fills`, `node.strokes`, and `node.effects`. Assigning `rect.fills[0].color.r = 0` throws `'r' is read-only`, and calling `.push(...)` on `fills`, `strokes`, or `effects` throws `object is not extensible`. Per `@figma/plugin-typings`, `node.fills` can also be the `figma.mixed` Symbol on `TextNode` rather than an array.
 
@@ -53,8 +57,8 @@ if (Array.isArray(node.fills) && node.fills.length > 0 && node.fills[0].type ===
 
 ### `text.fontName` returns `figma.mixed` on multi-style text, and `getRangeAllFontNames(0, 0)` throws on empty text
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L74`](../probes/nodes-layout-and-text.js#L74) (`emptyTextNodeFont`), [`probes/nodes-layout-and-text.js#L101`](../probes/nodes-layout-and-text.js#L101) (`textMixedFontName`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/nodes-layout-and-text.js#L123`](../probes/nodes-layout-and-text.js#L123) (`emptyTextNodeFont`), [`probes/nodes-layout-and-text.js#L150`](../probes/nodes-layout-and-text.js#L150) (`textMixedFontName`)
 
 **What happens:** Two complementary traps when loading fonts before mutating a `TextNode`:
 1. On multi-style text, `textNode.fontName` returns `figma.mixed` (`typeof === 'symbol'`), and passing it to `figma.loadFontAsync(textNode.fontName)` throws `in loadFontAsync: Cannot unwrap symbol`.
@@ -73,8 +77,8 @@ for (const font of fonts) await figma.loadFontAsync(font);
 
 ### Font style names are exact and space-sensitive
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L101`](../probes/nodes-layout-and-text.js#L101) (`fontNoSpace`, `fontWithSpace`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/nodes-layout-and-text.js#L150`](../probes/nodes-layout-and-text.js#L150) (`fontNoSpace`, `fontWithSpace`)
 
 **What happens:** `figma.loadFontAsync({ family: 'Inter', style: 'SemiBold' })` throws `The font "Inter SemiBold" could not be loaded`, while `{ family: 'Inter', style: 'Semi Bold' }` succeeds. Figma matches exact style names verbatim, including spaces. Only Inter was probed, and other families may spell their weights differently, so don't "fix" a `"SemiBold"` that a family actually uses.
 
@@ -84,8 +88,8 @@ for (const font of fonts) await figma.loadFontAsync(font);
 
 ### `parent.appendChild(node)` preserves local `x`/`y` (causing visual jumps on reparenting)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L141`](../probes/nodes-layout-and-text.js#L141) (`reparentCoordinates`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/nodes-layout-and-text.js#L190`](../probes/nodes-layout-and-text.js#L190) (`reparentCoordinates`)
 
 **What happens:** Reparenting a node from Frame A (`x=100, y=50`) to Frame B (`x=250, y=80`) via `boxB.appendChild(dot)` keeps `dot.x === 10, dot.y === 20`, shifting its absolute canvas position from `(110, 70)` to `(260, 100)`.
 
@@ -95,8 +99,8 @@ for (const font of fonts) await figma.loadFontAsync(font);
 
 ### `absoluteRenderBounds` is `null` on hidden nodes (even when `absoluteBoundingBox` is non-null)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L165`](../probes/nodes-layout-and-text.js#L165) (`renderBounds`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/nodes-layout-and-text.js#L214`](../probes/nodes-layout-and-text.js#L214) (`renderBounds`)
 
 **What happens:** A node with `visible = false` still reports a non-null `absoluteBoundingBox`, but its `absoluteRenderBounds` is `null`. (Note: a visible empty `FrameNode` with `fills = []` still has a non-null `absoluteRenderBounds`.)
 

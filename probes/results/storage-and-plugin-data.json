@@ -1,8 +1,7 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
-  "host": "figma-console-mcp (Toko Relay v1.35.0, dynamic-page)",
-  "figmaPlan": "Pro Plan",
+  "runDate": "2026-12-05",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
       "editorType": "figma",
@@ -105,6 +104,9 @@
           "fn_valid_ns.1-2": {
             "accepted": false,
             "error": "in setSharedPluginData: The namespace can only consist of alphanumeric characters, _ or ."
+          },
+          "fn.probe.ns": {
+            "accepted": true
           }
         },
         "actual": {
@@ -131,6 +133,9 @@
           "fn_valid_ns.1-2": {
             "accepted": false,
             "error": "in setSharedPluginData: The namespace can only consist of alphanumeric characters, _ or ."
+          },
+          "fn.probe.ns": {
+            "accepted": true
           }
         },
         "drift": null
@@ -187,6 +192,22 @@
               "secondAccepted": true,
               "secondError": null
             }
+          },
+          "pluginDataLongKey": {
+            "keyName": "fn_key_10c",
+            "maxAcceptedLength": 102390,
+            "rejectedAtLength": 102391,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          },
+          "pluginDataMultiByte": {
+            "keyName": "k",
+            "maxAcceptedLength": 34133,
+            "rejectedAtLength": 34134,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false,
+            "fillCharCode": 8364,
+            "fillCharUtf8Bytes": 3
           }
         },
         "actual": {
@@ -217,6 +238,22 @@
               "secondAccepted": true,
               "secondError": null
             }
+          },
+          "pluginDataLongKey": {
+            "keyName": "fn_key_10c",
+            "maxAcceptedLength": 102390,
+            "rejectedAtLength": 102391,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          },
+          "pluginDataMultiByte": {
+            "keyName": "k",
+            "maxAcceptedLength": 34133,
+            "rejectedAtLength": 34134,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false,
+            "fillCharCode": 8364,
+            "fillCharUtf8Bytes": 3
           }
         },
         "drift": null
@@ -307,12 +344,348 @@
           "keyPresentAfterDelete": false
         },
         "drift": null
+      },
+      "keyLengthLimits": {
+        "expected": {
+          "pluginData": {
+            "emptyKey": {
+              "accepted": true,
+              "readBack": "v",
+              "keys": [
+                ""
+              ]
+            },
+            "maxKeyLength": {
+              "maxAccepted": 102399,
+              "rejectedAt": 102400,
+              "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+              "noLimitBelowCap": false
+            },
+            "maxKeyLengthMultiByte": {
+              "maxAccepted": 34133,
+              "rejectedAt": 34134,
+              "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+              "noLimitBelowCap": false
+            }
+          },
+          "sharedPluginData": {
+            "emptyKey": {
+              "accepted": true,
+              "readBack": "v",
+              "keys": [
+                ""
+              ]
+            },
+            "maxKeyLength": {
+              "maxAccepted": 102388,
+              "rejectedAt": 102389,
+              "rejectError": "in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+              "noLimitBelowCap": false
+            },
+            "maxNamespaceLength": {
+              "maxAccepted": 1000,
+              "rejectedAt": 1001,
+              "rejectError": "in setSharedPluginData: The namespace can be at most 1000 characters",
+              "noLimitBelowCap": false
+            }
+          },
+          "clientStorage": {
+            "emptyKey": {
+              "accepted": true,
+              "readBack": "v"
+            },
+            "maxKeyLength": {
+              "maxAccepted": 1048576,
+              "rejectedAt": null,
+              "rejectError": null,
+              "noLimitBelowCap": true
+            }
+          }
+        },
+        "actual": {
+          "pluginData": {
+            "emptyKey": {
+              "accepted": true,
+              "readBack": "v",
+              "keys": [
+                ""
+              ]
+            },
+            "maxKeyLength": {
+              "maxAccepted": 102399,
+              "rejectedAt": 102400,
+              "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+              "noLimitBelowCap": false
+            },
+            "maxKeyLengthMultiByte": {
+              "maxAccepted": 34133,
+              "rejectedAt": 34134,
+              "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+              "noLimitBelowCap": false
+            }
+          },
+          "sharedPluginData": {
+            "emptyKey": {
+              "accepted": true,
+              "readBack": "v",
+              "keys": [
+                ""
+              ]
+            },
+            "maxKeyLength": {
+              "maxAccepted": 102388,
+              "rejectedAt": 102389,
+              "rejectError": "in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+              "noLimitBelowCap": false
+            },
+            "maxNamespaceLength": {
+              "maxAccepted": 1000,
+              "rejectedAt": 1001,
+              "rejectError": "in setSharedPluginData: The namespace can be at most 1000 characters",
+              "noLimitBelowCap": false
+            }
+          },
+          "clientStorage": {
+            "emptyKey": {
+              "accepted": true,
+              "readBack": "v"
+            },
+            "maxKeyLength": {
+              "maxAccepted": 1048576,
+              "rejectedAt": null,
+              "rejectError": null,
+              "noLimitBelowCap": true
+            }
+          }
+        },
+        "drift": null
+      },
+      "perNodeTotals": {
+        "expected": {
+          "pluginDataKeyCount": {
+            "entriesAccepted": 10000,
+            "cap": 10000,
+            "valueLength": 1,
+            "stoppedError": null
+          },
+          "pluginDataTotalBytes": {
+            "entriesAccepted": 50,
+            "cap": 50,
+            "valueLength": 100000,
+            "stoppedError": null
+          },
+          "sharedPluginDataKeyCount": {
+            "entriesAccepted": 10000,
+            "cap": 10000,
+            "valueLength": 1,
+            "stoppedError": null
+          },
+          "sharedPluginDataTotalBytes": {
+            "entriesAccepted": 50,
+            "cap": 50,
+            "valueLength": 100000,
+            "stoppedError": null
+          }
+        },
+        "actual": {
+          "pluginDataKeyCount": {
+            "entriesAccepted": 10000,
+            "cap": 10000,
+            "valueLength": 1,
+            "stoppedError": null
+          },
+          "pluginDataTotalBytes": {
+            "entriesAccepted": 50,
+            "cap": 50,
+            "valueLength": 100000,
+            "stoppedError": null
+          },
+          "sharedPluginDataKeyCount": {
+            "entriesAccepted": 10000,
+            "cap": 10000,
+            "valueLength": 1,
+            "stoppedError": null
+          },
+          "sharedPluginDataTotalBytes": {
+            "entriesAccepted": 50,
+            "cap": 50,
+            "valueLength": 100000,
+            "stoppedError": null
+          }
+        },
+        "drift": null
+      },
+      "clientStorageLimits": {
+        "expected": {
+          "keyCount": {
+            "keysAccepted": 5000,
+            "cap": 5000,
+            "stoppedError": null
+          },
+          "maxValueLength": {
+            "maxAccepted": 5242862,
+            "rejectedAt": 5242863,
+            "rejectError": "Failed to set client storage key \"fn_probe_cs_size\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.",
+            "noLimitBelowCap": false
+          },
+          "maxValueLengthMultiByte": {
+            "maxAccepted": 5242862,
+            "rejectedAt": 5242863,
+            "rejectError": "Failed to set client storage key \"fn_probe_cs_size\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.",
+            "noLimitBelowCap": false
+          },
+          "maxUint8ArrayLength": {
+            "maxAccepted": 5242862,
+            "rejectedAt": 5242863,
+            "rejectError": "Failed to set client storage key \"fn_probe_cs_size\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.",
+            "noLimitBelowCap": false
+          },
+          "totalQuota": {
+            "chunkLength": 1048576,
+            "chunksAccepted": 4,
+            "cap": 32,
+            "stoppedError": "Failed to set client storage key \"fn_probe_cs_total_4\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage."
+          }
+        },
+        "actual": {
+          "keyCount": {
+            "keysAccepted": 5000,
+            "cap": 5000,
+            "stoppedError": null,
+            "otherKeysBefore": 0
+          },
+          "maxValueLength": {
+            "maxAccepted": 5242862,
+            "rejectedAt": 5242863,
+            "rejectError": "Failed to set client storage key \"fn_probe_cs_size\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.",
+            "noLimitBelowCap": false
+          },
+          "maxValueLengthMultiByte": {
+            "maxAccepted": 5242862,
+            "rejectedAt": 5242863,
+            "rejectError": "Failed to set client storage key \"fn_probe_cs_size\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.",
+            "noLimitBelowCap": false
+          },
+          "maxUint8ArrayLength": {
+            "maxAccepted": 5242862,
+            "rejectedAt": 5242863,
+            "rejectError": "Failed to set client storage key \"fn_probe_cs_size\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.",
+            "noLimitBelowCap": false
+          },
+          "totalQuota": {
+            "chunkLength": 1048576,
+            "chunksAccepted": 4,
+            "cap": 32,
+            "stoppedError": "Failed to set client storage key \"fn_probe_cs_total_4\": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage."
+          }
+        },
+        "drift": null
+      },
+      "documentAndPageCeiling": {
+        "expected": {
+          "document": {
+            "keyName": "fn_probe_doc",
+            "maxAcceptedLength": 102388,
+            "rejectedAtLength": 102389,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          },
+          "page": {
+            "keyName": "fn_probe_doc",
+            "maxAcceptedLength": 102388,
+            "rejectedAtLength": 102389,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          }
+        },
+        "actual": {
+          "document": {
+            "keyName": "fn_probe_doc",
+            "maxAcceptedLength": 102388,
+            "rejectedAtLength": 102389,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          },
+          "page": {
+            "keyName": "fn_probe_doc",
+            "maxAcceptedLength": 102388,
+            "rejectedAtLength": 102389,
+            "rejectError": "in setPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          }
+        },
+        "drift": null
+      },
+      "instancePluginData": {
+        "expected": {
+          "instanceRoot": {
+            "pluginData": "main-val",
+            "pluginDataKeys": [
+              "fn_main"
+            ],
+            "sharedPluginData": "main-shared",
+            "sharedPluginDataKeys": [
+              "fn_main"
+            ]
+          },
+          "instanceSublayer": {
+            "pluginData": "child-val",
+            "pluginDataKeys": [
+              "fn_child"
+            ],
+            "sharedPluginData": "child-shared",
+            "sharedPluginDataKeys": [
+              "fn_child"
+            ]
+          },
+          "setOnMainAfterInstance": {
+            "instanceRoot": "late-val",
+            "instanceSublayer": "late-val"
+          },
+          "writeOnInstanceSublayer": {
+            "threw": false,
+            "readBack": "inst-val",
+            "mainChildSees": ""
+          }
+        },
+        "actual": {
+          "instanceRoot": {
+            "pluginData": "main-val",
+            "pluginDataKeys": [
+              "fn_main"
+            ],
+            "sharedPluginData": "main-shared",
+            "sharedPluginDataKeys": [
+              "fn_main"
+            ]
+          },
+          "instanceSublayer": {
+            "pluginData": "child-val",
+            "pluginDataKeys": [
+              "fn_child"
+            ],
+            "sharedPluginData": "child-shared",
+            "sharedPluginDataKeys": [
+              "fn_child"
+            ]
+          },
+          "setOnMainAfterInstance": {
+            "instanceRoot": "late-val",
+            "instanceSublayer": "late-val"
+          },
+          "writeOnInstanceSublayer": {
+            "threw": false,
+            "readBack": "inst-val",
+            "mainChildSees": ""
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 6,
-      "matched": 6,
+      "total": 11,
+      "matched": 11,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

@@ -185,7 +185,10 @@ async function runProbe() {
       tInvalidNode.setRangeHyperlink(0, 5, { type: 'NODE', value: 'invalid-id' });
       linkCheck.invalidNodeTarget = {
         threw: false,
-        readBack: describeLinkVal(tInvalidNode.getRangeHyperlink(0, 5))
+        readBack: describeLinkVal(tInvalidNode.getRangeHyperlink(0, 5)),
+        segments: tInvalidNode.getStyledTextSegments(['hyperlink']).map(function (s) {
+          return { start: s.start, end: s.end, hyperlink: s.hyperlink };
+        })
       };
     } catch (e) {
       linkCheck.invalidNodeTarget = { threw: true, error: e && e.message ? e.message : String(e) };
@@ -282,7 +285,8 @@ var EXPECTED = {
     javascriptUrl: { threw: true, error: 'in setRangeHyperlink: Unsupported or invalid hyperlink url' },
     invalidNodeTarget: {
       threw: false,
-      readBack: { typeofVal: 'number', isNull: false, isMixed: false, objectTag: '[object Number]', value: 1 }
+      readBack: { typeofVal: 'number', isNull: false, isMixed: false, objectTag: '[object Number]', value: 1 },
+      segments: [{ start: 0, end: 10, hyperlink: null }]
     },
     validNodeTarget: { threw: false, readBackType: 'NODE', matchesRootId: true },
     clearUrlWithNull: {

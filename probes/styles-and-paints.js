@@ -302,6 +302,31 @@ async function runProbe() {
     } catch (e) {
       imgPaintCheck.validCropWithTransform = { threw: true, error: e && e.message ? e.message : String(e) };
     }
+
+    // Is a non-identity imageTransform kept with FILL? Compare against a FILL baseline (no transform
+    // passed) and against CROP with the same transform.
+    function readImagePaint(paintIn) {
+      try {
+        imgRect.fills = [paintIn];
+        var p = imgRect.fills[0];
+        return {
+          threw: false,
+          scaleMode: p.scaleMode,
+          hasImageTransform: 'imageTransform' in p,
+          imageTransform: 'imageTransform' in p ? p.imageTransform : null
+        };
+      } catch (e) {
+        return { threw: true, error: e && e.message ? e.message : String(e) };
+      }
+    }
+    var halfScale = [[0.5, 0, 0.25], [0, 0.5, 0.25]];
+    imgPaintCheck.fillModeBaseline = readImagePaint({ type: 'IMAGE', imageHash: img.hash, scaleMode: 'FILL' });
+    imgPaintCheck.nonIdentityTransformOnFillMode = readImagePaint({
+      type: 'IMAGE', imageHash: img.hash, scaleMode: 'FILL', imageTransform: halfScale
+    });
+    imgPaintCheck.nonIdentityTransformOnCropMode = readImagePaint({
+      type: 'IMAGE', imageHash: img.hash, scaleMode: 'CROP', imageTransform: halfScale
+    });
     results.checks.imagePaintValidation = imgPaintCheck;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     for (var i = 0; i < createdStyles.length; i++) {
@@ -369,6 +394,19 @@ var EXPECTED = {
     validCropWithTransform: {
       threw: false,
       readBackKeys: ['blendMode', 'filters', 'imageHash', 'imageTransform', 'opacity', 'scaleMode', 'scalingFactor', 'type', 'visible']
+    },
+    fillModeBaseline: { threw: false, scaleMode: 'FILL', hasImageTransform: true, imageTransform: [[1, 0, 0], [0, 1, 0]] },
+    nonIdentityTransformOnFillMode: {
+      threw: false,
+      scaleMode: 'FILL',
+      hasImageTransform: true,
+      imageTransform: [[0.5, 0, 0.25], [0, 0.5, 0.25]]
+    },
+    nonIdentityTransformOnCropMode: {
+      threw: false,
+      scaleMode: 'CROP',
+      hasImageTransform: true,
+      imageTransform: [[0.5, 0, 0.25], [0, 0.5, 0.25]]
     }
   }
 };

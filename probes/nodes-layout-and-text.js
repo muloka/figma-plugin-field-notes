@@ -42,20 +42,69 @@ async function runProbe() {
     alParent.resize(300, 100);
     alParent.layoutSizingHorizontal = 'HUG';
     var hugBefore = alParent.layoutSizingHorizontal;
+    var hugWidthBefore = alParent.width;
     alParent.resize(300, 100);
     var hugAfter = alParent.layoutSizingHorizontal;
+    var hugWidthAfter = alParent.width;
 
     var alChild = figma.createFrame();
     alParent.appendChild(alChild);
     alChild.layoutSizingHorizontal = 'FILL';
     var fillBefore = alChild.layoutSizingHorizontal;
+    var fillWidthBefore = alChild.width;
     alChild.resize(120, 40);
     var fillAfter = alChild.layoutSizingHorizontal;
+    var fillWidthAfter = alChild.width;
+
+    // A HUG frame with content, resized to a width it doesn't already have
+    var hugFrame = figma.createFrame();
+    root.appendChild(hugFrame);
+    hugFrame.layoutMode = 'HORIZONTAL';
+    var hugContent = figma.createFrame();
+    hugFrame.appendChild(hugContent);
+    hugContent.resize(50, 50);
+    hugFrame.layoutSizingHorizontal = 'HUG';
+    var hugChangeSizingBefore = hugFrame.layoutSizingHorizontal;
+    var hugChangeWidthBefore = hugFrame.width;
+    hugFrame.resize(hugChangeWidthBefore + 100, 100);
+    var hugChange = {
+      sizingBefore: hugChangeSizingBefore,
+      widthBefore: hugChangeWidthBefore,
+      requestedWidth: hugChangeWidthBefore + 100,
+      sizingAfter: hugFrame.layoutSizingHorizontal,
+      widthAfter: hugFrame.width
+    };
+
+    // A FILL child resized to the width it already has (only the height changes)
+    var fixedParent = figma.createFrame();
+    root.appendChild(fixedParent);
+    fixedParent.layoutMode = 'HORIZONTAL';
+    fixedParent.layoutSizingHorizontal = 'FIXED';
+    fixedParent.resize(300, 100);
+    var keepChild = figma.createFrame();
+    fixedParent.appendChild(keepChild);
+    keepChild.layoutSizingHorizontal = 'FILL';
+    var keepSizingBefore = keepChild.layoutSizingHorizontal;
+    var keepWidthBefore = keepChild.width;
+    keepChild.resize(keepWidthBefore, 40);
+    var fillKeepWidth = {
+      sizingBefore: keepSizingBefore,
+      widthBefore: keepWidthBefore,
+      sizingAfter: keepChild.layoutSizingHorizontal,
+      widthAfter: keepChild.width,
+      heightAfter: keepChild.height
+    };
     results.checks.resizeResetsSizing = {
       fillBefore: fillBefore,
       fillAfter: fillAfter,
       hugBefore: hugBefore,
-      hugAfter: hugAfter
+      hugAfter: hugAfter,
+      hugWidthBefore: hugWidthBefore,
+      hugWidthAfter: hugWidthAfter,
+      fillWidthBefore: fillWidthBefore,
+      fillWidthAfter: fillWidthAfter,
+      hugResizedToNewWidth: hugChange,
+      fillResizedToSameWidth: fillKeepWidth
     };
 
     // 4. Frozen/immutable fills, strokes, and effects arrays
@@ -194,7 +243,18 @@ var PROBE = 'nodes-layout-and-text';
 var EXPECTED = {
   fillBeforeAppend: { threw: true, error: 'in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame' },
   hugOnNonAutoLayout: { threw: true, error: 'in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame' },
-  resizeResetsSizing: { fillBefore: 'FILL', fillAfter: 'FIXED', hugBefore: 'HUG', hugAfter: 'HUG' },
+  resizeResetsSizing: {
+    fillBefore: 'FILL',
+    fillAfter: 'FIXED',
+    hugBefore: 'HUG',
+    hugAfter: 'HUG',
+    hugWidthBefore: 300,
+    hugWidthAfter: 300,
+    fillWidthBefore: 100,
+    fillWidthAfter: 120,
+    hugResizedToNewWidth: { sizingBefore: 'HUG', widthBefore: 50, requestedWidth: 150, sizingAfter: 'FIXED', widthAfter: 150 },
+    fillResizedToSameWidth: { sizingBefore: 'FILL', widthBefore: 300, sizingAfter: 'FILL', widthAfter: 300, heightAfter: 40 }
+  },
   frozenArrays: {
     mutateFillsThrew: true,
     mutateFillsError: "'r' is read-only",

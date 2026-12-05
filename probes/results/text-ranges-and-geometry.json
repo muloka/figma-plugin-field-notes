@@ -183,7 +183,14 @@
               "isMixed": false,
               "objectTag": "[object Number]",
               "value": 1
-            }
+            },
+            "segments": [
+              {
+                "start": 0,
+                "end": 10,
+                "hyperlink": null
+              }
+            ]
           },
           "validNodeTarget": {
             "threw": false,
@@ -254,7 +261,14 @@
               "isMixed": false,
               "objectTag": "[object Number]",
               "value": 1
-            }
+            },
+            "segments": [
+              {
+                "start": 0,
+                "end": 10,
+                "hyperlink": null
+              }
+            ]
           },
           "validNodeTarget": {
             "threw": false,

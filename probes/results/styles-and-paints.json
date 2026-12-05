@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
+  "runDate": "2026-12-05",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -215,7 +215,7 @@
           },
           "layerBlurMissingVisible": {
             "threw": true,
-            "error": "in set_effects: Property \"effects\" failed validation: Expected [0] to be one of the following, but none matched:\n  Multiple issues at [0]:\n    Required value missing at [0].offset\n    Required value missing at [0].color\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n    Invalid input: expected \"INNER_SHADOW\" at [0].type\n  Multiple issues at [0]:\n    Required value missing at [0].offset\n    Required value missing at [0].color\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n    Invalid input: expected \"DROP_SHADOW\" at [0].type\n  Expected [0] to be one of the following, but none matched:\n    Required value missing at [0].visible\n    Multiple issues at [0]:\n      Invalid input: expected \"PROGRESSIVE\" at [0].blurType\n      Required value missing at [0].visible\n      Required value missing at [0].startOffset\n      Required value missing at [0].endOffset\n      Required value missing at [0].startRadius\n  Expected [0] to be one of the following, but none matched:\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"DUOTONE\" at [0].noiseType\n      Required value missing at [0].secondaryColor\n      Unrecognized key: \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"MULTITONE\" at [0].noiseType\n      Required value missing at [0].opacity\n      Unrecognized key: \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"MONOTONE\" at [0].noiseType\n      Unrecognized keys: \"radius\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"TEXTURE\" at [0].type\n    Required value missing at [0].noiseSize\n    Required value missing at [0].clipToShape\n    Required value missing at [0].visible\n  Multiple issues at [0]:\n    Invalid input: expected \"GLASS\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].refraction\n    Required value missing at [0].depth\n    Required value missing at [0].lightIntensity\n    Required value missing at [0].lightAngle\n    Required value missing at [0].dispersion\n  Multiple issues at [0]:\n    Invalid input: expected \"SHADER\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].id\n    Unrecognized key: \"radius\" at index 0"
+            "error": "in set_effects: Property \"effects\" failed validation: Expected [0] to be one of the following, but none matched:\n  Multiple issues at [0]:\n    Required value missing at [0].offset\n    Required value missing at [0].color\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n    Invalid input: expected \"INNER_SHADOW\" at [0].type\n  Multiple issues at [0]:\n    Required value missing at [0].offset\n    Required value missing at [0].color\n    Invalid option: expected one of \"PASS_THROUGH\"|\"NORMAL\"|\"DARKEN\"|\"MULTIPLY\"|\"LINEAR_BURN\"|\"COLOR_BURN\"|\"LIGHTEN\"|\"SCREEN\"|\"LINEAR_DODGE\"|\"COLOR_DODGE\"|\"OVERLAY\"|\"SOFT_LIGHT\"|\"HARD_LIGHT\"|\"DIFFERENCE\"|\"EXCLUSION\"|\"HUE\"|\"SATURATION\"|\"COLOR\"|\"LUMINOSITY\" at [0].blendMode\n    Required value missing at [0].visible\n    Invalid input: expected \"DROP_SHADOW\" at [0].type\n  Expected [0] to be one of the following, but none matched:\n    Required value missing at [0].visible\n    Multiple issues at [0]:\n      Invalid input: expected \"PROGRESSIVE\" at [0].blurType\n      Required value missing at [0].visible\n      Required value missing at [0].startOffset\n      Required value missing at [0].endOffset\n      Required value missing at [0].startRadius\n  Expected [0] to be one of the following, but none matched:\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"DUOTONE\" at [0].noiseType\n      Required value missing at [0].secondaryColor\n      Unrecognized key: \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"MULTITONE\" at [0].noiseType\n      Required value missing at [0].opacity\n      Unrecognized key: \"radius\" at index 0\n    Multiple issues at [0]:\n      Invalid input: expected \"NOISE\" at [0].type\n      Required value missing at [0].density\n      Required value missing at [0].noiseSize\n      Required value missing at [0].color\n      Required value missing at [0].visible\n      Invalid input: expected \"MONOTONE\" at [0].noiseType\n      Unrecognized key: \"radius\" at index 0\n  Multiple issues at [0]:\n    Invalid input: expected \"TEXTURE\" at [0].type\n    Required value missing at [0].noiseSize\n    Required value missing at [0].clipToShape\n    Required value missing at [0].visible\n  Multiple issues at [0]:\n    Invalid input: expected \"GLASS\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].refraction\n    Required value missing at [0].depth\n    Required value missing at [0].lightIntensity\n    Required value missing at [0].lightAngle\n    Required value missing at [0].dispersion\n  Multiple issues at [0]:\n    Invalid input: expected \"SHADER\" at [0].type\n    Required value missing at [0].visible\n    Required value missing at [0].id\n    Unrecognized key: \"radius\" at index 0"
           }
         },
         "drift": null
@@ -247,6 +247,57 @@
               "type",
               "visible"
             ]
+          },
+          "fillModeBaseline": {
+            "threw": false,
+            "scaleMode": "FILL",
+            "hasImageTransform": true,
+            "imageTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          "nonIdentityTransformOnFillMode": {
+            "threw": false,
+            "scaleMode": "FILL",
+            "hasImageTransform": true,
+            "imageTransform": [
+              [
+                0.5,
+                0,
+                0.25
+              ],
+              [
+                0,
+                0.5,
+                0.25
+              ]
+            ]
+          },
+          "nonIdentityTransformOnCropMode": {
+            "threw": false,
+            "scaleMode": "CROP",
+            "hasImageTransform": true,
+            "imageTransform": [
+              [
+                0.5,
+                0,
+                0.25
+              ],
+              [
+                0,
+                0.5,
+                0.25
+              ]
+            ]
           }
         },
         "actual": {
@@ -274,6 +325,57 @@
               "scalingFactor",
               "type",
               "visible"
+            ]
+          },
+          "fillModeBaseline": {
+            "threw": false,
+            "scaleMode": "FILL",
+            "hasImageTransform": true,
+            "imageTransform": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          "nonIdentityTransformOnFillMode": {
+            "threw": false,
+            "scaleMode": "FILL",
+            "hasImageTransform": true,
+            "imageTransform": [
+              [
+                0.5,
+                0,
+                0.25
+              ],
+              [
+                0,
+                0.5,
+                0.25
+              ]
+            ]
+          },
+          "nonIdentityTransformOnCropMode": {
+            "threw": false,
+            "scaleMode": "CROP",
+            "hasImageTransform": true,
+            "imageTransform": [
+              [
+                0.5,
+                0,
+                0.25
+              ],
+              [
+                0,
+                0.5,
+                0.25
+              ]
             ]
           }
         },

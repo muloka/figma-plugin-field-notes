@@ -9,13 +9,13 @@ Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects
 | Local styles & node style-ID setters (`dynamic-page`) | Sync `getLocal*Styles()` and `node.*StyleId = id` throw; use `*Async` variants | probe: styles-and-paints.js syncStyleApis |
 | `GRADIENT_*` paint | Requires 2×3 `gradientTransform` and RGBA stop colors (`color.a`); 1-stop gradients are accepted | probe: styles-and-paints.js gradientValidation |
 | `Effect` (`DROP_SHADOW`, `LAYER_BLUR`, etc.) | Requires `visible` (plus `blendMode` & RGBA `color` on shadows); errors dump a 7-type union diff | probe: styles-and-paints.js effectValidation |
-| `IMAGE` paint | Validates `imageHash` as SHA-1, requires `scaleMode`, and doesn't throw on `imageTransform` with `FILL` (whether it's kept is unverified) | probe: styles-and-paints.js imagePaintValidation |
+| `IMAGE` paint | Validates `imageHash` as SHA-1, requires `scaleMode`, and keeps an `imageTransform` passed with `FILL` (read back unchanged; rendering unverified) | probe: styles-and-paints.js imagePaintValidation |
 
 ---
 
 ### Sync local style getters and node style-ID setters throw under `documentAccess: "dynamic-page"`
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/styles-and-paints.js#L33`](../probes/styles-and-paints.js#L33) (`syncStyleApis`)
 
 **What happens:** Under `documentAccess: "dynamic-page"`, both local style list getters and property assignments for style IDs throw immediately:
@@ -28,7 +28,7 @@ Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects
 
 ### Gradient paints require a 2×3 `gradientTransform` and RGBA stop colors (and allow 1 stop)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/styles-and-paints.js#L123`](../probes/styles-and-paints.js#L123) (`gradientValidation`)
 
 **What happens:** Unlike `SOLID` paints (whose `color` is `{ r, g, b }` with a separate paint-level `opacity`), gradient stops require **`RGBA`** (`{ r, g, b, a }`) — omitting `a` throws `in set_fills: Property "fills" failed validation: Required value missing at [0].gradientStops[0].color.a`. `gradientTransform` is also required and strictly a **2×3** affine matrix (passing a 3×3 matrix throws `Too big: expected array to have exactly 2 items at [0].gradientTransform`). Contrary to common assumptions, Figma accepts a 1-stop gradient (`singleStop.threw === false`).
@@ -50,7 +50,7 @@ node.fills = [{
 
 ### `Effect` objects require `visible` (and `blendMode` + RGBA `color` on shadows), or fail with a giant 7-type union error
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/styles-and-paints.js#L200`](../probes/styles-and-paints.js#L200) (`effectValidation`)
 
 **What happens:** Omitting `visible` on `LAYER_BLUR` — or omitting `visible`, `blendMode`, or `color.a` (RGBA alpha) on `DROP_SHADOW` — fails validation and dumps a multi-kilobyte union error listing mismatches against all 7 effect schemas (`INNER_SHADOW`, `DROP_SHADOW`, `LAYER_BLUR`/`BACKGROUND_BLUR`, `NOISE`, `TEXTURE`, `GLASS`, `SHADER`), burying the actual missing field in the middle of the message. On read-back, Figma populates additional keys (`boundVariables`, `showShadowBehindNode`, `spread`).
@@ -70,11 +70,11 @@ node.effects = [{
 
 ---
 
-### `IMAGE` paints validate `imageHash` as SHA-1, require `scaleMode`, and don't throw on `imageTransform` with `FILL`
+### `IMAGE` paints validate `imageHash` as SHA-1, require `scaleMode`, and keep an `imageTransform` passed with `FILL`
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/styles-and-paints.js#L256`](../probes/styles-and-paints.js#L256) (`imagePaintValidation`)
 
-**What happens:** Assigning an `IMAGE` paint with an arbitrary non-hash string throws `in set_fills: Invalid SHA1 hash`, and omitting `scaleMode` throws `Invalid option: expected one of "FILL"|"FIT"|"CROP"|"TILE" at [0].scaleMode`. Passing `imageTransform` alongside `scaleMode: 'FILL'` does **not** throw (`threw: false`), whereas per `@figma/plugin-typings` `imageTransform` is documented only for `scaleMode: 'CROP'`. Whether Figma keeps the transform is unverified: the read-back includes an `imageTransform` key, but it also includes keys the probe never passed (`scalingFactor`, `filters`), so the key's presence proves nothing.
+**What happens:** Assigning an `IMAGE` paint with an arbitrary non-hash string throws `in set_fills: Invalid SHA1 hash`, and omitting `scaleMode` throws `Invalid option: expected one of "FILL"|"FIT"|"CROP"|"TILE" at [0].scaleMode`. Passing `imageTransform` alongside `scaleMode: 'FILL'` does **not** throw, whereas per `@figma/plugin-typings` `imageTransform` is documented only for `scaleMode: 'CROP'`. Figma also keeps it: a non-identity `[[0.5, 0, 0.25], [0, 0.5, 0.25]]` passed with `FILL` reads back unchanged from `node.fills[0].imageTransform`, the same as with `CROP`. A `FILL` paint passed without a transform reads back with the identity `[[1, 0, 0], [0, 1, 0]]` added. The probe only reads the paint back, so whether a `FILL` paint *renders* differently with a stored transform is unverified.
 
-**Safe pattern:** Obtain `imageHash` from `figma.createImage(bytes).hash` (or `figma.createImageAsync(url)`), always set an explicit `scaleMode`, and use `scaleMode: 'CROP'` whenever you intend `imageTransform` to take effect.
+**Safe pattern:** Obtain `imageHash` from `figma.createImage(bytes).hash` (or `figma.createImageAsync(url)`), always set an explicit `scaleMode`, and use `scaleMode: 'CROP'` whenever you intend `imageTransform` to take effect. Don't read `imageTransform` on a `FILL` paint as a sign that the image is cropped: Figma stores whatever you passed, or the identity matrix.

@@ -84,22 +84,43 @@ async function runProbe() {
     // 7. documentchange: does editing an unbound variable fire documentchange?
     await figma.loadAllPagesAsync();
     var capturedTypes = [];
+    var capturedOrigins = [];
     var handler = function(ev) {
       for (var i = 0; i < ev.documentChanges.length; i++) {
         capturedTypes.push(ev.documentChanges[i].type);
+        capturedOrigins.push(ev.documentChanges[i].origin);
       }
     };
+    var wait = function(ms) { return new Promise(function(r) { setTimeout(r, ms); }); };
     figma.on('documentchange', handler);
     try {
       if (figma.editorType === 'figma' && figma.variables) {
         tempCollection = figma.variables.createVariableCollection('__fn_dc_probe__');
         var v = figma.variables.createVariable('probeColor', tempCollection, 'STRING');
         v.setValueForMode(tempCollection.defaultModeId, 'hello');
-        await new Promise(function(r) { setTimeout(r, 150); });
-        results.checks.documentChangeOnUnboundVariable = {
+        await wait(150);
+        var dcVar = {
           capturedCount: capturedTypes.length,
           capturedTypes: capturedTypes.slice(0, 10)
         };
+        // Keep listening to 1000 ms in case the variable events are just slow
+        await wait(850);
+        dcVar.capturedCountAt1000ms = capturedTypes.length;
+        dcVar.capturedTypesAt1000ms = capturedTypes.slice(0, 10);
+        // Positive control: a node edit through the same handler, with fresh capture arrays
+        capturedTypes.length = 0;
+        capturedOrigins.length = 0;
+        root.name = '__field_notes_probe_dynamic_renamed__';
+        await wait(150);
+        var controlCountAt150ms = capturedTypes.length;
+        await wait(850);
+        dcVar.positiveControlNodeRename = {
+          capturedCountAt150ms: controlCountAt150ms,
+          capturedCountAt1000ms: capturedTypes.length,
+          capturedTypes: capturedTypes.slice(0, 10),
+          capturedOrigins: capturedOrigins.slice(0, 10)
+        };
+        results.checks.documentChangeOnUnboundVariable = dcVar;
       } else {
         results.checks.documentChangeOnUnboundVariable = { skipped: 'non-design editorType' };
       }
@@ -179,7 +200,18 @@ var EXPECTED = {
     error: 'in on: Cannot register documentchange handler in incremental mode without calling figma.loadAllPagesAsync first.',
     validOnlyInFreshDevPluginRun: true
   },
-  documentChangeOnUnboundVariable: { capturedCount: 0, capturedTypes: [] },
+  documentChangeOnUnboundVariable: {
+    capturedCount: 0,
+    capturedTypes: [],
+    capturedCountAt1000ms: 0,
+    capturedTypesAt1000ms: [],
+    positiveControlNodeRename: {
+      capturedCountAt150ms: 1,
+      capturedCountAt1000ms: 1,
+      capturedTypes: ['PROPERTY_CHANGE'],
+      capturedOrigins: ['LOCAL']
+    }
+  },
   detachedNodeRead: {
     removedFlag: true,
     nameError: 'in get_name: The node with id "<id>" does not exist',

@@ -4,7 +4,7 @@ How the same `code.js` behaves when one plugin's `manifest.json` lists `"editorT
 
 ## Editor Capability Matrix
 
-Probe manifest: `"capabilities": ["inspect"]`, `"documentAccess": "dynamic-page"`. Dev Mode runs come from the Plugins tab of Dev Mode's right-hand panel.
+Probe manifest: `"capabilities": ["inspect"]`, `"documentAccess": "dynamic-page"`, plus one `relaunchButtons` command. Dev Mode runs come from the Plugins tab of Dev Mode's right-hand panel.
 
 | API | Design (`figma`) | Dev Mode (`dev`) | FigJam (`figjam`) | Slides (`slides`) | Source |
 |---|---|---|---|---|---|
@@ -19,17 +19,18 @@ Probe manifest: `"capabilities": ["inspect"]`, `"documentAccess": "dynamic-page"
 | `figma.getSlideGrid()` · `figma.createSlide()` | `undefined` | `undefined` | `undefined` | Array · `SLIDE` node | probe: multi-editor/code.js editorSurface, slidesApis |
 | `figma.codegen` (manifest without `"codegen"` capability) | Getter throws | Getter throws | Getter throws | Getter throws | probe: multi-editor/code.js editorSurface, inspectAndCodegen |
 | `figma.currentPage.type` · `.children` | `'PAGE'` · array | `'PAGE'` · array | `'PAGE'` · array | `'PAGE'` · array | probe: multi-editor/code.js inspectAndCodegen |
+| `figma.currentPage.setPluginData()` · `.setRelaunchData()` | Work | **Work** (despite read-only mode) | Work | Work | probe: multi-editor/code.js pluginDataWrites |
 
 ---
 
-### Dev Mode keeps create APIs as `function`s, then throws `Can't call "<fn>" in read-only mode`
+### Dev Mode keeps create APIs as `function`s, then throws `Can't call "<fn>" in read-only mode` (but plugin data writes work)
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Dev Mode (`editorType: "dev"`, `mode: "inspect"`), launched from Dev Mode's Plugins panel
-- **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L48`](../probes/multi-editor/code.js#L48) (`designApis`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`)
+- **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L48`](../probes/multi-editor/code.js#L48) (`designApis`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`), [`probes/multi-editor/code.js#L262`](../probes/multi-editor/code.js#L262) (`pluginDataWrites`)
 
-**What happens:** In Dev Mode, `typeof figma.createRectangle`, `typeof figma.createComponent` and `typeof figma.createPaintStyle` are all `'function'`, and `typeof figma.variables` is `'object'`, exactly as in Design. Calling any of them throws `in createRectangle: Can't call "createRectangle" in read-only mode` (with the same wording for `createComponent`, `createPaintStyle` and `figma.variables.createVariableCollection`). Reads still work: `figma.variables.getLocalVariablesAsync()` resolves to an array, and `figma.currentPage.children` is an array. A `typeof` check passes in Dev Mode, so it can't tell you whether a write will throw there. Only these four create calls were probed; other writes, such as `setPluginData` or `setRelaunchData`, haven't been tried in Dev Mode.
+**What happens:** In Dev Mode, `typeof figma.createRectangle`, `typeof figma.createComponent` and `typeof figma.createPaintStyle` are all `'function'`, and `typeof figma.variables` is `'object'`, exactly as in Design. Calling any of them throws `in createRectangle: Can't call "createRectangle" in read-only mode` (with the same wording for `createComponent`, `createPaintStyle` and `figma.variables.createVariableCollection`). Reads still work: `figma.variables.getLocalVariablesAsync()` resolves to an array, and `figma.currentPage.children` is an array. A `typeof` check passes in Dev Mode, so it can't tell you whether a write will throw there. "Read-only" doesn't cover every write, though: `figma.currentPage.setPluginData('fn_probe_key', 'v1')` and `figma.currentPage.setRelaunchData({ fn_probe_relaunch: '…' })` both succeed in Dev Mode and read back, as in Design, FigJam, and Slides. Those six calls (four creates, two data writes) are the only writes probed in Dev Mode.
 
-**Safe pattern:** Gate creation on the editor, not on `typeof` (and test any other write you depend on in Dev Mode before relying on it either way):
+**Safe pattern:** Gate creation on the editor, not on `typeof`. Plugin data and relaunch data can still be written in Dev Mode, for example to remember what a developer inspected. Test any other write you depend on in Dev Mode before relying on it either way:
 
 ```js
 const readOnly = figma.editorType === 'dev'; // figma.mode === 'inspect' in the Inspect panel
@@ -43,7 +44,7 @@ if (!readOnly) {
 ### FigJam has no `figma.variables`; Slides has variables and paint styles but no `createComponent`
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · FigJam (`editorType: "figjam"`) and Slides (`editorType: "slides"`), compared against Design
-- **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L48`](../probes/multi-editor/code.js#L48) (`designApis`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`), [`probes/multi-editor/code.js#L96`](../probes/multi-editor/code.js#L96) (`figjamApis`), [`probes/multi-editor/code.js#L208`](../probes/multi-editor/code.js#L208) (`slidesApis`)
+- **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L48`](../probes/multi-editor/code.js#L48) (`designApis`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`), [`probes/multi-editor/code.js#L96`](../probes/multi-editor/code.js#L96) (`figjamApis`), [`probes/multi-editor/code.js#L226`](../probes/multi-editor/code.js#L226) (`slidesApis`)
 
 **What happens:** Unlike Dev Mode, FigJam and Slides leave out the APIs they don't support (the property is `undefined`), so the call fails with `not a function`:
 1. **FigJam:** `figma.variables` itself is `undefined`, so `figma.variables.getLocalVariablesAsync()` throws `cannot read property 'getLocalVariablesAsync' of undefined`. `figma.createComponent` and `figma.createPaintStyle` are `undefined`. `figma.createRectangle()` still works.
@@ -54,15 +55,15 @@ if (!readOnly) {
 
 ```js
 const hasVariables = !!figma.variables;              // false in FigJam
-const canWrite = figma.editorType !== 'dev';         // Dev Mode: functions exist but throw
-if (hasVariables && canWrite) {
+const canCreate = figma.editorType !== 'dev';        // Dev Mode: create functions exist but throw
+if (hasVariables && canCreate) {
   figma.variables.createVariableCollection('Tokens');
 }
 ```
 
 ---
 
-### A new FigJam connector reports its label font as `{ family: "", style: "" }`, but writing a label needs Inter Medium loaded
+### A new FigJam connector reports its label font as `{ family: "", style: "" }`, and it reads back as Inter Medium even after you assign Inter Regular
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · FigJam (`editorType: "figjam"`), fresh plugin run; the first write ran before any font was loaded
 - **Probe:** [`probes/multi-editor/code.js#L96`](../probes/multi-editor/code.js#L96) (`figjamApis`)
@@ -71,9 +72,9 @@ if (hasVariables && canWrite) {
 1. The usual "load the node's current font, then write text" step fails, because `figma.loadFontAsync(conn.text.fontName)` throws `Cannot load font family "": family is not available. Pass a specific style with figma.loadFontAsync({ family: "", style: "Regular" }).`
 2. The write doesn't actually use an empty font. With no font loaded, `conn.text.characters = '…'` throws `in set_characters: Cannot write to node with unloaded font "Inter Medium". Please call figma.loadFontAsync({ family: "Inter", style: "Medium" }) and await the returned promise first.`
 
-Loading Inter Medium is enough: after that, setting `characters` works, and `fontName` reads back as `{ family: "Inter", style: "Medium" }`. Assigning `conn.text.fontName` to Inter Medium before setting `characters` also works. Assigning a *different* font hasn't been probed, so it isn't known whether the hidden default still has to be loaded in that case.
+Loading Inter Medium is enough: after that, setting `characters` works, and `fontName` reads back as `{ family: "Inter", style: "Medium" }`. Assigning `conn.text.fontName` to Inter Medium before setting `characters` also works. Assigning a *different* font is accepted but doesn't stick: with only Inter Regular loaded (Inter Medium not yet loaded in that run), `conn.text.fontName = { family: 'Inter', style: 'Regular' }` followed by `conn.text.characters = '…'` doesn't throw, yet `fontName` then reads back as Inter Medium.
 
-**Safe pattern:** Don't trust `conn.text.fontName` on a new connector. Load Inter Medium (the font the write asked for), assign it to `fontName`, then write `characters`. If you use another font, load Inter Medium as well until that case is probed:
+**Safe pattern:** Don't trust `conn.text.fontName` on a new connector, and don't count on restyling the label through `fontName` (Inter Regular didn't stick; other fonts weren't probed). Load Inter Medium, the font the label ends up in (so any later text edit works too), assign it to `fontName`, then write `characters`:
 
 ```js
 const font = { family: 'Inter', style: 'Medium' };
@@ -87,7 +88,7 @@ conn.text.characters = 'depends on';
 ### Reading `figma.codegen` throws in every editor when the manifest doesn't declare `"codegen"`, and that includes `typeof figma.codegen`
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, Dev Mode, FigJam and Slides (manifest `"capabilities": ["inspect"]`)
-- **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L229`](../probes/multi-editor/code.js#L229) (`inspectAndCodegen`)
+- **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L247`](../probes/multi-editor/code.js#L247) (`inspectAndCodegen`)
 
 **What happens:** `figma.codegen` is a getter that throws when `manifest.json` doesn't list `"codegen"` in `capabilities`. That happens in all four editors, Dev Mode included, and even for `typeof figma.codegen`: `in get_codegen: "codegen" capability is not specified in manifest.json. Add the following to your manifest.json: "capabilities": ["codegen"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details.` A shared feature-detection helper that touches `figma.codegen` therefore crashes every plugin that doesn't do codegen.
 
