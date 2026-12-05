@@ -208,6 +208,20 @@
             "noLimitBelowCap": false,
             "fillCharCode": 8364,
             "fillCharUtf8Bytes": 3
+          },
+          "sharedPluginDataNamespace3": {
+            "keyName": "k",
+            "maxAcceptedLength": 102396,
+            "rejectedAtLength": 102397,
+            "rejectError": "in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          },
+          "sharedPluginDataNamespace100": {
+            "keyName": "k",
+            "maxAcceptedLength": 102299,
+            "rejectedAtLength": 102300,
+            "rejectError": "in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
           }
         },
         "actual": {
@@ -254,6 +268,20 @@
             "noLimitBelowCap": false,
             "fillCharCode": 8364,
             "fillCharUtf8Bytes": 3
+          },
+          "sharedPluginDataNamespace3": {
+            "keyName": "k",
+            "maxAcceptedLength": 102396,
+            "rejectedAtLength": 102397,
+            "rejectError": "in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
+          },
+          "sharedPluginDataNamespace100": {
+            "keyName": "k",
+            "maxAcceptedLength": 102299,
+            "rejectedAtLength": 102300,
+            "rejectError": "in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.",
+            "noLimitBelowCap": false
           }
         },
         "drift": null

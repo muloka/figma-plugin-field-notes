@@ -94,7 +94,54 @@ async function runProbe() {
       widthAfter: keepChild.width,
       heightAfter: keepChild.height
     };
+
+    // Controlled pairs: identical setups, and each pair differs only in whether the resize changes the width
+    function fillChildSetup() {
+      var parent = figma.createFrame();
+      root.appendChild(parent);
+      parent.layoutMode = 'HORIZONTAL';
+      parent.layoutSizingHorizontal = 'FIXED';
+      parent.resize(300, 100);
+      var kid = figma.createFrame();
+      parent.appendChild(kid);
+      kid.layoutSizingHorizontal = 'FILL';
+      return kid;
+    }
+    function hugFrameSetup() {
+      var frame = figma.createFrame();
+      root.appendChild(frame);
+      frame.layoutMode = 'HORIZONTAL';
+      var content = figma.createFrame();
+      frame.appendChild(content);
+      content.resize(50, 50);
+      frame.layoutSizingHorizontal = 'HUG';
+      return frame;
+    }
+    function resizeAndRecord(node, newWidth, newHeight) {
+      var rec = {
+        sizingBefore: node.layoutSizingHorizontal,
+        widthBefore: node.width,
+        heightBefore: node.height,
+        requested: [newWidth, newHeight]
+      };
+      node.resize(newWidth, newHeight);
+      rec.sizingAfter = node.layoutSizingHorizontal;
+      rec.widthAfter = node.width;
+      rec.heightAfter = node.height;
+      return rec;
+    }
+    var fillSame = fillChildSetup();
+    var fillNew = fillChildSetup();
+    var hugSame = hugFrameSetup();
+    var hugNew = hugFrameSetup();
+    var controlledPairs = {
+      fillSameWidthNewHeight: resizeAndRecord(fillSame, fillSame.width, fillSame.height + 20),
+      fillNewWidthNewHeight: resizeAndRecord(fillNew, fillNew.width - 100, fillNew.height + 20),
+      hugSameWidthNewHeight: resizeAndRecord(hugSame, hugSame.width, hugSame.height + 20),
+      hugNewWidthNewHeight: resizeAndRecord(hugNew, hugNew.width + 100, hugNew.height + 20)
+    };
     results.checks.resizeResetsSizing = {
+      controlledPairs: controlledPairs,
       fillBefore: fillBefore,
       fillAfter: fillAfter,
       hugBefore: hugBefore,
@@ -244,6 +291,12 @@ var EXPECTED = {
   fillBeforeAppend: { threw: true, error: 'in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame' },
   hugOnNonAutoLayout: { threw: true, error: 'in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame' },
   resizeResetsSizing: {
+    controlledPairs: {
+      fillSameWidthNewHeight: { sizingBefore: 'FILL', widthBefore: 300, heightBefore: 100, requested: [300, 120], sizingAfter: 'FILL', widthAfter: 300, heightAfter: 120 },
+      fillNewWidthNewHeight: { sizingBefore: 'FILL', widthBefore: 300, heightBefore: 100, requested: [200, 120], sizingAfter: 'FIXED', widthAfter: 200, heightAfter: 120 },
+      hugSameWidthNewHeight: { sizingBefore: 'HUG', widthBefore: 50, heightBefore: 100, requested: [50, 120], sizingAfter: 'HUG', widthAfter: 50, heightAfter: 120 },
+      hugNewWidthNewHeight: { sizingBefore: 'HUG', widthBefore: 50, heightBefore: 100, requested: [150, 120], sizingAfter: 'FIXED', widthAfter: 150, heightAfter: 120 }
+    },
     fillBefore: 'FILL',
     fillAfter: 'FIXED',
     hugBefore: 'HUG',

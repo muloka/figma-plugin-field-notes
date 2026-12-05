@@ -26,11 +26,11 @@ child.layoutSizingHorizontal = 'FILL';
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L38`](../probes/nodes-layout-and-text.js#L38) (`resizeResetsSizing`)
 
-**What happens:** `node.resize()` succeeds without warning, but when it changes the node's width it silently sets `layoutSizingHorizontal` to `'FIXED'`:
-- A `'FILL'` auto-layout child resized from width 100 to 120 became `'FIXED'`.
-- A `'HUG'` auto-layout frame (with a 50 px child) resized from width 50 to 150 became `'FIXED'` and kept the new width of 150.
+**What happens:** `node.resize()` succeeds without warning, but when it changes the node's width it silently sets `layoutSizingHorizontal` to `'FIXED'`. In controlled pairs, each node got the same height change (100 → 120), and only the width differed:
+- A `'FILL'` child, 300 wide in a fixed 300 px auto-layout parent: `resize(300, 120)` stayed `'FILL'`, and `resize(200, 120)` became `'FIXED'` at width 200.
+- A `'HUG'` auto-layout frame, 50 wide around a 50 px child: `resize(50, 120)` stayed `'HUG'`, and `resize(150, 120)` became `'FIXED'` at width 150.
 
-A resize that leaves the width alone keeps the sizing: a `'FILL'` child resized to its current width of 300 (changing only the height, to 40) stayed `'FILL'`, and a `'HUG'` frame resized to its current size (300 × 100) stayed `'HUG'`. Only the horizontal axis was recorded.
+The probe's older single checks agree: a `'FILL'` child resized from width 100 to 120 became `'FIXED'`, and a `'FILL'` child resized to its current width (only the height changing, to 40) stayed `'FILL'`. Only `layoutSizingHorizontal` was recorded, so whether a height change resets `layoutSizingVertical` wasn't checked.
 
 **Safe pattern:** Call `resize()` first for initial dimensions, then set `layoutSizingHorizontal` / `layoutSizingVertical` (`'FILL'` or `'HUG'`) afterwards. After any later `resize()` that may change the width, set the sizing again.
 
@@ -39,7 +39,7 @@ A resize that leaves the width alone keeps the sizing: a `'FILL'` child resized 
 ### `fills`, `strokes`, and `effects` are frozen arrays (and `node.fills` can be `figma.mixed`)
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L110`](../probes/nodes-layout-and-text.js#L110) (`frozenArrays`)
+- **Probe:** [`probes/nodes-layout-and-text.js#L157`](../probes/nodes-layout-and-text.js#L157) (`frozenArrays`)
 
 **What happens:** Figma freezes both the array and the paint objects inside `node.fills`, `node.strokes`, and `node.effects`. Assigning `rect.fills[0].color.r = 0` throws `'r' is read-only`, and calling `.push(...)` on `fills`, `strokes`, or `effects` throws `object is not extensible`. Per `@figma/plugin-typings`, `node.fills` can also be the `figma.mixed` Symbol on `TextNode` rather than an array.
 
@@ -58,7 +58,7 @@ if (Array.isArray(node.fills) && node.fills.length > 0 && node.fills[0].type ===
 ### `text.fontName` returns `figma.mixed` on multi-style text, and `getRangeAllFontNames(0, 0)` throws on empty text
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L123`](../probes/nodes-layout-and-text.js#L123) (`emptyTextNodeFont`), [`probes/nodes-layout-and-text.js#L150`](../probes/nodes-layout-and-text.js#L150) (`textMixedFontName`)
+- **Probe:** [`probes/nodes-layout-and-text.js#L170`](../probes/nodes-layout-and-text.js#L170) (`emptyTextNodeFont`), [`probes/nodes-layout-and-text.js#L197`](../probes/nodes-layout-and-text.js#L197) (`textMixedFontName`)
 
 **What happens:** Two complementary traps when loading fonts before mutating a `TextNode`:
 1. On multi-style text, `textNode.fontName` returns `figma.mixed` (`typeof === 'symbol'`), and passing it to `figma.loadFontAsync(textNode.fontName)` throws `in loadFontAsync: Cannot unwrap symbol`.
@@ -78,7 +78,7 @@ for (const font of fonts) await figma.loadFontAsync(font);
 ### Font style names are exact and space-sensitive
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L150`](../probes/nodes-layout-and-text.js#L150) (`fontNoSpace`, `fontWithSpace`)
+- **Probe:** [`probes/nodes-layout-and-text.js#L197`](../probes/nodes-layout-and-text.js#L197) (`fontNoSpace`, `fontWithSpace`)
 
 **What happens:** `figma.loadFontAsync({ family: 'Inter', style: 'SemiBold' })` throws `The font "Inter SemiBold" could not be loaded`, while `{ family: 'Inter', style: 'Semi Bold' }` succeeds. Figma matches exact style names verbatim, including spaces. Only Inter was probed, and other families may spell their weights differently, so don't "fix" a `"SemiBold"` that a family actually uses.
 
@@ -89,7 +89,7 @@ for (const font of fonts) await figma.loadFontAsync(font);
 ### `parent.appendChild(node)` preserves local `x`/`y` (causing visual jumps on reparenting)
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L190`](../probes/nodes-layout-and-text.js#L190) (`reparentCoordinates`)
+- **Probe:** [`probes/nodes-layout-and-text.js#L237`](../probes/nodes-layout-and-text.js#L237) (`reparentCoordinates`)
 
 **What happens:** Reparenting a node from Frame A (`x=100, y=50`) to Frame B (`x=250, y=80`) via `boxB.appendChild(dot)` keeps `dot.x === 10, dot.y === 20`, shifting its absolute canvas position from `(110, 70)` to `(260, 100)`.
 
@@ -100,7 +100,7 @@ for (const font of fonts) await figma.loadFontAsync(font);
 ### `absoluteRenderBounds` is `null` on hidden nodes (even when `absoluteBoundingBox` is non-null)
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L214`](../probes/nodes-layout-and-text.js#L214) (`renderBounds`)
+- **Probe:** [`probes/nodes-layout-and-text.js#L261`](../probes/nodes-layout-and-text.js#L261) (`renderBounds`)
 
 **What happens:** A node with `visible = false` still reports a non-null `absoluteBoundingBox`, but its `absoluteRenderBounds` is `null`. (Note: a visible empty `FrameNode` with `fills = []` still has a non-null `absoluteRenderBounds`.)
 

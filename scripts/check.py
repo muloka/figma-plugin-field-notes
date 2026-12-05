@@ -196,6 +196,29 @@ def per_editor_stems(root: Path) -> dict[str, tuple[str, str]]:
     return stems
 
 
+def editor_type_problem(
+    stem: str, meta: Any, per_editor: dict[str, tuple[str, str]]
+) -> str | None:
+    """Say why output.meta.editorType doesn't fit the probe behind `stem`, or return None.
+
+    A per-editor stem must carry its own editor. Any other probe is a Design-editor probe, so a
+    run that reports a different editor (e.g. the runner opened in a FigJam file) is rejected;
+    probes that don't report an editor at all are left alone.
+    """
+    meta_editor = meta.get("editorType") if isinstance(meta, dict) else None
+    variant = per_editor.get(stem)
+    if variant is not None:
+        if meta_editor != variant[1]:
+            return f"output.meta.editorType ({meta_editor!r}) does not match the file's editor {variant[1]!r}"
+        return None
+    if isinstance(meta_editor, str) and meta_editor != "figma":
+        return (
+            f"output.meta.editorType is {meta_editor!r}, but {stem} is a Design-editor probe "
+            "(run it in a Design file)"
+        )
+    return None
+
+
 def probe_js_for_stem(root: Path, stem: str) -> Path | None:
     """Locate the probe JS file containing EXPECTED and selfCheck for a results stem."""
     top = root / "probes" / f"{stem}.js"
@@ -467,13 +490,9 @@ def _check_results(
                 f"{rel}: output.meta.probe ({probe_name!r}) does not match file stem {res_path.stem!r}"
             )
 
-        variant = (per_editor or {}).get(res_path.stem)
-        if variant is not None:
-            meta_editor = meta.get("editorType") if isinstance(meta, dict) else None
-            if meta_editor != variant[1]:
-                errors.append(
-                    f"{rel}: output.meta.editorType ({meta_editor!r}) does not match the file's editor {variant[1]!r}"
-                )
+        editor_problem = editor_type_problem(res_path.stem, meta, per_editor or {})
+        if editor_problem:
+            errors.append(f"{rel}: {editor_problem}")
 
         if output.get("scratchCleanupOk") is not True:
             errors.append(f"{rel}: output.scratchCleanupOk must be true")

@@ -357,6 +357,36 @@ class CheckRepoTests(unittest.TestCase):
             )
         self.assertEqual(check_repo(self.root, skip_node=True), [])
 
+    def test_design_probe_results_from_another_editor_fail(self) -> None:
+        def write_results(meta: dict[str, Any]) -> None:
+            write_file(
+                self.root / "probes/results/sample.json",
+                json.dumps(
+                    {
+                        "figmaDesktopVersion": "126.12.8",
+                        "runDate": "2026-12-05",
+                        "host": "fresh dev plugin",
+                        "output": {
+                            "meta": meta,
+                            "scratchCleanupOk": True,
+                            "checks": {"check1": {"expected": {"ok": True}, "actual": {"ok": True}, "drift": None}},
+                        },
+                    }
+                ),
+            )
+
+        # A Design-editor probe run in FigJam (e.g. the runner opened in a FigJam file) fails
+        write_results({"probe": "sample", "editorType": "figjam"})
+        errors = check_repo(self.root, skip_node=True)
+        self.assertTrue(
+            any("editorType is 'figjam'" in e and "Design-editor probe" in e for e in errors), errors
+        )
+        # A Design run, or a probe that doesn't report its editor, passes
+        for meta in ({"probe": "sample", "editorType": "figma"}, {"probe": "sample"}):
+            write_results(meta)
+            errors = check_repo(self.root, skip_node=True)
+            self.assertFalse([e for e in errors if "editorType" in e], (meta, errors))
+
     def test_probe_check_key_binding_table_source_and_version_parity(self) -> None:
         write_file(
             self.root / "probes/sample.js",

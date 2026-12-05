@@ -122,7 +122,27 @@
               "fontName": {
                 "family": "Inter",
                 "style": "Medium"
+              },
+              "fontsFromText": {
+                "rangeFontName": {
+                  "family": "Inter",
+                  "style": "Medium"
+                },
+                "segments": [
+                  {
+                    "start": 0,
+                    "end": 11,
+                    "fontName": {
+                      "family": "Inter",
+                      "style": "Medium"
+                    }
+                  }
+                ]
               }
+            },
+            "rewriteBeforeMediumLoaded": {
+              "threw": false,
+              "characters": "probe label again"
             },
             "charactersAfterLoadOnly": {
               "threw": false,
@@ -138,6 +158,29 @@
               "fontName": {
                 "family": "Inter",
                 "style": "Medium"
+              }
+            },
+            "restyleAfterWrite": {
+              "threw": false,
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular"
+              },
+              "fontsFromText": {
+                "rangeFontName": {
+                  "family": "Inter",
+                  "style": "Regular"
+                },
+                "segments": [
+                  {
+                    "start": 0,
+                    "end": 11,
+                    "fontName": {
+                      "family": "Inter",
+                      "style": "Regular"
+                    }
+                  }
+                ]
               }
             }
           },
@@ -185,7 +228,27 @@
               "fontName": {
                 "family": "Inter",
                 "style": "Medium"
+              },
+              "fontsFromText": {
+                "rangeFontName": {
+                  "family": "Inter",
+                  "style": "Medium"
+                },
+                "segments": [
+                  {
+                    "start": 0,
+                    "end": 11,
+                    "fontName": {
+                      "family": "Inter",
+                      "style": "Medium"
+                    }
+                  }
+                ]
               }
+            },
+            "rewriteBeforeMediumLoaded": {
+              "threw": false,
+              "characters": "probe label again"
             },
             "charactersAfterLoadOnly": {
               "threw": false,
@@ -201,6 +264,29 @@
               "fontName": {
                 "family": "Inter",
                 "style": "Medium"
+              }
+            },
+            "restyleAfterWrite": {
+              "threw": false,
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular"
+              },
+              "fontsFromText": {
+                "rangeFontName": {
+                  "family": "Inter",
+                  "style": "Regular"
+                },
+                "segments": [
+                  {
+                    "start": 0,
+                    "end": 11,
+                    "fontName": {
+                      "family": "Inter",
+                      "style": "Regular"
+                    }
+                  }
+                ]
               }
             }
           },

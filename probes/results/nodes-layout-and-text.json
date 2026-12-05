@@ -32,6 +32,56 @@
       },
       "resizeResetsSizing": {
         "expected": {
+          "controlledPairs": {
+            "fillSameWidthNewHeight": {
+              "sizingBefore": "FILL",
+              "widthBefore": 300,
+              "heightBefore": 100,
+              "requested": [
+                300,
+                120
+              ],
+              "sizingAfter": "FILL",
+              "widthAfter": 300,
+              "heightAfter": 120
+            },
+            "fillNewWidthNewHeight": {
+              "sizingBefore": "FILL",
+              "widthBefore": 300,
+              "heightBefore": 100,
+              "requested": [
+                200,
+                120
+              ],
+              "sizingAfter": "FIXED",
+              "widthAfter": 200,
+              "heightAfter": 120
+            },
+            "hugSameWidthNewHeight": {
+              "sizingBefore": "HUG",
+              "widthBefore": 50,
+              "heightBefore": 100,
+              "requested": [
+                50,
+                120
+              ],
+              "sizingAfter": "HUG",
+              "widthAfter": 50,
+              "heightAfter": 120
+            },
+            "hugNewWidthNewHeight": {
+              "sizingBefore": "HUG",
+              "widthBefore": 50,
+              "heightBefore": 100,
+              "requested": [
+                150,
+                120
+              ],
+              "sizingAfter": "FIXED",
+              "widthAfter": 150,
+              "heightAfter": 120
+            }
+          },
           "fillBefore": "FILL",
           "fillAfter": "FIXED",
           "hugBefore": "HUG",
@@ -56,6 +106,56 @@
           }
         },
         "actual": {
+          "controlledPairs": {
+            "fillSameWidthNewHeight": {
+              "sizingBefore": "FILL",
+              "widthBefore": 300,
+              "heightBefore": 100,
+              "requested": [
+                300,
+                120
+              ],
+              "sizingAfter": "FILL",
+              "widthAfter": 300,
+              "heightAfter": 120
+            },
+            "fillNewWidthNewHeight": {
+              "sizingBefore": "FILL",
+              "widthBefore": 300,
+              "heightBefore": 100,
+              "requested": [
+                200,
+                120
+              ],
+              "sizingAfter": "FIXED",
+              "widthAfter": 200,
+              "heightAfter": 120
+            },
+            "hugSameWidthNewHeight": {
+              "sizingBefore": "HUG",
+              "widthBefore": 50,
+              "heightBefore": 100,
+              "requested": [
+                50,
+                120
+              ],
+              "sizingAfter": "HUG",
+              "widthAfter": 50,
+              "heightAfter": 120
+            },
+            "hugNewWidthNewHeight": {
+              "sizingBefore": "HUG",
+              "widthBefore": 50,
+              "heightBefore": 100,
+              "requested": [
+                150,
+                120
+              ],
+              "sizingAfter": "FIXED",
+              "widthAfter": 150,
+              "heightAfter": 120
+            }
+          },
           "fillBefore": "FILL",
           "fillAfter": "FIXED",
           "hugBefore": "HUG",

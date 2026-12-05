@@ -108,6 +108,25 @@ async function runProbe() {
         labelCheck.charactersWithNoFontLoaded = { threw: true, error: e && e.message ? e.message : String(e) };
       }
 
+      // Font readers that don't go through the fontName getter
+      var readLabelFonts = function (textSub) {
+        var out = {};
+        try {
+          var rf = textSub.getRangeFontName(0, textSub.characters.length);
+          out.rangeFontName = rf === figma.mixed ? 'mixed' : { family: rf.family, style: rf.style };
+        } catch (re) {
+          out.rangeFontNameError = re && re.message ? re.message : String(re);
+        }
+        try {
+          out.segments = textSub.getStyledTextSegments(['fontName']).map(function (sg) {
+            return { start: sg.start, end: sg.end, fontName: { family: sg.fontName.family, style: sg.fontName.style } };
+          });
+        } catch (se) {
+          out.segmentsError = se && se.message ? se.message : String(se);
+        }
+        return out;
+      };
+
       // A different font, still before Inter Medium is loaded: does the hidden default need loading too?
       try {
         var otherFont = { family: 'Inter', style: 'Regular' };
@@ -120,8 +139,16 @@ async function runProbe() {
         labelCheck.assignOtherFontThenCharacters = {
           threw: false,
           characters: otherConn.text.characters,
-          fontName: otherReadBack === figma.mixed ? 'mixed' : { family: otherReadBack.family, style: otherReadBack.style }
+          fontName: otherReadBack === figma.mixed ? 'mixed' : { family: otherReadBack.family, style: otherReadBack.style },
+          fontsFromText: readLabelFonts(otherConn.text)
         };
+        // Write again while Inter Medium is still not loaded: this throws only if the label's font really is Inter Medium
+        try {
+          otherConn.text.characters = 'probe label again';
+          labelCheck.rewriteBeforeMediumLoaded = { threw: false, characters: otherConn.text.characters };
+        } catch (we) {
+          labelCheck.rewriteBeforeMediumLoaded = { threw: true, error: we && we.message ? we.message : String(we) };
+        }
       } catch (e) {
         labelCheck.assignOtherFontThenCharacters = { threw: true, error: e && e.message ? e.message : String(e) };
       }
@@ -155,6 +182,22 @@ async function runProbe() {
         };
       } catch (e) {
         labelCheck.assignFontThenCharacters = { threw: true, error: e && e.message ? e.message : String(e) };
+      }
+
+      // Restyle an existing label: write it in Inter Medium first, then assign Inter Regular (both loaded by now)
+      try {
+        var restyleConn = figma.createConnector();
+        createdNodes.push(restyleConn);
+        restyleConn.text.characters = 'probe label';
+        restyleConn.text.fontName = { family: 'Inter', style: 'Regular' };
+        var restyleFont = restyleConn.text.fontName;
+        labelCheck.restyleAfterWrite = {
+          threw: false,
+          fontName: restyleFont === figma.mixed ? 'mixed' : { family: restyleFont.family, style: restyleFont.style },
+          fontsFromText: readLabelFonts(restyleConn.text)
+        };
+      } catch (e) {
+        labelCheck.restyleAfterWrite = { threw: true, error: e && e.message ? e.message : String(e) };
       }
       figjamCheck.connectorLabel = labelCheck;
     }
@@ -262,19 +305,29 @@ async function runProbe() {
     // 7. Plugin data and relaunch data writes on the current page (exists in every editor, Dev Mode included)
     var page = figma.currentPage;
     var pageWrites = {};
+    var pageDataWritten = false;
     try {
       page.setPluginData('fn_probe_key', 'v1');
+      pageDataWritten = true;
       pageWrites.setPluginData = { threw: false, readBack: page.getPluginData('fn_probe_key') };
-      try { page.setPluginData('fn_probe_key', ''); } catch (ce) { results.scratchCleanupOk = false; }
     } catch (e) {
       pageWrites.setPluginData = { threw: true, error: e && e.message ? e.message : String(e) };
+    } finally {
+      if (pageDataWritten) {
+        try { page.setPluginData('fn_probe_key', ''); } catch (ce) { results.scratchCleanupOk = false; }
+      }
     }
+    var relaunchWritten = false;
     try {
       page.setRelaunchData({ fn_probe_relaunch: 'Field Notes probe' });
+      relaunchWritten = true;
       pageWrites.setRelaunchData = { threw: false, readBack: page.getRelaunchData() };
-      try { page.setRelaunchData({}); } catch (ce) { results.scratchCleanupOk = false; }
     } catch (e) {
       pageWrites.setRelaunchData = { threw: true, error: e && e.message ? e.message : String(e) };
+    } finally {
+      if (relaunchWritten) {
+        try { page.setRelaunchData({}); } catch (ce) { results.scratchCleanupOk = false; }
+      }
     }
     results.checks.pluginDataWrites = pageWrites;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
@@ -449,7 +502,15 @@ var EXPECTED_BY_EDITOR = {
           fontName: {
             family: 'Inter',
             style: 'Medium'
+          },
+          fontsFromText: {
+            rangeFontName: { family: 'Inter', style: 'Medium' },
+            segments: [{ start: 0, end: 11, fontName: { family: 'Inter', style: 'Medium' } }]
           }
+        },
+        rewriteBeforeMediumLoaded: {
+          threw: false,
+          characters: 'probe label again'
         },
         charactersAfterLoadOnly: {
           threw: false,
@@ -465,6 +526,14 @@ var EXPECTED_BY_EDITOR = {
           fontName: {
             family: 'Inter',
             style: 'Medium'
+          }
+        },
+        restyleAfterWrite: {
+          threw: false,
+          fontName: { family: 'Inter', style: 'Regular' },
+          fontsFromText: {
+            rangeFontName: { family: 'Inter', style: 'Regular' },
+            segments: [{ start: 0, end: 11, fontName: { family: 'Inter', style: 'Regular' } }]
           }
         }
       },

@@ -1,6 +1,7 @@
 // Figma Plugin Field Notes — Storage & Plugin Data Probe
-// Run in a scratch dev plugin, Scripter, or via an MCP bridge (figma_execute).
-// Creates temporary nodes and a unique clientStorage key, cleans up all in finally, and logs JSON results.
+// Run in the fresh dev-plugin runner: the clientStorage limit checks briefly fill this plugin's 5 MB quota and
+// write and delete the '' key, so the plugin must store nothing else in clientStorage.
+// Creates temporary nodes and clientStorage keys, cleans up all in finally, and logs JSON results.
 
 async function runProbe() {
   var results = {
@@ -220,6 +221,17 @@ async function runProbe() {
         function (k, v) { sizeRect.setPluginData(k, v); },
         function (k) { sizeRect.setPluginData(k, ''); },
         { fillChar: '\u20ac', skipPerNode: true }
+      ),
+      // Does the namespace count? Same search with a 3-character and a 100-character namespace.
+      sharedPluginDataNamespace3: measureCeiling(
+        function (k, v) { sizeRect.setSharedPluginData('fnp', k, v); },
+        function (k) { sizeRect.setSharedPluginData('fnp', k, ''); },
+        { skipPerNode: true }
+      ),
+      sharedPluginDataNamespace100: measureCeiling(
+        function (k, v) { sizeRect.setSharedPluginData(new Array(101).join('n'), k, v); },
+        function (k) { sizeRect.setSharedPluginData(new Array(101).join('n'), k, ''); },
+        { skipPerNode: true }
       )
     };
 
@@ -361,7 +373,7 @@ async function runProbe() {
     }
     keyLimits.clientStorage.maxKeyLength = await searchMax(async function (len) {
       var key = repeatChar('k', len);
-      try { await figma.clientStorage.setAsync(key, 'v'); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(key); } catch (_) {} }
+      try { await figma.clientStorage.setAsync(key, 'v'); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(key); } catch (_) { results.scratchCleanupOk = false; } }
     }, 64 * 1024, 1024 * 1024);
     results.checks.keyLengthLimits = keyLimits;
 
@@ -440,14 +452,14 @@ async function runProbe() {
     csLimits.keyCount = { keysAccepted: countAccepted, cap: 5000, stoppedError: countStoppedError, otherKeysBefore: otherKeysBefore };
 
     csLimits.maxValueLength = await searchMax(async function (len) {
-      try { await figma.clientStorage.setAsync(csSizeKey, repeatChar('x', len)); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(csSizeKey); } catch (_) {} }
+      try { await figma.clientStorage.setAsync(csSizeKey, repeatChar('x', len)); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(csSizeKey); } catch (_) { results.scratchCleanupOk = false; } }
     }, 1024 * 1024, 8 * 1024 * 1024);
     // Bytes or characters? Same search with '\u20ac' strings, then with Uint8Array byte length
     csLimits.maxValueLengthMultiByte = await searchMax(async function (len) {
-      try { await figma.clientStorage.setAsync(csSizeKey, repeatChar('\u20ac', len)); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(csSizeKey); } catch (_) {} }
+      try { await figma.clientStorage.setAsync(csSizeKey, repeatChar('\u20ac', len)); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(csSizeKey); } catch (_) { results.scratchCleanupOk = false; } }
     }, 512 * 1024, 8 * 1024 * 1024);
     csLimits.maxUint8ArrayLength = await searchMax(async function (len) {
-      try { await figma.clientStorage.setAsync(csSizeKey, new Uint8Array(len)); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(csSizeKey); } catch (_) {} }
+      try { await figma.clientStorage.setAsync(csSizeKey, new Uint8Array(len)); return { ok: true }; } catch (e) { return { ok: false, error: errText(e) }; } finally { try { await figma.clientStorage.deleteAsync(csSizeKey); } catch (_) { results.scratchCleanupOk = false; } }
     }, 1024 * 1024, 16 * 1024 * 1024);
 
     var chunkLen = Math.min(1024 * 1024, Math.max(1, csLimits.maxValueLength.maxAccepted));
@@ -625,6 +637,20 @@ var EXPECTED = {
       noLimitBelowCap: false,
       fillCharCode: 8364,
       fillCharUtf8Bytes: 3
+    },
+    sharedPluginDataNamespace3: {
+      keyName: 'k',
+      maxAcceptedLength: 102396,
+      rejectedAtLength: 102397,
+      rejectError: 'in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.',
+      noLimitBelowCap: false
+    },
+    sharedPluginDataNamespace100: {
+      keyName: 'k',
+      maxAcceptedLength: 102299,
+      rejectedAtLength: 102300,
+      rejectError: 'in setSharedPluginData: This pluginData entry exceeds 100 kB per entry limit.',
+      noLimitBelowCap: false
     }
   },
   clientStorage: {

@@ -17,6 +17,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.check import (  # noqa: E402
     LIVE_PROBED_STAMP_RE,
+    PLAN_TIER_NO_EXPECTATION,
     PROBE_ANY_LINK_RE,
     PROBE_BULLET_RE,
     VERSION_RE,
@@ -71,6 +72,9 @@ def _evaluate_results(
             replay = replay_probe_results(probe_js, data, node_bin=node_bin)
             if "error" in replay:
                 replay_error = replay["error"]
+            elif "skipped" in replay:
+                # A skipped replay (e.g. no EXPECTED) vouches for nothing
+                replay_error = f"replay against EXPECTED was skipped ({replay['skipped']})"
             elif "summary" in replay:
                 summary = replay["summary"]
                 drifted.update(summary.get("behaviorDrift") or [])
@@ -106,6 +110,7 @@ def restamp_notes(
         "updated": [],
         "unchanged": [],
         "held_back": [],
+        "manual_review": [],
     }
 
     notes_dir = root / "notes"
@@ -198,6 +203,7 @@ def restamp_notes(
                 continue
 
             reasons: list[str] = []
+            plan_tier_reasons: list[str] = []
             versions: set[str] = set()
             dates: set[str] = set()
             for stem, key in bindings:
@@ -213,7 +219,12 @@ def restamp_notes(
                 elif key in st["drifted"]:
                     reasons.append(f"{stem}.{key} drifted")
                 elif key in st.get("no_expectation", set()):
-                    reasons.append(f"{stem}.{key} has no EXPECTED baseline (manual review required)")
+                    if (stem, key) in PLAN_TIER_NO_EXPECTATION:
+                        plan_tier_reasons.append(
+                            f"{stem}.{key} is plan-tier and has no EXPECTED baseline by design (check its stamp by hand)"
+                        )
+                    else:
+                        reasons.append(f"{stem}.{key} has no EXPECTED baseline (manual review required)")
                 if isinstance(st.get("version"), str):
                     versions.add(st["version"])
                 if isinstance(st.get("runDate"), str):
@@ -235,6 +246,15 @@ def restamp_notes(
                         "note": rel,
                         "heading": heading,
                         "reason": "; ".join(sorted(set(reasons))),
+                    }
+                )
+                continue
+            if plan_tier_reasons:
+                report["manual_review"].append(
+                    {
+                        "note": rel,
+                        "heading": heading,
+                        "reason": "; ".join(sorted(set(plan_tier_reasons))),
                     }
                 )
                 continue
@@ -305,12 +325,15 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"{mode}: {len(report['updated'])} updated, "
         f"{len(report['unchanged'])} already current, "
-        f"{len(report['held_back'])} held back"
+        f"{len(report['held_back'])} held back, "
+        f"{len(report['manual_review'])} left for manual review"
     )
     for item in report["updated"]:
         print(f"  UPDATE {item['note']} :: {item['heading']} ({item['from']} -> {item['to']})")
     for item in report["held_back"]:
         print(f"  HELD   {item['note']} :: {item['heading']} — {item['reason']}")
+    for item in report["manual_review"]:
+        print(f"  MANUAL {item['note']} :: {item['heading']} — {item['reason']}")
 
     return 1 if report["held_back"] else 0
 

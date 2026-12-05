@@ -16,8 +16,11 @@ if str(ROOT_DIR) not in sys.path:
 
 from scripts.check import (  # noqa: E402
     DATE_RE,
+    PLAN_TIER_NO_EXPECTATION,
     VERSION_RE,
     _format_drift_detail,
+    editor_type_problem,
+    per_editor_stems,
     probe_js_for_stem,
     replay_probe_results,
 )
@@ -73,6 +76,9 @@ def _validate_raw_output(output: Any, root: Path) -> tuple[str | None, list[str]
 
     if probe_js_for_stem(root, stem) is None:
         errors.append(f"unknown probe stem {stem!r} (no matching probes/{stem}.js or probes/{stem}/code.js)")
+    editor_problem = editor_type_problem(stem, meta, per_editor_stems(root))
+    if editor_problem:
+        errors.append(editor_problem)
 
     if output.get("scratchCleanupOk") is not True:
         errors.append(f"output.scratchCleanupOk is {output.get('scratchCleanupOk')!r} (must be true)")
@@ -99,8 +105,12 @@ def _validate_raw_output(output: Any, root: Path) -> tuple[str | None, list[str]
     return stem, errors
 
 
-def replay_problem(replay: dict[str, Any] | None) -> str | None:
-    """Describe why a replay doesn't vouch for the results (no run, error, skip, or drift), else None."""
+def replay_problem(replay: dict[str, Any] | None, stem: str | None = None) -> str | None:
+    """Describe why a replay doesn't vouch for the results (no run, error, skip, or drift), else None.
+
+    With ``stem``, checks that have no EXPECTED entry also count (unless allowlisted in
+    PLAN_TIER_NO_EXPECTATION), because scripts/check.py rejects them.
+    """
     if replay is None:
         return "replay against EXPECTED did not run"
     if "error" in replay:
@@ -115,6 +125,10 @@ def replay_problem(replay: dict[str, Any] | None) -> str | None:
         parts.append(f"behavior drift: {_format_drift_detail(replay, b_drift)}")
     if m_drift:
         parts.append(f"message drift: {_format_drift_detail(replay, m_drift)}")
+    if stem is not None:
+        no_exp = [k for k in (summary.get("noExpectation") or []) if (stem, k) not in PLAN_TIER_NO_EXPECTATION]
+        if no_exp:
+            parts.append(f"checks with no EXPECTED entry: {', '.join(no_exp)}")
     return "; ".join(parts) or None
 
 
@@ -167,7 +181,7 @@ def ingest_probe_output(
     if not skip_node and probe_js is not None:
         replay = replay_probe_results(probe_js, wrapped)
 
-    blocked = replay_problem(replay) if fail_on_drift else None
+    blocked = replay_problem(replay, stem=stem) if fail_on_drift else None
 
     dest = root / "probes" / "results" / f"{stem}.json"
     written = not dry_run and blocked is None

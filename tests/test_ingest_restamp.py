@@ -97,6 +97,35 @@ class IngestAndRestampTests(unittest.TestCase):
                 skip_node=True,
             )
 
+    def test_ingest_rejects_design_probe_run_in_another_editor(self) -> None:
+        output = {
+            "meta": {"probe": "sample", "editorType": "figjam"},
+            "scratchCleanupOk": True,
+            "checks": {"checkA": {"ok": True}, "checkB": {"ok": True}},
+        }
+        with self.assertRaises(ValueError) as ctx:
+            ingest_probe_output(
+                output,
+                root=self.root,
+                version="126.12.8",
+                host="fresh dev plugin",
+                run_date="2026-12-05",
+                skip_node=True,
+            )
+        self.assertIn("Design-editor probe", str(ctx.exception))
+        self.assertFalse((self.root / "probes/results/sample.json").exists())
+
+        output["meta"]["editorType"] = "figma"
+        ingest_probe_output(
+            output,
+            root=self.root,
+            version="126.12.8",
+            host="fresh dev plugin",
+            run_date="2026-12-05",
+            skip_node=True,
+        )
+        self.assertTrue((self.root / "probes/results/sample.json").exists())
+
     def test_extract_probe_json_rejects_multiple_objects(self) -> None:
         multi = '{"meta": {"probe": "a"}, "checks": {}}\n{"meta": {"probe": "b"}, "checks": {}}'
         with self.assertRaises(ValueError):
@@ -270,6 +299,99 @@ class IngestAndRestampTests(unittest.TestCase):
         )
         self.assertTrue(res["written"])
         self.assertIsNone(res["blocked"])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_fail_on_drift_blocks_checks_without_expected_unless_plan_tier(self) -> None:
+        # A new check with no EXPECTED entry would fail scripts/check.py, so --fail-on-drift must not write it
+        extra = {
+            "meta": {"probe": "sample"},
+            "scratchCleanupOk": True,
+            "checks": {"checkA": {"ok": True}, "checkB": {"ok": True}, "checkC": {"ok": True}},
+        }
+        res = ingest_probe_output(
+            extra, root=self.root, version="126.13.0", host="fresh dev plugin",
+            run_date="2026-12-10", fail_on_drift=True,
+        )
+        self.assertFalse(res["written"])
+        self.assertIn("no EXPECTED entry: checkC", res["blocked"])
+        self.assertFalse((self.root / "probes/results/sample.json").exists())
+
+        # An allowlisted plan-tier check (PLAN_TIER_NO_EXPECTATION) doesn't block
+        write_file(
+            self.root / "probes/variables-and-tokens.js",
+            "// 1. Check A\n"
+            "results.checks.checkA = { ok: true };\n"
+            "// 2. Plan-tier\n"
+            "results.checks.modeLimit = { limit: 4 };\n\n"
+            "var PROBE = 'variables-and-tokens';\n"
+            "var EXPECTED = { checkA: { ok: true } };\n"
+            + self.self_check_block
+            + "\n",
+        )
+        res = ingest_probe_output(
+            {
+                "meta": {"probe": "variables-and-tokens"},
+                "scratchCleanupOk": True,
+                "checks": {"checkA": {"ok": True}, "modeLimit": {"limit": 4}},
+            },
+            root=self.root, version="126.13.0", host="fresh dev plugin",
+            run_date="2026-12-10", fail_on_drift=True,
+        )
+        self.assertTrue(res["written"])
+        self.assertIsNone(res["blocked"])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_restamp_holds_back_skipped_replays_and_parks_plan_tier_checks(self) -> None:
+        # A probe without EXPECTED replays as "skipped", which vouches for nothing
+        write_file(
+            self.root / "probes/sample.js",
+            "// 1. Check A\n"
+            "results.checks.checkA = { ok: true };\n"
+            "// 2. Check B\n"
+            "results.checks.checkB = { ok: true };\n\n"
+            "var PROBE = 'sample';\n"
+            + self.self_check_block
+            + "\n",
+        )
+        ingest_probe_output(
+            {"meta": {"probe": "sample"}, "scratchCleanupOk": True, "checks": {"checkA": {"ok": True}, "checkB": {"ok": True}}},
+            root=self.root, version="126.13.0", host="fresh dev plugin",
+            run_date="2026-12-10", skip_node=True,
+        )
+        report = restamp_notes(self.root, write=False, skip_node=False)
+        self.assertEqual(report["updated"], [])
+        self.assertEqual(len(report["held_back"]), 2)
+        self.assertTrue(all("skipped" in item["reason"] for item in report["held_back"]))
+
+        # An allowlisted plan-tier check is left for manual review, not held back
+        write_file(
+            self.root / "probes/variables-and-tokens.js",
+            "// 1. Check A\n"
+            "results.checks.checkA = { ok: true };\n"
+            "// 2. Plan-tier\n"
+            "results.checks.modeLimit = { limit: 4 };\n\n"
+            "var PROBE = 'variables-and-tokens';\n"
+            "var EXPECTED = { checkA: { ok: true } };\n"
+            + self.self_check_block
+            + "\n",
+        )
+        write_file(
+            self.root / "notes/variables.md",
+            "# Variables\n\n"
+            "### Plan-tier entry\n\n"
+            "- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 · Design\n"
+            "- **Probe:** [`probes/variables-and-tokens.js#L3`](../probes/variables-and-tokens.js#L3) (`modeLimit`)\n",
+        )
+        (self.root / "notes/sample.md").unlink()
+        ingest_probe_output(
+            {"meta": {"probe": "variables-and-tokens"}, "scratchCleanupOk": True, "checks": {"checkA": {"ok": True}, "modeLimit": {"limit": 4}}},
+            root=self.root, version="126.13.0", host="fresh dev plugin",
+            run_date="2026-12-10",
+        )
+        report = restamp_notes(self.root, write=False, skip_node=False)
+        self.assertEqual(report["held_back"], [])
+        self.assertEqual(len(report["manual_review"]), 1)
+        self.assertIn("plan-tier", report["manual_review"][0]["reason"])
 
     @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
     def test_rewrap_refreshes_stale_wrappers_without_touching_actuals(self) -> None:

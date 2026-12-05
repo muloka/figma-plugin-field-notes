@@ -47,7 +47,7 @@ figma.on('documentchange', handler);
 
 ---
 
-### Unbound variable edits fire no `documentchange` event (a node edit in the same listener does)
+### Unbound variable edits fired no `documentchange` event within 1 s (a node edit in the same listener did)
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L84`](../probes/dynamic-page-and-events.js#L84) (`documentChangeOnUnboundVariable`)
