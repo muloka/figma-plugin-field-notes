@@ -1,0 +1,15 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "sync-get-node-by-id",
+    "sync-current-page-assign",
+    "sync-main-component-read",
+    "documentchange-without-loadall",
+    "frozen-paint-method",
+    "mixed-font-load-direct",
+    "paint-bound-variable",
+    "shared-namespace-invalid",
+    "ui-nonsecure-crypto",
+    "ui-unwrapped-postmessage"
+  ]
+}

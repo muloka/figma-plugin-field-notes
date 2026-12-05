@@ -1,0 +1,7 @@
+<!doctype html>
+<html><body><script>
+const hasSubtle = typeof crypto !== 'undefined' && typeof crypto.subtle !== 'undefined';
+const buf = new Uint8Array(16);
+crypto.getRandomValues(buf);
+parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
+</script></body></html>

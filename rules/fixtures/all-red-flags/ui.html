@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+<body>
+<script>
+const x = localStorage.getItem('k');
+const y = window.sessionStorage.getItem('k');
+indexedDB.open('db', 1);
+crypto.subtle.digest('SHA-256', buf);
+const id = crypto.randomUUID();
+parent.postMessage({ type: 'READY' }, '*');
+</script>
+</body></html>

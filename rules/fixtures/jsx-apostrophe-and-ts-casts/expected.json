@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "id": "ui-web-storage",
+      "rule": "ui-blocked-storage",
+      "path": "App.tsx",
+      "line": 4
+    },
+    {
+      "id": "ui-nonsecure-crypto",
+      "rule": "ui-nonsecure-crypto",
+      "path": "App.tsx",
+      "line": 5
+    },
+    {
+      "id": "mixed-font-load-direct",
+      "rule": "mixed-font-load",
+      "path": "code.ts",
+      "line": 2
+    },
+    {
+      "id": "mixed-font-load-direct",
+      "rule": "mixed-font-load",
+      "path": "code.ts",
+      "line": 3
+    }
+  ],
+  "negativeFor": []
+}

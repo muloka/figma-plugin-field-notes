@@ -1,0 +1,7 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "sync-get-node-by-id",
+    "sync-current-page-assign"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "options": {
+    "dynamicPage": false
+  },
+  "findings": [],
+  "negativeFor": [
+    "sync-get-node-by-id",
+    "documentchange-without-loadall"
+  ]
+}

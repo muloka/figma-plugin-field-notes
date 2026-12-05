@@ -1,0 +1,67 @@
+# Shared lint rules
+
+`lint-rules.json` is the single list of static checks behind `scripts/lint_plugin.py`. Other linters read the same file, so a rule is written once. Each rule restates the safe pattern of a note entry, and links to that entry.
+
+- **Read it from a tagged release.** Pin the tag and its commit. The format is versioned by `schemaVersion`; it is `1`.
+- **What counts as breaking** (a major field-notes release): changing `schemaVersion`, removing or renaming a rule `id`, or changing what a guard kind means. Adding a rule, a fixture or a guard kind is a minor release.
+- **What `scripts/check.py` enforces:** the schema below, that every pattern compiles in both Python and JavaScript, that each `note` + `entry` is a real `### ` entry anchor, and that every rule has fixtures.
+
+## Rule fields
+
+Every rule has all of these keys:
+
+- **`id`**: unique, kebab-case, stable. One pattern per id.
+- **`rule`**: the reported rule name. Several ids share one (`dynamic-page-sync-api` covers 6). `lint_plugin.py --ignore-rule` accepts either.
+- **`pattern`**: a regex in the syntax Python `re` and JavaScript `RegExp` share. Lookbehind needs ES2018.
+- **`flags`**: `[]` or `["multiline"]` (`re.MULTILINE` / `m`). A JavaScript implementation adds `g` itself to find every match.
+- **`scan`**: which text the pattern runs over:
+  - `raw`: the source as is, comments included.
+  - `noComments`: comments replaced with spaces.
+  - `codeOnly`: comments, and the contents of strings, template literals and regex literals, replaced with spaces.
+
+  Both stripped forms keep every newline, so line numbers don't move. The reference is `strip_js_comments()` in `scripts/lint_plugin.py`; the fixtures pin down its edge cases (regex literals, JSX apostrophes, multi-line templates).
+- **`role`**: `worker` (`code.js` side), `ui` (`ui.html` side) or `any`. A file whose role is `both` gets the worker and the UI rules.
+- **`dynamicPageOnly`**: when `true`, the rule runs only for plugins with `"documentAccess": "dynamic-page"`. `lint_plugin.py` assumes `dynamic-page` when there's no manifest.
+- **`captures`**: `{ name: group }` for the message placeholders. `{}` when the message has none.
+- **`guard`**: `null`, or `{ "kind": ..., "params": {...} }` (see below).
+- **`message`**: the finding text. `{name}` is replaced by the capture `captures[name]`; any other brace is literal text.
+- **`note`** and **`entry`**: the note file and the GitHub anchor of its `### ` entry, so `note#entry` is a working link.
+
+## Matching
+
+For each code chunk (a JS/TS file, or one inline `<script>` of an HTML file, which is always `ui`), and for each rule in file order:
+
+1. Skip the rule if its `role` doesn't apply or it is `dynamicPageOnly` in a non-`dynamic-page` plugin.
+2. Find every non-overlapping match of `pattern` in the `scan` text.
+3. The line is the chunk's first line plus the number of `\n` before the match start. For an inline script, the first line is the HTML line where the script's text begins.
+4. Drop the match if its guard says so. Otherwise report `{ id, rule, path, line, message, note, entry }`.
+
+`lint_plugin.py` sorts findings by path, then line, then `rule`, keeping file order for ties.
+
+## Guard kinds
+
+A guard says when a match is **not** reported.
+
+- **`skipIfReceiverAssignedAbove`** `{ receiverGroup, assignPattern, assignReceiverGroup, linesAbove }`: skip when capture `receiverGroup` is set and `assignPattern` (run over the same scan text) matched the same name, in `assignReceiverGroup`, on the match's line or up to `linesAbove` lines above it. With no captured receiver, the match is reported.
+- **`skipIfTextWithinLinesAbove`** `{ text, linesAbove }`: skip when `text` occurs on the match's line or the `linesAbove` lines above it, in the scan text.
+- **`skipIfCaptureMatches`** `{ group, pattern }`: skip when `pattern` matches (searches) capture `group`.
+- **`skipIfProjectMatches`** `{ pattern, scan, role }`: skip when `pattern` matches the `scan` text of any JS/TS file of that `role` in the project. A single script is its own project.
+- **`skipIfObjectLiteralContains`** `{ text }`: the pattern ends at a `{`. Take the balanced `{...}` from there in the scan text, counting braces only, or the next 240 characters when it never closes. Skip when it contains `text`.
+
+## Fixtures
+
+`fixtures/<case>/` is a small plugin (`manifest.json`, `code.js`, `ui.html`, other source files) plus `expected.json`:
+
+```json
+{
+  "options": { "dynamicPage": false },
+  "findings": [{ "id": "sync-get-node-by-id", "rule": "dynamic-page-sync-api", "path": "code.js", "line": 3 }],
+  "negativeFor": ["sync-current-page-assign"]
+}
+```
+
+- **`findings`**: the exact list a linter must produce for that directory, in the order above. Paths are relative to the case directory.
+- **`options.dynamicPage`** (optional): overrides the manifest's `documentAccess`.
+- **`negativeFor`**: rules the case exercises with a near-miss, which must not fire.
+
+Every rule appears in at least one case's `findings` and one case's `negativeFor`. `tests/test_lint_plugin.py` runs all cases against `lint_plugin.py`, and a second implementation should run the same cases.

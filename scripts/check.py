@@ -13,10 +13,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-IMPORT_SCANNER_RE = re.compile(
-    r"^(.*)\bimport\s*(\(|//|/\*|<!--|-->)",
-    re.MULTILINE,
-)
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.lint_rules import import_scanner_re, validate_rules_file  # noqa: E402
+
+# Figma's raw-text import loader regex; the single copy lives in rules/lint-rules.json
+IMPORT_SCANNER_RE = import_scanner_re()
 
 SELF_CHECK_START_RE = re.compile(r"^// Self-check block:.*$", re.MULTILINE)
 SELF_CHECK_END_RE = re.compile(r"^// End self-check block\s*$", re.MULTILINE)
@@ -1048,6 +1052,10 @@ def check_repo(
     """Run all repository integrity checks and return a list of error strings."""
     errors: list[str] = []
     errors.extend(check_probes(root, skip_node=skip_node, allow_pending=allow_pending))
+
+    # The shared lint rule file ships with the linter: validate it whenever the linter is present
+    if (root / "scripts" / "lint_plugin.py").is_file() or (root / "rules" / "lint-rules.json").is_file():
+        errors.extend(validate_rules_file(root, node_bin=None if skip_node else shutil.which("node")))
 
     skill_path = root / "SKILL.md"
     readme_path = root / "README.md"

@@ -1,0 +1,66 @@
+{
+  "findings": [
+    {
+      "id": "shared-namespace-invalid",
+      "rule": "shared-namespace-invalid",
+      "path": "code.js",
+      "line": 13
+    },
+    {
+      "id": "shared-namespace-invalid",
+      "rule": "shared-namespace-invalid",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "shared-namespace-invalid",
+      "rule": "shared-namespace-invalid",
+      "path": "code.js",
+      "line": 15
+    },
+    {
+      "id": "sync-main-component-read",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 69
+    },
+    {
+      "id": "sync-main-component-read",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 70
+    },
+    {
+      "id": "sync-main-component-read",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 71
+    },
+    {
+      "id": "mixed-font-load-direct",
+      "rule": "mixed-font-load",
+      "path": "code.js",
+      "line": 86
+    },
+    {
+      "id": "ui-unwrapped-postmessage",
+      "rule": "ui-unwrapped-postmessage",
+      "path": "ui.html",
+      "line": 6
+    }
+  ],
+  "negativeFor": [
+    "import-loader-scanner",
+    "sync-get-node-by-id",
+    "sync-get-style-by-id",
+    "sync-current-page-assign",
+    "sync-get-local-styles",
+    "sync-style-id-assign",
+    "frozen-paint-method",
+    "frozen-paint-index-assign",
+    "empty-range-font-names",
+    "paint-bound-variable",
+    "ui-web-storage",
+    "ui-indexeddb-open"
+  ]
+}

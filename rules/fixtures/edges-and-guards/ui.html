@@ -1,0 +1,10 @@
+<!doctype html>
+<html><body><script>
+const hasIdb = typeof indexedDB !== 'undefined' && window.indexedDB;
+const keyName = 'localStorage';
+parent.postMessage({ data: { pluginMessage: 1 } }, '*');
+parent.postMessage({
+  type: 'MULTI',
+  nested: { a: 1 }
+}, '*');
+</script></body></html>

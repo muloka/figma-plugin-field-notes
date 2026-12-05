@@ -1,0 +1,131 @@
+{
+  "findings": [
+    {
+      "id": "import-loader-scanner",
+      "rule": "import-loader-regex",
+      "path": "code.js",
+      "line": 1
+    },
+    {
+      "id": "sync-get-node-by-id",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 3
+    },
+    {
+      "id": "sync-get-style-by-id",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 4
+    },
+    {
+      "id": "sync-get-local-styles",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 5
+    },
+    {
+      "id": "sync-style-id-assign",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 6
+    },
+    {
+      "id": "sync-main-component-read",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 7
+    },
+    {
+      "id": "sync-current-page-assign",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 8
+    },
+    {
+      "id": "documentchange-without-loadall",
+      "rule": "documentchange-without-loadall",
+      "path": "code.js",
+      "line": 9
+    },
+    {
+      "id": "frozen-paint-method",
+      "rule": "frozen-paint-mutation",
+      "path": "code.js",
+      "line": 10
+    },
+    {
+      "id": "frozen-paint-index-assign",
+      "rule": "frozen-paint-mutation",
+      "path": "code.js",
+      "line": 11
+    },
+    {
+      "id": "mixed-font-load-direct",
+      "rule": "mixed-font-load",
+      "path": "code.js",
+      "line": 12
+    },
+    {
+      "id": "empty-range-font-names",
+      "rule": "mixed-font-load",
+      "path": "code.js",
+      "line": 13
+    },
+    {
+      "id": "paint-bound-variable",
+      "rule": "paint-bound-variable",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "shared-namespace-invalid",
+      "rule": "shared-namespace-invalid",
+      "path": "code.js",
+      "line": 15
+    },
+    {
+      "id": "shared-namespace-invalid",
+      "rule": "shared-namespace-invalid",
+      "path": "code.js",
+      "line": 16
+    },
+    {
+      "id": "ui-web-storage",
+      "rule": "ui-blocked-storage",
+      "path": "ui.html",
+      "line": 5
+    },
+    {
+      "id": "ui-web-storage",
+      "rule": "ui-blocked-storage",
+      "path": "ui.html",
+      "line": 6
+    },
+    {
+      "id": "ui-indexeddb-open",
+      "rule": "ui-blocked-storage",
+      "path": "ui.html",
+      "line": 7
+    },
+    {
+      "id": "ui-nonsecure-crypto",
+      "rule": "ui-nonsecure-crypto",
+      "path": "ui.html",
+      "line": 8
+    },
+    {
+      "id": "ui-nonsecure-crypto",
+      "rule": "ui-nonsecure-crypto",
+      "path": "ui.html",
+      "line": 9
+    },
+    {
+      "id": "ui-unwrapped-postmessage",
+      "rule": "ui-unwrapped-postmessage",
+      "path": "ui.html",
+      "line": 10
+    }
+  ],
+  "negativeFor": []
+}

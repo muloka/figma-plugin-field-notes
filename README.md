@@ -55,6 +55,7 @@ This repository ships a lean, fixed-size [SKILL.md](SKILL.md) at the repo root (
   ```bash
   python3 scripts/lint_plugin.py /path/to/your-plugin
   ```
+  The rules live in [`rules/lint-rules.json`](rules/lint-rules.json), with shared test fixtures, so other linters can read the same list. [`rules/README.md`](rules/README.md) documents the format.
 
 ---
 
@@ -133,6 +134,7 @@ Pull requests and re-verification updates are welcome:
 2. **Keep `notes/*.md` tight:** state *what happens* (with exact error text when it throws) and the *safe pattern*. Put runnable repro code in `probes/`, not inline inside `notes/*.md`.
 3. **Follow probe hygiene:** clean up every scratch node, variable collection, and `clientStorage` key in `finally`; name every error-text result field `error` or `*Error`; add `EXPECTED` entries only from live output (Figma IDs as `<id>`, never plan-tier or theme-dependent values); commit updated checkpoint runs to `probes/results/`; pass `python3 scripts/check.py`.
 4. **Keep `SKILL.md` compact** — add entries to `notes/*.md` without growing `SKILL.md` beyond its 100-line router budget.
+5. **Lint rules restate a note's safe pattern:** add the rule to `rules/lint-rules.json` with its note entry anchor, plus a fixture where it fires and one near-miss where it doesn't (see [`rules/README.md`](rules/README.md)).
 
 ## Planned & welcome topics
 

@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "id": "import-loader-scanner",
+      "rule": "import-loader-regex",
+      "path": "ui.html",
+      "line": 5
+    }
+  ],
+  "negativeFor": []
+}

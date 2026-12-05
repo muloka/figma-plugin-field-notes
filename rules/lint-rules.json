@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "import-loader-scanner",
+      "rule": "import-loader-regex",
+      "pattern": "^(.*)\\bimport\\s*(\\(|//|/\\*|<!--|-->)",
+      "flags": [
+        "multiline"
+      ],
+      "scan": "raw",
+      "role": "any",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "Matches Figma's raw-text import loader regex (rejects comments too with line-1 SyntaxError).",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "raw-text-import-expression-loader-scanner-matches-comments-and-reports-line-1"
+    },
+    {
+      "id": "sync-get-node-by-id",
+      "rule": "dynamic-page-sync-api",
+      "pattern": "\\bfigma\\.getNodeById\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": null,
+      "message": "figma.getNodeById() throws under documentAccess: 'dynamic-page'; use await figma.getNodeByIdAsync().",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "sync-lookup-page-and-style-apis-throw-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "sync-get-style-by-id",
+      "rule": "dynamic-page-sync-api",
+      "pattern": "\\bfigma\\.getStyleById\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": null,
+      "message": "figma.getStyleById() throws under documentAccess: 'dynamic-page'; use await figma.getStyleByIdAsync().",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "sync-lookup-page-and-style-apis-throw-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "sync-current-page-assign",
+      "rule": "dynamic-page-sync-api",
+      "pattern": "\\bfigma\\.currentPage\\s*=(?!=)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": null,
+      "message": "figma.currentPage = ... throws under documentAccess: 'dynamic-page'; use await figma.setCurrentPageAsync(page).",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "sync-lookup-page-and-style-apis-throw-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "sync-get-local-styles",
+      "rule": "dynamic-page-sync-api",
+      "pattern": "\\bfigma\\.getLocal(Paint|Text|Effect|Grid)Styles\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": null,
+      "message": "figma.getLocal*Styles() throws under documentAccess: 'dynamic-page'; use await figma.getLocal*StylesAsync().",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "sync-lookup-page-and-style-apis-throw-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "sync-style-id-assign",
+      "rule": "dynamic-page-sync-api",
+      "pattern": "\\.\\s*(fill|stroke|effect|text|grid)StyleId\\s*=(?!=)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": null,
+      "message": "Assigning node.*StyleId directly throws under documentAccess: 'dynamic-page'; use await node.set*StyleIdAsync(id).",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "sync-lookup-page-and-style-apis-throw-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "sync-main-component-read",
+      "rule": "dynamic-page-sync-api",
+      "pattern": "(?:\\b([A-Za-z0-9_$]+))?\\.\\s*mainComponent\\b(?!\\s*Async|\\s*=(?!=))",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": {
+        "kind": "skipIfReceiverAssignedAbove",
+        "params": {
+          "receiverGroup": 1,
+          "assignPattern": "\\b([A-Za-z0-9_$]+)\\.\\s*mainComponent\\s*=\\s*\\{",
+          "assignReceiverGroup": 1,
+          "linesAbove": 25
+        }
+      },
+      "message": "instance.mainComponent throws under documentAccess: 'dynamic-page'; use await instance.getMainComponentAsync().",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "sync-lookup-page-and-style-apis-throw-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "documentchange-without-loadall",
+      "rule": "documentchange-without-loadall",
+      "pattern": "\\bfigma\\.on\\s*\\(\\s*(['\\\"])documentchange\\1",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": {
+        "kind": "skipIfProjectMatches",
+        "params": {
+          "pattern": "\\bloadAllPagesAsync\\s*\\(",
+          "scan": "noComments",
+          "role": "worker"
+        }
+      },
+      "message": "figma.on('documentchange', ...) throws under dynamic-page unless await figma.loadAllPagesAsync() is called first.",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "figmaondocumentchange-requires-await-figmaloadallpagesasync-first"
+    },
+    {
+      "id": "frozen-paint-method",
+      "rule": "frozen-paint-mutation",
+      "pattern": "\\.(?:fills|strokes|effects)\\.(?:push|pop|shift|unshift|splice|sort|reverse)\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "fills, strokes, and effects arrays and paint objects are frozen; clone before mutating and reassign.",
+      "note": "notes/nodes-layout-and-text.md",
+      "entry": "fills-strokes-and-effects-are-frozen-arrays-and-nodefills-can-be-figmamixed"
+    },
+    {
+      "id": "frozen-paint-index-assign",
+      "rule": "frozen-paint-mutation",
+      "pattern": "\\.(?:fills|strokes|effects)\\s*\\[\\s*[^\\]]+\\s*\\](?:\\.[A-Za-z0-9_$]+)*\\s*=(?!=)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "fills, strokes, and effects arrays and paint objects are frozen; clone before mutating and reassign.",
+      "note": "notes/nodes-layout-and-text.md",
+      "entry": "fills-strokes-and-effects-are-frozen-arrays-and-nodefills-can-be-figmamixed"
+    },
+    {
+      "id": "mixed-font-load-direct",
+      "rule": "mixed-font-load",
+      "pattern": "\\bfigma\\.loadFontAsync\\s*\\(\\s*[A-Za-z0-9_$?.!]+\\.fontName\\s*(?:!\\s*)?(?:as\\s+[A-Za-z0-9_$.]+\\s*)?\\)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "skipIfTextWithinLinesAbove",
+        "params": {
+          "text": "figma.mixed",
+          "linesAbove": 6
+        }
+      },
+      "message": "Passing textNode.fontName directly to figma.loadFontAsync() throws on multi-style text (figma.mixed); guard with figma.mixed or branch on characters.length + getRangeAllFontNames().",
+      "note": "notes/nodes-layout-and-text.md",
+      "entry": "textfontname-returns-figmamixed-on-multi-style-text-and-getrangeallfontnames0-0-throws-on-empty-text"
+    },
+    {
+      "id": "empty-range-font-names",
+      "rule": "mixed-font-load",
+      "pattern": "\\.getRangeAllFontNames\\s*\\(\\s*0\\s*,\\s*0\\s*\\)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "getRangeAllFontNames(0, 0) throws 'Empty range selected' on empty text nodes.",
+      "note": "notes/nodes-layout-and-text.md",
+      "entry": "textfontname-returns-figmamixed-on-multi-style-text-and-getrangeallfontnames0-0-throws-on-empty-text"
+    },
+    {
+      "id": "paint-bound-variable",
+      "rule": "paint-bound-variable",
+      "pattern": "\\.setBoundVariable\\s*\\(\\s*(['\\\"])(fills|strokes)\\1",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "prop": 2
+      },
+      "guard": null,
+      "message": "setBoundVariable('{prop}', ...) throws; bind paint variables with figma.variables.setBoundVariableForPaint() on a cloned paint.",
+      "note": "notes/variables-and-tokens.md",
+      "entry": "paint-variable-bindings-cannot-use-nodesetboundvariablefills-variable"
+    },
+    {
+      "id": "shared-namespace-invalid",
+      "rule": "shared-namespace-invalid",
+      "pattern": "\\.(?:setSharedPluginData|getSharedPluginData|getSharedPluginDataKeys)\\s*\\(\\s*(['\\\"])([^'\\\"]*)\\1",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "ns": 2
+      },
+      "guard": {
+        "kind": "skipIfCaptureMatches",
+        "params": {
+          "group": 2,
+          "pattern": "^[A-Za-z0-9_.]{3,}$"
+        }
+      },
+      "message": "Shared plugin data namespace '{ns}' is invalid at runtime (must be >= 3 chars using only [A-Za-z0-9_.], no hyphens/spaces).",
+      "note": "notes/storage-and-plugin-data.md",
+      "entry": "setsharedplugindata-namespaces-must-be-31000-characters-and-hyphens-are-rejected"
+    },
+    {
+      "id": "ui-web-storage",
+      "rule": "ui-blocked-storage",
+      "pattern": "(?<![.\\w$])(?:(?:window|globalThis)\\.)?(localStorage|sessionStorage)(?!\\s*:)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "ui",
+      "dynamicPageOnly": false,
+      "captures": {
+        "api": 1
+      },
+      "guard": null,
+      "message": "{api} throws a SecurityError in ui.html's data: null-origin iframe; route persistence through code.js (figma.clientStorage / setPluginData).",
+      "note": "notes/storage-and-plugin-data.md",
+      "entry": "localstorage-sessionstorage-and-indexeddbopen-throw-in-uihtml"
+    },
+    {
+      "id": "ui-indexeddb-open",
+      "rule": "ui-blocked-storage",
+      "pattern": "\\bindexedDB\\.open\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "ui",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "indexedDB.open() throws synchronously in ui.html's data: null-origin iframe; route persistence through code.js.",
+      "note": "notes/storage-and-plugin-data.md",
+      "entry": "localstorage-sessionstorage-and-indexeddbopen-throw-in-uihtml"
+    },
+    {
+      "id": "ui-nonsecure-crypto",
+      "rule": "ui-nonsecure-crypto",
+      "pattern": "\\bcrypto\\.(subtle(?=\\s*\\.)|randomUUID(?=\\s*\\())",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "ui",
+      "dynamicPageOnly": false,
+      "captures": {
+        "member": 1
+      },
+      "guard": null,
+      "message": "crypto.{member} is undefined in ui.html (data: null-origin isSecureContext === false); use crypto.getRandomValues() instead.",
+      "note": "notes/ui-iframe-and-os.md",
+      "entry": "non-secure-context-feature-detection-traps-cryptosubtle-cryptorandomuuid-indexeddb"
+    },
+    {
+      "id": "ui-unwrapped-postmessage",
+      "rule": "ui-unwrapped-postmessage",
+      "pattern": "\\bparent\\.postMessage\\s*\\(\\s*\\{",
+      "flags": [],
+      "scan": "noComments",
+      "role": "ui",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "skipIfObjectLiteralContains",
+        "params": {
+          "text": "pluginMessage"
+        }
+      },
+      "message": "parent.postMessage() without a { pluginMessage: ... } wrapper is silently dropped by Figma.",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "asymmetric-postmessage-envelope-and-data-url-null-origin-in-uihtml"
+    }
+  ]
+}

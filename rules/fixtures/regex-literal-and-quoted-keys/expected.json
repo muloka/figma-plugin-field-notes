@@ -1,0 +1,25 @@
+{
+  "findings": [
+    {
+      "id": "sync-get-node-by-id",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 3
+    },
+    {
+      "id": "frozen-paint-index-assign",
+      "rule": "frozen-paint-mutation",
+      "path": "code.js",
+      "line": 4
+    },
+    {
+      "id": "ui-unwrapped-postmessage",
+      "rule": "ui-unwrapped-postmessage",
+      "path": "ui.html",
+      "line": 8
+    }
+  ],
+  "negativeFor": [
+    "ui-web-storage"
+  ]
+}

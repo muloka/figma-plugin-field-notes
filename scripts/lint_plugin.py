@@ -16,7 +16,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.check import IMPORT_SCANNER_RE  # noqa: E402
+from scripts.lint_rules import CompiledRule, load_compiled_rules  # noqa: E402
 
 SKIP_DIRS = {
     ".git",
@@ -32,66 +32,8 @@ SKIP_DIRS = {
 JS_EXTS = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"}
 HTML_EXTS = {".html", ".htm"}
 
-SYNC_API_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (
-        re.compile(r"\bfigma\.getNodeById\s*\("),
-        "figma.getNodeById() throws under documentAccess: 'dynamic-page'; use await figma.getNodeByIdAsync().",
-    ),
-    (
-        re.compile(r"\bfigma\.getStyleById\s*\("),
-        "figma.getStyleById() throws under documentAccess: 'dynamic-page'; use await figma.getStyleByIdAsync().",
-    ),
-    (
-        re.compile(r"\bfigma\.currentPage\s*=(?!=)"),
-        "figma.currentPage = ... throws under documentAccess: 'dynamic-page'; use await figma.setCurrentPageAsync(page).",
-    ),
-    (
-        re.compile(r"\bfigma\.getLocal(Paint|Text|Effect|Grid)Styles\s*\("),
-        "figma.getLocal*Styles() throws under documentAccess: 'dynamic-page'; use await figma.getLocal*StylesAsync().",
-    ),
-    (
-        re.compile(r"\.\s*(fill|stroke|effect|text|grid)StyleId\s*=(?!=)"),
-        "Assigning node.*StyleId directly throws under documentAccess: 'dynamic-page'; use await node.set*StyleIdAsync(id).",
-    ),
-]
-
-MAIN_COMPONENT_DTO_ASSIGN_RE = re.compile(r"\b([A-Za-z0-9_$]+)\.\s*mainComponent\s*=\s*\{")
-MAIN_COMPONENT_READ_RE = re.compile(
-    r"(?:\b([A-Za-z0-9_$]+))?\.\s*mainComponent\b(?!\s*Async|\s*=(?!=))"
-)
-MAIN_COMPONENT_DTO_WINDOW_LINES = 25
-
-DOCUMENTCHANGE_ON_RE = re.compile(r"\bfigma\.on\s*\(\s*(['\"])documentchange\1")
-LOAD_ALL_PAGES_RE = re.compile(r"\bloadAllPagesAsync\s*\(")
-
-FROZEN_MUTATE_METHOD_RE = re.compile(
-    r"\.(?:fills|strokes|effects)\.(?:push|pop|shift|unshift|splice|sort|reverse)\s*\("
-)
-FROZEN_INDEX_ASSIGN_RE = re.compile(
-    r"\.(?:fills|strokes|effects)\s*\[\s*[^\]]+\s*\](?:\.[A-Za-z0-9_$]+)*\s*=(?!=)"
-)
-
-LOAD_FONT_DIRECT_RE = re.compile(
-    # Also catches TypeScript's `node!.fontName`, `node.fontName!` and `node.fontName as FontName`.
-    r"\bfigma\.loadFontAsync\s*\(\s*[A-Za-z0-9_$?.!]+\.fontName\s*(?:!\s*)?(?:as\s+[A-Za-z0-9_$.]+\s*)?\)"
-)
-EMPTY_RANGE_FONT_RE = re.compile(r"\.getRangeAllFontNames\s*\(\s*0\s*,\s*0\s*\)")
-
-BOUND_VAR_PAINT_RE = re.compile(
-    r"\.setBoundVariable\s*\(\s*(['\"])(fills|strokes)\1"
-)
-
-SHARED_DATA_NS_RE = re.compile(
-    r"\.(?:setSharedPluginData|getSharedPluginData|getSharedPluginDataKeys)\s*\(\s*(['\"])([^'\"]*)\1"
-)
-VALID_SHARED_NS_RE = re.compile(r"^[A-Za-z0-9_.]{3,}$")
-
-UI_WEB_STORAGE_RE = re.compile(
-    r"(?<![.\w$])(?:(?:window|globalThis)\.)?(localStorage|sessionStorage)(?!\s*:)"
-)
-UI_INDEXEDDB_OPEN_RE = re.compile(r"\bindexedDB\.open\s*\(")
-UI_NONSECURE_CRYPTO_RE = re.compile(r"\bcrypto\.(subtle\s*\.|randomUUID\s*\()")
-UI_PARENT_POSTMSG_OBJ_RE = re.compile(r"\bparent\.postMessage\s*\(\s*\{")
+# Every pattern, message, note link and guard lives in rules/lint-rules.json (shared with other linters).
+RULES: list[CompiledRule] = load_compiled_rules()
 
 
 @dataclass
@@ -101,6 +43,8 @@ class LintFinding:
     line: int
     message: str
     note: str
+    id: str = ""
+    entry: str = ""
 
 
 class _PositionedScriptParser(HTMLParser):
@@ -427,6 +371,64 @@ def _collect_targets(
     return ordered, dynamic_page
 
 
+def _scan_texts(raw_code: str) -> dict[str, str]:
+    return {
+        "raw": raw_code,
+        "noComments": strip_js_comments(raw_code),
+        "codeOnly": strip_js_comments(raw_code, blank_strings=True),
+    }
+
+
+def _role_applies(rule_role: str, chunk_role: str) -> bool:
+    if rule_role == "any":
+        return True
+    return chunk_role in (rule_role, "both")
+
+
+def _guard_skips(
+    rule: CompiledRule,
+    m: re.Match[str],
+    text: str,
+    lines: list[str],
+    rel_line: int,
+    project_matches: dict[str, bool],
+    assigned_cache: dict[str, dict[str, list[int]]],
+) -> bool:
+    """Apply the rule's guard (see rules/README.md); True means the match is not reported."""
+    kind = rule.guard_kind
+    if kind is None:
+        return False
+    params = rule.guard_params
+    if kind == "skipIfReceiverAssignedAbove":
+        recv = m.group(params["receiverGroup"])
+        if not recv:
+            return False
+        if rule.id not in assigned_cache:
+            assigned: dict[str, list[int]] = {}
+            assert rule.guard_regex is not None
+            for am in rule.guard_regex.finditer(text):
+                assigned.setdefault(am.group(params["assignReceiverGroup"]), []).append(
+                    text[: am.start()].count("\n")
+                )
+            assigned_cache[rule.id] = assigned
+        return any(
+            0 <= rel_line - assign_line <= params["linesAbove"]
+            for assign_line in assigned_cache[rule.id].get(recv, ())
+        )
+    if kind == "skipIfTextWithinLinesAbove":
+        window = lines[max(0, rel_line - params["linesAbove"]) : rel_line + 1]
+        return params["text"] in "\n".join(window)
+    if kind == "skipIfCaptureMatches":
+        assert rule.guard_regex is not None
+        value = m.group(params["group"]) or ""
+        return rule.guard_regex.search(value) is not None
+    if kind == "skipIfProjectMatches":
+        return project_matches.get(rule.id, False)
+    if kind == "skipIfObjectLiteralContains":
+        return params["text"] in _extract_balanced_brace_object(text, m.end() - 1)
+    raise ValueError(f"unknown guard kind {kind!r} in rule {rule.id!r}")
+
+
 def _lint_code_chunk(
     raw_code: str,
     *,
@@ -434,197 +436,35 @@ def _lint_code_chunk(
     role: str,
     base_line: int,
     dynamic_page: bool,
-    project_has_load_all: bool,
+    project_matches: dict[str, bool],
 ) -> list[LintFinding]:
     findings: list[LintFinding] = []
+    texts = _scan_texts(raw_code)
+    lines_by_scan = {name: text.splitlines() for name, text in texts.items()}
+    assigned_cache: dict[str, dict[str, list[int]]] = {}
 
-    # 1. Raw-text Figma import-expression loader scanner (comments INCLUDED!)
-    for m in IMPORT_SCANNER_RE.finditer(raw_code):
-        findings.append(
-            LintFinding(
-                rule="import-loader-regex",
-                path=display_path,
-                line=_line_of(raw_code, m.start(), base_line),
-                message="Matches Figma's raw-text import loader regex (rejects comments too with line-1 SyntaxError).",
-                note="notes/sandbox-and-loader.md",
-            )
-        )
-
-    cleaned = strip_js_comments(raw_code)
-    code_only = strip_js_comments(raw_code, blank_strings=True)
-    code_only_lines = code_only.splitlines()
-
-    if role in ("worker", "both"):
-        # 2. Sync APIs under dynamic-page
-        if dynamic_page:
-            for pattern, msg in SYNC_API_PATTERNS:
-                for m in pattern.finditer(code_only):
-                    findings.append(
-                        LintFinding(
-                            rule="dynamic-page-sync-api",
-                            path=display_path,
-                            line=_line_of(code_only, m.start(), base_line),
-                            message=msg,
-                            note="notes/dynamic-page-and-events.md",
-                        )
-                    )
-
-            dto_mc_lines: dict[str, list[int]] = {}
-            for dm in MAIN_COMPONENT_DTO_ASSIGN_RE.finditer(code_only):
-                dto_mc_lines.setdefault(dm.group(1), []).append(
-                    code_only[: dm.start()].count("\n")
-                )
-            for m in MAIN_COMPONENT_READ_RE.finditer(code_only):
-                recv = m.group(1)
-                rel_line = code_only[: m.start()].count("\n")
-                if recv and any(
-                    0 <= rel_line - assign_line <= MAIN_COMPONENT_DTO_WINDOW_LINES
-                    for assign_line in dto_mc_lines.get(recv, ())
-                ):
-                    continue
-                findings.append(
-                    LintFinding(
-                        rule="dynamic-page-sync-api",
-                        path=display_path,
-                        line=base_line + rel_line,
-                        message="instance.mainComponent throws under documentAccess: 'dynamic-page'; use await instance.getMainComponentAsync().",
-                        note="notes/dynamic-page-and-events.md",
-                    )
-                )
-
-            # 3. documentchange registered without loadAllPagesAsync anywhere in worker code
-            if not project_has_load_all:
-                for m in DOCUMENTCHANGE_ON_RE.finditer(cleaned):
-                    findings.append(
-                        LintFinding(
-                            rule="documentchange-without-loadall",
-                            path=display_path,
-                            line=_line_of(cleaned, m.start(), base_line),
-                            message="figma.on('documentchange', ...) throws under dynamic-page unless await figma.loadAllPagesAsync() is called first.",
-                            note="notes/dynamic-page-and-events.md",
-                        )
-                    )
-
-        # 4. Direct mutation of frozen fills/strokes/effects arrays or entries
-        for pattern in (FROZEN_MUTATE_METHOD_RE, FROZEN_INDEX_ASSIGN_RE):
-            for m in pattern.finditer(code_only):
-                findings.append(
-                    LintFinding(
-                        rule="frozen-paint-mutation",
-                        path=display_path,
-                        line=_line_of(code_only, m.start(), base_line),
-                        message="fills, strokes, and effects arrays and paint objects are frozen; clone before mutating and reassign.",
-                        note="notes/nodes-layout-and-text.md",
-                    )
-                )
-
-        # 5. Unchecked loadFontAsync(node.fontName) and getRangeAllFontNames(0, 0)
-        for m in LOAD_FONT_DIRECT_RE.finditer(code_only):
-            rel_line = code_only[: m.start()].count("\n")
-            window_start = max(0, rel_line - 6)
-            context = "\n".join(code_only_lines[window_start : rel_line + 1])
-            if "figma.mixed" not in context:
-                findings.append(
-                    LintFinding(
-                        rule="mixed-font-load",
-                        path=display_path,
-                        line=base_line + rel_line,
-                        message="Passing textNode.fontName directly to figma.loadFontAsync() throws on multi-style text (figma.mixed); guard with figma.mixed or branch on characters.length + getRangeAllFontNames().",
-                        note="notes/nodes-layout-and-text.md",
-                    )
-                )
-
-        for m in EMPTY_RANGE_FONT_RE.finditer(code_only):
+    for rule in RULES:
+        if not _role_applies(rule.data["role"], role):
+            continue
+        if rule.data["dynamicPageOnly"] and not dynamic_page:
+            continue
+        scan = rule.data["scan"]
+        text = texts[scan]
+        for m in rule.regex.finditer(text):
+            rel_line = text[: m.start()].count("\n")
+            if _guard_skips(rule, m, text, lines_by_scan[scan], rel_line, project_matches, assigned_cache):
+                continue
             findings.append(
                 LintFinding(
-                    rule="mixed-font-load",
+                    rule=rule.rule,
                     path=display_path,
-                    line=_line_of(code_only, m.start(), base_line),
-                    message="getRangeAllFontNames(0, 0) throws 'Empty range selected' on empty text nodes.",
-                    note="notes/nodes-layout-and-text.md",
+                    line=base_line + rel_line,
+                    message=rule.render_message(m),
+                    note=rule.data["note"],
+                    id=rule.id,
+                    entry=rule.data["entry"],
                 )
             )
-
-        # 6. setBoundVariable('fills' | 'strokes', ...)
-        for m in BOUND_VAR_PAINT_RE.finditer(cleaned):
-            prop = m.group(2)
-            findings.append(
-                LintFinding(
-                    rule="paint-bound-variable",
-                    path=display_path,
-                    line=_line_of(cleaned, m.start(), base_line),
-                    message=f"setBoundVariable('{prop}', ...) throws; bind paint variables with figma.variables.setBoundVariableForPaint() on a cloned paint.",
-                    note="notes/variables-and-tokens.md",
-                )
-            )
-
-        # 7. Invalid setSharedPluginData namespace literal
-        for m in SHARED_DATA_NS_RE.finditer(cleaned):
-            ns = m.group(2)
-            if not VALID_SHARED_NS_RE.match(ns):
-                findings.append(
-                    LintFinding(
-                        rule="shared-namespace-invalid",
-                        path=display_path,
-                        line=_line_of(cleaned, m.start(), base_line),
-                        message=f"Shared plugin data namespace {ns!r} is invalid at runtime (must be >= 3 chars using only [A-Za-z0-9_.], no hyphens/spaces).",
-                        note="notes/storage-and-plugin-data.md",
-                    )
-                )
-
-    if role in ("ui", "both"):
-        # 8. Blocked web storage in ui.html data: null-origin iframe
-        for m in UI_WEB_STORAGE_RE.finditer(code_only):
-            api = m.group(1)
-            findings.append(
-                LintFinding(
-                    rule="ui-blocked-storage",
-                    path=display_path,
-                    line=_line_of(code_only, m.start(), base_line),
-                    message=f"{api} throws a SecurityError in ui.html's data: null-origin iframe; route persistence through code.js (figma.clientStorage / setPluginData).",
-                    note="notes/storage-and-plugin-data.md",
-                )
-            )
-
-        for m in UI_INDEXEDDB_OPEN_RE.finditer(code_only):
-            findings.append(
-                LintFinding(
-                    rule="ui-blocked-storage",
-                    path=display_path,
-                    line=_line_of(code_only, m.start(), base_line),
-                    message="indexedDB.open() throws synchronously in ui.html's data: null-origin iframe; route persistence through code.js.",
-                    note="notes/storage-and-plugin-data.md",
-                )
-            )
-
-        # 9. Non-secure-context crypto traps in ui.html
-        for m in UI_NONSECURE_CRYPTO_RE.finditer(code_only):
-            member = m.group(1).rstrip(".(").strip()
-            findings.append(
-                LintFinding(
-                    rule="ui-nonsecure-crypto",
-                    path=display_path,
-                    line=_line_of(code_only, m.start(), base_line),
-                    message=f"crypto.{member} is undefined in ui.html (data: null-origin isSecureContext === false); use crypto.getRandomValues() instead.",
-                    note="notes/ui-iframe-and-os.md",
-                )
-            )
-
-        # 10. Unwrapped parent.postMessage({ ... }, '*') — inspect cleaned (keep string keys like 'pluginMessage')
-        for m in UI_PARENT_POSTMSG_OBJ_RE.finditer(cleaned):
-            brace_idx = m.end() - 1
-            obj_literal = _extract_balanced_brace_object(cleaned, brace_idx)
-            if "pluginMessage" not in obj_literal:
-                findings.append(
-                    LintFinding(
-                        rule="ui-unwrapped-postmessage",
-                        path=display_path,
-                        line=_line_of(cleaned, m.start(), base_line),
-                        message="parent.postMessage() without a { pluginMessage: ... } wrapper is silently dropped by Figma.",
-                        note="notes/sandbox-and-loader.md",
-                    )
-                )
-
     return findings
 
 
@@ -643,8 +483,9 @@ def lint_paths(
     )
     ignored = ignore_rules or set()
 
-    # Pre-scan worker files for loadAllPagesAsync to avoid cross-file false positives.
-    project_has_load_all = False
+    # Pre-scan project files for skipIfProjectMatches guards (e.g. loadAllPagesAsync anywhere in worker code).
+    project_guards = [r for r in RULES if r.guard_kind == "skipIfProjectMatches"]
+    project_matches = {r.id: False for r in project_guards}
     file_contents: list[tuple[Path, str, str]] = []
     for file_path, role in targets:
         try:
@@ -652,9 +493,16 @@ def lint_paths(
         except OSError:
             continue
         file_contents.append((file_path, role, text))
-        if role in ("worker", "both") and file_path.suffix.lower() in JS_EXTS:
-            if LOAD_ALL_PAGES_RE.search(strip_js_comments(text)):
-                project_has_load_all = True
+        if file_path.suffix.lower() not in JS_EXTS:
+            continue
+        texts: dict[str, str] | None = None
+        for r in project_guards:
+            if project_matches[r.id] or not _role_applies(r.guard_params["role"], role):
+                continue
+            texts = texts or _scan_texts(text)
+            assert r.guard_regex is not None
+            if r.guard_regex.search(texts[r.guard_params["scan"]]):
+                project_matches[r.id] = True
 
     all_findings: list[LintFinding] = []
     for file_path, role, text in file_contents:
@@ -675,7 +523,7 @@ def lint_paths(
                         role="ui",
                         base_line=start_line,
                         dynamic_page=dynamic_page,
-                        project_has_load_all=project_has_load_all,
+                        project_matches=project_matches,
                     )
                 )
         else:
@@ -686,11 +534,11 @@ def lint_paths(
                     role=role,
                     base_line=1,
                     dynamic_page=dynamic_page,
-                    project_has_load_all=project_has_load_all,
+                    project_matches=project_matches,
                 )
             )
 
-    filtered = [f for f in all_findings if f.rule not in ignored]
+    filtered = [f for f in all_findings if f.rule not in ignored and f.id not in ignored]
     filtered.sort(key=lambda f: (f.path, f.line, f.rule))
     return filtered
 
@@ -720,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
         "--ignore-rule",
         action="append",
         default=[],
-        help="Rule ID to suppress (may be passed multiple times).",
+        help="Rule ID (e.g. dynamic-page-sync-api) or single pattern id from rules/lint-rules.json to suppress (repeatable).",
     )
     parser.add_argument(
         "--json",

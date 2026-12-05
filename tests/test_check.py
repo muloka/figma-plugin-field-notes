@@ -17,6 +17,7 @@ from scripts.check import (  # noqa: E402
     check_repo,
     extract_html_scripts,
 )
+from scripts.lint_rules import entry_slugs, github_slug, validate_rules_file  # noqa: E402
 
 SELF_CHECK_BLOCK = """// Self-check block: minimal test fixture
 function finishProbe(results) { return results; }
@@ -951,6 +952,88 @@ class CheckRepoTests(unittest.TestCase):
         write_result("sample", {"check1": {"ok": True}}, version="126.13.0 (beta)")
         errors = check_probes(self.root, skip_node=False)
         self.assertTrue(any("figmaDesktopVersion must be digits and dots" in e for e in errors), errors)
+
+
+class LintRuleFileTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        write_file(
+            self.root / "notes/sample.md",
+            "# Sample\n\n### `figma.getNodeById()` throws — use the async one\n\nBody.\n\n"
+            "```md\n### Not an entry inside a fence\n```\n",
+        )
+        self.rule = {
+            "id": "import-loader-scanner",
+            "rule": "import-loader-regex",
+            "pattern": "^(.*)\\bimport\\s*(\\(|//)",
+            "flags": ["multiline"],
+            "scan": "raw",
+            "role": "any",
+            "dynamicPageOnly": False,
+            "captures": {},
+            "guard": None,
+            "message": "Matches the loader regex.",
+            "note": "notes/sample.md",
+            "entry": "figmagetnodebyid-throws--use-the-async-one",
+        }
+        self.node_bin = shutil.which("node")
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def write(self, rules: "list[dict[str, Any]]", fixtures: "dict[str, dict[str, Any]] | None" = None) -> None:
+        write_file(self.root / "rules/lint-rules.json", json.dumps({"schemaVersion": 1, "rules": rules}))
+        if fixtures is None:
+            fixtures = {
+                "pos": {"findings": [{"id": r["id"], "rule": r["rule"], "path": "code.js", "line": 1} for r in rules]},
+                "neg": {"findings": [], "negativeFor": [r["id"] for r in rules]},
+            }
+        for name, exp in fixtures.items():
+            write_file(self.root / f"rules/fixtures/{name}/expected.json", json.dumps(exp))
+
+    def test_slugs_match_github_and_skip_fenced_headings(self) -> None:
+        self.assertEqual(github_slug("`setSharedPluginData` namespaces must be 3–1,000 characters"),
+                         "setsharedplugindata-namespaces-must-be-31000-characters")
+        slugs = entry_slugs((self.root / "notes/sample.md").read_text(encoding="utf-8"))
+        self.assertEqual(slugs, {"figmagetnodebyid-throws--use-the-async-one"})
+
+    def test_valid_rule_file_passes(self) -> None:
+        self.write([self.rule])
+        self.assertEqual(validate_rules_file(self.root, node_bin=self.node_bin), [])
+
+    def test_reworded_heading_duplicate_ids_and_bad_placeholders_fail(self) -> None:
+        moved = dict(self.rule, entry="old-heading-anchor")
+        templated = dict(self.rule, id="templated", message="Bad {ns} here", captures={"api": 1})
+        self.write([moved, dict(moved), templated])
+        errors = "\n".join(validate_rules_file(self.root, node_bin=self.node_bin))
+        self.assertIn("is not the anchor of a '### ' entry", errors)
+        self.assertIn("duplicate rule ids ['import-loader-scanner']", errors)
+        self.assertIn("message placeholders ['ns'] must match captures ['api']", errors)
+
+    def test_unknown_guard_and_out_of_range_groups_fail(self) -> None:
+        guarded = dict(self.rule, id="guarded", guard={"kind": "skipIfMoonIsFull", "params": {}})
+        grouped = dict(self.rule, id="grouped", guard={"kind": "skipIfCaptureMatches", "params": {"group": 9, "pattern": "^x$"}})
+        self.write([self.rule, guarded, grouped])
+        errors = "\n".join(validate_rules_file(self.root, node_bin=self.node_bin))
+        self.assertIn("rule 'guarded' guard must be {kind, params}", errors)
+        self.assertIn("rule 'grouped' guard group must name a group 1..2", errors)
+
+    @unittest.skipUnless(shutil.which("node"), "node not on PATH")
+    def test_python_only_regex_syntax_fails_the_javascript_compile(self) -> None:
+        py_only = dict(self.rule, id="py-only", pattern="(?P<name>figma)\\.getNodeById\\(")
+        self.write([self.rule, py_only])
+        errors = validate_rules_file(self.root, node_bin=self.node_bin)
+        self.assertTrue(any("rule 'py-only' pattern" in e and "JavaScript RegExp" in e for e in errors), errors)
+
+    def test_rules_without_positive_and_negative_fixtures_fail(self) -> None:
+        self.write([self.rule], fixtures={"pos": {"findings": [], "negativeFor": []}})
+        errors = validate_rules_file(self.root, node_bin=None)
+        self.assertIn("rules/fixtures: no fixture expects a finding from rule 'import-loader-scanner'", errors)
+        self.assertIn("rules/fixtures: no fixture lists rule 'import-loader-scanner' in negativeFor", errors)
+
+    def test_repo_rule_file_is_valid(self) -> None:
+        self.assertEqual(validate_rules_file(ROOT_DIR, node_bin=shutil.which("node")), [])
 
 
 if __name__ == "__main__":
