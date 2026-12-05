@@ -1,0 +1,127 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-04",
+  "host": "fresh dev plugin (probes/lifecycle-and-commands/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "probe": "lifecycle-and-commands"
+    },
+    "checks": {
+      "runEventAndCommand": {
+        "expected": null,
+        "actual": {
+          "topLevelCommand": "run-probe",
+          "topLevelCommandType": "string",
+          "earlyRunFired": true,
+          "earlyRunFiredSync": false,
+          "earlyRunEvent": {
+            "keys": [
+              "command"
+            ],
+            "command": "run-probe",
+            "typeofParameters": "undefined",
+            "parametersIsUndefined": true
+          },
+          "lateListenerFired": false
+        },
+        "drift": null
+      },
+      "notifyApi": {
+        "expected": null,
+        "actual": {
+          "validNotify": {
+            "threw": false,
+            "typeofHandle": "object",
+            "hasCancelFn": true,
+            "cancelOk": true
+          },
+          "emptyMessage": {
+            "threw": false
+          },
+          "nonStringMessage": {
+            "threw": true,
+            "error": "in notify: Property \"notify message\" failed validation: Expected string, received number"
+          },
+          "timeoutInfinity": {
+            "threw": false
+          },
+          "timeoutNegative": {
+            "threw": true,
+            "error": "in notify: Property \"notify options\" failed validation: Too small: expected number to be >=0 at .timeout"
+          }
+        },
+        "drift": null
+      },
+      "relaunchData": {
+        "expected": null,
+        "actual": {
+          "initialKeys": [],
+          "declaredCommand": {
+            "threw": false,
+            "readBack": {
+              "relaunch-test": "Declared description"
+            }
+          },
+          "undeclaredCommand": {
+            "threw": false,
+            "readBack": {
+              "undeclared-cmd": "Not in manifest"
+            }
+          },
+          "emptyCommandKey": {
+            "threw": false
+          },
+          "nonStringDescription": {
+            "threw": true,
+            "error": "in setRelaunchData: Property \"relaunchData\" failed validation: Expected string, received number at .relaunch-test"
+          },
+          "cloneInheritance": {
+            "clonedReadBack": {
+              "relaunch-test": "Clone test"
+            }
+          },
+          "clearWithEmptyObject": {
+            "threw": false,
+            "keysAfterClear": []
+          }
+        },
+        "drift": null
+      },
+      "parametersAndErrors": {
+        "expected": null,
+        "actual": {
+          "typeofParameters": "object",
+          "typeofParametersOn": "function",
+          "typeofParametersOnce": "function",
+          "typeofParametersOff": "function",
+          "typeofClosePlugin": "function",
+          "typeofGlobalOnUnhandledRejection": "undefined",
+          "typeofGlobalAddEventListener": "undefined",
+          "apiErrorShape": {
+            "threw": true,
+            "isErrorInstance": true,
+            "name": "Error",
+            "hasStack": true
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 4,
+      "matched": 0,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "runEventAndCommand",
+        "notifyApi",
+        "relaunchData",
+        "parametersAndErrors"
+      ]
+    }
+  }
+}

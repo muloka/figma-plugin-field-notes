@@ -37,6 +37,7 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 | [Network access & CORS](notes/network-access-and-cors.md) | Network Access & CORS Matrix, `code.js` `fetch()` CORS enforcement, identical generic `"Failed to fetch"` for manifest blocks & CORS errors, `manifest.json` caching & `devAllowedDomains` |
 | [Styles, effects & paints](notes/styles-and-paints.md) | Paints/Effects/Styles Shape Quirks, `dynamic-page` sync style getter/setter throws, 2×3 `gradientTransform` & RGBA stop colors, `Effect` required fields (`visible`/`blendMode`/RGBA), `IMAGE` paint SHA-1 & `scaleMode` |
 | [Images & `exportAsync`](notes/images-and-export.md) | `exportAsync` Return Shapes (`Uint8Array` vs `SVG_STRING` vs `JSON_REST_V1`), `createImage` 4096 px dimension cap & invalid-byte errors, silent hidden/empty/`scale <= 0` exports |
+| [Plugin lifecycle, commands, parameters & errors](notes/lifecycle-and-commands.md) | Lifecycle & Command Surface, `figma.on('run')` late-listener trap & omitted `event.parameters`, `setRelaunchData()` undeclared commands & `clone()`, `figma.notify()` validation, `closePlugin()` non-halting execution, missing QuickJS global rejection hooks |
 
 ---
 
@@ -67,11 +68,11 @@ Top-level `probes/*.js` never call `figma.showUI()` or `figma.closePlugin()`, so
 1. **Fresh dev-plugin runner (required for `validOnlyInFreshDevPluginRun` checks and all of `probes/dynamic-page-and-events.js`):** create a scratch folder **outside this repo** (e.g. `~/figma-probe-runner/`), copy [`probes/manifest.example.json`](probes/manifest.example.json) there as `manifest.json`, and import it once via **Plugins → Development → Import plugin from manifest…**. Copy any `probes/*.js` file over `probe.js`, run the plugin in a scratch file, inspect the JSON in **Plugins → Development → Open Console**, and **stop the plugin** before copying the next probe (probes omit `figma.closePlugin()` for Scripter/MCP compatibility).
 2. **Script runners / MCP bridges:** stateless probes (`sandbox-and-loader.js`, `storage-and-plugin-data.js`, `variables-and-tokens.js`, `components-and-slots.js`, `styles-and-paints.js`, `images-and-export.js`) can also run in Scripter or via `figma_execute` (`@muloka/figma-console-mcp`) when running under `dynamic-page`. Do **not** rely on a long-lived session for checks flagged `validOnlyInFreshDevPluginRun` (pages or fonts may already be loaded) or for QuickJS global inventories (bridge bundles may add polyfills).
 
-### Dev-plugin-only probes (`probes/ui-iframe/`, `probes/network-access/`, `probes/loader-regex/`)
+### Dev-plugin-only probes (`probes/ui-iframe/`, `probes/network-access/`, `probes/lifecycle-and-commands/`, `probes/loader-regex/`)
 
-> **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` and `probes/network-access/code.js` call `figma.showUI()`, and `probes/loader-regex/code.js` is a deliberate load-time negative fixture.
+> **Dev-plugin-only — do NOT run in Scripter or MCP bridges.** `probes/ui-iframe/code.js` and `probes/network-access/code.js` call `figma.showUI()`, `probes/lifecycle-and-commands/code.js` relies on its manifest's `menu`/`parameters`/`relaunchButtons` and calls `figma.closePlugin()`, and `probes/loader-regex/code.js` is a deliberate load-time negative fixture.
 
-Import each folder's `manifest.json` via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file, click **Copy JSON** (or read **Open Console**), then click **Close**. (`probes/loader-regex/` intentionally fails at load time with `SyntaxError: possible import expression rejected around line 1`.)
+Import each folder's `manifest.json` via **Plugins → Development → Import plugin from manifest…**, run it in a scratch file, copy the JSON (from the UI's **Copy JSON** button or **Open Console**), and close/stop the plugin. (`probes/loader-regex/` intentionally fails at load time with `SyntaxError: possible import expression rejected around line 1`.)
 
 ### Reading self-check output & committed results
 
@@ -130,7 +131,8 @@ Pull requests and re-verification updates are welcome:
 
 Areas not yet covered that are good candidates for future `notes/*.md` + `probes/` additions:
 - Multi-editor quirks across FigJam, Figma Slides, and Dev Mode (`figma.codegen`, read-only mode)
-- Plugin lifecycle, `figma.command`, parameters, and unhandled rejection surfacing
+- Vectors, booleans & transforms (`vectorPaths` SVG command restrictions, `rotation` pivot, `group`/`union`/`flatten`)
+- Rich text ranges & `TextNode` geometry (`textAutoResize`, UTF-16 surrogate-pair indexing, `getStyledTextSegments`)
 
 ## License
 

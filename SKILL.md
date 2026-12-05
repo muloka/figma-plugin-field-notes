@@ -38,6 +38,7 @@ Read only the file(s) relevant to your task:
 | `manifest.json` `networkAccess.allowedDomains` & `devAllowedDomains`, `code.js` & `ui.html` CORS enforcement, generic `"Failed to fetch"` ambiguity | [notes/network-access-and-cors.md](notes/network-access-and-cors.md) |
 | `dynamic-page` async style APIs, `GRADIENT_*` 2×3 `gradientTransform` & RGBA stops, `Effect` required fields (`visible`/`blendMode`/RGBA), `IMAGE` paint SHA-1 & `scaleMode` | [notes/styles-and-paints.md](notes/styles-and-paints.md) |
 | `createImage` 4096 px limit & byte errors, `exportAsync` return shapes (`Uint8Array` vs `SVG_STRING` vs `JSON_REST_V1`), silent hidden/empty/`scale <= 0` exports | [notes/images-and-export.md](notes/images-and-export.md) |
+| `figma.on('run')` late-listener trap & `undefined` `event.parameters`, `setRelaunchData()` undeclared keys & `clone()`, `figma.notify()`, `closePlugin()` non-halting execution, missing QuickJS rejection hooks | [notes/lifecycle-and-commands.md](notes/lifecycle-and-commands.md) |
 
 ## Static Linter & Live Verification Probes
 

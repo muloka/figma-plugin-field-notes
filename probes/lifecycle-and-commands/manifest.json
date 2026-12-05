@@ -1,0 +1,29 @@
+{
+  "name": "Field Notes — Lifecycle & Commands Probe",
+  "id": "field-notes-lifecycle-commands-probe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "menu": [
+    {
+      "name": "Run Lifecycle Probe",
+      "command": "run-probe",
+      "parameterOnly": false,
+      "parameters": [
+        {
+          "name": "Mode",
+          "key": "mode",
+          "allowFreeform": true,
+          "optional": true
+        }
+      ]
+    }
+  ],
+  "relaunchButtons": [
+    {
+      "command": "relaunch-test",
+      "name": "Relaunch Test"
+    }
+  ]
+}
