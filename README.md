@@ -56,6 +56,7 @@ This repository ships a lean, fixed-size [SKILL.md](SKILL.md) at the repo root (
   python3 scripts/lint_plugin.py /path/to/your-plugin
   ```
   The rules live in [`rules/lint-rules.json`](rules/lint-rules.json), with shared test fixtures, so other linters can read the same list. [`rules/README.md`](rules/README.md) documents the format.
+- **Check scripts with [toko-atlas](https://github.com/muloka/toko-atlas) (optional, Node):** `npx -y toko-atlas@0.1.0 check` runs the same rules on a plugin folder or a script on stdin, and adds what these notes leave out by design: API lookups from `@figma/plugin-typings`, and calls the typings don't have or mark deprecated.
 
 ---
 

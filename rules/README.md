@@ -20,6 +20,8 @@ Every rule has all of these keys:
   - `codeOnly`: comments, and the contents of strings, template literals and regex literals, replaced with spaces.
 
   Both stripped forms keep every newline, so line numbers don't move. The reference is `strip_js_comments()` in `scripts/lint_plugin.py`; the fixtures pin down its edge cases (regex literals, JSX apostrophes, multi-line templates).
+
+  **Known gap:** `codeOnly` also blanks the code inside a template literal's `${...}`, so `codeOnly` rules don't see it: `` `${figma.getNodeById(id).name}` `` isn't flagged. It will be fixed in every implementation at once, since fixing one alone would make them disagree.
 - **`role`**: `worker` (`code.js` side), `ui` (`ui.html` side) or `any`. A file whose role is `both` gets the worker and the UI rules.
 - **`dynamicPageOnly`**: when `true`, the rule runs only for plugins with `"documentAccess": "dynamic-page"`. `lint_plugin.py` assumes `dynamic-page` when there's no manifest.
 - **`captures`**: `{ name: group }` for the message placeholders. `{}` when the message has none.
@@ -28,6 +30,8 @@ Every rule has all of these keys:
 - **`note`** and **`entry`**: the note file and the GitHub anchor of its `### ` entry, so `note#entry` is a working link.
 
 ## Matching
+
+Source files are read as UTF-8, with invalid bytes replaced by U+FFFD. Lines are split on `\n` only: other characters that Python or Unicode treat as line breaks (`\v`, `\f`, `\x1c`–`\x1e`, `\x85`, `\u2028`, `\u2029`, a lone `\r`) stay inside their line. Guard line windows count lines the same way.
 
 For each code chunk (a JS/TS file, or one inline `<script>` of an HTML file, which is always `ui`), and for each rule in file order:
 

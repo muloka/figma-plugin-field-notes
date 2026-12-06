@@ -334,7 +334,7 @@ def _collect_targets(
         else:
             # Inspect stripped code (not comments/strings) to distinguish UI scripts from code.js worker files
             try:
-                raw_sample = resolved.read_text(encoding="utf-8", errors="ignore")
+                raw_sample = resolved.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 return
             sample = strip_js_comments(raw_sample, blank_strings=True)
@@ -440,7 +440,8 @@ def _lint_code_chunk(
 ) -> list[LintFinding]:
     findings: list[LintFinding] = []
     texts = _scan_texts(raw_code)
-    lines_by_scan = {name: text.splitlines() for name, text in texts.items()}
+    # Lines are split on "\n" only, the same way finding line numbers are counted
+    lines_by_scan = {name: text.split("\n") for name, text in texts.items()}
     assigned_cache: dict[str, dict[str, list[int]]] = {}
 
     for rule in RULES:
@@ -489,7 +490,8 @@ def lint_paths(
     file_contents: list[tuple[Path, str, str]] = []
     for file_path, role in targets:
         try:
-            text = file_path.read_text(encoding="utf-8")
+            # Invalid UTF-8 becomes U+FFFD rather than stopping the whole run
+            text = file_path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
         file_contents.append((file_path, role, text))

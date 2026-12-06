@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "id": "sync-get-node-by-id",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 2
+    }
+  ],
+  "negativeFor": []
+}
