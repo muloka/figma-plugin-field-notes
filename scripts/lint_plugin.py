@@ -16,7 +16,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.lint_rules import CompiledRule, load_compiled_rules  # noqa: E402
+from scripts.lint_rules import CompiledRule, guard_regex_of, load_compiled_rules  # noqa: E402
 
 SKIP_DIRS = {
     ".git",
@@ -395,33 +395,53 @@ def _guard_skips(
     assigned_cache: dict[str, dict[str, list[int]]],
 ) -> bool:
     """Apply the rule's guard (see rules/README.md); True means the match is not reported."""
-    kind = rule.guard_kind
-    if kind is None:
+    guard = rule.data.get("guard")
+    if guard is None:
         return False
-    params = rule.guard_params
+    if guard["kind"] == "anyOf":
+        return any(
+            _single_guard_skips(rule, f"{rule.id}#{i}", sub, m, text, lines, rel_line, project_matches, assigned_cache)
+            for i, sub in enumerate(guard["params"]["guards"])
+        )
+    return _single_guard_skips(rule, rule.id, guard, m, text, lines, rel_line, project_matches, assigned_cache)
+
+
+def _single_guard_skips(
+    rule: CompiledRule,
+    cache_key: str,
+    guard: dict[str, Any],
+    m: re.Match[str],
+    text: str,
+    lines: list[str],
+    rel_line: int,
+    project_matches: dict[str, bool],
+    assigned_cache: dict[str, dict[str, list[int]]],
+) -> bool:
+    kind = guard["kind"]
+    params = guard["params"]
     if kind == "skipIfReceiverAssignedAbove":
         recv = m.group(params["receiverGroup"])
         if not recv:
             return False
-        if rule.id not in assigned_cache:
+        if cache_key not in assigned_cache:
             assigned: dict[str, list[int]] = {}
-            assert rule.guard_regex is not None
-            for am in rule.guard_regex.finditer(text):
+            assign_re = guard_regex_of(guard)
+            assert assign_re is not None
+            for am in assign_re.finditer(text):
                 assigned.setdefault(am.group(params["assignReceiverGroup"]), []).append(
                     text[: am.start()].count("\n")
                 )
-            assigned_cache[rule.id] = assigned
+            assigned_cache[cache_key] = assigned
         return any(
             0 <= rel_line - assign_line <= params["linesAbove"]
-            for assign_line in assigned_cache[rule.id].get(recv, ())
+            for assign_line in assigned_cache[cache_key].get(recv, ())
         )
     if kind == "skipIfTextWithinLinesAbove":
         window = lines[max(0, rel_line - params["linesAbove"]) : rel_line + 1]
         return params["text"] in "\n".join(window)
     if kind == "skipIfCaptureMatches":
-        assert rule.guard_regex is not None
         value = m.group(params["group"]) or ""
-        return rule.guard_regex.search(value) is not None
+        return re.search(params["pattern"], value) is not None
     if kind == "skipIfProjectMatches":
         return project_matches.get(rule.id, False)
     if kind == "skipIfObjectLiteralContains":

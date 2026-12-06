@@ -44,7 +44,10 @@ GUARD_PARAMS: dict[str, dict[str, type]] = {
     "skipIfProjectMatches": {"pattern": str, "scan": str, "role": str},
     # The match ends at '{'; skip when the balanced {...} literal starting there contains `text`.
     "skipIfObjectLiteralContains": {"text": str},
+    # Skip when any guard in `guards` would. They can't be anyOf or skipIfProjectMatches themselves.
+    "anyOf": {"guards": list},
 }
+ANY_OF_EXCLUDED = ("anyOf", "skipIfProjectMatches")
 
 RULE_KEYS = {
     "id": str,
@@ -112,18 +115,24 @@ def load_rules_doc(path: Path | None = None) -> dict[str, Any]:
     return json.loads(rules_path.read_text(encoding="utf-8"))
 
 
+def guard_regex_of(guard: dict[str, Any] | None) -> re.Pattern[str] | None:
+    """The compiled `assignPattern` or `pattern` of a single (non-anyOf) guard, if it has one."""
+    if not guard:
+        return None
+    params = guard["params"]
+    if "assignPattern" in params:
+        return re.compile(params["assignPattern"])
+    if "pattern" in params:
+        return re.compile(params["pattern"])
+    return None
+
+
 def compile_rules(doc: dict[str, Any]) -> list[CompiledRule]:
     compiled: list[CompiledRule] = []
     for data in doc["rules"]:
         regex = re.compile(data["pattern"], regex_flags(data.get("flags") or []))
-        guard_regex = None
         guard = data.get("guard")
-        if guard:
-            params = guard["params"]
-            if "assignPattern" in params:
-                guard_regex = re.compile(params["assignPattern"])
-            elif "pattern" in params:
-                guard_regex = re.compile(params["pattern"])
+        guard_regex = guard_regex_of(guard) if guard and guard["kind"] != "anyOf" else None
         compiled.append(CompiledRule(data=data, regex=regex, guard_regex=guard_regex))
     return compiled
 
@@ -234,41 +243,8 @@ def _validate_rule(root: Path, idx: int, data: Any, errors: list[str]) -> list[t
             f"{label} message placeholders {sorted(placeholders)} must match captures {sorted(captures)}"
         )
 
-    guard = data["guard"]
-    if guard is not None:
-        kind = guard.get("kind")
-        params = guard.get("params")
-        if set(guard) != {"kind", "params"} or kind not in GUARD_PARAMS or not isinstance(params, dict):
-            errors.append(f"{label} guard must be {{kind, params}} with kind in {sorted(GUARD_PARAMS)}")
-        else:
-            spec = GUARD_PARAMS[kind]
-            if set(params) != set(spec):
-                errors.append(f"{label} guard {kind} params must be exactly {sorted(spec)}")
-            else:
-                for pname, ptype in spec.items():
-                    _check_type(errors, f"{label} guard {pname}", params[pname], ptype)
-                for gname in ("receiverGroup", "group"):
-                    g = params.get(gname)
-                    if isinstance(g, int) and not 1 <= g <= regex.groups:
-                        errors.append(f"{label} guard {gname} must name a group 1..{regex.groups}")
-                for pname in ("assignPattern", "pattern"):
-                    if isinstance(params.get(pname), str):
-                        try:
-                            gre = re.compile(params[pname])
-                        except re.error as exc:
-                            errors.append(f"{label} guard {pname} does not compile in Python ({exc})")
-                            continue
-                        to_compile.append((f"{label} guard {pname}", params[pname], []))
-                        ag = params.get("assignReceiverGroup")
-                        if pname == "assignPattern" and isinstance(ag, int) and not 1 <= ag <= gre.groups:
-                            errors.append(f"{label} guard assignReceiverGroup must name a group 1..{gre.groups}")
-                if kind == "skipIfProjectMatches":
-                    if params.get("scan") not in SCANS:
-                        errors.append(f"{label} guard scan must be one of {sorted(SCANS)}")
-                    if params.get("role") not in ROLES:
-                        errors.append(f"{label} guard role must be one of {sorted(ROLES)}")
-                if kind == "skipIfObjectLiteralContains" and not data["pattern"].endswith(r"\{"):
-                    errors.append(f"{label} pattern must end at '{{' for skipIfObjectLiteralContains")
+    if data["guard"] is not None:
+        _validate_guard(errors, label, data["guard"], data, regex, to_compile)
 
     note_path = root / data["note"]
     if not data["note"].startswith("notes/") or not note_path.is_file():
@@ -295,6 +271,71 @@ def _node_compile_errors(node_bin: str, items: list[tuple[str, str, list[str]]])
     if proc.returncode != 0:
         return [f"{RULES_REL}: node could not check the patterns ({proc.stderr.strip()[:200]})"]
     return [f"{msg} (JavaScript RegExp)" for msg in json.loads(proc.stdout or "[]")]
+
+
+def _validate_guard(
+    errors: list[str],
+    label: str,
+    guard: Any,
+    data: dict[str, Any],
+    regex: re.Pattern[str],
+    to_compile: list[tuple[str, str, list[str]]],
+    *,
+    inside_any_of: bool = False,
+) -> None:
+    """Check one guard against GUARD_PARAMS; an anyOf guard checks each guard it lists."""
+    kind = guard.get("kind") if isinstance(guard, dict) else None
+    params = guard.get("params") if isinstance(guard, dict) else None
+    allowed = sorted(k for k in GUARD_PARAMS if not (inside_any_of and k in ANY_OF_EXCLUDED))
+    if (
+        not isinstance(guard, dict)
+        or set(guard) != {"kind", "params"}
+        or not isinstance(kind, str)
+        or kind not in GUARD_PARAMS
+        or not isinstance(params, dict)
+    ):
+        errors.append(f"{label} guard must be {{kind, params}} with kind in {allowed}")
+        return
+    if inside_any_of and kind in ANY_OF_EXCLUDED:
+        errors.append(f"{label} guard anyOf can't contain {kind}")
+        return
+    spec = GUARD_PARAMS[kind]
+    if set(params) != set(spec):
+        errors.append(f"{label} guard {kind} params must be exactly {sorted(spec)}")
+        return
+    for pname, ptype in spec.items():
+        _check_type(errors, f"{label} guard {pname}", params[pname], ptype)
+    if kind == "anyOf":
+        guards = params["guards"]
+        if isinstance(guards, list) and not guards:
+            errors.append(f"{label} guard anyOf guards must be a non-empty list")
+        if not isinstance(guards, list) or not guards:
+            return
+        for i, sub in enumerate(guards):
+            _validate_guard(errors, f"{label} anyOf[{i}]", sub, data, regex, to_compile, inside_any_of=True)
+        return
+    for gname in ("receiverGroup", "group"):
+        g = params.get(gname)
+        if isinstance(g, int) and not 1 <= g <= regex.groups:
+            errors.append(f"{label} guard {gname} must name a group 1..{regex.groups}")
+    for pname in ("assignPattern", "pattern"):
+        if isinstance(params.get(pname), str):
+            try:
+                gre = re.compile(params[pname])
+            except re.error as exc:
+                errors.append(f"{label} guard {pname} does not compile in Python ({exc})")
+                continue
+            to_compile.append((f"{label} guard {pname}", params[pname], []))
+            ag = params.get("assignReceiverGroup")
+            if pname == "assignPattern" and isinstance(ag, int) and not 1 <= ag <= gre.groups:
+                errors.append(f"{label} guard assignReceiverGroup must name a group 1..{gre.groups}")
+    if kind == "skipIfProjectMatches":
+        if params.get("scan") not in SCANS:
+            errors.append(f"{label} guard scan must be one of {sorted(SCANS)}")
+        if params.get("role") not in ROLES:
+            errors.append(f"{label} guard role must be one of {sorted(ROLES)}")
+    if kind == "skipIfObjectLiteralContains" and not data["pattern"].endswith(r"\{"):
+        errors.append(f"{label} pattern must end at '{{' for skipIfObjectLiteralContains")
 
 
 def _validate_fixtures(root: Path, rule_ids: set[str]) -> list[str]:

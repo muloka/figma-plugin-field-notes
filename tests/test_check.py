@@ -1019,6 +1019,45 @@ class LintRuleFileTests(unittest.TestCase):
         self.assertIn("rule 'guarded' guard must be {kind, params}", errors)
         self.assertIn("rule 'grouped' guard group must name a group 1..2", errors)
 
+    def test_any_of_checks_each_guard_and_rejects_nesting(self) -> None:
+        text_guard = {"kind": "skipIfTextWithinLinesAbove", "params": {"text": "x", "linesAbove": 2}}
+        ok = dict(self.rule, id="any-ok", guard={"kind": "anyOf", "params": {"guards": [
+            text_guard, {"kind": "skipIfCaptureMatches", "params": {"group": 1, "pattern": "^x$"}}]}})
+        nested = dict(self.rule, id="any-nested", guard={"kind": "anyOf", "params": {"guards": [
+            {"kind": "anyOf", "params": {"guards": [text_guard]}}]}})
+        project = dict(self.rule, id="any-project", guard={"kind": "anyOf", "params": {"guards": [
+            {"kind": "skipIfProjectMatches", "params": {"pattern": "x", "scan": "raw", "role": "worker"}}]}})
+        empty = dict(self.rule, id="any-empty", guard={"kind": "anyOf", "params": {"guards": []}})
+        bad_group = dict(self.rule, id="any-bad-group", guard={"kind": "anyOf", "params": {"guards": [
+            text_guard, {"kind": "skipIfCaptureMatches", "params": {"group": 9, "pattern": "^x$"}}]}})
+        self.write([self.rule, ok])
+        self.assertEqual(validate_rules_file(self.root, node_bin=self.node_bin), [])
+        self.write([self.rule, nested, project, empty, bad_group])
+        errors = "\n".join(validate_rules_file(self.root, node_bin=self.node_bin))
+        self.assertIn("rule 'any-nested' anyOf[0] guard anyOf can't contain anyOf", errors)
+        self.assertIn("rule 'any-project' anyOf[0] guard anyOf can't contain skipIfProjectMatches", errors)
+        self.assertIn("rule 'any-empty' guard anyOf guards must be a non-empty list", errors)
+        self.assertIn("rule 'any-bad-group' anyOf[1] guard group must name a group 1..2", errors)
+
+    @unittest.skipUnless(shutil.which("node"), "node not on PATH")
+    def test_guard_patterns_inside_any_of_are_compiled_in_javascript(self) -> None:
+        py_only = dict(self.rule, id="any-py-only", guard={"kind": "anyOf", "params": {"guards": [
+            {"kind": "skipIfTextWithinLinesAbove", "params": {"text": "x", "linesAbove": 2}},
+            {"kind": "skipIfReceiverAssignedAbove", "params": {
+                "receiverGroup": 1, "assignPattern": "(?P<name>x)\\s*=", "assignReceiverGroup": 1, "linesAbove": 2}}]}})
+        self.write([self.rule, py_only])
+        errors = validate_rules_file(self.root, node_bin=self.node_bin)
+        self.assertTrue(
+            any("rule 'any-py-only' anyOf[1] guard assignPattern" in e and "JavaScript RegExp" in e for e in errors), errors
+        )
+
+    def test_a_guard_kind_that_is_not_a_string_is_an_error_not_a_crash(self) -> None:
+        listed = dict(self.rule, id="listed", guard={"kind": "anyOf", "params": {"guards": [{"kind": ["x"], "params": {}}]}})
+        self.write([self.rule, listed])
+        errors = "\n".join(validate_rules_file(self.root, node_bin=None))
+        self.assertIn("rule 'listed' anyOf[0] guard must be {kind, params}", errors)
+        self.assertNotIn("'anyOf'", errors.split("rule 'listed' anyOf[0] guard must be")[1].split("\n")[0])
+
     @unittest.skipUnless(shutil.which("node"), "node not on PATH")
     def test_python_only_regex_syntax_fails_the_javascript_compile(self) -> None:
         py_only = dict(self.rule, id="py-only", pattern="(?P<name>figma)\\.getNodeById\\(")

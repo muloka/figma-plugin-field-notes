@@ -57,8 +57,8 @@ if (Array.isArray(node.fills) && node.fills.length > 0 && node.fills[0].type ===
 
 ### `text.fontName` returns `figma.mixed` on multi-style text, and `getRangeAllFontNames(0, 0)` throws on empty text
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/nodes-layout-and-text.js#L170`](../probes/nodes-layout-and-text.js#L170) (`emptyTextNodeFont`), [`probes/nodes-layout-and-text.js#L197`](../probes/nodes-layout-and-text.js#L197) (`textMixedFontName`)
+- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and FigJam
+- **Probe:** [`probes/nodes-layout-and-text.js#L170`](../probes/nodes-layout-and-text.js#L170) (`emptyTextNodeFont`), [`probes/nodes-layout-and-text.js#L197`](../probes/nodes-layout-and-text.js#L197) (`textMixedFontName`), [`probes/multi-editor/code.js#L96`](../probes/multi-editor/code.js#L96) (`figjamApis`)
 
 **What happens:** Two complementary traps when loading fonts before mutating a `TextNode`:
 1. On multi-style text, `textNode.fontName` returns `figma.mixed` (`typeof === 'symbol'`), and passing it to `figma.loadFontAsync(textNode.fontName)` throws `in loadFontAsync: Cannot unwrap symbol`.
@@ -72,6 +72,8 @@ const fonts = textNode.characters.length > 0
   : (textNode.fontName !== figma.mixed ? [textNode.fontName] : []);
 for (const font of fonts) await figma.loadFontAsync(font);
 ```
+
+Text your code has just created had a single font in the probes, so `figma.mixed` didn't come up: a new `figma.createText()` node reported `fontName` as `Inter Regular` (loading that value wasn't probed in Design), and in FigJam the text of a new sticky or shape with text reported `Inter Medium`, which loaded without error. A new connector's label is the exception: its `fontName` reads as `{ family: "", style: "" }`, and loading it throws (see [multi-editor-and-dev-mode.md](multi-editor-and-dev-mode.md#a-new-figjam-connector-reports-its-label-font-as--family--style---and-a-font-assigned-before-the-label-has-text-reads-back-as-inter-medium)).
 
 ---
 

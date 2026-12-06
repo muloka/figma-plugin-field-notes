@@ -3,7 +3,8 @@
 `lint-rules.json` is the single list of static checks behind `scripts/lint_plugin.py`. Other linters read the same file, so a rule is written once. Each rule restates the safe pattern of a note entry, and links to that entry.
 
 - **Read it from a tagged release.** Pin the tag and its commit. The format is versioned by `schemaVersion`; it is `1`.
-- **What counts as breaking** (a major field-notes release): changing `schemaVersion`, removing or renaming a rule `id`, or changing what a guard kind means. Adding a rule, a fixture or a guard kind is a minor release.
+- **What counts as breaking** (a major field-notes release): changing `schemaVersion`, removing or renaming a rule `id`, or changing what a guard kind means. Adding a rule, a fixture or a guard kind is a minor release, and an existing rule can start using the new guard kind in that release.
+- **A reader must reject a rule file that uses a guard kind it doesn't know**, rather than drop the guard or the rule, so it stays on its pinned tag until it implements the new kind.
 - **What `scripts/check.py` enforces:** the schema below, that every pattern compiles in both Python and JavaScript, that each `note` + `entry` is a real `### ` entry anchor, and that every rule has fixtures.
 
 ## Rule fields
@@ -46,11 +47,12 @@ For each code chunk (a JS/TS file, or one inline `<script>` of an HTML file, whi
 
 A guard says when a match is **not** reported.
 
-- **`skipIfReceiverAssignedAbove`** `{ receiverGroup, assignPattern, assignReceiverGroup, linesAbove }`: skip when capture `receiverGroup` is set and `assignPattern` (run over the same scan text) matched the same name, in `assignReceiverGroup`, on the match's line or up to `linesAbove` lines above it. With no captured receiver, the match is reported.
+- **`skipIfReceiverAssignedAbove`** `{ receiverGroup, assignPattern, assignReceiverGroup, linesAbove }`: skip when capture `receiverGroup` is set and `assignPattern` matched the same name, in `assignReceiverGroup`, on the match's line or up to `linesAbove` lines above it. The assignments are every non-overlapping match of `assignPattern` over the chunk's scan text (the rule's `scan`), and each counts on the line where it starts. When `receiverGroup` captured nothing, this guard doesn't skip the match.
 - **`skipIfTextWithinLinesAbove`** `{ text, linesAbove }`: skip when `text` occurs on the match's line or the `linesAbove` lines above it, in the scan text.
 - **`skipIfCaptureMatches`** `{ group, pattern }`: skip when `pattern` matches (searches) capture `group`.
 - **`skipIfProjectMatches`** `{ pattern, scan, role }`: skip when `pattern` matches the `scan` text of any JS/TS file of that `role` in the project. A single script is its own project.
 - **`skipIfObjectLiteralContains`** `{ text }`: the pattern ends at a `{`. Take the balanced `{...}` from there in the scan text, counting braces only, or the next 240 characters when it never closes. Skip when it contains `text`.
+- **`anyOf`** `{ guards }`: skip when any guard in the non-empty `guards` list would. Each listed guard is evaluated on its own, against the same match. The list can't contain `anyOf` or `skipIfProjectMatches`.
 
 ## Fixtures
 

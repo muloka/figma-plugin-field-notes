@@ -161,17 +161,33 @@
     {
       "id": "mixed-font-load-direct",
       "rule": "mixed-font-load",
-      "pattern": "\\bfigma\\.loadFontAsync\\s*\\(\\s*[A-Za-z0-9_$?.!]+\\.fontName\\s*(?:!\\s*)?(?:as\\s+[A-Za-z0-9_$.]+\\s*)?\\)",
+      "pattern": "\\bfigma\\.loadFontAsync\\s*\\(\\s*(?:([A-Za-z_$][A-Za-z0-9_$]*)(?:\\.text)?\\.fontName|[A-Za-z0-9_$?.!]+\\.fontName)\\s*(?:!\\s*)?(?:as\\s+[A-Za-z0-9_$.]+\\s*)?\\)",
       "flags": [],
       "scan": "codeOnly",
       "role": "worker",
       "dynamicPageOnly": false,
       "captures": {},
       "guard": {
-        "kind": "skipIfTextWithinLinesAbove",
+        "kind": "anyOf",
         "params": {
-          "text": "figma.mixed",
-          "linesAbove": 6
+          "guards": [
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "figma.mixed",
+                "linesAbove": 6
+              }
+            },
+            {
+              "kind": "skipIfReceiverAssignedAbove",
+              "params": {
+                "receiverGroup": 1,
+                "assignPattern": "(?<![A-Za-z0-9_$.])([A-Za-z_$][A-Za-z0-9_$]*)\\s*(?::\\s*[A-Za-z_$][A-Za-z0-9_$.]*\\s*)?=\\s*figma\\.create(?:Text|Sticky|ShapeWithText)\\s*\\(",
+                "assignReceiverGroup": 1,
+                "linesAbove": 5
+              }
+            }
+          ]
         }
       },
       "message": "Passing textNode.fontName directly to figma.loadFontAsync() throws on multi-style text (figma.mixed); guard with figma.mixed or branch on characters.length + getRangeAllFontNames().",

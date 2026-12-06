@@ -55,6 +55,20 @@ class SharedFixtureTests(unittest.TestCase):
         self.assertNotEqual(actual, expected["findings"])
         self.assertIn("mixed-font-load-direct", {f["id"] for f in actual})
 
+    def test_fixture_runner_fails_when_the_fresh_node_guard_is_removed(self) -> None:
+        # Negative control: keeping only the figma.mixed guard flags the just-created nodes again
+        rule = next(r for r in RULES if r.id == "mixed-font-load-direct")
+        saved = rule.data["guard"]
+        rule.data["guard"] = saved["params"]["guards"][0]
+        try:
+            actual, expected = run_fixture(FIXTURES_DIR / "fresh-text-nodes")
+        finally:
+            rule.data["guard"] = saved
+        extra = [(f["path"], f["line"]) for f in actual if f not in expected["findings"]]
+        self.assertEqual(
+            extra, [("code.js", 4), ("code.js", 8), ("code.js", 12), ("code.js", 41), ("code.js", 52), ("label.ts", 3)]
+        )
+
 
 class LintPluginTests(unittest.TestCase):
     def setUp(self) -> None:

@@ -1,0 +1,8 @@
+{
+  "name": "Fresh text nodes",
+  "id": "fixture-fresh-text-nodes",
+  "api": "1.0.0",
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma", "figjam"]
+}
