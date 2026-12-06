@@ -1,0 +1,35 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-06",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "secondsSinceSeed": 28,
+      "probe": "client-storage-across-files"
+    },
+    "checks": {
+      "clientStorageAcrossFiles": {
+        "expected": {
+          "markerFound": true,
+          "markerIsObject": true,
+          "markerFromOtherFile": true
+        },
+        "actual": {
+          "markerFound": true,
+          "markerIsObject": true,
+          "markerFromOtherFile": true
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 1,
+      "matched": 1,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

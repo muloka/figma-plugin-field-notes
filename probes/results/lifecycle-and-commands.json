@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-05",
+  "runDate": "2026-12-06",
   "host": "fresh dev plugin (probes/lifecycle-and-commands/manifest.json)",
   "output": {
     "meta": {
@@ -205,12 +205,47 @@
           }
         },
         "drift": null
+      },
+      "closePluginContinuation": {
+        "expected": {
+          "order": [
+            "before-close",
+            "after-close-sync",
+            "after-close-microtask",
+            "close-event"
+          ],
+          "syncLineAfterCloseRan": true,
+          "closeEventAfterSyncLine": true,
+          "microtaskBeforeCloseEvent": true,
+          "timeoutBeforeCloseEvent": false,
+          "apiReadAfterClose": {
+            "threw": false,
+            "typeofPageName": "string"
+          }
+        },
+        "actual": {
+          "order": [
+            "before-close",
+            "after-close-sync",
+            "after-close-microtask",
+            "close-event"
+          ],
+          "syncLineAfterCloseRan": true,
+          "closeEventAfterSyncLine": true,
+          "microtaskBeforeCloseEvent": true,
+          "timeoutBeforeCloseEvent": false,
+          "apiReadAfterClose": {
+            "threw": false,
+            "typeofPageName": "string"
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 4,
-      "matched": 4,
+      "total": 5,
+      "matched": 5,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

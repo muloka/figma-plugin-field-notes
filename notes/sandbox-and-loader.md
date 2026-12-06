@@ -34,7 +34,7 @@ new vm.Script(source, { filename: 'code.js' });
 
 ### QuickJS worker globals: what is actually missing (and what isn't)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
 - **Probe:** [`probes/sandbox-and-loader.js#L18`](../probes/sandbox-and-loader.js#L18) (`globals`), [`probes/sandbox-and-loader.js#L35`](../probes/sandbox-and-loader.js#L35) (`optionalChaining`), [`probes/sandbox-and-loader.js#L50`](../probes/sandbox-and-loader.js#L50) (`figmaBase64`), [`probes/sandbox-and-loader.js#L76`](../probes/sandbox-and-loader.js#L76) (`browserOnlyGlobals`)
 
 **What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On Figma Desktop `126.12.8`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all work**, and `fetch`, `atob`, `btoa`, and `setTimeout` exist as globals (`typeof === 'function'`). What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, `localStorage`, `sessionStorage`, `indexedDB`, `Worker`, `Audio`, `XMLHttpRequest`, `document`, `window`, and `navigator`.
@@ -45,8 +45,8 @@ new vm.Script(source, { filename: 'code.js' });
 
 ### Asymmetric `postMessage` envelope and `data:` URL `null` origin in `ui.html`
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
-- **Probe:** [`probes/ui-iframe/code.js#L101`](../probes/ui-iframe/code.js#L101) (`unwrappedEnvelope`), [`probes/ui-iframe/ui.html#L89`](../probes/ui-iframe/ui.html#L89) (`uiOrigin`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
+- **Probe:** [`probes/ui-iframe/code.js#L137`](../probes/ui-iframe/code.js#L137) (`unwrappedEnvelope`), [`probes/ui-iframe/ui.html#L90`](../probes/ui-iframe/ui.html#L90) (`uiOrigin`)
 
 **What happens:** `ui.html` runs inside a `data:` URL iframe (`window.location.protocol === "data:"`, `window.origin === "null"`, `window.isSecureContext === false`). Message envelopes are asymmetric: `figma.ui.postMessage(payload)` arrives in `ui.html` as `event.data.pluginMessage`, while replies from `ui.html` must be wrapped as `parent.postMessage({ pluginMessage: payload }, '*')`. An unwrapped `parent.postMessage(payload, '*')` never reaches `figma.ui.onmessage` as a usable message (`unwrappedEnvelope.received === false`), and no error is thrown. (The probe can't tell whether `onmessage` is skipped or called with `undefined`.)
 
@@ -56,8 +56,8 @@ new vm.Script(source, { filename: 'code.js' });
 
 ### `SceneNode` proxies strip silently to `{ id }` over `postMessage`, while `Uint8Array` crosses intact
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
-- **Probe:** [`probes/sandbox-and-loader.js#L64`](../probes/sandbox-and-loader.js#L64) (`sceneNodeSerialization`), [`probes/ui-iframe/code.js#L69`](../probes/ui-iframe/code.js#L69) (`postFromCodeJs`), [`probes/ui-iframe/ui.html#L104`](../probes/ui-iframe/ui.html#L104) (`receivedPayloads`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
+- **Probe:** [`probes/sandbox-and-loader.js#L64`](../probes/sandbox-and-loader.js#L64) (`sceneNodeSerialization`), [`probes/ui-iframe/code.js#L89`](../probes/ui-iframe/code.js#L89) (`postFromCodeJs`), [`probes/ui-iframe/ui.html#L105`](../probes/ui-iframe/ui.html#L105) (`receivedPayloads`)
 
 **What happens:** `SceneNode` properties (`name`, `type`, `x`, `y`, `fills`, etc.) live on prototype getters rather than own enumerable properties — `Object.keys(node)` is `["id"]`, and `JSON.stringify(node)` produces `{"id":"..."}`. Passing a `SceneNode` to `figma.ui.postMessage({ value: node })` does **not** throw (`postFromCodeJs.node.threw === false`), and `ui.html` silently receives `{ id }` (`keys: ["id"]`, `nameType: "undefined"`). By contrast, `new Uint8Array([1, 2, 3])` crosses `postMessage` intact (`instanceof Uint8Array === true`, `byteLength: 3`) without base64 encoding.
 
@@ -72,10 +72,25 @@ figma.ui.postMessage({
 
 ---
 
+### `figma.ui.postMessage()` sends `Map`, `Set` and `Date` as `{}`, and throws on functions and `figma.mixed`
+
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
+- **Probe:** [`probes/ui-iframe/code.js#L89`](../probes/ui-iframe/code.js#L89) (`postFromCodeJs`), [`probes/ui-iframe/ui.html#L105`](../probes/ui-iframe/ui.html#L105) (`receivedPayloads`)
+
+**What happens:** `figma.ui.postMessage()` from `code.js` doesn't behave like the browser's structured clone, which keeps a `Map`, `Set` or `Date` and rejects a function with a `DataCloneError`:
+- A `Map`, `Set` or `Date` is posted without an error and arrives in `ui.html` as an empty plain object `{}`.
+- A function or `figma.mixed` (a symbol) as a property of the message throws: `in postMessage: Cannot unwrap function` / `in postMessage: Cannot unwrap symbol`. By inference, posting `node.fontName` or `node.fontSize` read from mixed-style text throws too.
+- A page, a variable and a variable collection arrive as `{ id }`, like scene nodes, and so do nodes nested inside objects or arrays.
+- A property whose value is `undefined` keeps its key.
+
+**Safe pattern:** Convert values before posting: `Array.from(map)` (or `Object.fromEntries(map)` when the keys are strings), `Array.from(set)`, `date.toISOString()`, and replace `figma.mixed` with a marker you choose (check `value === figma.mixed`). Build plain objects from nodes, pages and variables as shown above.
+
+---
+
 ### `postMessage` right after `figma.showUI()` is queued for sync listeners (still handshake for async UI setup)
 
-- **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
-- **Probe:** [`probes/ui-iframe/ui.html#L278`](../probes/ui-iframe/ui.html#L278) (`immediatePostBeforeReady`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
+- **Probe:** [`probes/ui-iframe/ui.html#L301`](../probes/ui-iframe/ui.html#L301) (`immediatePostBeforeReady`)
 
 **What happens:** Calling `figma.ui.postMessage(...)` immediately after `figma.showUI(__html__)` is queued by Figma and delivered when `ui.html` attaches `window.onmessage` synchronously during initial `<script>` execution (`immediatePostBeforeReady.received === true`). Even so, relying on queue timing is fragile when a UI framework registers its `message` listener asynchronously (such as inside a component mount hook or after async initialization).
 
@@ -92,7 +107,7 @@ parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
 
 - **Field-observed:** 2026-12 · Figma Desktop · `code.js` ↔ `ui.html`
 
-**What happens:** UI-less plugins that need browser APIs (Canvas, WebAudio, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. Calling `figma.closePlugin()` before the iframe finishes tears the iframe down once the current synchronous turn ends (see [lifecycle-and-commands.md](lifecycle-and-commands.md)), cancelling any in-flight work or replies.
+**What happens:** UI-less plugins that need browser APIs (Canvas, WebAudio, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. Calling `figma.closePlugin()` before the iframe finishes tears the iframe down once the current code finishes (see [lifecycle-and-commands.md](lifecycle-and-commands.md): `close` fires after the synchronous turn and its pending microtasks), cancelling any in-flight work or replies.
 
 **Safe pattern:** Wait for a `UI_READY` handshake, exchange work over `postMessage`, and call `figma.closePlugin()` only after the iframe posts back a completion message (plus a timeout fallback so errors never hang the plugin).
 

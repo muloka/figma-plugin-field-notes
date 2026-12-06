@@ -1,6 +1,8 @@
 // DEV-PLUGIN-ONLY probe — do NOT run in Scripter or MCP bridges (calls figma.showUI)
 // Figma Plugin Field Notes — UI Iframe & postMessage Bridge Probe
-// Creates one temporary frame, cleans up on completion / timeout / close, and logs JSON results.
+// Creates one temporary frame (and, in Figma Design, one temporary variable collection), cleans up on
+// completion / timeout / close, and logs JSON results.
+// Interactive: the UI asks you to click its "Test copy" button twice with the mouse, waiting up to 30 s for each.
 
 var results = {
   meta: {
@@ -13,6 +15,7 @@ var results = {
 };
 
 var tempFrame = null;
+var tempCollection = null;
 var finished = false;
 var unwrappedReceived = false;
 var handshakeStage = 'awaiting-ui-ready';
@@ -21,6 +24,14 @@ function cleanupTempFrame() {
   if (tempFrame && !tempFrame.removed) {
     try {
       tempFrame.remove();
+    } catch (e) {
+      results.scratchCleanupOk = false;
+    }
+  }
+  if (tempCollection) {
+    try {
+      tempCollection.remove();
+      tempCollection = null;
     } catch (e) {
       results.scratchCleanupOk = false;
     }
@@ -34,12 +45,13 @@ figma.on('close', function () {
 // 1. Open UI iframe and wait for UI_READY handshake
 figma.showUI(__html__, { width: 520, height: 420, themeColors: true }); try { figma.ui.postMessage({ type: 'IMMEDIATE_BEFORE_READY' }); } catch (_) {}
 
-var timeoutId = setTimeout(function () {
+function onTimeout() {
   if (finished) return;
   results.meta.timedOut = true;
   results.meta.handshakeStage = handshakeStage;
   finalizeAndShow();
-}, 5000);
+}
+var timeoutId = setTimeout(onTimeout, 5000);
 
 function finalizeAndShow() {
   if (finished) return;
@@ -66,7 +78,15 @@ figma.ui.onmessage = function (msg) {
     return;
   }
 
-  // 2. Post each payload in its own message (SceneNode proxy, Uint8Array, plain object)
+  // The UI is waiting for two real clicks on "Test copy": give it 75 s instead of 5 s
+  if (msg.type === 'COPY_TEST_WAITING') { if (finished) return;
+    handshakeStage = 'awaiting-copy-click';
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(onTimeout, 75000);
+    return;
+  }
+
+  // 2. Post each payload in its own message (SceneNode proxy, Uint8Array, plain object, and other types)
   if (msg.type === 'UI_READY') { if (finished) return;
     try {
       handshakeStage = 'awaiting-ui-results';
@@ -77,20 +97,36 @@ figma.ui.onmessage = function (msg) {
       var payloads = [
         ['node', tempFrame],
         ['bytes', new Uint8Array([1, 2, 3])],
-        ['plain', { ok: true }]
+        ['plain', { ok: true }],
+        ['page', figma.currentPage],
+        ['nestedNode', { inner: tempFrame, list: [tempFrame] }],
+        ['mixed', figma.mixed],
+        ['function', function () { return 1; }],
+        ['map', new Map([['a', 1]])],
+        ['set', new Set([1, 2])],
+        ['date', new Date(0)],
+        ['undefinedProp', { a: undefined, b: 1 }]
       ];
+      if (figma.editorType === 'figma' && figma.variables) {
+        tempCollection = figma.variables.createVariableCollection('__field_notes_probe_ui__');
+        var tempVariable = figma.variables.createVariable('fn-probe', tempCollection, 'FLOAT');
+        payloads.push(['variable', tempVariable], ['collection', tempCollection]);
+      }
+      var sentKinds = [];
       for (var i = 0; i < payloads.length; i++) {
         var kind = payloads[i][0];
         var val = payloads[i][1];
         try {
           figma.ui.postMessage({ type: 'PAYLOAD', kind: kind, value: val });
           postReport[kind] = { threw: false, error: null };
+          sentKinds.push(kind);
         } catch (e) {
           postReport[kind] = { threw: true, error: e && e.message ? e.message : String(e) };
         }
       }
       results.checks.postFromCodeJs = postReport;
-      figma.ui.postMessage({ type: 'PAYLOADS_DONE' });
+      // The UI reports a payload as missing when it was posted without throwing but never arrived
+      figma.ui.postMessage({ type: 'PAYLOADS_DONE', sentKinds: sentKinds });
     } catch (e) {
       results.fatalError = e && e.message ? e.message : String(e);
       finalizeAndShow();
@@ -127,7 +163,17 @@ var EXPECTED = {
   postFromCodeJs: {
     node: { threw: false, error: null },
     bytes: { threw: false, error: null },
-    plain: { threw: false, error: null }
+    plain: { threw: false, error: null },
+    page: { threw: false, error: null },
+    nestedNode: { threw: false, error: null },
+    mixed: { threw: true, error: 'in postMessage: Cannot unwrap symbol' },
+    function: { threw: true, error: 'in postMessage: Cannot unwrap function' },
+    map: { threw: false, error: null },
+    set: { threw: false, error: null },
+    date: { threw: false, error: null },
+    undefinedProp: { threw: false, error: null },
+    variable: { threw: false, error: null },
+    collection: { threw: false, error: null }
   },
   uiOrigin: {
     origin: 'null',
@@ -172,11 +218,49 @@ var EXPECTED = {
     node: { keys: ['id'], idType: 'string', nameType: 'undefined' },
     bytes: { isUint8Array: true, byteLength: 3, values: [1, 2, 3] },
     plain: { ok: true },
+    page: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: ['id'] },
+    nestedNode: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: ['inner', 'list'], json: '{"inner":{"id":"1:1"},"list":[{"id":"1:1"}]}' },
+    map: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: [], json: '{}' },
+    set: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: [], json: '{}' },
+    date: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: [], json: '{}' },
+    undefinedProp: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: ['a', 'b'], json: '{"b":1}' },
+    variable: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: ['id'], json: '{"id":"VariableID:1:1"}' },
+    collection: { hasValueKey: true, typeOf: 'object', constructorName: 'Object', keys: ['id'], json: '{"id":"VariableCollectionId:1:1"}' },
     missingPayloads: []
   },
   unwrappedEnvelope: { received: false },
   immediatePostBeforeReady: { received: true },
-  themeColorsTiming: { syncHasClass: false, after100msHasClass: true, mutatedBefore100ms: true }
+  themeColorsTiming: { syncHasClass: false, after100msHasClass: true, mutatedBefore100ms: true },
+  copyFocus: {
+    clicked: true,
+    isTrusted: true,
+    clickDetail: 1,
+    buttonActiveAtClick: true,
+    buttonFocusVisibleAtClick: false,
+    textareaActiveAfterSelect: true,
+    textareaFocusVisibleAfterSelect: true,
+    execCommandReturned: true,
+    execCommandThrew: false,
+    copyEventFired: true,
+    activeAfterRemove: 'BODY',
+    buttonActiveAfterRefocus: true,
+    buttonFocusVisibleAfterRefocus: false
+  },
+  copyFocusRefocusBeforeRemove: {
+    clicked: true,
+    isTrusted: true,
+    clickDetail: 1,
+    buttonActiveAtClick: true,
+    buttonFocusVisibleAtClick: false,
+    textareaActiveAfterSelect: true,
+    textareaFocusVisibleAfterSelect: true,
+    execCommandReturned: true,
+    execCommandThrew: false,
+    copyEventFired: true,
+    buttonActiveAfterRefocus: true,
+    buttonFocusVisibleAfterRefocus: false,
+    activeAfterRemove: 'BUTTON'
+  }
 };
 
 // Self-check block: copy verbatim into every probe, after runProbe() is defined.

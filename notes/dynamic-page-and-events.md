@@ -6,8 +6,8 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 ### Sync lookup, page, and style APIs throw under `documentAccess: "dynamic-page"`
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L23`](../probes/dynamic-page-and-events.js#L23) (`syncGetNodeById`), [`probes/dynamic-page-and-events.js#L31`](../probes/dynamic-page-and-events.js#L31) (`syncMainComponent`), [`probes/dynamic-page-and-events.js#L39`](../probes/dynamic-page-and-events.js#L39) (`syncGetStyleById`), [`probes/dynamic-page-and-events.js#L47`](../probes/dynamic-page-and-events.js#L47) (`syncCurrentPageSetter`), [`probes/dynamic-page-and-events.js#L149`](../probes/dynamic-page-and-events.js#L149) (`syncStyleSetters`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/dynamic-page-and-events.js#L25`](../probes/dynamic-page-and-events.js#L25) (`syncGetNodeById`), [`probes/dynamic-page-and-events.js#L33`](../probes/dynamic-page-and-events.js#L33) (`syncMainComponent`), [`probes/dynamic-page-and-events.js#L41`](../probes/dynamic-page-and-events.js#L41) (`syncGetStyleById`), [`probes/dynamic-page-and-events.js#L49`](../probes/dynamic-page-and-events.js#L49) (`syncCurrentPageSetter`), [`probes/dynamic-page-and-events.js#L151`](../probes/dynamic-page-and-events.js#L151) (`syncStyleSetters`)
 
 **What happens:** Calling legacy synchronous methods under `documentAccess: "dynamic-page"` throws immediately at runtime, even though older snippets and AI training data still generate them:
 - `figma.getNodeById(id)` → `in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.`
@@ -20,10 +20,23 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 ---
 
+### `figma.getNodeByIdAsync()` returns `null` for missing, deleted, malformed and other-file ids
+
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/get-node-by-id-async-timing.js#L107`](../probes/get-node-by-id-async-timing.js#L107) (`lookupsFront`, `lookupsBackgroundTab`), [`probes/get-node-by-id-async-timing.js#L119`](../probes/get-node-by-id-async-timing.js#L119) (`lookupsAfterIdle`)
+
+**What happens:** `await figma.getNodeByIdAsync(id)` returned `null`, without throwing, for an id that was never in the file (`98765:4321`), a node deleted earlier in the run, a malformed id (`'not-an-id'`), and the id of a node in another open file. It did so with the file in front and after the file sat untouched for 12 hours. In a background tab (where a 100 ms timer took 1,000 ms) the outcomes were the same, but most of those ids had already been looked up 16 s earlier in the same run; only the just-deleted node's id was new there (`null`, 108 ms). Each lookup took at most 660 ms; looking up a missing id again took 0–1 ms. A node on a page created in an earlier session (the file had been closed and reopened) resolved in about 100 ms without `page.loadAsync()` first; the probe didn't confirm that the page was unloaded.
+
+**Field-observed, not reproduced by the probe:** in another plugin's session (`dynamic-page`, Figma Desktop), lookups of missing ids sometimes waited about 10 s and then threw `Unable to establish connection to Figma after 10 seconds. Please check your internet connection.`, although the connection was fine. The same lookups returned `null` quickly 30 minutes later.
+
+**Safe pattern:** Handle both outcomes: check for `null`, and wrap the lookup in `try/catch`, since a missing id has been seen to throw instead. If you add a time limit, treat a timeout like that error: the lookup failed, which doesn't mean the node is gone. Don't read the error as a network problem.
+
+---
+
 ### `figma.skipInvisibleInstanceChildren` defaults to `false`
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L55`](../probes/dynamic-page-and-events.js#L55) (`skipInvisibleInstanceChildren`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/dynamic-page-and-events.js#L57`](../probes/dynamic-page-and-events.js#L57) (`skipInvisibleInstanceChildren`)
 
 **What happens:** `figma.skipInvisibleInstanceChildren` starts as `false`, so `findAll` / `findOne` walks every hidden layer inside component instances across the page — often the biggest source of plugin stalls on large design systems.
 
@@ -33,8 +46,8 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 ### `figma.on('documentchange')` requires `await figma.loadAllPagesAsync()` first
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L61`](../probes/dynamic-page-and-events.js#L61) (`documentChangeBeforeLoadAllPages`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/dynamic-page-and-events.js#L63`](../probes/dynamic-page-and-events.js#L63) (`documentChangeBeforeLoadAllPages`)
 
 **What happens:** Under `documentAccess: "dynamic-page"`, calling `figma.on('documentchange', handler)` before loading all pages throws `in on: Cannot register documentchange handler in incremental mode without calling figma.loadAllPagesAsync first.`.
 
@@ -49,8 +62,8 @@ figma.on('documentchange', handler);
 
 ### Unbound variable edits fired no `documentchange` event within 1 s (a node edit in the same listener did)
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L84`](../probes/dynamic-page-and-events.js#L84) (`documentChangeOnUnboundVariable`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/dynamic-page-and-events.js#L86`](../probes/dynamic-page-and-events.js#L86) (`documentChangeOnUnboundVariable`)
 
 **What happens:** Creating a variable collection, creating a variable, and calling `setValueForMode()` on an unbound variable produced **0 `documentchange` events**, both 150 ms and 1 s after the edit. As a positive control, the same handler then saw renaming a node (`root.name = ...`) as 1 `PROPERTY_CHANGE` event with `origin: 'LOCAL'` within 150 ms. So the listener works and reports the plugin's own edits, but the variable edits produced nothing within a second. Figma has no dedicated variable-change event type. Edits made by hand in the Variables panel weren't probed.
 
@@ -60,8 +73,8 @@ figma.on('documentchange', handler);
 
 ### Reading properties on a removed node throws (a common trap inside `documentchange`)
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/dynamic-page-and-events.js#L131`](../probes/dynamic-page-and-events.js#L131) (`detachedNodeRead`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/dynamic-page-and-events.js#L133`](../probes/dynamic-page-and-events.js#L133) (`detachedNodeRead`)
 
 **What happens:** After a node is removed (`node.removed === true`), reading properties throws with the getter prefix: `node.name` throws `in get_name: The node with id "<id>" does not exist`, and `node.fills` throws `in get_fills: The node with id "<id>" does not exist`. In a `documentchange` batch where a node is edited and deleted before your handler inspects it, expect the same throw when reading `change.node[prop]`.
 
@@ -69,10 +82,25 @@ figma.on('documentchange', handler);
 
 ---
 
-### `documentchange` events can arrive with noticeable async delay
+### `documentchange` reports annotation writes as `annotations` and both description fields as `description`
 
-- **Field-observed:** 2026-12 · Figma Desktop · Design, `dynamic-page`
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/dynamic-page-and-events.js#L172`](../probes/dynamic-page-and-events.js#L172) (`documentChangeMetadataProperties`)
 
-**What happens:** Manual edit `documentchange` notifications are not guaranteed to be instantaneous and can arrive with noticeable async delivery lag in Figma Desktop.
+**What happens:** Setting `node.annotations` fires one `PROPERTY_CHANGE` with `properties: ['annotations']`, whether the annotation uses `label` or `labelMarkdown`, and also when the list is cleared to `[]`. On a component, setting `description` and setting `descriptionMarkdown` each fire one `PROPERTY_CHANGE` with `properties: ['description']`; `descriptionMarkdown` wasn't reported. `@figma/plugin-typings` 1.143.0's `NodeChangeProperty` lists `'description'` but not `'annotations'`, so TypeScript rejects comparing a property with `'annotations'` even though Figma sends it. Only the plugin's own writes were probed, not annotations added by hand.
 
-**Safe pattern:** If a plugin or companion tool needs guaranteed-fresh state immediately after an edit, trigger a live read on demand rather than assuming `documentchange` arrived synchronously.
+**Safe pattern:** Match `'annotations'` for annotation edits (widen the type to `string` if the typings reject it), and treat `'description'` as covering both fields: re-read `description` and `descriptionMarkdown` when it appears.
+
+---
+
+### `documentchange` merges same-turn renames, and fires even when the name ends unchanged
+
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/dynamic-page-and-events.js#L224`](../probes/dynamic-page-and-events.js#L224) (`documentChangeCoalescing`), [`probes/dynamic-page-and-events.js#L260`](../probes/dynamic-page-and-events.js#L260) (`documentChangeHandRename`)
+
+**What happens:**
+- Two renames of one node in the same synchronous turn arrive as **one** `PROPERTY_CHANGE` (`properties: ['name']`). Two renames 300 ms apart arrive as two.
+- Renaming a node and renaming it back in the same turn still fires one `PROPERTY_CHANGE`, although the name ends where it started.
+- A rename made by hand in the Layers panel arrived with `origin: 'LOCAL'` and `properties: ['name']`, 61 ms after the plugin could first read the new name (checking about every 10 ms). An earlier field observation said events for edits made by hand can lag noticeably; this single run on a small file didn't show that.
+
+**Safe pattern:** Read an event as "these properties may have changed": re-read the current value and compare it with your cached copy before acting, and don't count events to count edits. When you need fresh state right after an edit, read it on demand instead of waiting for the event.

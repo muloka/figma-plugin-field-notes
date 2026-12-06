@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-05",
+  "runDate": "2026-12-06",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -120,8 +120,8 @@
         },
         "actual": {
           "removedFlag": true,
-          "nameError": "in get_name: The node with id \"143:138\" does not exist",
-          "fillsError": "in get_fills: The node with id \"143:138\" does not exist"
+          "nameError": "in get_name: The node with id \"173:21\" does not exist",
+          "fillsError": "in get_fills: The node with id \"173:21\" does not exist"
         },
         "drift": null
       },
@@ -147,12 +147,200 @@
           }
         },
         "drift": null
+      },
+      "documentChangeMetadataProperties": {
+        "expected": {
+          "annotationsLabel": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "annotations"
+            ]
+          },
+          "annotationsLabelMarkdown": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "annotations"
+            ]
+          },
+          "annotationsCleared": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "annotations"
+            ]
+          },
+          "componentDescription": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "description"
+            ]
+          },
+          "componentDescriptionMarkdown": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "description"
+            ]
+          }
+        },
+        "actual": {
+          "annotationsLabel": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "annotations"
+            ]
+          },
+          "annotationsLabelMarkdown": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "annotations"
+            ]
+          },
+          "annotationsCleared": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "annotations"
+            ]
+          },
+          "componentDescription": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "description"
+            ]
+          },
+          "componentDescriptionMarkdown": {
+            "threw": false,
+            "eventCount": 1,
+            "types": [
+              "PROPERTY_CHANGE"
+            ],
+            "properties": [
+              "description"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "documentChangeCoalescing": {
+        "expected": {
+          "twoRenamesSameTurn": {
+            "eventCount": 1,
+            "properties": [
+              [
+                "name"
+              ]
+            ]
+          },
+          "twoRenames300msApart": {
+            "eventCount": 2,
+            "properties": [
+              [
+                "name"
+              ],
+              [
+                "name"
+              ]
+            ]
+          },
+          "renameAndBackSameTurn": {
+            "eventCount": 1,
+            "properties": [
+              [
+                "name"
+              ]
+            ]
+          }
+        },
+        "actual": {
+          "twoRenamesSameTurn": {
+            "eventCount": 1,
+            "properties": [
+              [
+                "name"
+              ]
+            ]
+          },
+          "twoRenames300msApart": {
+            "eventCount": 2,
+            "properties": [
+              [
+                "name"
+              ],
+              [
+                "name"
+              ]
+            ]
+          },
+          "renameAndBackSameTurn": {
+            "eventCount": 1,
+            "properties": [
+              [
+                "name"
+              ]
+            ]
+          }
+        },
+        "drift": null
+      },
+      "documentChangeHandRename": {
+        "expected": {
+          "renamedByHand": true,
+          "eventArrived": true,
+          "origin": "LOCAL",
+          "properties": [
+            "name"
+          ]
+        },
+        "actual": {
+          "renamedByHand": true,
+          "eventArrived": true,
+          "origin": "LOCAL",
+          "properties": [
+            "name"
+          ],
+          "delayAfterNameChangedMs": 61
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 9,
-      "matched": 9,
+      "total": 12,
+      "matched": 12,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

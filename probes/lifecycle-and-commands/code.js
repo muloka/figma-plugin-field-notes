@@ -1,6 +1,6 @@
 // DEV-PLUGIN-ONLY probe — import probes/lifecycle-and-commands/manifest.json in Figma Desktop
 // Figma Plugin Field Notes — Plugin Lifecycle, Commands, Parameters & Error Surfacing Probe
-// Cancels test notifications inline, cleans up scratch nodes in `finally`, logs JSON, then calls figma.closePlugin().
+// Cancels test notifications inline, cleans up scratch nodes in `finally`, calls figma.closePlugin(), and logs JSON from the close handler.
 
 var topLevelCommand = typeof figma.command === 'string' ? figma.command : null;
 var topLevelCommandType = typeof figma.command;
@@ -217,16 +217,33 @@ async function runProbe() {
     }
   }
 
-  finishProbe(results);
-
-  // 5. Observe figma.on('close') and post-closePlugin synchronous execution in console
-  var afterCloseRan = false;
+  // 5. figma.closePlugin(): does the rest of the turn still run, and when does figma.on('close') fire?
+  // The results are printed from inside the close handler, so they include the close event itself.
+  var closeOrder = [];
+  var apiReadAfterClose = null;
   figma.on('close', function () {
-    console.log('[lifecycle-probe-close] close event fired; afterCloseRan=' + afterCloseRan);
+    closeOrder.push('close-event');
+    results.checks.closePluginContinuation = {
+      order: closeOrder.slice(),
+      syncLineAfterCloseRan: closeOrder.indexOf('after-close-sync') !== -1,
+      closeEventAfterSyncLine: closeOrder.indexOf('after-close-sync') !== -1 &&
+        closeOrder.indexOf('after-close-sync') < closeOrder.indexOf('close-event'),
+      microtaskBeforeCloseEvent: closeOrder.indexOf('after-close-microtask') !== -1,
+      timeoutBeforeCloseEvent: closeOrder.indexOf('after-close-timeout0') !== -1,
+      apiReadAfterClose: apiReadAfterClose
+    };
+    finishProbe(results);
   });
+  closeOrder.push('before-close');
   figma.closePlugin();
-  afterCloseRan = true;
-  console.log('[lifecycle-probe-after-close] line after figma.closePlugin() executed synchronously');
+  closeOrder.push('after-close-sync');
+  try {
+    apiReadAfterClose = { threw: false, typeofPageName: typeof figma.currentPage.name };
+  } catch (e) {
+    apiReadAfterClose = { threw: true, error: e && e.message ? e.message : String(e) };
+  }
+  Promise.resolve().then(function () { closeOrder.push('after-close-microtask'); });
+  setTimeout(function () { closeOrder.push('after-close-timeout0'); }, 0);
   return results;
 }
 
@@ -307,6 +324,14 @@ var EXPECTED = {
       name: 'Error',
       hasStack: true
     }
+  },
+  closePluginContinuation: {
+    order: ['before-close', 'after-close-sync', 'after-close-microtask', 'close-event'],
+    syncLineAfterCloseRan: true,
+    closeEventAfterSyncLine: true,
+    microtaskBeforeCloseEvent: true,
+    timeoutBeforeCloseEvent: false,
+    apiReadAfterClose: { threw: false, typeofPageName: 'string' }
   }
 };
 

@@ -43,6 +43,7 @@
   <div class="bar">
     <button id="copyBtn" type="button">Copy JSON</button>
     <button id="closeBtn" type="button">Close</button>
+    <button id="copyTestBtn" type="button">Test copy</button>
     <span id="status">Running checks...</span>
   </div>
   <pre id="output">Waiting for code.js...</pre>
@@ -101,7 +102,27 @@
         checks.uiOrigin = { error: e && e.message ? e.message : String(e) };
       }
 
-      // 2. Received SceneNode proxy vs Uint8Array postMessage serialization
+      // 2. Received SceneNode proxy vs Uint8Array postMessage serialization, plus other payload types
+      function describe(v, hasValueKey) {
+        var d = { hasValueKey: hasValueKey, typeOf: v === null ? 'null' : typeof v };
+        if (v !== null && typeof v === 'object') {
+          d.constructorName = v.constructor && typeof v.constructor.name === 'string' ? v.constructor.name : null;
+          d.keys = Object.keys(v).sort();
+          if (v instanceof Map) d.entries = Array.from(v.entries());
+          if (v instanceof Set) d.entries = Array.from(v.values());
+          if (v instanceof Date) d.time = v.getTime();
+        }
+        if (typeof v !== 'symbol' && typeof v !== 'function') {
+          try {
+            var j = JSON.stringify(v);
+            d.json = typeof j === 'string' ? (j.length > 300 ? j.slice(0, 300) + '...' : j) : null;
+          } catch (e) {
+            d.jsonError = e && e.message ? e.message : String(e);
+          }
+        }
+        return d;
+      }
+
       window.onmessage = function (event) {
         var msg = event && event.data ? event.data.pluginMessage : null;
         if (!msg || typeof msg !== 'object') return; if (msg.type === 'IMMEDIATE_BEFORE_READY') { window.__fnImmediateReceived = true; return; }
@@ -122,6 +143,8 @@
               };
             } else if (msg.kind === 'plain') {
               receivedPayloads.plain = msg.value;
+            } else {
+              receivedPayloads[msg.kind] = describe(msg.value, Object.prototype.hasOwnProperty.call(msg, 'value'));
             }
           } catch (e) {
             receivedPayloads[msg.kind] = { error: e && e.message ? e.message : String(e) };
@@ -130,7 +153,7 @@
         }
 
         if (msg.type === 'PAYLOADS_DONE') {
-          var expectedKinds = ['node', 'bytes', 'plain'];
+          var expectedKinds = Array.isArray(msg.sentKinds) ? msg.sentKinds : ['node', 'bytes', 'plain'];
           var missing = [];
           for (var i = 0; i < expectedKinds.length; i++) {
             if (!Object.prototype.hasOwnProperty.call(receivedPayloads, expectedKinds[i])) {
@@ -297,8 +320,86 @@
         maybeSendResults();
       }, 100);
 
+      // 8. Offscreen-textarea copy after a real mouse click: where focus goes, and the focus ring on refocus
+      var copyTestDone = false;
+      var copyTestBtn = document.getElementById('copyTestBtn');
+      var copyTestTimer = null;
+      function finishCopyTest(secondClick) {
+        if (copyTestDone) return;
+        copyTestDone = true;
+        clearTimeout(copyTestTimer);
+        if (!checks.copyFocus) checks.copyFocus = { clicked: false };
+        checks.copyFocusRefocusBeforeRemove = secondClick || { clicked: false };
+        copyTestBtn.disabled = true;
+        statusEl.textContent = 'Running checks...';
+        maybeSendResults();
+      }
+      // Click 1 removes the textarea before refocusing the button; click 2 refocuses while the textarea still has focus
+      function runCopyVariant(ev, refocusBeforeRemove) {
+        var r = { clicked: true, isTrusted: ev.isTrusted, clickDetail: ev.detail };
+        try {
+          r.buttonActiveAtClick = document.activeElement === copyTestBtn;
+          r.buttonFocusVisibleAtClick = copyTestBtn.matches(':focus-visible');
+          var copyEventFired = false;
+          var onCopy = function () { copyEventFired = true; };
+          document.addEventListener('copy', onCopy);
+          var ta = document.createElement('textarea');
+          ta.value = 'Field Notes probe copy test';
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          r.textareaActiveAfterSelect = document.activeElement === ta;
+          r.textareaFocusVisibleAfterSelect = ta.matches(':focus-visible');
+          try {
+            r.execCommandReturned = document.execCommand('copy');
+            r.execCommandThrew = false;
+          } catch (e) {
+            r.execCommandThrew = true;
+            r.execCommandError = e && e.message ? e.message : String(e);
+          }
+          r.copyEventFired = copyEventFired;
+          document.removeEventListener('copy', onCopy);
+          // The unsafe step: refocus the button even though it had no keyboard focus
+          if (refocusBeforeRemove) {
+            copyTestBtn.focus();
+            r.buttonActiveAfterRefocus = document.activeElement === copyTestBtn;
+            r.buttonFocusVisibleAfterRefocus = copyTestBtn.matches(':focus-visible');
+            document.body.removeChild(ta);
+            r.activeAfterRemove = document.activeElement ? document.activeElement.tagName : null;
+          } else {
+            document.body.removeChild(ta);
+            r.activeAfterRemove = document.activeElement ? document.activeElement.tagName : null;
+            copyTestBtn.focus();
+            r.buttonActiveAfterRefocus = document.activeElement === copyTestBtn;
+            r.buttonFocusVisibleAfterRefocus = copyTestBtn.matches(':focus-visible');
+          }
+          copyTestBtn.blur();
+        } catch (e) {
+          r.error = e && e.message ? e.message : String(e);
+        }
+        return r;
+      }
+      var copyClicks = 0;
+      copyTestBtn.addEventListener('click', function (ev) {
+        if (copyTestDone) return;
+        copyClicks++;
+        if (copyClicks === 1) {
+          checks.copyFocus = runCopyVariant(ev, false);
+          clearTimeout(copyTestTimer);
+          statusEl.textContent = 'Click "Test copy" once more with the mouse (waiting 30 s)';
+          copyTestTimer = setTimeout(function () { finishCopyTest(null); }, 30000);
+        } else {
+          finishCopyTest(runCopyVariant(ev, true));
+        }
+      });
+      statusEl.textContent = 'Click "Test copy" with the mouse (waiting 30 s)';
+      parent.postMessage({ pluginMessage: { type: 'COPY_TEST_WAITING' } }, '*');
+      copyTestTimer = setTimeout(function () { finishCopyTest(null); }, 30000);
+
       function maybeSendResults() {
-        if (sentResults || !payloadsDone || !storageSettled || !timingDone) return;
+        if (sentResults || !payloadsDone || !storageSettled || !timingDone || !copyTestDone) return;
         sentResults = true;
         parent.postMessage({ type: 'UNWRAPPED_TEST' }, '*');
         setTimeout(function () {

@@ -1,0 +1,209 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-06",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "step": 4,
+      "minutesSinceStep3": 733,
+      "probe": "get-node-by-id-async-timing"
+    },
+    "checks": {
+      "lookupsFront": {
+        "expected": {
+          "cases": {
+            "existingNode": {
+              "outcome": "node"
+            },
+            "neverInFile": {
+              "outcome": "null"
+            },
+            "neverInFileAgain": {
+              "outcome": "null"
+            },
+            "deletedThisRun": {
+              "outcome": "null"
+            },
+            "malformedId": {
+              "outcome": "null"
+            },
+            "nodeOnProbePage": {
+              "outcome": "node"
+            },
+            "nodeInOtherFile": {
+              "outcome": "null"
+            }
+          }
+        },
+        "actual": {
+          "startedAfterRunStartS": 0,
+          "timerFor100msTookMs": 100,
+          "cases": {
+            "existingNode": {
+              "outcome": "node",
+              "ms": 0
+            },
+            "neverInFile": {
+              "outcome": "null",
+              "ms": 95
+            },
+            "neverInFileAgain": {
+              "outcome": "null",
+              "ms": 0
+            },
+            "deletedThisRun": {
+              "outcome": "null",
+              "ms": 660
+            },
+            "malformedId": {
+              "outcome": "null",
+              "ms": 95
+            },
+            "nodeOnProbePage": {
+              "outcome": "node",
+              "ms": 105
+            },
+            "nodeInOtherFile": {
+              "outcome": "null",
+              "ms": 93
+            }
+          }
+        },
+        "drift": null
+      },
+      "lookupsBackgroundTab": {
+        "expected": {
+          "cases": {
+            "existingNode": {
+              "outcome": "node"
+            },
+            "neverInFile": {
+              "outcome": "null"
+            },
+            "neverInFileAgain": {
+              "outcome": "null"
+            },
+            "deletedThisRun": {
+              "outcome": "null"
+            },
+            "malformedId": {
+              "outcome": "null"
+            },
+            "nodeOnProbePage": {
+              "outcome": "node"
+            },
+            "nodeInOtherFile": {
+              "outcome": "null"
+            }
+          }
+        },
+        "actual": {
+          "startedAfterRunStartS": 16,
+          "timerFor100msTookMs": 1000,
+          "cases": {
+            "existingNode": {
+              "outcome": "node",
+              "ms": 1
+            },
+            "neverInFile": {
+              "outcome": "null",
+              "ms": 1
+            },
+            "neverInFileAgain": {
+              "outcome": "null",
+              "ms": 1
+            },
+            "deletedThisRun": {
+              "outcome": "null",
+              "ms": 108
+            },
+            "malformedId": {
+              "outcome": "null",
+              "ms": 0
+            },
+            "nodeOnProbePage": {
+              "outcome": "node",
+              "ms": 0
+            },
+            "nodeInOtherFile": {
+              "outcome": "null",
+              "ms": 0
+            }
+          }
+        },
+        "drift": null
+      },
+      "lookupsAfterIdle": {
+        "expected": {
+          "cases": {
+            "existingNode": {
+              "outcome": "node"
+            },
+            "neverInFile": {
+              "outcome": "null"
+            },
+            "neverInFileAgain": {
+              "outcome": "null"
+            },
+            "deletedThisRun": {
+              "outcome": "null"
+            },
+            "malformedId": {
+              "outcome": "null"
+            },
+            "nodeOnProbePage": {
+              "outcome": "node"
+            },
+            "nodeInOtherFile": {
+              "outcome": "null"
+            }
+          }
+        },
+        "actual": {
+          "startedAfterRunStartS": 0,
+          "timerFor100msTookMs": 101,
+          "cases": {
+            "existingNode": {
+              "outcome": "node",
+              "ms": 1
+            },
+            "neverInFile": {
+              "outcome": "null",
+              "ms": 119
+            },
+            "neverInFileAgain": {
+              "outcome": "null",
+              "ms": 0
+            },
+            "deletedThisRun": {
+              "outcome": "null",
+              "ms": 565
+            },
+            "malformedId": {
+              "outcome": "null",
+              "ms": 108
+            },
+            "nodeOnProbePage": {
+              "outcome": "node",
+              "ms": 111
+            },
+            "nodeInOtherFile": {
+              "outcome": "null",
+              "ms": 102
+            }
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 3,
+      "matched": 3,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
+  "runDate": "2026-12-06",
   "host": "fresh dev plugin (probes/ui-iframe/manifest.json)",
   "output": {
     "meta": {
@@ -27,6 +27,46 @@
           "plain": {
             "threw": false,
             "error": null
+          },
+          "page": {
+            "threw": false,
+            "error": null
+          },
+          "nestedNode": {
+            "threw": false,
+            "error": null
+          },
+          "mixed": {
+            "threw": true,
+            "error": "in postMessage: Cannot unwrap symbol"
+          },
+          "function": {
+            "threw": true,
+            "error": "in postMessage: Cannot unwrap function"
+          },
+          "map": {
+            "threw": false,
+            "error": null
+          },
+          "set": {
+            "threw": false,
+            "error": null
+          },
+          "date": {
+            "threw": false,
+            "error": null
+          },
+          "undefinedProp": {
+            "threw": false,
+            "error": null
+          },
+          "variable": {
+            "threw": false,
+            "error": null
+          },
+          "collection": {
+            "threw": false,
+            "error": null
           }
         },
         "actual": {
@@ -39,6 +79,46 @@
             "error": null
           },
           "plain": {
+            "threw": false,
+            "error": null
+          },
+          "page": {
+            "threw": false,
+            "error": null
+          },
+          "nestedNode": {
+            "threw": false,
+            "error": null
+          },
+          "mixed": {
+            "threw": true,
+            "error": "in postMessage: Cannot unwrap symbol"
+          },
+          "function": {
+            "threw": true,
+            "error": "in postMessage: Cannot unwrap function"
+          },
+          "map": {
+            "threw": false,
+            "error": null
+          },
+          "set": {
+            "threw": false,
+            "error": null
+          },
+          "date": {
+            "threw": false,
+            "error": null
+          },
+          "undefinedProp": {
+            "threw": false,
+            "error": null
+          },
+          "variable": {
+            "threw": false,
+            "error": null
+          },
+          "collection": {
             "threw": false,
             "error": null
           }
@@ -158,6 +238,73 @@
           "plain": {
             "ok": true
           },
+          "page": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "id"
+            ]
+          },
+          "nestedNode": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "inner",
+              "list"
+            ],
+            "json": "{\"inner\":{\"id\":\"1:1\"},\"list\":[{\"id\":\"1:1\"}]}"
+          },
+          "map": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [],
+            "json": "{}"
+          },
+          "set": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [],
+            "json": "{}"
+          },
+          "date": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [],
+            "json": "{}"
+          },
+          "undefinedProp": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "a",
+              "b"
+            ],
+            "json": "{\"b\":1}"
+          },
+          "variable": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "id"
+            ],
+            "json": "{\"id\":\"VariableID:1:1\"}"
+          },
+          "collection": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "id"
+            ],
+            "json": "{\"id\":\"VariableCollectionId:1:1\"}"
+          },
           "missingPayloads": []
         },
         "actual": {
@@ -179,6 +326,74 @@
           },
           "plain": {
             "ok": true
+          },
+          "page": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "id"
+            ],
+            "json": "{\"id\":\"0:1\"}"
+          },
+          "nestedNode": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "inner",
+              "list"
+            ],
+            "json": "{\"inner\":{\"id\":\"173:30\"},\"list\":[{\"id\":\"173:30\"}]}"
+          },
+          "map": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [],
+            "json": "{}"
+          },
+          "set": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [],
+            "json": "{}"
+          },
+          "date": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [],
+            "json": "{}"
+          },
+          "undefinedProp": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "a",
+              "b"
+            ],
+            "json": "{\"b\":1}"
+          },
+          "variable": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "id"
+            ],
+            "json": "{\"id\":\"VariableID:173:32\"}"
+          },
+          "collection": {
+            "hasValueKey": true,
+            "typeOf": "object",
+            "constructorName": "Object",
+            "keys": [
+              "id"
+            ],
+            "json": "{\"id\":\"VariableCollectionId:173:31\"}"
           },
           "missingPayloads": []
         },
@@ -206,6 +421,72 @@
         },
         "drift": null
       },
+      "copyFocus": {
+        "expected": {
+          "clicked": true,
+          "isTrusted": true,
+          "clickDetail": 1,
+          "buttonActiveAtClick": true,
+          "buttonFocusVisibleAtClick": false,
+          "textareaActiveAfterSelect": true,
+          "textareaFocusVisibleAfterSelect": true,
+          "execCommandReturned": true,
+          "execCommandThrew": false,
+          "copyEventFired": true,
+          "activeAfterRemove": "BODY",
+          "buttonActiveAfterRefocus": true,
+          "buttonFocusVisibleAfterRefocus": false
+        },
+        "actual": {
+          "clicked": true,
+          "isTrusted": true,
+          "clickDetail": 1,
+          "buttonActiveAtClick": true,
+          "buttonFocusVisibleAtClick": false,
+          "textareaActiveAfterSelect": true,
+          "textareaFocusVisibleAfterSelect": true,
+          "execCommandReturned": true,
+          "execCommandThrew": false,
+          "copyEventFired": true,
+          "activeAfterRemove": "BODY",
+          "buttonActiveAfterRefocus": true,
+          "buttonFocusVisibleAfterRefocus": false
+        },
+        "drift": null
+      },
+      "copyFocusRefocusBeforeRemove": {
+        "expected": {
+          "clicked": true,
+          "isTrusted": true,
+          "clickDetail": 1,
+          "buttonActiveAtClick": true,
+          "buttonFocusVisibleAtClick": false,
+          "textareaActiveAfterSelect": true,
+          "textareaFocusVisibleAfterSelect": true,
+          "execCommandReturned": true,
+          "execCommandThrew": false,
+          "copyEventFired": true,
+          "buttonActiveAfterRefocus": true,
+          "buttonFocusVisibleAfterRefocus": false,
+          "activeAfterRemove": "BUTTON"
+        },
+        "actual": {
+          "clicked": true,
+          "isTrusted": true,
+          "clickDetail": 1,
+          "buttonActiveAtClick": true,
+          "buttonFocusVisibleAtClick": false,
+          "textareaActiveAfterSelect": true,
+          "textareaFocusVisibleAfterSelect": true,
+          "execCommandReturned": true,
+          "execCommandThrew": false,
+          "copyEventFired": true,
+          "buttonActiveAfterRefocus": true,
+          "buttonFocusVisibleAfterRefocus": false,
+          "activeAfterRemove": "BUTTON"
+        },
+        "drift": null
+      },
       "unwrappedEnvelope": {
         "expected": {
           "received": false
@@ -218,8 +499,8 @@
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 9,
-      "matched": 9,
+      "total": 11,
+      "matched": 11,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []
