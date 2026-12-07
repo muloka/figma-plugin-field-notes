@@ -157,6 +157,61 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 
 Unlike the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), the bound stroke reads back the variable's value, not the colour passed in.
 
-**Field-observed, not reproduced by the probe:** a field report said a bound stroke kept a stale colour on a frame whose explicit modes were set before its children were added.
+A field report said a bound stroke kept a stale colour on a frame whose explicit modes were set before its children were added. A later probe of that setup reproduced a stale colour only when it bound the stroke a second time to the same variable. The first binding was right. See [the next entry](#binding-a-stroke-or-fill-again-to-the-same-variable-keeps-the-colour-passed-in).
 
-**Safe pattern:** The order didn't matter here: set the mode, add the child, then bind, or add the child, bind, then set the mode. Binding before `appendChild()` wasn't tested. To check the mode's colour in the API, read `strokes[0].color` or `variable.resolveForConsumer(node)`. Both matched the drawn stroke in the probe. If a stale colour turns up anyway, note the steps that led to it, since this probe's steps didn't produce one.
+**Safe pattern:** For the first binding, the order didn't matter here: set the mode, add the child, then bind, or add the child, bind, then set the mode. Binding before `appendChild()` wasn't tested. To check the mode's colour in the API, use `variable.resolveForConsumer(node)`. On this first binding, `strokes[0].color` matched it and the drawn stroke, but after a second binding it can disagree. If a script can bind the same nodes again, clear the strokes first, as the next entry shows.
+
+---
+
+### Binding a stroke or fill again to the same variable keeps the colour passed in
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L396`](../probes/pixel-sampling/code.js#L396) (`boundStrokeTwoCollectionAlias`)
+
+**What happens:** The probe followed a field setup step by step. Two collections held the colours:
+- Brand, with modes One and Two;
+- Theme, with modes Light and Dark. Its `border` variable aliases a different Brand variable in each mode.
+
+So the four mode combinations resolve `border` to red, blue, green and yellow. Each of 12 frames (three layouts × the four combinations) got explicit modes for both collections. Then the probe added a child frame (in one layout, with a ring frame nested inside it), bound a paint with `figma.variables.setBoundVariableForPaint(paint, 'color', border)` and assigned it to that frame's `strokes`. The paint passed in was red, the value under the default modes. Each run of the probe has three passes. The second pass repeats the first one's steps on the same nodes, like a second run of the script.
+- **First pass:** every stroke showed its frame's modes, in `strokes[0].color` and in a 1× PNG from `exportAsync()`, as in [the entry above](#a-stroke-bound-under-a-frames-explicit-mode-shows-that-modes-value-whether-the-mode-was-set-before-or-after-the-child-was-added).
+- **Second pass**, the same steps on the same nodes: it set the same modes, bound a new red paint to `border` and assigned it. The 9 strokes whose modes don't resolve to red turned red, the colour passed in:
+  - `strokes[0].color` read red;
+  - the export was red, straight away and 1 s later;
+  - the canvas was red, checked by eye after the plugin closed. This was a separate run, stopped after this pass.
+
+  `strokes[0].boundVariables.color` was still set, and `border.resolveForConsumer(node)` returned the modes' colour. Two runs of the probe gave the same results in the API and the export.
+- **What set it off,** on four more Two/Dark frames, whose colour is yellow:
+  - binding again without setting the modes again: red;
+  - setting the modes again without binding again: yellow;
+  - `strokes = []`, then binding again: yellow;
+  - binding again with the node's resolved colour, from `border.resolveForConsumer(node).value`, as the paint's colour: yellow.
+- **Not specific to the field setup:** in one run of the probe, three more cases were bound again in the second pass with magenta passed in, which no mode resolves to. All three read and drew magenta:
+  - a frame with no explicit modes;
+  - a fill (`fills` instead of `strokes`);
+  - a stroke bound straight to a Brand variable, with no alias.
+- **The fix used in the field,** tried in the third pass: on each frame, `clearExplicitVariableModeForCollection()` then `setExplicitVariableModeForCollection()` for both collections. In the API and the export, this restored the modes' colours, including on the fill and on the stroke with no alias. The frame with no explicit modes had none to clear, so the probe left it alone, and it stayed magenta.
+- **A separate mistake:** assigning the paint you passed in, instead of the one `setBoundVariableForPaint()` returns. That paint wasn't bound at all and stayed red throughout.
+
+As with the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), a paint's colour can disagree with its binding.
+
+**Not tested:**
+- binding again to a different variable;
+- binding over a paint with no binding;
+- whether reopening the file corrects the colour.
+
+**Safe pattern:** When a script may bind strokes on nodes it bound before, a second run included, clear them first, then bind:
+
+```js
+node.strokes = [];
+const paint = figma.variables.setBoundVariableForPaint(
+  { type: 'SOLID', color: { r: 0, g: 0, b: 0 } }, 'color', variable);
+node.strokes = [paint];
+```
+
+The probe tried this on `strokes` only; clearing `fills` the same way wasn't tested. After binding, the probe set the stroke's align, weights, dash pattern and cap again, so whether clearing the strokes changes those wasn't checked.
+
+Passing the node's resolved colour, `{ r, g, b }` from `variable.resolveForConsumer(node).value`, also drew the right colour. But that's only because the colour passed in already matched the modes; whether it follows a later mode change wasn't tested.
+
+To find paints that have already gone stale, compare the `r`, `g` and `b` of `strokes[0].color` (or `fills[0].color`) with those of `variable.resolveForConsumer(node).value`, allowing for float rounding. Don't compare the two objects whole, because the resolved value also has an `a`. The paint's `boundVariables.color` looks fine on a stale paint, so it won't show the problem.
+
+Clearing and setting explicit modes only applies to frames that have explicit modes; the probe didn't try it on the frame without them. Elsewhere, clearing and binding again, as above, should work, but the probe didn't try it on a paint that had already gone stale.

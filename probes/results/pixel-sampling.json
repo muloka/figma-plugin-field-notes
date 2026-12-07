@@ -285,7 +285,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:60:1118"
+                "id": "VariableID:61:1307"
               }
             },
             "resolveForConsumer": {
@@ -377,7 +377,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:60:1118"
+                "id": "VariableID:61:1307"
               }
             },
             "resolveForConsumer": {
@@ -469,7 +469,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:60:1118"
+                "id": "VariableID:61:1307"
               }
             },
             "resolveForConsumer": {
@@ -555,12 +555,1885 @@
           }
         },
         "drift": null
+      },
+      "boundStrokeTwoCollectionAlias": {
+        "expected": {
+          "setup": {
+            "brandModes": [
+              "One",
+              "Two"
+            ],
+            "themeModes": [
+              "Light",
+              "Dark"
+            ],
+            "lastPass": 3
+          },
+          "containerType": "SECTION",
+          "pass1FirstRun": {
+            "frames": {
+              "plain One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "plain Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "plain One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "plain Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "ring One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "offsetReadBeforeBinding": 8
+              },
+              "ring One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "offsetReadBeforeBinding": 8
+              },
+              "bottom One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ]
+              },
+              "bottom Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ]
+              },
+              "bottom One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ]
+              },
+              "bottom Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ]
+              }
+            },
+            "mismatches": [],
+            "isolation": {
+              "strokeOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "modesOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "clearFirst": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "resolvedColour": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              }
+            },
+            "generality": {
+              "noExplicitModes": {
+                "expected": "red",
+                "frameModes": "none/none",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              },
+              "fill": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "brandOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/none",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ]
+              }
+            },
+            "discardedReturn": {
+              "expected": "yellow",
+              "frameModes": "Two/Dark",
+              "nodeModes": "Two/none",
+              "strokeColor": "red",
+              "bound": false,
+              "resolved": "yellow",
+              "pixel": "red",
+              "pixelAfter1s": "red",
+              "strokeWeights": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "strokeRgb": {
+                "r": 1,
+                "g": 0,
+                "b": 0
+              }
+            }
+          },
+          "pass2SecondRun": {
+            "frames": {
+              "plain One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red"
+              },
+              "plain Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "plain One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "plain Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "ring One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8,
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "ring One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8,
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "ring Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8,
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "bottom One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white"
+              },
+              "bottom Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "bottom One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "bottom Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              }
+            },
+            "mismatches": [
+              "plain Two/Light",
+              "plain One/Dark",
+              "plain Two/Dark",
+              "ring Two/Light",
+              "ring One/Dark",
+              "ring Two/Dark",
+              "bottom Two/Light",
+              "bottom One/Dark",
+              "bottom Two/Dark"
+            ],
+            "isolation": {
+              "strokeOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "modesOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "clearFirst": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "resolvedColour": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              }
+            },
+            "generality": {
+              "noExplicitModes": {
+                "expected": "red",
+                "frameModes": "none/none",
+                "nodeModes": "One/Light",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                }
+              },
+              "fill": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                }
+              },
+              "brandOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/none",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                }
+              }
+            },
+            "discardedReturn": {
+              "expected": "yellow",
+              "frameModes": "Two/Dark",
+              "nodeModes": "Two/none",
+              "strokeColor": "red",
+              "bound": false,
+              "resolved": "yellow",
+              "pixel": "red",
+              "pixelAfter1s": "red",
+              "strokeRgb": {
+                "r": 1,
+                "g": 0,
+                "b": 0
+              }
+            }
+          },
+          "pass3ClearAndSet": {
+            "frames": {
+              "plain One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red"
+              },
+              "plain Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue"
+              },
+              "plain One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green"
+              },
+              "plain Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "ring One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "offsetReadBeforeBinding": 8
+              },
+              "bottom One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white"
+              },
+              "bottom Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "unusedSidePixel": "white"
+              },
+              "bottom One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "unusedSidePixel": "white"
+              },
+              "bottom Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "unusedSidePixel": "white"
+              }
+            },
+            "mismatches": [],
+            "isolation": {
+              "strokeOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "modesOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "clearFirst": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "resolvedColour": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              }
+            },
+            "generality": {
+              "noExplicitModes": {
+                "expected": "red",
+                "frameModes": "none/none",
+                "nodeModes": "One/Light",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                }
+              },
+              "fill": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "brandOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/none",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              }
+            },
+            "discardedReturn": {
+              "expected": "yellow",
+              "frameModes": "Two/Dark",
+              "nodeModes": "Two/none",
+              "strokeColor": "red",
+              "bound": false,
+              "resolved": "yellow",
+              "pixel": "red",
+              "pixelAfter1s": "red",
+              "strokeRgb": {
+                "r": 1,
+                "g": 0,
+                "b": 0
+              }
+            }
+          }
+        },
+        "actual": {
+          "setup": {
+            "brandModes": [
+              "One",
+              "Two"
+            ],
+            "themeModes": [
+              "Light",
+              "Dark"
+            ],
+            "lastPass": 3
+          },
+          "containerType": "SECTION",
+          "pass1FirstRun": {
+            "frames": {
+              "plain One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "plain Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "plain One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "plain Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "ring One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120",
+                "offsetReadBeforeBinding": 8
+              },
+              "bottom One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ],
+                "image": "120x120"
+              },
+              "bottom Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ],
+                "image": "120x120"
+              },
+              "bottom One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ],
+                "image": "120x120"
+              },
+              "bottom Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "unusedSidePixel": "white",
+                "strokeWeights": [
+                  0,
+                  0,
+                  6,
+                  0
+                ],
+                "image": "120x120"
+              }
+            },
+            "mismatches": [],
+            "isolation": {
+              "strokeOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "modesOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "clearFirst": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "resolvedColour": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              }
+            },
+            "generality": {
+              "noExplicitModes": {
+                "expected": "red",
+                "frameModes": "none/none",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              },
+              "fill": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "image": "120x120"
+              },
+              "brandOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/none",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "strokeWeights": [
+                  6,
+                  6,
+                  6,
+                  6
+                ],
+                "image": "120x120"
+              }
+            },
+            "discardedReturn": {
+              "expected": "yellow",
+              "frameModes": "Two/Dark",
+              "nodeModes": "Two/none",
+              "strokeColor": "red",
+              "bound": false,
+              "resolved": "yellow",
+              "pixel": "red",
+              "pixelAfter1s": "red",
+              "strokeWeights": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "image": "120x120",
+              "strokeRgb": {
+                "r": 1,
+                "g": 0,
+                "b": 0
+              },
+              "pixelRgba": [
+                255,
+                0,
+                0,
+                255
+              ]
+            }
+          },
+          "pass2SecondRun": {
+            "frames": {
+              "plain One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red"
+              },
+              "plain Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "plain One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "plain Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "ring One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8,
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "ring One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8,
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "ring Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8,
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "bottom One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white"
+              },
+              "bottom Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "bottom One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "bottom Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              }
+            },
+            "mismatches": [
+              "plain Two/Light",
+              "plain One/Dark",
+              "plain Two/Dark",
+              "ring Two/Light",
+              "ring One/Dark",
+              "ring Two/Dark",
+              "bottom Two/Light",
+              "bottom One/Dark",
+              "bottom Two/Dark"
+            ],
+            "isolation": {
+              "strokeOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "modesOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "clearFirst": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "resolvedColour": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              }
+            },
+            "generality": {
+              "noExplicitModes": {
+                "expected": "red",
+                "frameModes": "none/none",
+                "nodeModes": "One/Light",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "fill": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "brandOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/none",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  255,
+                  255
+                ]
+              }
+            },
+            "discardedReturn": {
+              "expected": "yellow",
+              "frameModes": "Two/Dark",
+              "nodeModes": "Two/none",
+              "strokeColor": "red",
+              "bound": false,
+              "resolved": "yellow",
+              "pixel": "red",
+              "pixelAfter1s": "red",
+              "strokeRgb": {
+                "r": 1,
+                "g": 0,
+                "b": 0
+              },
+              "pixelRgba": [
+                255,
+                0,
+                0,
+                255
+              ]
+            }
+          },
+          "pass3ClearAndSet": {
+            "frames": {
+              "plain One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red"
+              },
+              "plain Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue"
+              },
+              "plain One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green"
+              },
+              "plain Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "ring One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "offsetReadBeforeBinding": 8
+              },
+              "ring Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "offsetReadBeforeBinding": 8
+              },
+              "bottom One/Light": {
+                "expected": "red",
+                "frameModes": "One/Light",
+                "nodeModes": "One/Light",
+                "strokeColor": "red",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "red",
+                "pixelAfter1s": "red",
+                "unusedSidePixel": "white"
+              },
+              "bottom Two/Light": {
+                "expected": "blue",
+                "frameModes": "Two/Light",
+                "nodeModes": "Two/Light",
+                "strokeColor": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "pixel": "blue",
+                "pixelAfter1s": "blue",
+                "unusedSidePixel": "white"
+              },
+              "bottom One/Dark": {
+                "expected": "green",
+                "frameModes": "One/Dark",
+                "nodeModes": "One/Dark",
+                "strokeColor": "green",
+                "bound": true,
+                "resolved": "green",
+                "pixel": "green",
+                "pixelAfter1s": "green",
+                "unusedSidePixel": "white"
+              },
+              "bottom Two/Dark": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow",
+                "unusedSidePixel": "white"
+              }
+            },
+            "mismatches": [],
+            "isolation": {
+              "strokeOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "modesOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "clearFirst": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "resolvedColour": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              }
+            },
+            "generality": {
+              "noExplicitModes": {
+                "expected": "red",
+                "frameModes": "none/none",
+                "nodeModes": "One/Light",
+                "strokeColor": "magenta",
+                "bound": true,
+                "resolved": "red",
+                "pixel": "magenta",
+                "pixelAfter1s": "magenta",
+                "strokeRgb": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 1
+                },
+                "pixelRgba": [
+                  255,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "fill": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/Dark",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              },
+              "brandOnly": {
+                "expected": "yellow",
+                "frameModes": "Two/Dark",
+                "nodeModes": "Two/none",
+                "strokeColor": "yellow",
+                "bound": true,
+                "resolved": "yellow",
+                "pixel": "yellow",
+                "pixelAfter1s": "yellow"
+              }
+            },
+            "discardedReturn": {
+              "expected": "yellow",
+              "frameModes": "Two/Dark",
+              "nodeModes": "Two/none",
+              "strokeColor": "red",
+              "bound": false,
+              "resolved": "yellow",
+              "pixel": "red",
+              "pixelAfter1s": "red",
+              "strokeRgb": {
+                "r": 1,
+                "g": 0,
+                "b": 0
+              },
+              "pixelRgba": [
+                255,
+                0,
+                0,
+                255
+              ]
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 2,
-      "matched": 2,
+      "total": 3,
+      "matched": 3,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

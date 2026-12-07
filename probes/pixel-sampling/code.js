@@ -4,15 +4,15 @@
 // the PNG on a canvas and read chosen pixels. Each pixel is classed by its dominant channel ('red', 'green',
 // 'blue', 'white' or 'other'), since the export's colour handling can shift exact values; the raw RGBA is kept
 // next to each class. Run once in a Design file: it logs the JSON and shows it with a Copy JSON button, and its
-// Close button closes the plugin.
+// Close button closes the plugin. Sections 1 and 2 are summarised here; section 3 has its own comment below.
 //   - effectStackOrder: which of two opaque, overlapping drop shadows paints on top, red listed first and then
 //     blue listed first.
 //   - boundStrokeExplicitModeFirst: a stroke bound to a two-mode COLOR variable (A red, B blue; the paint passed
 //     in is green), on a child added to a frame whose explicit mode B was set first; again after clearing and
 //     setting mode B once more; and on a control frame whose child was bound before mode B was set.
 // Caveat: an export is its own render, and may not match what the canvas draws. If a result looks off, set
-// KEEP = true below and run again. The scenes then stay on the canvas as top-level frames named
-// "fn pixel probe · …", with the variable collection "__fn_pixel_probe__", so they can be compared by eye;
+// KEEP = true below and run again. The scenes then stay on the canvas as frames named "fn pixel probe · …"
+// (section 3's inside a section), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
 // delete them by hand afterwards. With KEEP = false the probe removes everything it made.
 
 var KEEP = false;
@@ -372,6 +372,351 @@ async function probeBoundStroke(x, y) {
   results.checks.boundStrokeExplicitModeFirst = rec;
 }
 
+var YELLOW = { r: 1, g: 1, b: 0 };
+var MAGENTA = { r: 1, g: 0, b: 1 };
+// The two collections section 3 makes, removed in reverse order in runProbe()'s finally.
+var aliasCollections = [];
+// Section 3 runs passes 1 to TWO_COLLECTION_LAST_PASS. With KEEP = true, set it to 2 to leave the scenes on the
+// canvas as they are after the second pass, before the clear-and-set fix.
+var TWO_COLLECTION_LAST_PASS = 3;
+
+// classOf() plus the two-channel colours section 3 uses ('yellow', and 'magenta' or 'cyan' if they turn up).
+function classOfMixed(r, g, b, a) {
+  if (a >= 128 && r >= 200 && g >= 200 && b < 80) return 'yellow';
+  if (a >= 128 && r >= 200 && b >= 200 && g < 80) return 'magenta';
+  if (a >= 128 && g >= 200 && b >= 200 && r < 80) return 'cyan';
+  return classOf(r, g, b, a);
+}
+
+function classOfMixedColor(c) {
+  if (!c || typeof c.r !== 'number') return null;
+  return classOfMixed(c.r * 255, c.g * 255, c.b * 255, typeof c.a === 'number' ? c.a * 255 : 255);
+}
+
+// 3. The field setup behind a report of a stale bound stroke, followed step by step. Two collections:
+//    Brand (One, Two) holds border/light (One red, Two blue), border/dark (One green, Two yellow) and
+//    border/width (6); Theme (Light, Dark) holds border, an alias of border/light in Light and of border/dark in
+//    Dark, and ring/offset (8). So the four mode combinations should draw four colours. In a section, each of
+//    12 frames (kinds plain, ring and bottom × 4 combinations) gets explicit modes for both collections first.
+//    Then an `element` frame is created inside it (resize, x/y, cornerRadius, fills = [], clipsContent = false).
+//    For 'ring', ring/offset is read with resolveForConsumer(element) before binding, and a `focus-indicator`
+//    frame is created inside the element, offset by that value. The stroked node gets a paint whose colour is
+//    the default-modes value (red), bound with setBoundVariableForPaint and assigned, then strokeAlign, each
+//    side's weight bound to border/width ('bottom' unbinds the other sides and sets them to 0), dashPattern and
+//    strokeCap.
+//    Pass 1 reads every frame. Pass 2 sets the same modes again and replaces each stroke the same way, like a
+//    second run of the script. Pass 3 clears and sets each collection's mode on every frame except
+//    'noExplicitModes', the fix used in the field. Each pass records, per frame, the colour class expected for
+//    its modes, strokes[0].color, resolveForConsumer(), and the pixel on the stroke (each frame exported on its
+//    own), straight away and 1 s later.
+//    Five more Two/Dark frames, built like 'plain', isolate pass 2: 'strokeOnly' replaces the stroke without
+//    setting the modes again, 'modesOnly' sets the modes again without replacing the stroke, 'clearFirst' sets
+//    strokes = [] before the new stroke, 'resolvedColour' passes the node's resolved colour into the new paint,
+//    and 'discardedReturn' assigns the paint passed in, not the one setBoundVariableForPaint returned (in passes
+//    1 and 2). Three more check how general pass 2's result is, each re-bound in pass 2 with magenta passed in (no
+//    mode draws magenta): 'noExplicitModes' (a frame with no explicit modes, so the default One/Light),
+//    'fill' (the element's fill, Two/Dark) and 'brandOnly' (bound straight to border/dark, no alias, Two/Dark).
+async function probeTwoCollectionAlias(x, y) {
+  var rec = {};
+  var brand, theme, brandOne, brandTwo, themeLight, themeDark, borderVar, widthVar, offsetVar, borderDark;
+  var labels = {};
+  function colorValue(c) { return { r: c.r, g: c.g, b: c.b, a: 1 }; }
+  function label(coll, modeId) {
+    if (modeId === undefined || modeId === null) return 'none';
+    var key = coll.id + '|' + modeId;
+    return Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : 'unknown mode';
+  }
+  try {
+    brand = figma.variables.createVariableCollection(COLLECTION_NAME + ' brand');
+    aliasCollections.push(brand);
+    brandOne = brand.modes[0].modeId;
+    brand.renameMode(brandOne, 'One');
+    brandTwo = brand.addMode('Two');
+    theme = figma.variables.createVariableCollection(COLLECTION_NAME + ' theme');
+    aliasCollections.push(theme);
+    themeLight = theme.modes[0].modeId;
+    theme.renameMode(themeLight, 'Light');
+    themeDark = theme.addMode('Dark');
+    labels[brand.id + '|' + brandOne] = 'One';
+    labels[brand.id + '|' + brandTwo] = 'Two';
+    labels[theme.id + '|' + themeLight] = 'Light';
+    labels[theme.id + '|' + themeDark] = 'Dark';
+    var borderLight = figma.variables.createVariable('border/light', brand, 'COLOR');
+    borderLight.setValueForMode(brandOne, colorValue(RED));
+    borderLight.setValueForMode(brandTwo, colorValue(BLUE));
+    borderDark = figma.variables.createVariable('border/dark', brand, 'COLOR');
+    borderDark.setValueForMode(brandOne, colorValue(GREEN));
+    borderDark.setValueForMode(brandTwo, colorValue(YELLOW));
+    widthVar = figma.variables.createVariable('border/width', brand, 'FLOAT');
+    widthVar.setValueForMode(brandOne, 6);
+    widthVar.setValueForMode(brandTwo, 6);
+    borderVar = figma.variables.createVariable('border', theme, 'COLOR');
+    borderVar.setValueForMode(themeLight, figma.variables.createVariableAlias(borderLight));
+    borderVar.setValueForMode(themeDark, figma.variables.createVariableAlias(borderDark));
+    offsetVar = figma.variables.createVariable('ring/offset', theme, 'FLOAT');
+    offsetVar.setValueForMode(themeLight, 8);
+    offsetVar.setValueForMode(themeDark, 8);
+    rec.setup = {
+      brandModes: brand.modes.map(function (m) { return m.name; }),
+      themeModes: theme.modes.map(function (m) { return m.name; }),
+      lastPass: TWO_COLLECTION_LAST_PASS
+    };
+  } catch (e) {
+    rec.setupError = errText(e);
+    results.checks.boundStrokeTwoCollectionAlias = rec;
+    return;
+  }
+
+  var container = null;
+  try {
+    container = figma.createSection();
+    createdNodes.push(container);
+    container.name = NAME + ' · two collections with an alias';
+    container.x = x;
+    container.y = y;
+    container.resizeWithoutConstraints(580, 720);
+    container.fills = solid(WHITE);
+  } catch (e) {
+    rec.sectionError = errText(e);
+    container = makeFrame(NAME + ' · two collections with an alias (frame, not section)', 580, 720, x, y);
+  }
+  rec.containerType = container.type;
+
+  var combos = [
+    { name: 'One/Light', brand: brandOne, theme: themeLight, expected: 'red' },
+    { name: 'Two/Light', brand: brandTwo, theme: themeLight, expected: 'blue' },
+    { name: 'One/Dark', brand: brandOne, theme: themeDark, expected: 'green' },
+    { name: 'Two/Dark', brand: brandTwo, theme: themeDark, expected: 'yellow' }
+  ];
+  var sides = ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'];
+
+  // The field script's stroke steps, on entry.target. `passColor` is the literal colour put in the paint. The
+  // 'fill' kind binds the target's fill instead and stops there.
+  function applyStroke(entry, passColor) {
+    var t = entry.target;
+    var c = passColor || RED;
+    var paint = { type: 'SOLID', color: { r: c.r, g: c.g, b: c.b }, opacity: 1 };
+    var returned = figma.variables.setBoundVariableForPaint(paint, 'color', entry.variable || borderVar);
+    if (entry.kind === 'fill') {
+      t.fills = [returned];
+      return;
+    }
+    t.strokes = [entry.kind === 'discardedReturn' ? paint : returned];
+    t.strokeAlign = 'INSIDE';
+    sides.forEach(function (field) {
+      if (entry.kind !== 'bottom' || field === 'strokeBottomWeight') {
+        t.setBoundVariable(field, widthVar);
+      } else {
+        t.setBoundVariable(field, null);
+        t[field] = 0;
+      }
+    });
+    t.dashPattern = [];
+    t.strokeCap = 'NONE';
+  }
+
+  function setModes(entry) {
+    entry.frame.setExplicitVariableModeForCollection(brand, entry.combo.brand);
+    entry.frame.setExplicitVariableModeForCollection(theme, entry.combo.theme);
+  }
+
+  function build(kind, combo, col, row, variable) {
+    var entry = { name: kind + ' ' + combo.name, kind: kind, combo: combo, errors: [], variable: variable || borderVar };
+    try {
+      var f = figma.createFrame();
+      container.appendChild(f);
+      f.name = NAME + ' · ' + entry.name;
+      f.resize(120, 120);
+      f.x = 20 + col * 140;
+      f.y = 20 + row * 140;
+      f.fills = solid(WHITE);
+      f.clipsContent = false;
+      entry.frame = f;
+      if (kind !== 'noExplicitModes') setModes(entry);
+      var el = figma.createFrame();
+      f.appendChild(el);
+      el.name = 'element';
+      el.resize(80, 80);
+      el.x = 20;
+      el.y = 20;
+      el.cornerRadius = 8;
+      el.fills = [];
+      el.clipsContent = false;
+      entry.target = el;
+      // Sample points are in the frame's own coordinates, since each frame is exported on its own.
+      if (kind === 'ring') {
+        var offset = offsetVar.resolveForConsumer(el);
+        entry.offsetReadBeforeBinding = offset ? offset.value : null;
+        var o = offset && typeof offset.value === 'number' ? offset.value : 8;
+        var ring = figma.createFrame();
+        el.appendChild(ring);
+        ring.name = 'focus-indicator';
+        ring.resize(80 + 2 * o, 80 + 2 * o);
+        ring.x = -o;
+        ring.y = -o;
+        ring.cornerRadius = 8 + o;
+        ring.fills = [];
+        entry.target = ring;
+        entry.point = { x: 20 - o + 3, y: 60 };
+      } else if (kind === 'fill') {
+        entry.point = { x: 60, y: 60 };
+      } else if (kind === 'bottom') {
+        entry.point = { x: 60, y: 97 };
+        entry.unusedSidePoint = { x: 23, y: 60 };
+      } else {
+        entry.point = { x: 23, y: 60 };
+      }
+      applyStroke(entry);
+    } catch (e) {
+      entry.errors.push(errText(e));
+    }
+    return entry;
+  }
+
+  var entries = [];
+  ['plain', 'ring', 'bottom'].forEach(function (kind, row) {
+    combos.forEach(function (combo, col) { entries.push(build(kind, combo, col, row)); });
+  });
+  var isolation = ['strokeOnly', 'modesOnly', 'clearFirst', 'resolvedColour'].map(function (kind, col) {
+    return build(kind, combos[3], col, 3);
+  });
+  var discarded = build('discardedReturn', combos[3], 0, 4);
+  var generality = [
+    build('noExplicitModes', combos[0], 1, 4),
+    build('fill', combos[3], 2, 4),
+    build('brandOnly', combos[3], 3, 4, borderDark)
+  ];
+  var everything = entries.concat(isolation, [discarded], generality);
+
+  function strokeWeights(t) {
+    try {
+      return [t.strokeTopWeight, t.strokeRightWeight, t.strokeBottomWeight, t.strokeLeftWeight];
+    } catch (e) {
+      return errText(e);
+    }
+  }
+
+  async function sampleAll() {
+    var out = {};
+    for (var i = 0; i < everything.length; i++) {
+      var en = everything[i];
+      if (!en.frame || !en.point) continue;
+      var points = [{ name: 'stroke', x: en.point.x, y: en.point.y }];
+      if (en.unusedSidePoint) points.push({ name: 'unusedSide', x: en.unusedSidePoint.x, y: en.unusedSidePoint.y });
+      out[en.name] = await sampleNode(en.frame, points);
+    }
+    return out;
+  }
+
+  async function readPass(withWeights) {
+    var now = await sampleAll();
+    await wait(1000);
+    var later = await sampleAll();
+    var out = { frames: {}, mismatches: [], isolation: {}, generality: {} };
+    function pixelClass(sample, point) {
+      var px = sample && sample.rgba ? sample.rgba[point] : null;
+      return px ? classOfMixed(px[0], px[1], px[2], px[3]) : null;
+    }
+    function readOne(en) {
+      var r = { expected: en.combo.expected };
+      try {
+        r.frameModes = label(brand, en.frame.explicitVariableModes[brand.id]) + '/' + label(theme, en.frame.explicitVariableModes[theme.id]);
+        var resolvedModes = en.target.resolvedVariableModes;
+        r.nodeModes = label(brand, resolvedModes[brand.id]) + '/' + label(theme, resolvedModes[theme.id]);
+      } catch (e) {
+        r.modesError = errText(e);
+      }
+      var strokeRgb = null;
+      try {
+        var s = en.target[en.kind === 'fill' ? 'fills' : 'strokes'][0];
+        strokeRgb = roundColor(s.color);
+        r.strokeColor = classOfMixedColor(s.color);
+        r.bound = !!(s.boundVariables && s.boundVariables.color);
+      } catch (e) {
+        r.strokeError = errText(e);
+      }
+      try {
+        r.resolved = classOfMixedColor(en.variable.resolveForConsumer(en.target).value);
+      } catch (e) {
+        r.resolveError = errText(e);
+      }
+      var sampleNow = now[en.name];
+      r.pixel = pixelClass(sampleNow, 'stroke');
+      r.pixelAfter1s = pixelClass(later[en.name], 'stroke');
+      if (en.unusedSidePoint) r.unusedSidePixel = pixelClass(sampleNow, 'unusedSide');
+      if (sampleNow && (sampleNow.error || sampleNow.exportError)) r.sampleError = sampleNow.error || sampleNow.exportError;
+      if (withWeights) {
+        if (en.kind !== 'fill') r.strokeWeights = en.target ? strokeWeights(en.target) : null;
+        r.image = sampleNow && sampleNow.image ? sampleNow.image.width + 'x' + sampleNow.image.height : null;
+      }
+      if (en.offsetReadBeforeBinding !== undefined) r.offsetReadBeforeBinding = en.offsetReadBeforeBinding;
+      if (en.errors.length) r.errors = en.errors.splice(0);
+      var off = [r.strokeColor, r.resolved, r.pixel, r.pixelAfter1s].some(function (v) { return v !== r.expected; });
+      if (off) {
+        r.strokeRgb = strokeRgb;
+        r.pixelRgba = sampleNow && sampleNow.rgba ? sampleNow.rgba.stroke : null;
+      }
+      return { r: r, off: off };
+    }
+    entries.forEach(function (en) {
+      var one = readOne(en);
+      out.frames[en.name] = one.r;
+      if (one.off) out.mismatches.push(en.name);
+    });
+    isolation.forEach(function (en) { out.isolation[en.kind] = readOne(en).r; });
+    out.discardedReturn = readOne(discarded).r;
+    generality.forEach(function (en) { out.generality[en.kind] = readOne(en).r; });
+    return out;
+  }
+
+  rec.pass1FirstRun = await readPass(true);
+
+  if (TWO_COLLECTION_LAST_PASS >= 2) {
+    everything.forEach(function (en) {
+      if (!en.frame || !en.target) return;
+      try {
+        if (en.kind === 'strokeOnly') {
+          applyStroke(en);
+        } else if (en.kind === 'modesOnly') {
+          setModes(en);
+        } else if (en.kind === 'clearFirst') {
+          setModes(en);
+          en.target.strokes = [];
+          applyStroke(en);
+        } else if (en.kind === 'resolvedColour') {
+          setModes(en);
+          applyStroke(en, borderVar.resolveForConsumer(en.target).value);
+        } else if (en.kind === 'noExplicitModes' || en.kind === 'fill' || en.kind === 'brandOnly') {
+          applyStroke(en, MAGENTA);
+        } else {
+          setModes(en);
+          applyStroke(en);
+        }
+      } catch (e) {
+        en.errors.push(errText(e));
+      }
+    });
+    rec.pass2SecondRun = await readPass(false);
+  }
+
+  if (TWO_COLLECTION_LAST_PASS >= 3) {
+    everything.forEach(function (en) {
+      if (!en.frame || en.kind === 'noExplicitModes') return;
+      try {
+        en.frame.clearExplicitVariableModeForCollection(brand);
+        en.frame.setExplicitVariableModeForCollection(brand, en.combo.brand);
+        en.frame.clearExplicitVariableModeForCollection(theme);
+        en.frame.setExplicitVariableModeForCollection(theme, en.combo.theme);
+      } catch (e) {
+        en.errors.push(errText(e));
+      }
+    });
+    rec.pass3ClearAndSet = await readPass(false);
+  }
+
+  results.checks.boundStrokeTwoCollectionAlias = rec;
+}
+
 async function runProbe() {
   try {
     var center = figma.viewport.center;
@@ -383,6 +728,8 @@ async function runProbe() {
     await probeEffectStackOrder(x, y);
     status('Sampling the bound-stroke scenes (about 8 s)…');
     await probeBoundStroke(x + 480, y);
+    status('Sampling the two-collection scenes (about 6 s)…');
+    await probeTwoCollectionAlias(x, y + 520);
   } catch (e) {
     results.fatalError = errText(e);
   } finally {
@@ -403,6 +750,9 @@ async function runProbe() {
       }
       if (collection) {
         try { collection.remove(); } catch (e) { results.scratchCleanupOk = false; }
+      }
+      for (var c = aliasCollections.length - 1; c >= 0; c--) {
+        try { aliasCollections[c].remove(); } catch (e) { results.scratchCleanupOk = false; }
       }
     }
   }
@@ -594,6 +944,769 @@ var EXPECTED = {
       clearOnF: 'collection',
       setAgainOnF: 'collection',
       setOnG: 'collection'
+    }
+  },
+  boundStrokeTwoCollectionAlias: {
+    setup: {
+      brandModes: ['One', 'Two'],
+      themeModes: ['Light', 'Dark'],
+      lastPass: 3
+    },
+    containerType: 'SECTION',
+    pass1FirstRun: {
+      frames: {
+        'plain One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        'plain Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'blue',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'blue',
+          pixelAfter1s: 'blue',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        'plain One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'green',
+          bound: true,
+          resolved: 'green',
+          pixel: 'green',
+          pixelAfter1s: 'green',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        'plain Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        'ring One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          strokeWeights: [6, 6, 6, 6],
+          offsetReadBeforeBinding: 8
+        },
+        'ring Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'blue',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'blue',
+          pixelAfter1s: 'blue',
+          strokeWeights: [6, 6, 6, 6],
+          offsetReadBeforeBinding: 8
+        },
+        'ring One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'green',
+          bound: true,
+          resolved: 'green',
+          pixel: 'green',
+          pixelAfter1s: 'green',
+          strokeWeights: [6, 6, 6, 6],
+          offsetReadBeforeBinding: 8
+        },
+        'ring Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          strokeWeights: [6, 6, 6, 6],
+          offsetReadBeforeBinding: 8
+        },
+        'bottom One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          unusedSidePixel: 'white',
+          strokeWeights: [0, 0, 6, 0]
+        },
+        'bottom Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'blue',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'blue',
+          pixelAfter1s: 'blue',
+          unusedSidePixel: 'white',
+          strokeWeights: [0, 0, 6, 0]
+        },
+        'bottom One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'green',
+          bound: true,
+          resolved: 'green',
+          pixel: 'green',
+          pixelAfter1s: 'green',
+          unusedSidePixel: 'white',
+          strokeWeights: [0, 0, 6, 0]
+        },
+        'bottom Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          unusedSidePixel: 'white',
+          strokeWeights: [0, 0, 6, 0]
+        }
+      },
+      mismatches: [],
+      isolation: {
+        strokeOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        modesOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        clearFirst: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        resolvedColour: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          strokeWeights: [6, 6, 6, 6]
+        }
+      },
+      generality: {
+        noExplicitModes: {
+          expected: 'red',
+          frameModes: 'none/none',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          strokeWeights: [6, 6, 6, 6]
+        },
+        fill: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        brandOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/none',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          strokeWeights: [6, 6, 6, 6]
+        }
+      },
+      discardedReturn: {
+        expected: 'yellow',
+        frameModes: 'Two/Dark',
+        nodeModes: 'Two/none',
+        strokeColor: 'red',
+        bound: false,
+        resolved: 'yellow',
+        pixel: 'red',
+        pixelAfter1s: 'red',
+        strokeWeights: [6, 6, 6, 6],
+        strokeRgb: {
+          r: 1,
+          g: 0,
+          b: 0
+        }
+      }
+    },
+    pass2SecondRun: {
+      frames: {
+        'plain One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red'
+        },
+        'plain Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'plain One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'green',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'plain Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'ring One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          offsetReadBeforeBinding: 8
+        },
+        'ring Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          offsetReadBeforeBinding: 8,
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'ring One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'green',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          offsetReadBeforeBinding: 8,
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'ring Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          offsetReadBeforeBinding: 8,
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'bottom One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          unusedSidePixel: 'white'
+        },
+        'bottom Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          unusedSidePixel: 'white',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'bottom One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'green',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          unusedSidePixel: 'white',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        'bottom Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          unusedSidePixel: 'white',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        }
+      },
+      mismatches: ['plain Two/Light', 'plain One/Dark', 'plain Two/Dark', 'ring Two/Light', 'ring One/Dark', 'ring Two/Dark', 'bottom Two/Light', 'bottom One/Dark', 'bottom Two/Dark'],
+      isolation: {
+        strokeOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 0
+          }
+        },
+        modesOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        clearFirst: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        resolvedColour: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        }
+      },
+      generality: {
+        noExplicitModes: {
+          expected: 'red',
+          frameModes: 'none/none',
+          nodeModes: 'One/Light',
+          strokeColor: 'magenta',
+          bound: true,
+          resolved: 'red',
+          pixel: 'magenta',
+          pixelAfter1s: 'magenta',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 1
+          }
+        },
+        fill: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'magenta',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'magenta',
+          pixelAfter1s: 'magenta',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 1
+          }
+        },
+        brandOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/none',
+          strokeColor: 'magenta',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'magenta',
+          pixelAfter1s: 'magenta',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 1
+          }
+        }
+      },
+      discardedReturn: {
+        expected: 'yellow',
+        frameModes: 'Two/Dark',
+        nodeModes: 'Two/none',
+        strokeColor: 'red',
+        bound: false,
+        resolved: 'yellow',
+        pixel: 'red',
+        pixelAfter1s: 'red',
+        strokeRgb: {
+          r: 1,
+          g: 0,
+          b: 0
+        }
+      }
+    },
+    pass3ClearAndSet: {
+      frames: {
+        'plain One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red'
+        },
+        'plain Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'blue',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'blue',
+          pixelAfter1s: 'blue'
+        },
+        'plain One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'green',
+          bound: true,
+          resolved: 'green',
+          pixel: 'green',
+          pixelAfter1s: 'green'
+        },
+        'plain Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        'ring One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          offsetReadBeforeBinding: 8
+        },
+        'ring Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'blue',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'blue',
+          pixelAfter1s: 'blue',
+          offsetReadBeforeBinding: 8
+        },
+        'ring One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'green',
+          bound: true,
+          resolved: 'green',
+          pixel: 'green',
+          pixelAfter1s: 'green',
+          offsetReadBeforeBinding: 8
+        },
+        'ring Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          offsetReadBeforeBinding: 8
+        },
+        'bottom One/Light': {
+          expected: 'red',
+          frameModes: 'One/Light',
+          nodeModes: 'One/Light',
+          strokeColor: 'red',
+          bound: true,
+          resolved: 'red',
+          pixel: 'red',
+          pixelAfter1s: 'red',
+          unusedSidePixel: 'white'
+        },
+        'bottom Two/Light': {
+          expected: 'blue',
+          frameModes: 'Two/Light',
+          nodeModes: 'Two/Light',
+          strokeColor: 'blue',
+          bound: true,
+          resolved: 'blue',
+          pixel: 'blue',
+          pixelAfter1s: 'blue',
+          unusedSidePixel: 'white'
+        },
+        'bottom One/Dark': {
+          expected: 'green',
+          frameModes: 'One/Dark',
+          nodeModes: 'One/Dark',
+          strokeColor: 'green',
+          bound: true,
+          resolved: 'green',
+          pixel: 'green',
+          pixelAfter1s: 'green',
+          unusedSidePixel: 'white'
+        },
+        'bottom Two/Dark': {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow',
+          unusedSidePixel: 'white'
+        }
+      },
+      mismatches: [],
+      isolation: {
+        strokeOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        modesOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        clearFirst: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        resolvedColour: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        }
+      },
+      generality: {
+        noExplicitModes: {
+          expected: 'red',
+          frameModes: 'none/none',
+          nodeModes: 'One/Light',
+          strokeColor: 'magenta',
+          bound: true,
+          resolved: 'red',
+          pixel: 'magenta',
+          pixelAfter1s: 'magenta',
+          strokeRgb: {
+            r: 1,
+            g: 0,
+            b: 1
+          }
+        },
+        fill: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/Dark',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        },
+        brandOnly: {
+          expected: 'yellow',
+          frameModes: 'Two/Dark',
+          nodeModes: 'Two/none',
+          strokeColor: 'yellow',
+          bound: true,
+          resolved: 'yellow',
+          pixel: 'yellow',
+          pixelAfter1s: 'yellow'
+        }
+      },
+      discardedReturn: {
+        expected: 'yellow',
+        frameModes: 'Two/Dark',
+        nodeModes: 'Two/none',
+        strokeColor: 'red',
+        bound: false,
+        resolved: 'yellow',
+        pixel: 'red',
+        pixelAfter1s: 'red',
+        strokeRgb: {
+          r: 1,
+          g: 0,
+          b: 0
+        }
+      }
     }
   }
 };
