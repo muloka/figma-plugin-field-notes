@@ -1,0 +1,729 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-06",
+  "host": "fresh dev plugin (probes/manifest-caching/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "stage": 7,
+      "stagesRecorded": [
+        "manifestBaseline",
+        "manifestRerunWithoutImport",
+        "manifestSecondEditWithoutImport",
+        "openSessionAfterFileEditHotReloadOff",
+        "openSessionAfterFileEditHotReloadOn",
+        "localhostInAllowedDomains",
+        "localhostRemoved"
+      ],
+      "note": "Stage 7 recorded.",
+      "resumedChecks": [
+        "manifestBaseline",
+        "manifestRerunWithoutImport",
+        "manifestSecondEditWithoutImport",
+        "openSessionAfterFileEditHotReloadOff",
+        "openSessionAfterFileEditHotReloadOn",
+        "localhostInAllowedDomains"
+      ],
+      "recordCleared": true,
+      "probe": "manifest-caching"
+    },
+    "checks": {
+      "manifestBaseline": {
+        "expected": {
+          "codeBuild": {
+            "stage": 1,
+            "file": "code.js",
+            "edited": false
+          },
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 1,
+            "file": "ui.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "https://api.github.com/zen",
+              "directive": "connect-src"
+            },
+            {
+              "blockedURI": "http://localhost:8787/ping",
+              "directive": "connect-src"
+            }
+          ],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 1,
+            "file": "code.js",
+            "edited": false
+          },
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 1,
+            "file": "ui.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "https://api.github.com/zen",
+              "directive": "connect-src"
+            },
+            {
+              "blockedURI": "http://localhost:8787/ping",
+              "directive": "connect-src"
+            }
+          ],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "manifestRerunWithoutImport": {
+        "expected": {
+          "codeBuild": {
+            "stage": 2,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "syncGetNodeById": {
+            "threw": false,
+            "foundCurrentPage": true
+          },
+          "currentUser": {
+            "threw": false,
+            "isNull": false,
+            "hasName": true
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiBuild": {
+            "stage": 2,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiCspViolations": [],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 2,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "syncGetNodeById": {
+            "threw": false,
+            "foundCurrentPage": true
+          },
+          "currentUser": {
+            "threw": false,
+            "isNull": false,
+            "hasName": true
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiBuild": {
+            "stage": 2,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiCspViolations": [],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "manifestSecondEditWithoutImport": {
+        "expected": {
+          "codeBuild": {
+            "stage": 3,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "command": "run",
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiBuild": {
+            "stage": 3,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiCspViolations": [],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 3,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "command": "run",
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiBuild": {
+            "stage": 3,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiCspViolations": [],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "openSessionAfterFileEditHotReloadOff": {
+        "expected": {
+          "atStart": {
+            "codeBuild": {
+              "stage": 4,
+              "file": "code-b.js",
+              "edited": false
+            },
+            "uiBuild": {
+              "stage": 4,
+              "file": "ui-b.html",
+              "edited": false
+            }
+          },
+          "report": {
+            "codeBuild": {
+              "stage": 4,
+              "file": "code-b.js",
+              "edited": false
+            },
+            "uiBuild": {
+              "stage": 4,
+              "file": "ui-b.html",
+              "edited": false
+            }
+          },
+          "newRunAfterEdit": null
+        },
+        "actual": {
+          "atStart": {
+            "codeBuild": {
+              "stage": 4,
+              "file": "code-b.js",
+              "edited": false
+            },
+            "uiBuild": {
+              "stage": 4,
+              "file": "ui-b.html",
+              "edited": false
+            }
+          },
+          "report": {
+            "codeBuild": {
+              "stage": 4,
+              "file": "code-b.js",
+              "edited": false
+            },
+            "uiBuild": {
+              "stage": 4,
+              "file": "ui-b.html",
+              "edited": false
+            },
+            "secondsOpen": 66
+          },
+          "newRunAfterEdit": null
+        },
+        "drift": null
+      },
+      "openSessionAfterFileEditHotReloadOn": {
+        "expected": {
+          "atStart": {
+            "codeBuild": {
+              "stage": 5,
+              "file": "code-b.js",
+              "edited": false
+            },
+            "uiBuild": {
+              "stage": 5,
+              "file": "ui-b.html",
+              "edited": false
+            }
+          },
+          "report": null,
+          "newRunAfterEdit": {
+            "codeBuild": {
+              "stage": 5,
+              "file": "code-b.js",
+              "edited": true
+            },
+            "command": "run",
+            "syncGetNodeById": {
+              "threw": false,
+              "foundCurrentPage": true
+            },
+            "currentUser": {
+              "threw": true,
+              "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+            },
+            "workerFetch": {
+              "github": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              },
+              "localhost": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              }
+            },
+            "uiBuild": {
+              "stage": 5,
+              "file": "ui-b.html",
+              "edited": true
+            },
+            "uiFetch": {
+              "github": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              },
+              "localhost": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              }
+            },
+            "uiCspViolations": [],
+            "uiCspMeta": [],
+            "reportedBeforeThisRun": false
+          }
+        },
+        "actual": {
+          "atStart": {
+            "codeBuild": {
+              "stage": 5,
+              "file": "code-b.js",
+              "edited": false
+            },
+            "uiBuild": {
+              "stage": 5,
+              "file": "ui-b.html",
+              "edited": false
+            }
+          },
+          "report": null,
+          "newRunAfterEdit": {
+            "codeBuild": {
+              "stage": 5,
+              "file": "code-b.js",
+              "edited": true
+            },
+            "command": "run",
+            "syncGetNodeById": {
+              "threw": false,
+              "foundCurrentPage": true
+            },
+            "currentUser": {
+              "threw": true,
+              "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+            },
+            "workerFetch": {
+              "github": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              },
+              "localhost": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              }
+            },
+            "uiBuild": {
+              "stage": 5,
+              "file": "ui-b.html",
+              "edited": true
+            },
+            "uiFetch": {
+              "github": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              },
+              "localhost": {
+                "threw": false,
+                "ok": true,
+                "status": 200
+              }
+            },
+            "uiCspViolations": [],
+            "uiCspMeta": [],
+            "reportedBeforeThisRun": false
+          }
+        },
+        "drift": null
+      },
+      "localhostInAllowedDomains": {
+        "expected": {
+          "codeBuild": {
+            "stage": 6,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "command": "run",
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiBuild": {
+            "stage": 6,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiCspViolations": [],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 6,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "command": "run",
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiBuild": {
+            "stage": 6,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            }
+          },
+          "uiCspViolations": [],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "localhostRemoved": {
+        "expected": {
+          "codeBuild": {
+            "stage": 7,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "command": "run",
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 7,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "http://localhost:8787/ping",
+              "directive": "connect-src"
+            }
+          ],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 7,
+            "file": "code-b.js",
+            "edited": false
+          },
+          "command": "run",
+          "syncGetNodeById": {
+            "threw": true,
+            "error": "in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead."
+          },
+          "currentUser": {
+            "threw": true,
+            "error": "in get_currentUser: \"currentuser\" permission not specified in manifest.json. Add the following to your manifest.json: \"permissions\": [\"currentuser\"]. See https://www.figma.com/plugin-docs/manifest/#permissions for more details."
+          },
+          "workerFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 7,
+            "file": "ui-b.html",
+            "edited": false
+          },
+          "uiFetch": {
+            "github": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "localhost": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "http://localhost:8787/ping",
+              "directive": "connect-src"
+            }
+          ],
+          "uiCspMeta": []
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 7,
+      "matched": 7,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

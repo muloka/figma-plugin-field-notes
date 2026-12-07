@@ -1,6 +1,6 @@
 # Dual architecture, sandbox & loader
 
-Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` URL `null`-origin Chromium iframe (`ui.html`), plus Figma's pre-load syntax scanner, `postMessage` bridge traps, and dev-plugin caching.
+Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` URL `null`-origin Chromium iframe (`ui.html`), plus Figma's pre-load syntax scanner, `postMessage` bridge traps, and when development plugins reload.
 
 ## Dual-Sandbox Capability Map
 
@@ -113,10 +113,20 @@ parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
 
 ---
 
-### Development plugin caching: re-runs reload JS/HTML, open sessions and `manifest.json` do not
+### Development plugins re-read `manifest.json` and their files on every run; an open one restarts only with hot reload
 
-- **Field-observed:** 2026-12 · Figma Desktop · Development plugins (`manifest.json`)
+- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`manifest.json`)
+- **Probe:** [`probes/manifest-caching/code.js#L63`](../probes/manifest-caching/code.js#L63) (`manifestBaseline`, `manifestRerunWithoutImport`, `manifestSecondEditWithoutImport`, `localhostRemoved`), [`probes/manifest-caching/code.js#L159`](../probes/manifest-caching/code.js#L159) (`openSessionAfterFileEditHotReloadOff`, `openSessionAfterFileEditHotReloadOn`)
 
-**What happens:** Closing and re-running a local development plugin reloads `code.js` and `ui.html` from disk, but an already-open plugin session keeps executing its loaded bundle, and changes to `manifest.json` (such as `networkAccess`, `editorType`, or `documentAccess`) are cached at import time and ignored until re-imported.
+**What happens:**
+- Closing an imported development plugin and running it again from the menu picked up each `manifest.json` edit the probe made, without **Import plugin from manifest…**. **Plugins → Development → Hot reload plugin** was off for these runs, except the one that removed a domain, which had it on with the plugin closed:
+  - new `main` and `ui` file names (each run also loaded the current contents of those files);
+  - removing `"documentAccess": "dynamic-page"`, then restoring it;
+  - adding `networkAccess` domains, and later removing one;
+  - adding the `currentuser` permission, then removing it;
+  - a new two-command `menu`: the run before any import got `figma.command === 'run'` from the new submenu. The menu also showed the new `name`, in a screenshot whose timing relative to an import wasn't recorded.
+- With hot reload off, a window left open kept running the code and UI it started with after its files changed on disk. Nothing changed in the 5 s after the edit, and a Report clicked after that still came from the original code and UI.
+- With hot reload on, editing the code, UI and `manifest.json` together closed the open plugin and started a new run within about a second. The new run used the edited files, including the `manifest.json` change (its `documentAccess` was gone), and the same menu command.
+- Not probed: other manifest fields (such as `editorType`, `capabilities`, `parameters` and `relaunchButtons`), whether an edit to `manifest.json` or `ui.html` alone triggers hot reload, and editors other than Design on macOS. An earlier field observation said `manifest.json` edits were ignored until the plugin was imported again; that didn't hold in 126.12.8.
 
-**Safe pattern:** Stop and re-run the plugin after editing `code.js`/`ui.html`, and re-import `manifest.json` (**Plugins → Development → Import plugin from manifest…**) whenever `manifest.json` changes or cached assets go stale.
+**Safe pattern:** After editing `code.js`, `ui.html` or `manifest.json`, close the plugin and run it again; importing again wasn't needed for any field the probe changed. If an edit to another field doesn't show up, import the manifest again. With **Hot reload plugin** on, rewriting the plugin's files restarts an open plugin, so a build in watch mode will restart a run that's in progress; turn hot reload off while you need a run to finish.

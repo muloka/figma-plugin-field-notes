@@ -2,3 +2,5 @@ __pycache__/
 .DS_Store
 /probes/probe.js
 /probes/manifest.json
+/probes/manifest-caching/code-b.js
+/probes/manifest-caching/ui-b.html

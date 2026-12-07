@@ -28,7 +28,7 @@ Read only the file(s) relevant to your task:
 
 | When working on… | Read |
 |---|---|
-| Dual-Sandbox Capability Map (`code.js` vs `ui.html`), asymmetric `postMessage` envelope & `null` origin, `SceneNode` vs `Uint8Array`, hidden-iframe `closePlugin()`, loader `import` regex, QuickJS globals, dev-plugin caching | [notes/sandbox-and-loader.md](notes/sandbox-and-loader.md) |
+| Dual-Sandbox Capability Map (`code.js` vs `ui.html`), asymmetric `postMessage` envelope & `null` origin, `SceneNode` vs `Uint8Array`, hidden-iframe `closePlugin()`, loader `import` regex, QuickJS globals, dev plugins re-reading `manifest.json` each run & hot reload | [notes/sandbox-and-loader.md](notes/sandbox-and-loader.md) |
 | Storage Decision Matrix, `setPluginData`/`setSharedPluginData` (string-only, `""` deletion, namespace rules, `clone()`, instance inheritance, 102,400-byte entries incl. key), `clientStorage` 5 MB quota, serialization & local scope, blocked `ui.html` storage | [notes/storage-and-plugin-data.md](notes/storage-and-plugin-data.md) |
 | `ui.html` non-secure-context traps (`crypto.subtle`/`randomUUID`/`indexedDB`), live `themeColors` mirroring, `figma.ui.resize()` 1 px fractional-DPI scrollbars, `null`-origin clipboard focus fix | [notes/ui-iframe-and-os.md](notes/ui-iframe-and-os.md) |
 | `documentAccess: "dynamic-page"` async APIs, `skipInvisibleInstanceChildren`, `documentchange` setup, variable blind spot, removed-node throws, `annotations`/`description` change names, same-turn merging, `getNodeByIdAsync` `null` vs. a 10 s throw | [notes/dynamic-page-and-events.md](notes/dynamic-page-and-events.md) |

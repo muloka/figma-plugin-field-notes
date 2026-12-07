@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Field Notes — Manifest Caching Probe</title>
+  <style>
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      margin: 12px;
+      background: var(--figma-color-bg, #1e1e1e);
+      color: var(--figma-color-text, #f0f0f0);
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    button {
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    #status {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 4px;
+      overflow: auto;
+      max-height: 340px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="copyBtn" type="button" disabled>Copy JSON</button>
+    <button id="reportBtn" type="button" hidden>Report</button>
+    <button id="closeBtn" type="button">Close</button>
+  </div>
+  <div id="status">Running…</div>
+  <pre id="out">{}</pre>
+  <script>
+    (function () {
+      var UI_BUILD = { stage: 1, file: 'ui.html', edited: false };
+      var outEl = document.getElementById('out');
+      var statusEl = document.getElementById('status');
+      var copyBtn = document.getElementById('copyBtn');
+      var reportBtn = document.getElementById('reportBtn');
+      var closeBtn = document.getElementById('closeBtn');
+      var latestJson = '';
+      var cspViolations = [];
+
+      statusEl.textContent = 'Stage ' + UI_BUILD.stage + ' (' + UI_BUILD.file + (UI_BUILD.edited ? ', edited' : '') + '): running…';
+
+      document.addEventListener('securitypolicyviolation', function (e) {
+        cspViolations.push({ blockedURI: String(e.blockedURI), directive: String(e.effectiveDirective || e.violatedDirective) });
+      });
+
+      closeBtn.addEventListener('click', function () {
+        parent.postMessage({ pluginMessage: { type: 'CLOSE_PLUGIN' } }, '*');
+      });
+
+      reportBtn.addEventListener('click', function () {
+        reportBtn.disabled = true;
+        parent.postMessage({ pluginMessage: { type: 'REPORT', uiBuild: UI_BUILD } }, '*');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!latestJson) return;
+        var ta = document.createElement('textarea');
+        ta.value = latestJson;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          statusEl.textContent += ' Copied.';
+        } catch (e) {
+          statusEl.textContent = 'Copy failed: ' + (e && e.message ? e.message : String(e));
+        }
+        document.body.removeChild(ta);
+      });
+
+      function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+      // 1. What ui.html sees: which file it was built from, networkAccess for fetch() from the iframe, the
+      //    CSP violations Chromium reports, and any CSP <meta> Figma put in the page
+      async function probeUiFetch(url) {
+        try {
+          var resp = await Promise.race([fetch(url), wait(10000).then(function () { throw new Error('no answer after 10 s'); })]);
+          return { threw: false, ok: !!resp.ok, status: typeof resp.status === 'number' ? resp.status : null };
+        } catch (e) {
+          return { threw: true, error: e && e.message ? e.message : String(e) };
+        }
+      }
+
+      function cspMeta() {
+        var out = [];
+        var metas = document.getElementsByTagName('meta');
+        for (var i = 0; i < metas.length; i++) {
+          var eq = metas[i].getAttribute('http-equiv');
+          if (eq && eq.toLowerCase() === 'content-security-policy') out.push(metas[i].getAttribute('content'));
+        }
+        return out;
+      }
+
+      window.onmessage = function (event) {
+        var msg = event && event.data ? event.data.pluginMessage : null;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'RUN_UI_FETCH') {
+          var targets = msg.targets || {};
+          // One at a time, in the same order as code.js, so the CSP violations arrive in a fixed order.
+          probeUiFetch(targets.github).then(function (github) {
+            return probeUiFetch(targets.localhost).then(function (localhost) { return [github, localhost]; });
+          }).then(function (vals) {
+            // Give Chromium a moment to deliver securitypolicyviolation events.
+            return wait(300).then(function () { return vals; });
+          }).then(function (vals) {
+            parent.postMessage({
+              pluginMessage: {
+                type: 'UI_FETCH_RESULTS',
+                uiBuild: UI_BUILD,
+                uiFetch: { github: vals[0], localhost: vals[1] },
+                cspViolations: cspViolations,
+                cspMeta: cspMeta()
+              }
+            }, '*');
+          });
+          return;
+        }
+
+        if (msg.type === 'WAIT_FOR_EDIT') {
+          statusEl.textContent = 'Stage ' + UI_BUILD.stage + ': leave this window open, run stage.py ' + UI_BUILD.stage + ' --edit, then click Report.';
+          reportBtn.hidden = false;
+          return;
+        }
+
+        if (msg.type === 'NEW_RUN_AFTER_EDIT') {
+          statusEl.textContent = 'Stage ' + UI_BUILD.stage + ': this is a new run, started after the edit.';
+          return;
+        }
+
+        if (msg.type === 'SHOW_JSON') {
+          latestJson = JSON.stringify(msg.results, null, 2);
+          outEl.textContent = latestJson;
+          copyBtn.disabled = false;
+          statusEl.textContent = 'Stage ' + UI_BUILD.stage + ': ' + (msg.note || 'done') + ' Click Copy JSON.';
+        }
+      };
+
+      parent.postMessage({ pluginMessage: { type: 'UI_READY', uiBuild: UI_BUILD } }, '*');
+    })();
+  </script>
+</body>
+</html>
