@@ -20,6 +20,44 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 ---
 
+### Passing an id instead of the variable or collection throws under `documentAccess: "dynamic-page"`
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page` and with no `documentAccess`
+- **Probe:** [`probes/string-id-forms.js#L240`](../probes/string-id-forms.js#L240) (`stringFormsDynamicPage`, `stringFormsNoDocumentAccess`)
+
+**What happens:** Four variable methods have an older form that takes an id instead of the object, which `@figma/plugin-typings` keeps as a deprecated overload. Under `"documentAccess": "dynamic-page"`, each one threw synchronously at the call and changed nothing:
+- `figma.variables.createVariable(name, collection.id, type)` → `in createVariable: Cannot call createVariable with a collection id in incremental mode. Please pass the collection node instead.` No variable was created.
+- `node.setBoundVariable(field, variable.id)` → `in setBoundVariable: Cannot call setBoundVariable with a variable id. Please pass a variable object instead.` This message doesn't mention the manifest, but without `documentAccess` the same call worked.
+- `node.setExplicitVariableModeForCollection(collection.id, modeId)` → `in setExplicitVariableModeForCollection: Cannot call setExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.`
+- `node.clearExplicitVariableModeForCollection(collection.id)` → `in clearExplicitVariableModeForCollection: Cannot call clearExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.`
+
+"Incremental mode" is the errors' name for `dynamic-page`. An id that matched nothing threw the same message, so the check is on the argument being a string, before any lookup. An id stored in a local variable first threw the same as `collection.id` written in the call. The object forms worked, and so did `setBoundVariable(field, null)`, which removed the binding.
+
+Without `documentAccess` in the manifest, each id form had the same effect as its object form: the variable was created in the collection, the field was bound, and the mode was set or cleared. Nothing was written to the plugin's own console. There, an id that matched nothing threw a lookup error instead:
+- `in createVariable: variable collection not found`;
+- `in setBoundVariable: could not find variable with given id`;
+- `in setExplicitVariableModeForCollection: Could not find variable collection with variableCollectionId: 'VariableCollectionId:0:0'`, and the same wording for `clearExplicitVariableModeForCollection`.
+
+`TextStyle.setBoundVariable(field, variable.id)`, which has no id overload in the typings, threw `in setBoundVariable: Expected node, got string` with and without `documentAccess`, and bound nothing.
+
+**Not tested:** node types other than frames, and styles other than a text style; library variables and collections; FigJam and Slides; warnings Figma might print to the developer console outside the plugin's own `console`.
+
+In a `dynamic-page` plugin, the `variable-method-string-id` lint rule flags these four calls when the id is written out (`'VariableID:…'`, `'VariableCollectionId:…'`) or is a property ending in `.id`, such as `collection.id` or `collections[0].id`. It misses an id stored in a plain variable, such as `collectionId`, which throws too, and a call whose earlier argument is itself a call, such as `createVariable(getName(), collection.id, 'FLOAT')`. Without `dynamic-page` it flags nothing, though `TextStyle.setBoundVariable()` with an id throws there as well.
+
+**Safe pattern:** Pass the object. When you only have an id, look the object up first, and check for `null`:
+
+```js
+const collection = await figma.variables.getVariableCollectionByIdAsync(collectionId);
+const variable = await figma.variables.getVariableByIdAsync(variableId);
+if (collection && variable) {
+  figma.variables.createVariable('spacing', collection, 'FLOAT');
+  node.setBoundVariable('width', variable);
+  node.setExplicitVariableModeForCollection(collection, modeId);
+}
+```
+
+---
+
 ### `figma.getNodeByIdAsync()` returns `null` for missing, malformed and other-file ids and deleted frames, but not for deleted components
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`

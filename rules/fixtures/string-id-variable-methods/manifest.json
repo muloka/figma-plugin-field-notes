@@ -1,0 +1,10 @@
+{
+  "name": "String id variable methods",
+  "id": "fixture-string-id-variable-methods",
+  "api": "1.0.0",
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "editorType": [
+    "figma"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "findings": [
+    {
+      "id": "string-id-create-variable",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 3
+    },
+    {
+      "id": "string-id-create-variable",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 4
+    },
+    {
+      "id": "string-id-set-bound-variable",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 7
+    },
+    {
+      "id": "string-id-set-bound-variable",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 8
+    },
+    {
+      "id": "string-id-explicit-mode",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "string-id-explicit-mode",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 15
+    },
+    {
+      "id": "string-id-explicit-mode",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 17
+    },
+    {
+      "id": "string-id-set-bound-variable",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 25
+    },
+    {
+      "id": "string-id-explicit-mode",
+      "rule": "variable-method-string-id",
+      "path": "code.js",
+      "line": 29
+    }
+  ],
+  "negativeFor": []
+}

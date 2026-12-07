@@ -4,7 +4,7 @@
 // the PNG on a canvas and read chosen pixels. Each pixel is classed by its dominant channel ('red', 'green',
 // 'blue', 'white' or 'other'), since the export's colour handling can shift exact values; the raw RGBA is kept
 // next to each class. Run once in a Design file: it logs the JSON and shows it with a Copy JSON button, and its
-// Close button closes the plugin. Sections 1 and 2 are summarised here; sections 3 to 5 have their own comments.
+// Close button closes the plugin. Sections 1 and 2 are summarised here; sections 3 to 6 have their own comments.
 //   - effectStackOrder: which of two opaque, overlapping drop shadows paints on top, red listed first and then
 //     blue listed first.
 //   - boundStrokeExplicitModeFirst: a stroke bound to a two-mode COLOR variable (A red, B blue; the paint passed
@@ -12,7 +12,7 @@
 //     setting mode B once more; and on a control frame whose child was bound before mode B was set.
 // Caveat: an export is its own render, and may not match what the canvas draws. If a result looks off, set
 // KEEP = true below and run again. The scenes then stay on the canvas as frames named "fn pixel probe · …"
-// (sections 3 to 5 in sections), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
+// (sections 3 to 6 in sections), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
 // delete them by hand afterwards. With KEEP = false the probe removes everything it made.
 
 var KEEP = false;
@@ -374,7 +374,7 @@ async function probeBoundStroke(x, y) {
 
 var YELLOW = { r: 1, g: 1, b: 0 };
 var MAGENTA = { r: 1, g: 0, b: 1 };
-// The collections sections 3 to 5 make, removed in reverse order in runProbe()'s finally.
+// The collections sections 3 to 6 make, removed in reverse order in runProbe()'s finally.
 var aliasCollections = [];
 // Section 3 runs passes 1 to TWO_COLLECTION_LAST_PASS. With KEEP = true, set it to 2 to leave the scenes on the
 // canvas as they are after the second pass, before the clear-and-set fix.
@@ -1146,6 +1146,134 @@ async function probeComposedColor(x, y) {
   results.checks.composedColor = rec;
 }
 
+// 6. Opacity bound to a FLOAT variable: is the variable's value read as a fraction (0 to 1, like node.opacity) or
+//    as a percentage? The string-id-forms probe bound opacity to 0.5 and read node.opacity 0.005. A collection
+//    with one mode holds one FLOAT variable per case. Each case is an opaque blue 40×40 rectangle in its own
+//    white 60×60 frame, with the rectangle's opacity bound with setBoundVariable('opacity', v). Each case records
+//    the value valuesByMode reads back, resolveForConsumer(rect), whether the binding is there, rect.opacity, and
+//    the pixel at the rectangle's centre. pixelAlpha is the alpha the pixel implies over white, from the red and
+//    green channels, rounded to 0.01 (an 8-bit channel can't show less than about 0.004); pixelRgba is the raw
+//    pixel.
+//    - direct50: no variable, rect.opacity = 0.5 (the control).
+//    - var50, varHalf, var1, var100: the variable at 50, 0.5, 1 and 100.
+//    - var150, varMinus10: the variable outside 0 to 100.
+//    - unbindNull: bound to a variable at 50, then setBoundVariable('opacity', null).
+async function probeOpacityVariable(x, y) {
+  var rec = { cases: {} };
+  var coll, m;
+  try {
+    coll = figma.variables.createVariableCollection(COLLECTION_NAME + ' opacity');
+    aliasCollections.push(coll);
+    m = coll.modes[0].modeId;
+  } catch (e) {
+    rec.setupError = errText(e);
+    results.checks.opacityVariable = rec;
+    return;
+  }
+  var cases = [
+    ['direct50', null],
+    ['var50', 50],
+    ['varHalf', 0.5],
+    ['var1', 1],
+    ['var100', 100],
+    ['var150', 150],
+    ['varMinus10', -10],
+    ['unbindNull', 50]
+  ];
+
+  var container = null;
+  try {
+    container = figma.createSection();
+    createdNodes.push(container);
+    container.name = NAME + ' · opacity variable';
+    container.x = x;
+    container.y = y;
+    container.resizeWithoutConstraints(580, 200);
+    container.fills = solid(WHITE);
+  } catch (e) {
+    rec.sectionError = errText(e);
+    container = makeFrame(NAME + ' · opacity variable (frame, not section)', 580, 200, x, y);
+  }
+
+  var built = [];
+  for (var i = 0; i < cases.length; i++) {
+    var name = cases[i][0];
+    var c = { name: name, out: {} };
+    rec.cases[name] = c.out;
+    try {
+      var f = figma.createFrame();
+      container.appendChild(f);
+      f.name = NAME + ' · ' + name;
+      f.resize(60, 60);
+      f.x = 20 + (i % 7) * 80;
+      f.y = 20 + Math.floor(i / 7) * 80;
+      f.fills = solid(WHITE);
+      f.clipsContent = true;
+      var r = figma.createRectangle();
+      f.appendChild(r);
+      r.resize(40, 40);
+      r.x = 10;
+      r.y = 10;
+      r.fills = solid(BLUE);
+      c.frame = f;
+      c.rect = r;
+      if (cases[i][1] === null) {
+        r.opacity = 0.5;
+      } else {
+        var v = figma.variables.createVariable('opacity/' + name, coll, 'FLOAT');
+        try {
+          v.setValueForMode(m, cases[i][1]);
+        } catch (e) {
+          c.out.setError = errText(e);
+          continue;
+        }
+        c.variable = v;
+        c.out.stored = v.valuesByMode[m];
+        try {
+          r.setBoundVariable('opacity', v);
+        } catch (e) {
+          c.out.bindError = errText(e);
+          continue;
+        }
+        if (name === 'unbindNull') {
+          c.out.opacityWhileBound = round3(r.opacity);
+          try {
+            r.setBoundVariable('opacity', null);
+          } catch (e) {
+            c.out.unbindError = errText(e);
+          }
+        }
+      }
+      built.push(c);
+    } catch (e) {
+      c.out.error = errText(e);
+    }
+  }
+
+  for (var j = 0; j < built.length; j++) {
+    var b = built[j];
+    try {
+      if (b.variable) b.out.resolved = round3(b.variable.resolveForConsumer(b.rect).value);
+      var bv = b.rect.boundVariables || {};
+      b.out.bound = !!bv.opacity;
+      b.out.nodeOpacity = round3(b.rect.opacity);
+    } catch (e) {
+      b.out.readError = errText(e);
+    }
+    var sample = await sampleNode(b.frame, [{ name: 'centre', x: 30, y: 30 }]);
+    var px = sample && sample.rgba ? sample.rgba.centre : null;
+    if (px) {
+      // Over white, blue at alpha a leaves 255 * (1 - a) in the red and green channels.
+      b.out.pixelAlpha = Math.round((1 - (px[0] + px[1]) / 2 / 255) * 100) / 100;
+      b.out.pixelClass = classOfMixed(px[0], px[1], px[2], px[3]);
+      b.out.pixelRgba = px;
+    } else {
+      b.out.sampleError = sample ? sample.error || sample.exportError || 'no pixel' : 'no sample';
+    }
+  }
+  results.checks.opacityVariable = rec;
+}
+
 async function runProbe() {
   try {
     var center = figma.viewport.center;
@@ -1168,6 +1296,8 @@ async function runProbe() {
       await probeRebind(x, y + 1260);
       status('Sampling the composed-colour scenes…');
       await probeComposedColor(x, y + 1720);
+      status('Sampling the opacity-variable scenes…');
+      await probeOpacityVariable(x, y + 1960);
     }
   } catch (e) {
     results.fatalError = errText(e);
@@ -2657,6 +2787,73 @@ var EXPECTED = {
         },
         fillOpacity: 1,
         pixelAlpha: 1,
+        pixelClass: 'blue'
+      }
+    }
+  },
+  opacityVariable: {
+    cases: {
+      direct50: {
+        bound: false,
+        nodeOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      var50: {
+        stored: 50,
+        resolved: 50,
+        bound: true,
+        nodeOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      varHalf: {
+        stored: 0.5,
+        resolved: 0.5,
+        bound: true,
+        nodeOpacity: 0.005,
+        pixelAlpha: 0,
+        pixelClass: 'white'
+      },
+      var1: {
+        stored: 1,
+        resolved: 1,
+        bound: true,
+        nodeOpacity: 0.01,
+        pixelAlpha: 0.01,
+        pixelClass: 'white'
+      },
+      var100: {
+        stored: 100,
+        resolved: 100,
+        bound: true,
+        nodeOpacity: 1,
+        pixelAlpha: 1,
+        pixelClass: 'blue'
+      },
+      var150: {
+        stored: 150,
+        resolved: 150,
+        bound: true,
+        nodeOpacity: 1,
+        pixelAlpha: 1,
+        pixelClass: 'blue'
+      },
+      varMinus10: {
+        stored: -10,
+        resolved: -10,
+        bound: true,
+        nodeOpacity: 0,
+        pixelAlpha: 0,
+        pixelClass: 'white'
+      },
+      unbindNull: {
+        stored: 50,
+        opacityWhileBound: 0.5,
+        resolved: 50,
+        bound: false,
+        nodeOpacity: 0.5,
+        pixelAlpha: 0.5,
         pixelClass: 'blue'
       }
     }

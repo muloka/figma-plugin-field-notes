@@ -300,3 +300,32 @@ function composedAlpha(colorAlpha, opacityPercent) {
 ```
 
 To read the alpha a node actually shows, use `variable.resolveForConsumer(node).value.a`, or the bound fill's `opacity`. Don't rely on a paint's own `opacity` to fade a fill bound to a composed colour: the `opacity` passed to `setBoundVariableForPaint()` was replaced by the variable's alpha (changing it after binding wasn't tested). Make the variable translucent instead.
+
+---
+
+### A FLOAT variable bound to `opacity` is read as a percentage
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L1149`](../probes/pixel-sampling/code.js#L1149) (`opacityVariable`), [`probes/string-id-forms.js#L240`](../probes/string-id-forms.js#L240) (`stringFormsDynamicPage`, `stringFormsNoDocumentAccess`)
+
+**What happens:** `node.opacity` runs from 0 to 1, but `node.setBoundVariable('opacity', v)` reads the FLOAT variable's value as a percentage. The probe bound each value to an opaque blue rectangle's opacity and read `node.opacity` and the pixel in an export over white:
+- 50 gave `node.opacity` 0.5, the same as setting `opacity = 0.5` directly, and 100 gave 1.
+- 0.5 gave 0.005, and 1 gave 0.01. Both layers were all but invisible: at 0.5, the pixel's RGB was `[254, 254, 255]`.
+- `setValueForMode()` accepted 150 and −10 without an error, and the node clamped them: 150 gave 1, and −10 gave 0.
+- `variable.resolveForConsumer(node).value` returned the variable's own value (50, 0.5…), not the opacity it gave.
+- `setBoundVariable('opacity', null)` removed the binding and kept the last value: a layer bound to 50 stayed at 0.5.
+- The exported pixel matched `node.opacity` in every case.
+
+The string-id probe showed the same on frames, with and without `"documentAccess": "dynamic-page"`: 0.5 gave 0.005. The opacity part of a [composed colour](#a-composed-colours-opacity-applies-only-when-its-colour-is-fully-opaque) is a percentage too.
+
+**Not tested:** node types other than rectangles and frames; whether a variable's `scopes` change the scale; the canvas by eye, rather than an export; FigJam and Slides.
+
+**Safe pattern:** Store opacity variables as percentages, and convert a 0-to-1 value (from code or a token file) before writing it:
+
+```js
+const disabled = figma.variables.createVariable('opacity/disabled', collection, 'FLOAT');
+disabled.setValueForMode(modeId, 0.4 * 100); // 40, not 0.4
+node.setBoundVariable('opacity', disabled);
+```
+
+To read the opacity a node shows, read `node.opacity` (0 to 1), not the variable's resolved value. Keep values within 0 to 100: the node clamps anything outside, while the variable keeps it.

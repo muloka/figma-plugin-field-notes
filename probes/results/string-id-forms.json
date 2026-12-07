@@ -1,0 +1,976 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/manifest.example.json), then the same runner without documentAccess",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "runs": [
+        "dynamic-page",
+        "none"
+      ],
+      "probe": "string-id-forms"
+    },
+    "checks": {
+      "stringFormsDynamicPage": {
+        "expected": {
+          "createVariable": {
+            "object": {
+              "threw": false,
+              "returned": "object",
+              "added": [
+                "objectForm"
+              ],
+              "created": {
+                "inCollection": true,
+                "resolvedType": "FLOAT"
+              }
+            },
+            "stringId": {
+              "threw": true,
+              "error": "in createVariable: Cannot call createVariable with a collection id in incremental mode. Please pass the collection node instead.",
+              "added": []
+            },
+            "unknownId": {
+              "threw": true,
+              "error": "in createVariable: Cannot call createVariable with a collection id in incremental mode. Please pass the collection node instead.",
+              "added": []
+            }
+          },
+          "setBoundVariable": {
+            "object": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Cannot call setBoundVariable with a variable id. Please pass a variable object instead.",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Cannot call setBoundVariable with a variable id. Please pass a variable object instead.",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "nullOnBound": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "setExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Cannot call setExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "heldId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Cannot call setExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Cannot call setExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "clearExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": true,
+              "error": "in clearExplicitVariableModeForCollection: Cannot call clearExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": true,
+              "error": "in clearExplicitVariableModeForCollection: Cannot call clearExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            }
+          },
+          "textStyleSetBoundVariable": {
+            "object": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "fontSizeBinding": "size variable",
+                "fontSize": 20
+              }
+            },
+            "stringId": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Expected node, got string",
+              "after": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              }
+            }
+          }
+        },
+        "actual": {
+          "createVariable": {
+            "object": {
+              "threw": false,
+              "returned": "object",
+              "added": [
+                "objectForm"
+              ],
+              "created": {
+                "inCollection": true,
+                "resolvedType": "FLOAT"
+              }
+            },
+            "stringId": {
+              "threw": true,
+              "error": "in createVariable: Cannot call createVariable with a collection id in incremental mode. Please pass the collection node instead.",
+              "added": []
+            },
+            "unknownId": {
+              "threw": true,
+              "error": "in createVariable: Cannot call createVariable with a collection id in incremental mode. Please pass the collection node instead.",
+              "added": []
+            }
+          },
+          "setBoundVariable": {
+            "object": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Cannot call setBoundVariable with a variable id. Please pass a variable object instead.",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Cannot call setBoundVariable with a variable id. Please pass a variable object instead.",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "nullOnBound": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "setExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Cannot call setExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "heldId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Cannot call setExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Cannot call setExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "clearExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": true,
+              "error": "in clearExplicitVariableModeForCollection: Cannot call clearExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": true,
+              "error": "in clearExplicitVariableModeForCollection: Cannot call clearExplicitVariableModeForCollection with a collection id in incremental mode. Please pass the collection node instead.",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            }
+          },
+          "textStyleSetBoundVariable": {
+            "object": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "fontSizeBinding": "size variable",
+                "fontSize": 20
+              }
+            },
+            "stringId": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Expected node, got string",
+              "after": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              }
+            }
+          }
+        },
+        "drift": null
+      },
+      "stringFormsNoDocumentAccess": {
+        "expected": {
+          "createVariable": {
+            "object": {
+              "threw": false,
+              "returned": "object",
+              "added": [
+                "objectForm"
+              ],
+              "created": {
+                "inCollection": true,
+                "resolvedType": "FLOAT"
+              }
+            },
+            "stringId": {
+              "threw": false,
+              "returned": "object",
+              "added": [
+                "stringIdForm"
+              ],
+              "created": {
+                "inCollection": true,
+                "resolvedType": "FLOAT"
+              }
+            },
+            "unknownId": {
+              "threw": true,
+              "error": "in createVariable: variable collection not found",
+              "added": []
+            }
+          },
+          "setBoundVariable": {
+            "object": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setBoundVariable: could not find variable with given id",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "nullOnBound": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "setExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "heldId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Could not find variable collection with variableCollectionId: 'VariableCollectionId:0:0'",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "clearExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": true,
+              "error": "in clearExplicitVariableModeForCollection: Could not find variable collection with variableCollectionId: 'VariableCollectionId:0:0'",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            }
+          },
+          "textStyleSetBoundVariable": {
+            "object": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "fontSizeBinding": "size variable",
+                "fontSize": 20
+              }
+            },
+            "stringId": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Expected node, got string",
+              "after": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              }
+            }
+          }
+        },
+        "actual": {
+          "createVariable": {
+            "object": {
+              "threw": false,
+              "returned": "object",
+              "added": [
+                "objectForm"
+              ],
+              "created": {
+                "inCollection": true,
+                "resolvedType": "FLOAT"
+              }
+            },
+            "stringId": {
+              "threw": false,
+              "returned": "object",
+              "added": [
+                "stringIdForm"
+              ],
+              "created": {
+                "inCollection": true,
+                "resolvedType": "FLOAT"
+              }
+            },
+            "unknownId": {
+              "threw": true,
+              "error": "in createVariable: variable collection not found",
+              "added": []
+            }
+          },
+          "setBoundVariable": {
+            "object": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setBoundVariable: could not find variable with given id",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 1,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "nullOnBound": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": null,
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "setExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "heldId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              },
+              "threw": true,
+              "error": "in setExplicitVariableModeForCollection: Could not find variable collection with variableCollectionId: 'VariableCollectionId:0:0'",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            }
+          },
+          "clearExplicitVariableModeForCollection": {
+            "object": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "stringId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.005,
+                "explicitMode": null,
+                "explicitModeCount": 0
+              }
+            },
+            "unknownId": {
+              "before": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              },
+              "threw": true,
+              "error": "in clearExplicitVariableModeForCollection: Could not find variable collection with variableCollectionId: 'VariableCollectionId:0:0'",
+              "after": {
+                "opacityBinding": "opacity variable",
+                "opacity": 0.002,
+                "explicitMode": "Two",
+                "explicitModeCount": 1
+              }
+            }
+          },
+          "textStyleSetBoundVariable": {
+            "object": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": false,
+              "returned": "undefined",
+              "after": {
+                "fontSizeBinding": "size variable",
+                "fontSize": 20
+              }
+            },
+            "stringId": {
+              "before": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              },
+              "threw": true,
+              "error": "in setBoundVariable: Expected node, got string",
+              "after": {
+                "fontSizeBinding": null,
+                "fontSize": 12
+              }
+            }
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 2,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

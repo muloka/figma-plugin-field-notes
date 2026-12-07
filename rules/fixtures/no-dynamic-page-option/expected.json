@@ -5,6 +5,9 @@
   "findings": [],
   "negativeFor": [
     "sync-get-node-by-id",
-    "documentchange-without-loadall"
+    "documentchange-without-loadall",
+    "string-id-create-variable",
+    "string-id-set-bound-variable",
+    "string-id-explicit-mode"
   ]
 }

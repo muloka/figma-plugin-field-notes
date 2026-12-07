@@ -285,7 +285,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:65:173"
+                "id": "VariableID:67:338"
               }
             },
             "resolveForConsumer": {
@@ -377,7 +377,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:65:173"
+                "id": "VariableID:67:338"
               }
             },
             "resolveForConsumer": {
@@ -469,7 +469,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:65:173"
+                "id": "VariableID:67:338"
               }
             },
             "resolveForConsumer": {
@@ -3662,12 +3662,197 @@
           }
         },
         "drift": null
+      },
+      "opacityVariable": {
+        "expected": {
+          "cases": {
+            "direct50": {
+              "bound": false,
+              "nodeOpacity": 0.5,
+              "pixelAlpha": 0.5,
+              "pixelClass": "blue"
+            },
+            "var50": {
+              "stored": 50,
+              "resolved": 50,
+              "bound": true,
+              "nodeOpacity": 0.5,
+              "pixelAlpha": 0.5,
+              "pixelClass": "blue"
+            },
+            "varHalf": {
+              "stored": 0.5,
+              "resolved": 0.5,
+              "bound": true,
+              "nodeOpacity": 0.005,
+              "pixelAlpha": 0,
+              "pixelClass": "white"
+            },
+            "var1": {
+              "stored": 1,
+              "resolved": 1,
+              "bound": true,
+              "nodeOpacity": 0.01,
+              "pixelAlpha": 0.01,
+              "pixelClass": "white"
+            },
+            "var100": {
+              "stored": 100,
+              "resolved": 100,
+              "bound": true,
+              "nodeOpacity": 1,
+              "pixelAlpha": 1,
+              "pixelClass": "blue"
+            },
+            "var150": {
+              "stored": 150,
+              "resolved": 150,
+              "bound": true,
+              "nodeOpacity": 1,
+              "pixelAlpha": 1,
+              "pixelClass": "blue"
+            },
+            "varMinus10": {
+              "stored": -10,
+              "resolved": -10,
+              "bound": true,
+              "nodeOpacity": 0,
+              "pixelAlpha": 0,
+              "pixelClass": "white"
+            },
+            "unbindNull": {
+              "stored": 50,
+              "opacityWhileBound": 0.5,
+              "resolved": 50,
+              "bound": false,
+              "nodeOpacity": 0.5,
+              "pixelAlpha": 0.5,
+              "pixelClass": "blue"
+            }
+          }
+        },
+        "actual": {
+          "cases": {
+            "direct50": {
+              "bound": false,
+              "nodeOpacity": 0.5,
+              "pixelAlpha": 0.5,
+              "pixelClass": "blue",
+              "pixelRgba": [
+                128,
+                128,
+                255,
+                255
+              ]
+            },
+            "var50": {
+              "stored": 50,
+              "resolved": 50,
+              "bound": true,
+              "nodeOpacity": 0.5,
+              "pixelAlpha": 0.5,
+              "pixelClass": "blue",
+              "pixelRgba": [
+                128,
+                128,
+                255,
+                255
+              ]
+            },
+            "varHalf": {
+              "stored": 0.5,
+              "resolved": 0.5,
+              "bound": true,
+              "nodeOpacity": 0.005,
+              "pixelAlpha": 0,
+              "pixelClass": "white",
+              "pixelRgba": [
+                254,
+                254,
+                255,
+                255
+              ]
+            },
+            "var1": {
+              "stored": 1,
+              "resolved": 1,
+              "bound": true,
+              "nodeOpacity": 0.01,
+              "pixelAlpha": 0.01,
+              "pixelClass": "white",
+              "pixelRgba": [
+                252,
+                252,
+                255,
+                255
+              ]
+            },
+            "var100": {
+              "stored": 100,
+              "resolved": 100,
+              "bound": true,
+              "nodeOpacity": 1,
+              "pixelAlpha": 1,
+              "pixelClass": "blue",
+              "pixelRgba": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "var150": {
+              "stored": 150,
+              "resolved": 150,
+              "bound": true,
+              "nodeOpacity": 1,
+              "pixelAlpha": 1,
+              "pixelClass": "blue",
+              "pixelRgba": [
+                0,
+                0,
+                255,
+                255
+              ]
+            },
+            "varMinus10": {
+              "stored": -10,
+              "resolved": -10,
+              "bound": true,
+              "nodeOpacity": 0,
+              "pixelAlpha": 0,
+              "pixelClass": "white",
+              "pixelRgba": [
+                255,
+                255,
+                255,
+                255
+              ]
+            },
+            "unbindNull": {
+              "stored": 50,
+              "opacityWhileBound": 0.5,
+              "resolved": 50,
+              "bound": false,
+              "nodeOpacity": 0.5,
+              "pixelAlpha": 0.5,
+              "pixelClass": "blue",
+              "pixelRgba": [
+                128,
+                128,
+                255,
+                255
+              ]
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 5,
-      "matched": 5,
+      "total": 6,
+      "matched": 6,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

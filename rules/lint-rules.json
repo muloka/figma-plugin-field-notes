@@ -239,6 +239,50 @@
       "entry": "paint-variable-bindings-cannot-use-nodesetboundvariablefills-variable"
     },
     {
+      "id": "string-id-create-variable",
+      "rule": "variable-method-string-id",
+      "pattern": "\\bvariables\\.createVariable\\s*\\(\\s*[^,()]+,\\s*(?:(['\\\"`])VariableCollectionId:[^'\\\"`]*\\1|[A-Za-z_$][A-Za-z0-9_$?!.\\[\\]]*\\.id!?)\\s*,",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": null,
+      "message": "figma.variables.createVariable(name, collectionId, type) throws under documentAccess: 'dynamic-page'; pass the VariableCollection, not its id (look it up with await figma.variables.getVariableCollectionByIdAsync(id)).",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "passing-an-id-instead-of-the-variable-or-collection-throws-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "string-id-set-bound-variable",
+      "rule": "variable-method-string-id",
+      "pattern": "\\.setBoundVariable\\s*\\(\\s*[^,()]+,\\s*(?:(['\\\"`])VariableID:[^'\\\"`]*\\1|[A-Za-z_$][A-Za-z0-9_$?!.\\[\\]]*\\.id!?)\\s*,?\\s*\\)",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {},
+      "guard": null,
+      "message": "setBoundVariable(field, variableId) throws under documentAccess: 'dynamic-page'; pass the Variable, not its id (look it up with await figma.variables.getVariableByIdAsync(id)).",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "passing-an-id-instead-of-the-variable-or-collection-throws-under-documentaccess-dynamic-page"
+    },
+    {
+      "id": "string-id-explicit-mode",
+      "rule": "variable-method-string-id",
+      "pattern": "\\.(set|clear)ExplicitVariableModeForCollection\\s*\\(\\s*(?:(['\\\"`])VariableCollectionId:[^'\\\"`]*\\2|[A-Za-z_$][A-Za-z0-9_$?!.\\[\\]]*\\.id!?)\\s*[,)]",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {
+        "verb": 1
+      },
+      "guard": null,
+      "message": "{verb}ExplicitVariableModeForCollection() given a collection id throws under documentAccess: 'dynamic-page'; pass the VariableCollection, not its id (look it up with await figma.variables.getVariableCollectionByIdAsync(id)).",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "passing-an-id-instead-of-the-variable-or-collection-throws-under-documentaccess-dynamic-page"
+    },
+    {
       "id": "shared-namespace-invalid",
       "rule": "shared-namespace-invalid",
       "pattern": "\\.(?:setSharedPluginData|getSharedPluginData|getSharedPluginDataKeys)\\s*\\(\\s*(['\\\"])([^'\\\"]*)\\1",

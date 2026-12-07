@@ -128,6 +128,13 @@ class LintPluginTests(unittest.TestCase):
             self.assertNotRegex(f.message, r"\{[A-Za-z]+\}", f)
             self.assertTrue(f.note.startswith("notes/") and f.entry, f)
 
+    def test_string_id_messages_name_the_method(self) -> None:
+        case = FIXTURES_DIR / "string-id-variable-methods"
+        messages = {f.line: f.message for f in lint_paths([case], base_dir=case)}
+        self.assertTrue(messages[14].startswith("setExplicitVariableModeForCollection() given a collection id throws"))
+        self.assertTrue(messages[17].startswith("clearExplicitVariableModeForCollection() given a collection id throws"))
+        self.assertNotIn(20, messages)
+
     def test_ignore_rule_accepts_shared_rule_ids_and_pattern_ids(self) -> None:
         case = FIXTURES_DIR / "all-red-flags"
         filtered = lint_paths(
