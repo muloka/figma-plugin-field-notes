@@ -1,0 +1,238 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/hidden-iframe/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "command": "report",
+      "serverLogError": null,
+      "serverEventCount": 18,
+      "probe": "hidden-iframe"
+    },
+    "checks": {
+      "closeAfterShowUI": {
+        "expected": {
+          "ran": true,
+          "iframeScriptRan": false,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": false,
+          "workerGotAfterClose": []
+        },
+        "actual": {
+          "ran": true,
+          "iframeScriptRan": false,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": false,
+          "workerGotAfterClose": [],
+          "events": [],
+          "msFromClose": {},
+          "requests": {}
+        },
+        "drift": null
+      },
+      "closeDuringWork": {
+        "expected": {
+          "ran": true,
+          "iframeScriptRan": true,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": true,
+          "workerGotAfterClose": []
+        },
+        "actual": {
+          "ran": true,
+          "iframeScriptRan": true,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": true,
+          "workerGotAfterClose": [],
+          "events": [
+            "pagehide",
+            "scriptStart",
+            "serverSlowReplied",
+            "serverSlowStart",
+            "workStart"
+          ],
+          "msFromClose": {
+            "scriptStart": [
+              -9
+            ],
+            "workStart": [
+              -3
+            ],
+            "serverSlowStart": [
+              1
+            ],
+            "pagehide": [
+              1
+            ],
+            "serverSlowReplied": [
+              1505
+            ]
+          },
+          "requests": {
+            "scriptStart": [
+              "GET"
+            ],
+            "workStart": [
+              "GET"
+            ],
+            "serverSlowStart": [
+              "GET"
+            ],
+            "pagehide": [
+              "POST/beacon"
+            ],
+            "serverSlowReplied": [
+              "GET"
+            ]
+          },
+          "uiReadyMsBeforeClose": 5
+        },
+        "drift": null
+      },
+      "safePattern": {
+        "expected": {
+          "ran": true,
+          "iframeScriptRan": true,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": true,
+          "workerGotAfterClose": [],
+          "jobs": 5,
+          "received": 5,
+          "timedOut": false,
+          "visible": false
+        },
+        "actual": {
+          "ran": true,
+          "iframeScriptRan": true,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": true,
+          "workerGotAfterClose": [],
+          "events": [
+            "jobResult",
+            "jobResult",
+            "jobResult",
+            "jobResult",
+            "jobResult",
+            "pagehide",
+            "scriptStart"
+          ],
+          "msFromClose": {
+            "scriptStart": [
+              -1668
+            ],
+            "jobResult": [
+              -1000,
+              -1000,
+              -1000,
+              -999,
+              -1
+            ],
+            "pagehide": [
+              6
+            ]
+          },
+          "requests": {
+            "scriptStart": [
+              "GET"
+            ],
+            "jobResult": [
+              "GET"
+            ],
+            "pagehide": [
+              "POST/beacon"
+            ]
+          },
+          "jobs": 5,
+          "received": 5,
+          "timedOut": false,
+          "visible": false,
+          "jobDelaysMs": {
+            "0": 661,
+            "1": 661,
+            "2": 661,
+            "3": 662,
+            "4": 1660
+          },
+          "uiReadyMsBeforeClose": 1662
+        },
+        "drift": null
+      },
+      "safePatternVisible": {
+        "expected": {
+          "ran": true,
+          "iframeScriptRan": true,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": true,
+          "workerGotAfterClose": [],
+          "jobs": 5,
+          "received": 5,
+          "timedOut": false,
+          "visible": true
+        },
+        "actual": {
+          "ran": true,
+          "iframeScriptRan": true,
+          "iframeEventsAfterClose": [],
+          "pagehideWithinLimit": true,
+          "workerGotAfterClose": [],
+          "events": [
+            "jobResult",
+            "jobResult",
+            "jobResult",
+            "jobResult",
+            "pagehide",
+            "scriptStart"
+          ],
+          "msFromClose": {
+            "scriptStart": [
+              -710
+            ],
+            "jobResult": [
+              -400,
+              -300,
+              -201,
+              -101
+            ],
+            "pagehide": [
+              1
+            ]
+          },
+          "requests": {
+            "scriptStart": [
+              "GET"
+            ],
+            "jobResult": [
+              "GET"
+            ],
+            "pagehide": [
+              "POST/beacon"
+            ]
+          },
+          "jobs": 5,
+          "received": 5,
+          "timedOut": false,
+          "visible": true,
+          "jobDelaysMs": {
+            "0": 301,
+            "1": 401,
+            "2": 500,
+            "3": 600
+          },
+          "uiReadyMsBeforeClose": 705
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 4,
+      "matched": 4,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

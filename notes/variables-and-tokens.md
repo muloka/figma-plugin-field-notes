@@ -173,7 +173,7 @@ A field report said a bound stroke kept a stale colour on a frame whose explicit
 ### Binding a stroke or fill again to the same variable keeps the colour passed in
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
-- **Probe:** [`probes/pixel-sampling/code.js#L396`](../probes/pixel-sampling/code.js#L396) (`boundStrokeTwoCollectionAlias`)
+- **Probe:** [`probes/pixel-sampling/code.js#L396`](../probes/pixel-sampling/code.js#L396) (`boundStrokeTwoCollectionAlias`), [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`)
 
 **What happens:** The probe followed a field setup step by step. Two collections held the colours:
 - Brand, with modes One and Two;
@@ -196,29 +196,107 @@ So the four mode combinations resolve `border` to red, blue, green and yellow. E
   - a frame with no explicit modes;
   - a fill (`fills` instead of `strokes`);
   - a stroke bound straight to a Brand variable, with no alias.
+- **Not about modes or aliases at all:** a later section of the probe used one collection with one mode, no aliases and no explicit modes. A stroke and a fill, each bound to a blue variable and then bound to it again with red passed in, read and drew red, straight away and 1 s later. `resolveForConsumer()` returned blue. Two runs gave the same results. In the same setup:
+  - binding a stroke again to a **different** variable drew that variable's colour;
+  - binding over a plain stroke with **no binding** drew the variable's colour, whether the paint passed in was a new one or the node's own paint, taken from a copy of `strokes`;
+  - `fills = []` before binding the fill again drew the variable's colour;
+  - on a stroke that had already gone stale, `strokes = []` and then binding again repaired it.
+- **Reopening the file doesn't fix it:** after a run that kept its frames, the file was closed and reopened. A run that only read those frames found the stale stroke and fill still red, in `strokes[0].color` / `fills[0].color` and in the export, while `resolveForConsumer()` returned blue. Both were red on the canvas too, checked by eye.
 - **The fix used in the field,** tried in the third pass: on each frame, `clearExplicitVariableModeForCollection()` then `setExplicitVariableModeForCollection()` for both collections. In the API and the export, this restored the modes' colours, including on the fill and on the stroke with no alias. The frame with no explicit modes had none to clear, so the probe left it alone, and it stayed magenta.
 - **A separate mistake:** assigning the paint you passed in, instead of the one `setBoundVariableForPaint()` returns. That paint wasn't bound at all and stayed red throughout.
 
 As with the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), a paint's colour can disagree with its binding.
 
-**Not tested:**
-- binding again to a different variable;
-- binding over a paint with no binding;
-- whether reopening the file corrects the colour.
+**Not tested:** repairing a fill that had already gone stale (the fill case was cleared before it could go stale); whether changing the variable's value refreshes a stale paint; node types other than frames; more than one paint in `fills` or `strokes`; FigJam and Slides.
 
-**Safe pattern:** When a script may bind strokes on nodes it bound before, a second run included, clear them first, then bind:
+**Safe pattern:** When a script may bind strokes on nodes it bound before, a second run included, clear them first, then bind. Clearing the strokes drops any variable bindings on the stroke weights ([next entry](#strokes---drops-the-variable-bindings-on-the-stroke-weights)), so read those first and bind them again after:
 
 ```js
+const sides = ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'];
+const bound = node.boundVariables || {};
+const weightVars = [];
+for (const f of sides) {
+  const alias = Array.isArray(bound[f]) ? bound[f][0] : bound[f];
+  weightVars.push(alias ? await figma.variables.getVariableByIdAsync(alias.id) : null);
+}
 node.strokes = [];
 const paint = figma.variables.setBoundVariableForPaint(
   { type: 'SOLID', color: { r: 0, g: 0, b: 0 } }, 'color', variable);
 node.strokes = [paint];
+sides.forEach((f, i) => { if (weightVars[i]) node.setBoundVariable(f, weightVars[i]); });
 ```
 
-The probe tried this on `strokes` only; clearing `fills` the same way wasn't tested. After binding, the probe set the stroke's align, weights, dash pattern and cap again, so whether clearing the strokes changes those wasn't checked.
+For a fill, `node.fills = []` and then the bound paint is enough. Clearing the strokes kept their align, weights, dash pattern, cap and join; only the weight bindings were lost. The snippet restores the four per-side weights only; the next entry says what of it was tested.
 
 Passing the node's resolved colour, `{ r, g, b }` from `variable.resolveForConsumer(node).value`, also drew the right colour. But that's only because the colour passed in already matched the modes; whether it follows a later mode change wasn't tested.
 
-To find paints that have already gone stale, compare the `r`, `g` and `b` of `strokes[0].color` (or `fills[0].color`) with those of `variable.resolveForConsumer(node).value`, allowing for float rounding. Don't compare the two objects whole, because the resolved value also has an `a`. The paint's `boundVariables.color` looks fine on a stale paint, so it won't show the problem.
+To find paints that have already gone stale, compare the `r`, `g` and `b` of `strokes[0].color` (or `fills[0].color`) with those of `variable.resolveForConsumer(node).value`, allowing for float rounding. Don't compare the two objects whole, because the resolved value also has an `a`. The paint's `boundVariables.color` looks fine on a stale paint, so it won't show the problem. Stale paints stay stale when the file is reopened, so they stay until something repairs them.
 
-Clearing and setting explicit modes only applies to frames that have explicit modes; the probe didn't try it on the frame without them. Elsewhere, clearing and binding again, as above, should work, but the probe didn't try it on a paint that had already gone stale.
+Clearing and setting explicit modes only applies to frames that have explicit modes; the probe didn't try it on the frame without them. Clearing and binding again, as above, repaired a stroke that had already gone stale on a frame with no explicit modes; the probe didn't try that repair under explicit modes.
+
+---
+
+### `strokes = []` drops the variable bindings on the stroke weights
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`)
+
+**What happens:** The probe gave a frame a stroke bound to a COLOR variable. Then it set `strokeAlign = 'OUTSIDE'`, bound each side's weight (`strokeTopWeight` and the other three) to a FLOAT variable set to 6, and set `dashPattern = [6, 4]`, `strokeCap = 'ROUND'` and `strokeJoin = 'ROUND'`. After `node.strokes = []`:
+- the align, the four weights (6), the dash pattern, the cap and the join were all kept;
+- `node.boundVariables` no longer had the four weight bindings. The weights read 6 as plain numbers, so nothing looks different until the variable's value changes.
+
+Assigning a new bound paint afterwards didn't bring the bindings back. Two runs gave the same results. In the second run, a frame set up the same way and given a new paint without clearing first kept all four bindings.
+
+**Not tested:** a binding on `strokeWeight` itself, rather than on each side; node types other than frames; whether undo brings the bindings back.
+
+**Safe pattern:** If a node's stroke weights may be bound to variables, read their bindings before `strokes = []` and bind them again after:
+
+```js
+const sides = ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'];
+const bound = node.boundVariables || {};
+const weightVars = [];
+for (const f of sides) {
+  const alias = Array.isArray(bound[f]) ? bound[f][0] : bound[f];
+  weightVars.push(alias ? await figma.variables.getVariableByIdAsync(alias.id) : null);
+}
+node.strokes = [];
+// ...assign the new strokes...
+sides.forEach((f, i) => { if (weightVars[i]) node.setBoundVariable(f, weightVars[i]); });
+```
+
+The probe bound the four sides with `setBoundVariable()` and saw `strokes = []` drop the bindings, but it didn't run this save-and-restore sequence end to end. The snippet covers only the four sides, since a binding on `strokeWeight` itself wasn't tested.
+
+Replacing the strokes without clearing them first keeps the bindings. But don't do that to bind a paint again to the variable it's already bound to: it keeps the colour passed in ([previous entry](#binding-a-stroke-or-fill-again-to-the-same-variable-keeps-the-colour-passed-in)).
+
+---
+
+### A composed colour's opacity applies only when its colour is fully opaque
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L1007`](../probes/pixel-sampling/code.js#L1007) (`composedColor`)
+
+**What happens:** A COLOR variable's value can be a composed colour, `{ color, opacity }` (`VariableComposedColor`): a colour at an opacity percentage, which the Variables panel shows as a colour "at N%". The typings require at least one of the two parts to be an alias. `setValueForMode()` accepted every shape the probe tried, under `"documentAccess": "dynamic-page"`. The probe bound each variable to a rectangle's fill and read `resolveForConsumer()`, the fill, and the pixel in an export over white. Two runs gave the same results, apart from the paint-opacity cases, which ran in the second run only:
+- **An opaque colour takes the opacity:** blue at 50, 0 and 100 came out at alpha 0.5, 0 and 1, and a literal blue at an opacity alias of 40 at 0.4.
+- **A translucent colour keeps its own alpha, and the opacity is ignored:**
+  - blue at alpha 0.5 came out at 0.5 at 30, 80 and 100. The two aren't multiplied (that would give 0.4 at 80), and the smaller doesn't win (0.3 at 30);
+  - blue at alpha 0.99, at 50, stayed at 0.99;
+  - a literal blue at alpha 0.5, at an opacity alias of 40, stayed at 0.5.
+- **The colour part follows the consumer's modes, like any alias:** a colour aliasing a variable in another collection came out red at 0.5 in a frame whose explicit mode for that collection picks red.
+- **The fill carries the alpha in its `opacity`:** after binding, `fills[0].opacity` read the resolved alpha, and `fills[0].color` had none.
+- **A paint's own `opacity` is replaced:** in the second run, a paint passed to `setBoundVariableForPaint()` with `opacity: 0.3` read back and rendered at the variable's alpha, 0.5 or 1. It wasn't kept, and it wasn't multiplied.
+- **`valuesByMode` reads the value back as written,** with alias parts as `VARIABLE_ALIAS` objects, except that a literal colour written without `a` comes back with `a: 1`.
+
+`resolveForConsumer()`, the fill and the exported pixel agreed in every case.
+
+**Not tested:** a composed value with no alias at all, or with both parts aliases; a colour part that aliases another composed colour; an opacity outside 0 to 100; a colour part whose alpha, or an opacity alias whose value, differs between modes; a paint's own `opacity` with a plain, not composed, colour variable, or changed after binding; strokes, effects and text; the canvas by eye, rather than an export; FigJam and Slides.
+
+**Safe pattern:** To make a token translucent with a composed colour, alias an opaque colour. When the colour part may itself be translucent, the opacity does nothing, so work out the alpha the way Figma does rather than multiplying:
+
+```js
+// The alpha Figma renders for a composed colour { color, opacity }, with opacity in percent (0 to 100 tested)
+function composedAlpha(colorAlpha, opacityPercent) {
+  return colorAlpha < 1 ? colorAlpha : opacityPercent / 100;
+}
+```
+
+To read the alpha a node actually shows, use `variable.resolveForConsumer(node).value.a`, or the bound fill's `opacity`. Don't rely on a paint's own `opacity` to fade a fill bound to a composed colour: the `opacity` passed to `setBoundVariableForPaint()` was replaced by the variable's alpha (changing it after binding wasn't tested). Make the variable translucent instead.

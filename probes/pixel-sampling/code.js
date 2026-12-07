@@ -4,7 +4,7 @@
 // the PNG on a canvas and read chosen pixels. Each pixel is classed by its dominant channel ('red', 'green',
 // 'blue', 'white' or 'other'), since the export's colour handling can shift exact values; the raw RGBA is kept
 // next to each class. Run once in a Design file: it logs the JSON and shows it with a Copy JSON button, and its
-// Close button closes the plugin. Sections 1 and 2 are summarised here; section 3 has its own comment below.
+// Close button closes the plugin. Sections 1 and 2 are summarised here; sections 3 to 5 have their own comments.
 //   - effectStackOrder: which of two opaque, overlapping drop shadows paints on top, red listed first and then
 //     blue listed first.
 //   - boundStrokeExplicitModeFirst: a stroke bound to a two-mode COLOR variable (A red, B blue; the paint passed
@@ -12,7 +12,7 @@
 //     setting mode B once more; and on a control frame whose child was bound before mode B was set.
 // Caveat: an export is its own render, and may not match what the canvas draws. If a result looks off, set
 // KEEP = true below and run again. The scenes then stay on the canvas as frames named "fn pixel probe · …"
-// (section 3's inside a section), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
+// (sections 3 to 5 in sections), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
 // delete them by hand afterwards. With KEEP = false the probe removes everything it made.
 
 var KEEP = false;
@@ -374,7 +374,7 @@ async function probeBoundStroke(x, y) {
 
 var YELLOW = { r: 1, g: 1, b: 0 };
 var MAGENTA = { r: 1, g: 0, b: 1 };
-// The two collections section 3 makes, removed in reverse order in runProbe()'s finally.
+// The collections sections 3 to 5 make, removed in reverse order in runProbe()'s finally.
 var aliasCollections = [];
 // Section 3 runs passes 1 to TWO_COLLECTION_LAST_PASS. With KEEP = true, set it to 2 to leave the scenes on the
 // canvas as they are after the second pass, before the clear-and-set fix.
@@ -717,6 +717,435 @@ async function probeTwoCollectionAlias(x, y) {
   results.checks.boundStrokeTwoCollectionAlias = rec;
 }
 
+// When true, the probe builds nothing: it reads the frames section 4 left on the canvas in an earlier run with
+// KEEP = true, after the file was closed and reopened. That run's JSON is reported, not ingested. Delete what the
+// KEEP run left (every section's frames and the "__fn_pixel_probe__" collections) by hand afterwards.
+var REBIND_READ_EXISTING = false;
+var REBIND_SECTION = NAME + ' · binding again';
+var REBIND_KINDS = ['sameVar', 'differentVar', 'unboundNewPaint', 'unboundOwnPaint', 'fillSameVar', 'fillClearFirst',
+  'repairStale', 'clearKeepsProps', 'replaceKeepsProps'];
+
+function rebindCase(kind) {
+  var isFill = kind.indexOf('fill') === 0;
+  // The two *KeepsProps cases have an outside stroke and are only read through the API, so no sample point.
+  var point = /KeepsProps$/.test(kind) ? null : isFill ? { x: 60, y: 60 } : { x: 23, y: 60 };
+  return { kind: kind, isFill: isFill, point: point, errors: [] };
+}
+
+// Reads each case's first paint (stroke, or fill for the fill cases): its colour class, the name of the variable
+// its colour is bound to, that variable's resolveForConsumer() class, and the pixel on the paint straight away
+// and 1 s later.
+async function rebindRead(cases) {
+  var now = {};
+  var later = {};
+  var i;
+  for (i = 0; i < cases.length; i++) {
+    if (cases[i].frame && cases[i].point) now[cases[i].kind] = await sampleNode(cases[i].frame, [{ name: 'paint', x: cases[i].point.x, y: cases[i].point.y }]);
+  }
+  await wait(1000);
+  for (i = 0; i < cases.length; i++) {
+    if (cases[i].frame && cases[i].point) later[cases[i].kind] = await sampleNode(cases[i].frame, [{ name: 'paint', x: cases[i].point.x, y: cases[i].point.y }]);
+  }
+  function pixelClass(sample) {
+    var px = sample && sample.rgba ? sample.rgba.paint : null;
+    return px ? classOfMixed(px[0], px[1], px[2], px[3]) : null;
+  }
+  var out = {};
+  for (i = 0; i < cases.length; i++) {
+    var c = cases[i];
+    var r = {};
+    if (!c.target) {
+      r.missing = true;
+      out[c.kind] = r;
+      continue;
+    }
+    var paint = null;
+    try {
+      var list = c.isFill ? c.target.fills : c.target.strokes;
+      r.paints = list.length;
+      paint = list.length ? list[0] : null;
+    } catch (e) {
+      r.readError = errText(e);
+    }
+    if (paint) {
+      r.color = classOfMixedColor(paint.color);
+      var alias = paint.boundVariables ? paint.boundVariables.color : null;
+      r.boundTo = null;
+      if (alias) {
+        try {
+          var v = await figma.variables.getVariableByIdAsync(alias.id);
+          r.boundTo = v ? v.name : 'missing variable';
+          if (v) r.resolved = classOfMixedColor(v.resolveForConsumer(c.target).value);
+        } catch (e) {
+          r.resolveError = errText(e);
+        }
+      }
+    }
+    if (c.point) {
+      r.pixel = pixelClass(now[c.kind]);
+      r.pixelAfter1s = pixelClass(later[c.kind]);
+      var s = now[c.kind];
+      if (s && (s.error || s.exportError)) r.sampleError = s.error || s.exportError;
+    }
+    if (c.errors.length) r.errors = c.errors.splice(0);
+    out[c.kind] = r;
+  }
+  return out;
+}
+
+// 4. Binding a paint again: the cases section 3 left open. One collection with one mode holds a (blue), b (green)
+//    and width (6). In a section, each case is a white 120×120 frame with an 80×80 `element` frame inside, stroked
+//    on the inside with weight 6, or filled for the fill cases. No explicit modes and no aliases. Each new paint
+//    passed to setBoundVariableForPaint is red, which no variable resolves to, so a bound paint that reads or
+//    draws red kept the colour passed in; yellow is a plain paint with no binding, which unboundOwnPaint passes. Pass 1 sets each case up, pass 2 does the step under test, and pass
+//    3 repairs repairStale and leaves the rest alone, to show whether they hold. Each pass records what
+//    rebindRead() reads.
+//    - sameVar: bound to a, then bound to a again (section 3's result, as a control).
+//    - differentVar: bound to a, then bound to b.
+//    - unboundNewPaint: a plain yellow stroke, then a new red paint bound to a.
+//    - unboundOwnPaint: a plain yellow stroke, then the node's own paint bound to a, through a copy of `strokes`
+//      (the safe pattern in the first entry of notes/variables-and-tokens.md).
+//    - fillSameVar: a fill bound to a, then bound to a again.
+//    - fillClearFirst: a fill bound to a, then fills = [] before binding to a again.
+//    - repairStale: bound to a, bound to a again, then in pass 3 strokes = [] and bound to a once more.
+//    - clearKeepsProps: a stroke bound to a, with strokeAlign OUTSIDE, each side's weight bound to width,
+//      dashPattern [6, 4], strokeCap ROUND and strokeJoin ROUND. Pass 2 sets strokes = [] and reads those
+//      properties, then assigns a new paint bound to a and reads them again.
+//    - replaceKeepsProps: the same setup, the control for clearKeepsProps. Pass 2 assigns a new paint bound to b
+//      without clearing first, and reads the properties.
+async function probeRebind(x, y) {
+  var rec = {};
+  var aVar, bVar, widthV;
+  try {
+    var coll = figma.variables.createVariableCollection(COLLECTION_NAME + ' rebind');
+    aliasCollections.push(coll);
+    var m = coll.modes[0].modeId;
+    aVar = figma.variables.createVariable('a', coll, 'COLOR');
+    aVar.setValueForMode(m, { r: 0, g: 0, b: 1, a: 1 });
+    bVar = figma.variables.createVariable('b', coll, 'COLOR');
+    bVar.setValueForMode(m, { r: 0, g: 1, b: 0, a: 1 });
+    widthV = figma.variables.createVariable('width', coll, 'FLOAT');
+    widthV.setValueForMode(m, 6);
+  } catch (e) {
+    rec.setupError = errText(e);
+    results.checks.boundPaintRebind = rec;
+    return;
+  }
+
+  var container = null;
+  try {
+    container = figma.createSection();
+    createdNodes.push(container);
+    container.name = REBIND_SECTION;
+    container.x = x;
+    container.y = y;
+    container.resizeWithoutConstraints(580, 440);
+    container.fills = solid(WHITE);
+  } catch (e) {
+    rec.sectionError = errText(e);
+    container = makeFrame(REBIND_SECTION + ' (frame, not section)', 580, 440, x, y);
+  }
+
+  var sides = ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'];
+  function redBoundTo(variable) {
+    return figma.variables.setBoundVariableForPaint({ type: 'SOLID', color: { r: 1, g: 0, b: 0 }, opacity: 1 }, 'color', variable);
+  }
+  function setStroke(t, paint) {
+    t.strokes = [paint];
+    t.strokeAlign = 'INSIDE';
+    t.strokeWeight = 6;
+  }
+  function step(c, fn) {
+    if (!c.target) return;
+    try { fn(c.target); } catch (e) { c.errors.push(errText(e)); }
+  }
+  function props(t) {
+    var out = {};
+    function get(name, fn) {
+      try { out[name] = fn(); } catch (e) { out[name] = 'threw: ' + errText(e); }
+    }
+    get('strokes', function () { return t.strokes.length; });
+    get('strokeAlign', function () { return t.strokeAlign; });
+    get('weights', function () { return sides.map(function (f) { return t[f]; }); });
+    get('weightBindings', function () {
+      var bv = t.boundVariables || {};
+      return sides.map(function (f) {
+        var al = Array.isArray(bv[f]) ? bv[f][0] : bv[f];
+        return al ? (al.id === widthV.id ? 'width' : 'other') : null;
+      });
+    });
+    get('dashPattern', function () { return t.dashPattern.slice(); });
+    get('strokeCap', function () { return t.strokeCap === figma.mixed ? 'mixed' : t.strokeCap; });
+    get('strokeJoin', function () { return t.strokeJoin === figma.mixed ? 'mixed' : t.strokeJoin; });
+    return out;
+  }
+
+  var cases = REBIND_KINDS.map(function (kind, i) {
+    var c = rebindCase(kind);
+    try {
+      var f = figma.createFrame();
+      container.appendChild(f);
+      f.name = NAME + ' · ' + kind;
+      f.resize(120, 120);
+      f.x = 20 + (i % 4) * 140;
+      f.y = 20 + Math.floor(i / 4) * 140;
+      f.fills = solid(WHITE);
+      f.clipsContent = true;
+      var el = figma.createFrame();
+      f.appendChild(el);
+      el.name = 'element';
+      el.resize(80, 80);
+      el.x = 20;
+      el.y = 20;
+      el.fills = [];
+      el.clipsContent = false;
+      c.frame = f;
+      c.target = el;
+    } catch (e) {
+      c.errors.push(errText(e));
+    }
+    return c;
+  });
+  function byKind(kind) { return cases.filter(function (c) { return c.kind === kind; })[0]; }
+
+  // Pass 1: set each case up.
+  cases.forEach(function (c) {
+    if (c.kind === 'unboundNewPaint' || c.kind === 'unboundOwnPaint') {
+      step(c, function (t) { setStroke(t, { type: 'SOLID', color: { r: 1, g: 1, b: 0 }, opacity: 1 }); });
+    } else if (c.isFill) {
+      step(c, function (t) { t.fills = [redBoundTo(aVar)]; });
+    } else if (c.kind === 'clearKeepsProps' || c.kind === 'replaceKeepsProps') {
+      step(c, function (t) { t.strokes = [redBoundTo(aVar)]; });
+      step(c, function (t) { t.strokeAlign = 'OUTSIDE'; });
+      step(c, function (t) { sides.forEach(function (f) { t.setBoundVariable(f, widthV); }); });
+      step(c, function (t) { t.dashPattern = [6, 4]; });
+      step(c, function (t) { t.strokeCap = 'ROUND'; });
+      step(c, function (t) { t.strokeJoin = 'ROUND'; });
+    } else {
+      step(c, function (t) { setStroke(t, redBoundTo(aVar)); });
+    }
+  });
+  var keep = byKind('clearKeepsProps');
+  rec.clearKeepsProps = { before: keep.target ? props(keep.target) : null };
+  var replace = byKind('replaceKeepsProps');
+  rec.replaceKeepsProps = { before: replace.target ? props(replace.target) : null };
+  rec.pass1Setup = await rebindRead(cases);
+
+  // Pass 2: the step under test.
+  cases.forEach(function (c) {
+    if (c.kind === 'sameVar' || c.kind === 'repairStale' || c.kind === 'unboundNewPaint') {
+      step(c, function (t) { setStroke(t, redBoundTo(aVar)); });
+    } else if (c.kind === 'differentVar') {
+      step(c, function (t) { setStroke(t, redBoundTo(bVar)); });
+    } else if (c.kind === 'unboundOwnPaint') {
+      step(c, function (t) {
+        var copy = t.strokes.slice();
+        copy[0] = figma.variables.setBoundVariableForPaint(copy[0], 'color', aVar);
+        t.strokes = copy;
+      });
+    } else if (c.kind === 'fillSameVar') {
+      step(c, function (t) { t.fills = [redBoundTo(aVar)]; });
+    } else if (c.kind === 'fillClearFirst') {
+      step(c, function (t) {
+        t.fills = [];
+        t.fills = [redBoundTo(aVar)];
+      });
+    } else if (c.kind === 'clearKeepsProps') {
+      step(c, function (t) { t.strokes = []; });
+      rec.clearKeepsProps.afterClear = c.target ? props(c.target) : null;
+      step(c, function (t) { t.strokes = [redBoundTo(aVar)]; });
+      rec.clearKeepsProps.afterNewPaint = c.target ? props(c.target) : null;
+    } else if (c.kind === 'replaceKeepsProps') {
+      step(c, function (t) { t.strokes = [redBoundTo(bVar)]; });
+      rec.replaceKeepsProps.afterReplace = c.target ? props(c.target) : null;
+    }
+  });
+  rec.pass2BindAgain = await rebindRead(cases);
+
+  // Pass 3: repair the stale case; leave the rest alone.
+  step(byKind('repairStale'), function (t) {
+    t.strokes = [];
+    setStroke(t, redBoundTo(aVar));
+  });
+  rec.pass3Repair = await rebindRead(cases);
+
+  results.checks.boundPaintRebind = rec;
+}
+
+// The REBIND_READ_EXISTING run: find section 4's kept frames on the current page and read them.
+async function readKeptRebind() {
+  var rec = {};
+  var section = null;
+  try {
+    section = figma.currentPage.findOne(function (n) { return n.name === REBIND_SECTION; });
+  } catch (e) {
+    rec.findError = errText(e);
+  }
+  rec.sectionFound = !!section;
+  if (section) {
+    var cases = REBIND_KINDS.map(function (kind) {
+      var c = rebindCase(kind);
+      c.frame = section.findChild(function (n) { return n.name === NAME + ' · ' + kind; });
+      c.target = c.frame ? c.frame.findChild(function (n) { return n.name === 'element'; }) : null;
+      return c;
+    });
+    rec.read = await rebindRead(cases);
+  }
+  results.checks.boundPaintRebindKept = rec;
+}
+
+// The shape valuesByMode reads back for a composed colour: 'alias' for an alias part, the rounded colour, or the
+// number.
+function composedShape(v) {
+  if (v === null || typeof v !== 'object') return v === undefined ? null : v;
+  if (v.type === 'VARIABLE_ALIAS') return 'alias';
+  if (typeof v.r === 'number') return roundColor(v);
+  if ('color' in v || 'opacity' in v) return { color: composedShape(v.color), opacity: composedShape(v.opacity) };
+  return Object.keys(v).sort();
+}
+
+// 5. Composed colours: a COLOR variable whose value is { color, opacity }, a colour at an opacity percentage
+//    (VariableComposedColor). Either part, or both, must be an alias. A primitives collection with one mode holds
+//    blue (opaque), semi (blue at alpha 0.5), nearly (blue at alpha 0.99), red and pct40 (FLOAT 40); a second
+//    collection, with modes One and Two, holds accent (blue in One, red in Two). Each case is a variable in the
+//    primitives collection, bound with setBoundVariableForPaint to the fill of a 40×40 rectangle in its own white
+//    60×60 frame. Each case records the value valuesByMode reads back, resolveForConsumer(rect), the fill's colour
+//    and opacity, and the pixel at the rectangle's centre. pixelAlpha is the alpha the pixel implies over white,
+//    from the two channels the base colour lacks, rounded to 0.05; pixelRgba is the raw pixel.
+//    - opaque50, opaque0, opaque100: blue at 50, 0 and 100.
+//    - opacityAlias40: a literal blue at the pct40 alias.
+//    - semi80, semi30, semi100: semi at 80, 30 and 100. 80 can't tell "the opacity is ignored" from "the
+//      smaller wins"; 30 can.
+//    - nearly50: nearly at 50.
+//    - literalSemiAlias40: a literal blue at alpha 0.5, at the pct40 alias.
+//    - crossCollection: accent at 50, in a frame whose explicit mode for the second collection is Two (red).
+//    - paintOpacity: blue at 50, bound to a paint passed in with opacity 0.3.
+//    - paintOpacityOpaque: blue at 100, bound to a paint passed in with opacity 0.3.
+async function probeComposedColor(x, y) {
+  var rec = { cases: {} };
+  var prims, accents, two, blueV, semiV, nearlyV, redV, pctV, accentV;
+  try {
+    prims = figma.variables.createVariableCollection(COLLECTION_NAME + ' composed');
+    aliasCollections.push(prims);
+    var pm = prims.modes[0].modeId;
+    blueV = figma.variables.createVariable('blue', prims, 'COLOR');
+    blueV.setValueForMode(pm, { r: 0, g: 0, b: 1, a: 1 });
+    semiV = figma.variables.createVariable('semi', prims, 'COLOR');
+    semiV.setValueForMode(pm, { r: 0, g: 0, b: 1, a: 0.5 });
+    nearlyV = figma.variables.createVariable('nearly', prims, 'COLOR');
+    nearlyV.setValueForMode(pm, { r: 0, g: 0, b: 1, a: 0.99 });
+    redV = figma.variables.createVariable('red', prims, 'COLOR');
+    redV.setValueForMode(pm, { r: 1, g: 0, b: 0, a: 1 });
+    pctV = figma.variables.createVariable('pct40', prims, 'FLOAT');
+    pctV.setValueForMode(pm, 40);
+    accents = figma.variables.createVariableCollection(COLLECTION_NAME + ' composed accents');
+    aliasCollections.push(accents);
+    var one = accents.modes[0].modeId;
+    accents.renameMode(one, 'One');
+    two = accents.addMode('Two');
+    accentV = figma.variables.createVariable('accent', accents, 'COLOR');
+    accentV.setValueForMode(one, figma.variables.createVariableAlias(blueV));
+    accentV.setValueForMode(two, figma.variables.createVariableAlias(redV));
+  } catch (e) {
+    rec.setupError = errText(e);
+    results.checks.composedColor = rec;
+    return;
+  }
+  function alias(v) { return figma.variables.createVariableAlias(v); }
+  var cases = [
+    ['opaque50', { color: alias(blueV), opacity: 50 }, 'blue'],
+    ['opaque0', { color: alias(blueV), opacity: 0 }, 'blue'],
+    ['opaque100', { color: alias(blueV), opacity: 100 }, 'blue'],
+    ['opacityAlias40', { color: { r: 0, g: 0, b: 1 }, opacity: alias(pctV) }, 'blue'],
+    ['semi80', { color: alias(semiV), opacity: 80 }, 'blue'],
+    ['semi30', { color: alias(semiV), opacity: 30 }, 'blue'],
+    ['semi100', { color: alias(semiV), opacity: 100 }, 'blue'],
+    ['nearly50', { color: alias(nearlyV), opacity: 50 }, 'blue'],
+    ['literalSemiAlias40', { color: { r: 0, g: 0, b: 1, a: 0.5 }, opacity: alias(pctV) }, 'blue'],
+    ['crossCollection', { color: alias(accentV), opacity: 50 }, 'red'],
+    ['paintOpacity', { color: alias(blueV), opacity: 50 }, 'blue'],
+    ['paintOpacityOpaque', { color: alias(blueV), opacity: 100 }, 'blue']
+  ];
+
+  var container = null;
+  try {
+    container = figma.createSection();
+    createdNodes.push(container);
+    container.name = NAME + ' · composed colours';
+    container.x = x;
+    container.y = y;
+    container.resizeWithoutConstraints(580, 200);
+    container.fills = solid(WHITE);
+  } catch (e) {
+    rec.sectionError = errText(e);
+    container = makeFrame(NAME + ' · composed colours (frame, not section)', 580, 200, x, y);
+  }
+
+  var built = [];
+  for (var i = 0; i < cases.length; i++) {
+    var name = cases[i][0];
+    var c = { name: name, base: cases[i][2], out: {} };
+    rec.cases[name] = c.out;
+    try {
+      var v = figma.variables.createVariable('composed/' + name, prims, 'COLOR');
+      try {
+        v.setValueForMode(prims.modes[0].modeId, cases[i][1]);
+      } catch (e) {
+        c.out.setError = errText(e);
+        continue;
+      }
+      c.out.stored = composedShape(v.valuesByMode[prims.modes[0].modeId]);
+      var f = figma.createFrame();
+      container.appendChild(f);
+      f.name = NAME + ' · ' + name;
+      f.resize(60, 60);
+      f.x = 20 + (i % 7) * 80;
+      f.y = 20 + Math.floor(i / 7) * 80;
+      f.fills = solid(WHITE);
+      f.clipsContent = true;
+      if (name === 'crossCollection') f.setExplicitVariableModeForCollection(accents, two);
+      var r = figma.createRectangle();
+      f.appendChild(r);
+      r.resize(40, 40);
+      r.x = 10;
+      r.y = 10;
+      var passed = { type: 'SOLID', color: { r: 0, g: 1, b: 0 }, opacity: /^paintOpacity/.test(name) ? 0.3 : 1 };
+      r.fills = [figma.variables.setBoundVariableForPaint(passed, 'color', v)];
+      c.variable = v;
+      c.frame = f;
+      c.rect = r;
+      built.push(c);
+    } catch (e) {
+      c.out.error = errText(e);
+    }
+  }
+
+  for (var j = 0; j < built.length; j++) {
+    var b = built[j];
+    try {
+      var res = b.variable.resolveForConsumer(b.rect).value;
+      b.out.resolved = roundColor(res);
+      var fill = b.rect.fills[0];
+      b.out.fillColor = roundColor(fill.color);
+      b.out.fillOpacity = round3(fill.opacity);
+    } catch (e) {
+      b.out.readError = errText(e);
+    }
+    var sample = await sampleNode(b.frame, [{ name: 'centre', x: 30, y: 30 }]);
+    var px = sample && sample.rgba ? sample.rgba.centre : null;
+    if (px) {
+      // Over white, a base colour at alpha a leaves 255 * (1 - a) in the channels it lacks.
+      var lacking = b.base === 'red' ? (px[1] + px[2]) / 2 : (px[0] + px[1]) / 2;
+      b.out.pixelAlpha = Math.round((1 - lacking / 255) * 20) / 20;
+      b.out.pixelClass = classOfMixed(px[0], px[1], px[2], px[3]);
+      b.out.pixelRgba = px;
+    } else {
+      b.out.sampleError = sample ? sample.error || sample.exportError || 'no pixel' : 'no sample';
+    }
+  }
+  results.checks.composedColor = rec;
+}
+
 async function runProbe() {
   try {
     var center = figma.viewport.center;
@@ -724,12 +1153,22 @@ async function runProbe() {
     var y = Math.round(center.y);
     await waitForUi();
     results.meta.uiReady = uiReady;
-    status('Sampling the shadow scenes…');
-    await probeEffectStackOrder(x, y);
-    status('Sampling the bound-stroke scenes (about 8 s)…');
-    await probeBoundStroke(x + 480, y);
-    status('Sampling the two-collection scenes (about 6 s)…');
-    await probeTwoCollectionAlias(x, y + 520);
+    if (REBIND_READ_EXISTING) {
+      results.meta.rebindReadExisting = true;
+      status('Reading the kept binding-again frames…');
+      await readKeptRebind();
+    } else {
+      status('Sampling the shadow scenes…');
+      await probeEffectStackOrder(x, y);
+      status('Sampling the bound-stroke scenes (about 8 s)…');
+      await probeBoundStroke(x + 480, y);
+      status('Sampling the two-collection scenes (about 6 s)…');
+      await probeTwoCollectionAlias(x, y + 520);
+      status('Sampling the binding-again scenes (about 10 s)…');
+      await probeRebind(x, y + 1260);
+      status('Sampling the composed-colour scenes…');
+      await probeComposedColor(x, y + 1720);
+    }
   } catch (e) {
     results.fatalError = errText(e);
   } finally {
@@ -1706,6 +2145,519 @@ var EXPECTED = {
           g: 0,
           b: 0
         }
+      }
+    }
+  },
+  boundPaintRebind: {
+    clearKeepsProps: {
+      before: {
+        strokes: 1,
+        strokeAlign: 'OUTSIDE',
+        weights: [6, 6, 6, 6],
+        weightBindings: ['width', 'width', 'width', 'width'],
+        dashPattern: [6, 4],
+        strokeCap: 'ROUND',
+        strokeJoin: 'ROUND'
+      },
+      afterClear: {
+        strokes: 0,
+        strokeAlign: 'OUTSIDE',
+        weights: [6, 6, 6, 6],
+        weightBindings: [null, null, null, null],
+        dashPattern: [6, 4],
+        strokeCap: 'ROUND',
+        strokeJoin: 'ROUND'
+      },
+      afterNewPaint: {
+        strokes: 1,
+        strokeAlign: 'OUTSIDE',
+        weights: [6, 6, 6, 6],
+        weightBindings: [null, null, null, null],
+        dashPattern: [6, 4],
+        strokeCap: 'ROUND',
+        strokeJoin: 'ROUND'
+      }
+    },
+    replaceKeepsProps: {
+      before: {
+        strokes: 1,
+        strokeAlign: 'OUTSIDE',
+        weights: [6, 6, 6, 6],
+        weightBindings: ['width', 'width', 'width', 'width'],
+        dashPattern: [6, 4],
+        strokeCap: 'ROUND',
+        strokeJoin: 'ROUND'
+      },
+      afterReplace: {
+        strokes: 1,
+        strokeAlign: 'OUTSIDE',
+        weights: [6, 6, 6, 6],
+        weightBindings: ['width', 'width', 'width', 'width'],
+        dashPattern: [6, 4],
+        strokeCap: 'ROUND',
+        strokeJoin: 'ROUND'
+      }
+    },
+    pass1Setup: {
+      sameVar: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      differentVar: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      unboundNewPaint: {
+        paints: 1,
+        color: 'yellow',
+        boundTo: null,
+        pixel: 'yellow',
+        pixelAfter1s: 'yellow'
+      },
+      unboundOwnPaint: {
+        paints: 1,
+        color: 'yellow',
+        boundTo: null,
+        pixel: 'yellow',
+        pixelAfter1s: 'yellow'
+      },
+      fillSameVar: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      fillClearFirst: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      repairStale: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      clearKeepsProps: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue'
+      },
+      replaceKeepsProps: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue'
+      }
+    },
+    pass2BindAgain: {
+      sameVar: {
+        paints: 1,
+        color: 'red',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'red',
+        pixelAfter1s: 'red'
+      },
+      differentVar: {
+        paints: 1,
+        color: 'green',
+        boundTo: 'b',
+        resolved: 'green',
+        pixel: 'green',
+        pixelAfter1s: 'green'
+      },
+      unboundNewPaint: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      unboundOwnPaint: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      fillSameVar: {
+        paints: 1,
+        color: 'red',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'red',
+        pixelAfter1s: 'red'
+      },
+      fillClearFirst: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      repairStale: {
+        paints: 1,
+        color: 'red',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'red',
+        pixelAfter1s: 'red'
+      },
+      clearKeepsProps: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue'
+      },
+      replaceKeepsProps: {
+        paints: 1,
+        color: 'green',
+        boundTo: 'b',
+        resolved: 'green'
+      }
+    },
+    pass3Repair: {
+      sameVar: {
+        paints: 1,
+        color: 'red',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'red',
+        pixelAfter1s: 'red'
+      },
+      differentVar: {
+        paints: 1,
+        color: 'green',
+        boundTo: 'b',
+        resolved: 'green',
+        pixel: 'green',
+        pixelAfter1s: 'green'
+      },
+      unboundNewPaint: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      unboundOwnPaint: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      fillSameVar: {
+        paints: 1,
+        color: 'red',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'red',
+        pixelAfter1s: 'red'
+      },
+      fillClearFirst: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      repairStale: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue',
+        pixel: 'blue',
+        pixelAfter1s: 'blue'
+      },
+      clearKeepsProps: {
+        paints: 1,
+        color: 'blue',
+        boundTo: 'a',
+        resolved: 'blue'
+      },
+      replaceKeepsProps: {
+        paints: 1,
+        color: 'green',
+        boundTo: 'b',
+        resolved: 'green'
+      }
+    }
+  },
+  composedColor: {
+    cases: {
+      opaque50: {
+        stored: {
+          color: 'alias',
+          opacity: 50
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.5
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      opaque0: {
+        stored: {
+          color: 'alias',
+          opacity: 0
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0,
+        pixelAlpha: 0,
+        pixelClass: 'white'
+      },
+      opaque100: {
+        stored: {
+          color: 'alias',
+          opacity: 100
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 1
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 1,
+        pixelAlpha: 1,
+        pixelClass: 'blue'
+      },
+      opacityAlias40: {
+        stored: {
+          color: {
+            r: 0,
+            g: 0,
+            b: 1,
+            a: 1
+          },
+          opacity: 'alias'
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.4
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.4,
+        pixelAlpha: 0.4,
+        pixelClass: 'blue'
+      },
+      semi80: {
+        stored: {
+          color: 'alias',
+          opacity: 80
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.5
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      semi30: {
+        stored: {
+          color: 'alias',
+          opacity: 30
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.5
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      semi100: {
+        stored: {
+          color: 'alias',
+          opacity: 100
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.5
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      nearly50: {
+        stored: {
+          color: 'alias',
+          opacity: 50
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.99
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.99,
+        pixelAlpha: 1,
+        pixelClass: 'blue'
+      },
+      literalSemiAlias40: {
+        stored: {
+          color: {
+            r: 0,
+            g: 0,
+            b: 1,
+            a: 0.5
+          },
+          opacity: 'alias'
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.5
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      crossCollection: {
+        stored: {
+          color: 'alias',
+          opacity: 50
+        },
+        resolved: {
+          r: 1,
+          g: 0,
+          b: 0,
+          a: 0.5
+        },
+        fillColor: {
+          r: 1,
+          g: 0,
+          b: 0
+        },
+        fillOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'red'
+      },
+      paintOpacity: {
+        stored: {
+          color: 'alias',
+          opacity: 50
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 0.5
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 0.5,
+        pixelAlpha: 0.5,
+        pixelClass: 'blue'
+      },
+      paintOpacityOpaque: {
+        stored: {
+          color: 'alias',
+          opacity: 100
+        },
+        resolved: {
+          r: 0,
+          g: 0,
+          b: 1,
+          a: 1
+        },
+        fillColor: {
+          r: 0,
+          g: 0,
+          b: 1
+        },
+        fillOpacity: 1,
+        pixelAlpha: 1,
+        pixelClass: 'blue'
       }
     }
   }

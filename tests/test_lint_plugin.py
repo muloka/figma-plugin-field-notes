@@ -81,6 +81,20 @@ class SharedFixtureTests(unittest.TestCase):
         extra = [(f["path"], f["line"]) for f in actual if f not in expected["findings"]]
         self.assertEqual(extra, [("code.js", 5), ("code.js", 12), ("code.js", 23), ("code.js", 50)])
 
+    def test_fixture_runner_fails_when_the_segments_guard_is_removed(self) -> None:
+        # Negative control: without the getStyledTextSegments( guard, loads of segment fonts are flagged again
+        rule = next(r for r in RULES if r.id == "mixed-font-load-direct")
+        saved = rule.data["guard"]
+        guards = saved["params"]["guards"]
+        self.assertEqual(guards[-1]["params"]["text"], "getStyledTextSegments(")
+        rule.data["guard"] = {"kind": "anyOf", "params": {"guards": guards[:-1]}}
+        try:
+            actual, expected = run_fixture(FIXTURES_DIR / "segment-font-loads")
+        finally:
+            rule.data["guard"] = saved
+        extra = [(f["path"], f["line"]) for f in actual if f not in expected["findings"]]
+        self.assertEqual(extra, [("code.js", 3), ("code.js", 18), ("code.js", 36)])
+
     def test_fixture_runner_fails_when_the_loadall_guard_scans_strings(self) -> None:
         # Negative control: with noComments, a string naming loadAllPagesAsync() silences the rule again
         rule = next(r for r in RULES if r.id == "documentchange-without-loadall")

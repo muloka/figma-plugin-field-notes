@@ -78,6 +78,8 @@ const fonts = textNode.characters.length > 0
 for (const font of fonts) await figma.loadFontAsync(font);
 ```
 
+On text that isn't empty, loading the font of each segment from `textNode.getStyledTextSegments(['fontName'])` works too: no segment's `fontName` was `figma.mixed`. On empty text it returns `[]` and loads nothing, so still load `textNode.fontName` before writing `characters` (see [text-ranges-and-geometry.md](text-ranges-and-geometry.md#each-segment-from-getstyledtextsegmentsfontname-has-one-font-and-fields-you-didnt-ask-for-are-missing)).
+
 Text your code has just created had a single font in the probes, so `figma.mixed` didn't come up: a new `figma.createText()` node reported `fontName` as `Inter Regular` (loading that value wasn't probed in Design), and in FigJam the text of a new sticky or shape with text reported `Inter Medium`, which loaded without error. A new connector's label is the exception: its `fontName` reads as `{ family: "", style: "" }`, and loading it throws (see [multi-editor-and-dev-mode.md](multi-editor-and-dev-mode.md#a-new-figjam-connector-reports-its-label-font-as--family--style---and-a-font-assigned-before-the-label-has-text-reads-back-as-inter-medium)).
 
 ---

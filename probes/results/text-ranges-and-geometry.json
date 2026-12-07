@@ -746,12 +746,407 @@
           }
         },
         "drift": null
+      },
+      "segmentFontNames": {
+        "expected": {
+          "threeRuns": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [
+              [
+                0,
+                8,
+                "Inter/Regular"
+              ],
+              [
+                8,
+                12,
+                "Inter/Bold"
+              ],
+              [
+                12,
+                20,
+                "Inter/Regular"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 3,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "withFontSize": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontName",
+              "fontSize"
+            ],
+            "segments": [
+              [
+                0,
+                3,
+                "Inter/Regular"
+              ],
+              [
+                3,
+                8,
+                "Inter/Regular"
+              ],
+              [
+                8,
+                11,
+                "Inter/Bold"
+              ],
+              [
+                11,
+                12,
+                "Inter/Bold"
+              ],
+              [
+                12,
+                20,
+                "Inter/Regular"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 5,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "fontSizeOnly": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontSize"
+            ],
+            "segments": [
+              [
+                0,
+                3,
+                "missing"
+              ],
+              [
+                3,
+                11,
+                "missing"
+              ],
+              [
+                11,
+                20,
+                "missing"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 0,
+              "skipped": 3,
+              "errors": []
+            }
+          },
+          "alternating": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [
+              [
+                0,
+                1,
+                "Inter/Regular"
+              ],
+              [
+                1,
+                2,
+                "Inter/Bold"
+              ],
+              [
+                2,
+                3,
+                "Inter/Regular"
+              ],
+              [
+                3,
+                4,
+                "Inter/Bold"
+              ],
+              [
+                4,
+                5,
+                "Inter/Regular"
+              ],
+              [
+                5,
+                6,
+                "Inter/Bold"
+              ],
+              [
+                6,
+                7,
+                "Inter/Regular"
+              ],
+              [
+                7,
+                8,
+                "Inter/Bold"
+              ],
+              [
+                8,
+                9,
+                "Inter/Regular"
+              ],
+              [
+                9,
+                10,
+                "Inter/Bold"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 10,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "singleFont": {
+            "nodeFontName": "Inter/Regular",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [
+              [
+                0,
+                13,
+                "Inter/Regular"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 1,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "emptyText": {
+            "nodeFontName": "Inter/Regular",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [],
+            "anyMixed": false,
+            "loads": {
+              "ok": 0,
+              "skipped": 0,
+              "errors": []
+            }
+          }
+        },
+        "actual": {
+          "threeRuns": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [
+              [
+                0,
+                8,
+                "Inter/Regular"
+              ],
+              [
+                8,
+                12,
+                "Inter/Bold"
+              ],
+              [
+                12,
+                20,
+                "Inter/Regular"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 3,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "withFontSize": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontName",
+              "fontSize"
+            ],
+            "segments": [
+              [
+                0,
+                3,
+                "Inter/Regular"
+              ],
+              [
+                3,
+                8,
+                "Inter/Regular"
+              ],
+              [
+                8,
+                11,
+                "Inter/Bold"
+              ],
+              [
+                11,
+                12,
+                "Inter/Bold"
+              ],
+              [
+                12,
+                20,
+                "Inter/Regular"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 5,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "fontSizeOnly": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontSize"
+            ],
+            "segments": [
+              [
+                0,
+                3,
+                "missing"
+              ],
+              [
+                3,
+                11,
+                "missing"
+              ],
+              [
+                11,
+                20,
+                "missing"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 0,
+              "skipped": 3,
+              "errors": []
+            }
+          },
+          "alternating": {
+            "nodeFontName": "mixed",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [
+              [
+                0,
+                1,
+                "Inter/Regular"
+              ],
+              [
+                1,
+                2,
+                "Inter/Bold"
+              ],
+              [
+                2,
+                3,
+                "Inter/Regular"
+              ],
+              [
+                3,
+                4,
+                "Inter/Bold"
+              ],
+              [
+                4,
+                5,
+                "Inter/Regular"
+              ],
+              [
+                5,
+                6,
+                "Inter/Bold"
+              ],
+              [
+                6,
+                7,
+                "Inter/Regular"
+              ],
+              [
+                7,
+                8,
+                "Inter/Bold"
+              ],
+              [
+                8,
+                9,
+                "Inter/Regular"
+              ],
+              [
+                9,
+                10,
+                "Inter/Bold"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 10,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "singleFont": {
+            "nodeFontName": "Inter/Regular",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [
+              [
+                0,
+                13,
+                "Inter/Regular"
+              ]
+            ],
+            "anyMixed": false,
+            "loads": {
+              "ok": 1,
+              "skipped": 0,
+              "errors": []
+            }
+          },
+          "emptyText": {
+            "nodeFontName": "Inter/Regular",
+            "fields": [
+              "fontName"
+            ],
+            "segments": [],
+            "anyMixed": false,
+            "loads": {
+              "ok": 0,
+              "skipped": 0,
+              "errors": []
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 5,
-      "matched": 5,
+      "total": 6,
+      "matched": 6,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

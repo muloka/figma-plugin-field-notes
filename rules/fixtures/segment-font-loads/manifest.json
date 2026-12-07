@@ -1,0 +1,8 @@
+{
+  "name": "Segment font loads",
+  "id": "fixture-segment-font-loads",
+  "api": "1.0.0",
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"]
+}

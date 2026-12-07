@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "id": "mixed-font-load-direct",
+      "rule": "mixed-font-load",
+      "path": "code.js",
+      "line": 54
+    },
+    {
+      "id": "mixed-font-load-direct",
+      "rule": "mixed-font-load",
+      "path": "code.js",
+      "line": 60
+    }
+  ],
+  "negativeFor": []
+}

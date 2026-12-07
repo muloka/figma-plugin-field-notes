@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Field Notes — Hidden Iframe Probe</title>
+  <style>
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      margin: 12px;
+      background: var(--figma-color-bg, #1e1e1e);
+      color: var(--figma-color-text, #f0f0f0);
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    button {
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    #status {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 4px;
+      overflow: auto;
+      max-height: 340px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="copyBtn" type="button" disabled>Copy JSON</button>
+    <button id="closeBtn" type="button">Close</button>
+  </div>
+  <div id="status">Running…</div>
+  <pre id="out">{}</pre>
+  <script>
+    (function () {
+      // code.js replaces these two placeholders before calling showUI(), so each run knows its scenario.
+      var SCENARIO = '__FN_SCENARIO__';
+      var RUN = '__FN_RUN__';
+      var SERVER = 'http://localhost:8792';
+      var outEl = document.getElementById('out');
+      var statusEl = document.getElementById('status');
+      var copyBtn = document.getElementById('copyBtn');
+      var closeBtn = document.getElementById('closeBtn');
+      var latestJson = '';
+      var counter = 0;
+
+      function errText(e) { return e && e.message ? e.message : String(e); }
+      function post(msg) { parent.postMessage({ pluginMessage: msg }, '*'); }
+
+      function hitUrl(e, extra, via) {
+        counter++;
+        return SERVER + '/hit?s=' + encodeURIComponent(SCENARIO) + '&run=' + encodeURIComponent(RUN) +
+          '&e=' + encodeURIComponent(e) + '&n=' + counter + '&t=' + Date.now() +
+          (via ? '&via=' + via : '') + (extra ? '&x=' + encodeURIComponent(extra) : '');
+      }
+
+      // Each report is its own request; serve.py records the preflight too, if there is one.
+      function report(e, extra) {
+        try {
+          fetch(hitUrl(e, extra)).catch(function () {});
+        } catch (_) {}
+      }
+
+      function beacon(e) {
+        try {
+          if (!navigator.sendBeacon(hitUrl(e, null, 'beacon'))) report(e + 'BeaconRefused');
+        } catch (err) {
+          report(e + 'BeaconThrew', errText(err));
+        }
+      }
+
+      closeBtn.addEventListener('click', function () { post({ type: 'CLOSE_PLUGIN' }); });
+
+      copyBtn.addEventListener('click', function () {
+        if (!latestJson) return;
+        var ta = document.createElement('textarea');
+        ta.value = latestJson;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          statusEl.textContent += ' Copied.';
+        } catch (e) {
+          statusEl.textContent = 'Copy failed: ' + errText(e);
+        }
+        document.body.removeChild(ta);
+      });
+
+      if (SCENARIO !== 'report') {
+        report('scriptStart');
+        window.addEventListener('pagehide', function () { beacon('pagehide'); });
+      }
+
+      // Scenario 2: work that is still going when code.js calls closePlugin().
+      function startWork() {
+        report('workStart');
+        setTimeout(function () {
+          var bytes = new Uint8Array(16);
+          crypto.getRandomValues(bytes);
+          report('crypto100');
+        }, 100);
+        setTimeout(function () {
+          report('timer200');
+          post({ type: 'LATE_200' });
+        }, 200);
+        setTimeout(function () {
+          report('timer2000');
+          post({ type: 'LATE_2000' });
+        }, 2000);
+        counter++;
+        var slowUrl = SERVER + '/slow?ms=1500&s=' + encodeURIComponent(SCENARIO) + '&run=' + encodeURIComponent(RUN) +
+          '&n=' + counter + '&t=' + Date.now();
+        fetch(slowUrl).then(function (r) { return r.text(); }).then(function () {
+          report('slowFetchDone');
+        }, function (e) {
+          report('slowFetchFailed', errText(e));
+        });
+        post({ type: 'WORK_STARTED' });
+      }
+
+      // Scenarios 3 and 4: one job, answered by a timer set for 300–700 ms. The report carries the job id and
+      // how long the timer actually took.
+      function job(id) {
+        var asked = Date.now();
+        setTimeout(function () {
+          var bytes = new Uint8Array(8);
+          crypto.getRandomValues(bytes);
+          post({ type: 'RESULT', id: id });
+          report('jobResult', id + ':' + (Date.now() - asked));
+        }, 300 + id * 100);
+      }
+
+      window.onmessage = function (event) {
+        var msg = event.data && event.data.pluginMessage;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'START_WORK') {
+          startWork();
+          return;
+        }
+        if (msg.type === 'CLOSING') {
+          report('gotClosing');
+          post({ type: 'AFTER_CLOSING' });
+          return;
+        }
+        if (msg.type === 'JOB') {
+          job(msg.id);
+          return;
+        }
+        if (msg.type === 'FETCH_LOG') {
+          statusEl.textContent = 'Reading the server log…';
+          fetch(SERVER + '/log').then(function (r) { return r.json(); }).then(function (events) {
+            post({ type: 'LOG', events: events });
+          }, function (e) {
+            post({ type: 'LOG', events: null, error: errText(e) });
+          });
+          return;
+        }
+        if (msg.type === 'SHOW_JSON') {
+          latestJson = JSON.stringify(msg.results, null, 2);
+          outEl.textContent = latestJson;
+          copyBtn.disabled = false;
+          statusEl.textContent = 'Done. Click Copy JSON.';
+        }
+      };
+
+      post({ type: 'UI_READY' });
+    })();
+  </script>
+</body>
+</html>

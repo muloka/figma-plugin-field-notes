@@ -339,6 +339,79 @@ async function runProbe() {
       styleDetach.error = e && e.message ? e.message : String(e);
     }
     results.checks.rangeSetterTextStyle = styleDetach;
+
+    // 6. Can a segment's fontName be figma.mixed? Inter Regular and Inter Bold, both loaded above. Each case
+    //    records node.fontName and, for each segment, its range and fontName ('mixed', 'missing' when the key is
+    //    absent, or family/style), then calls loadFontAsync() on every segment fontName that is an object.
+    //    - threeRuns: 'Regular Bold Regular', the middle word Bold.
+    //    - withFontSize: the same text with fontSize 20 from 3 to 11, so fontSize changes inside both fonts' runs;
+    //      asked for ['fontName', 'fontSize'].
+    //    - fontSizeOnly: the same text and sizes, asked for ['fontSize'] only.
+    //    - alternating: 'abcdefghij' with every other character Bold.
+    //    - singleFont: one font, so node.fontName isn't mixed.
+    //    - emptyText: a text node with no characters.
+    var segFonts = {};
+    var fontLabel = function (f) {
+      if (f === figma.mixed) return 'mixed';
+      if (f === undefined) return 'missing';
+      if (!f || typeof f.family !== 'string') return String(f);
+      return f.family + '/' + f.style;
+    };
+    var REGULAR = { family: 'Inter', style: 'Regular' };
+    var BOLD = { family: 'Inter', style: 'Bold' };
+    var segmentCase = async function (name, setup, fields) {
+      var rec = {};
+      try {
+        var t = figma.createText();
+        root.appendChild(t);
+        t.fontName = REGULAR;
+        setup(t);
+        rec.nodeFontName = fontLabel(t.fontName);
+        var segsF = t.getStyledTextSegments(fields);
+        rec.fields = fields.slice();
+        rec.segments = segsF.map(function (s) {
+          return [s.start, s.end, Object.prototype.hasOwnProperty.call(s, 'fontName') ? fontLabel(s.fontName) : 'missing'];
+        });
+        rec.anyMixed = segsF.some(function (s) { return s.fontName === figma.mixed; });
+        var loads = { ok: 0, skipped: 0, errors: [] };
+        for (var si = 0; si < segsF.length; si++) {
+          var f = segsF[si].fontName;
+          if (!f || f === figma.mixed) { loads.skipped++; continue; }
+          try {
+            await figma.loadFontAsync(f);
+            loads.ok++;
+          } catch (e) {
+            loads.errors.push(e && e.message ? e.message : String(e));
+          }
+        }
+        rec.loads = loads;
+      } catch (e) {
+        rec.error = e && e.message ? e.message : String(e);
+      }
+      segFonts[name] = rec;
+    };
+    var threeRuns = function (t) {
+      t.characters = 'Regular Bold Regular';
+      t.setRangeFontName(8, 12, BOLD);
+    };
+    await segmentCase('threeRuns', threeRuns, ['fontName']);
+    await segmentCase('withFontSize', function (t) {
+      threeRuns(t);
+      t.setRangeFontSize(3, 11, 20);
+    }, ['fontName', 'fontSize']);
+    await segmentCase('fontSizeOnly', function (t) {
+      threeRuns(t);
+      t.setRangeFontSize(3, 11, 20);
+    }, ['fontSize']);
+    await segmentCase('alternating', function (t) {
+      t.characters = 'abcdefghij';
+      for (var ai = 1; ai < 10; ai += 2) t.setRangeFontName(ai, ai + 1, BOLD);
+    }, ['fontName']);
+    await segmentCase('singleFont', function (t) {
+      t.characters = 'One font only';
+    }, ['fontName']);
+    await segmentCase('emptyText', function () {}, ['fontName']);
+    results.checks.segmentFontNames = segFonts;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -623,6 +696,74 @@ var EXPECTED = {
       firstLine: 'style',
       touchedLine: 'style',
       lastLine: 'style'
+    }
+  },
+  segmentFontNames: {
+    threeRuns: {
+      nodeFontName: 'mixed',
+      fields: ['fontName'],
+      segments: [[0, 8, 'Inter/Regular'], [8, 12, 'Inter/Bold'], [12, 20, 'Inter/Regular']],
+      anyMixed: false,
+      loads: {
+        ok: 3,
+        skipped: 0,
+        errors: []
+      }
+    },
+    withFontSize: {
+      nodeFontName: 'mixed',
+      fields: ['fontName', 'fontSize'],
+      segments: [[0, 3, 'Inter/Regular'], [3, 8, 'Inter/Regular'], [8, 11, 'Inter/Bold'], [11, 12, 'Inter/Bold'], [12, 20, 'Inter/Regular']],
+      anyMixed: false,
+      loads: {
+        ok: 5,
+        skipped: 0,
+        errors: []
+      }
+    },
+    fontSizeOnly: {
+      nodeFontName: 'mixed',
+      fields: ['fontSize'],
+      segments: [[0, 3, 'missing'], [3, 11, 'missing'], [11, 20, 'missing']],
+      anyMixed: false,
+      loads: {
+        ok: 0,
+        skipped: 3,
+        errors: []
+      }
+    },
+    alternating: {
+      nodeFontName: 'mixed',
+      fields: ['fontName'],
+      segments: [[0, 1, 'Inter/Regular'], [1, 2, 'Inter/Bold'], [2, 3, 'Inter/Regular'], [3, 4, 'Inter/Bold'], [4, 5, 'Inter/Regular'], [5, 6, 'Inter/Bold'], [6, 7, 'Inter/Regular'], [7, 8, 'Inter/Bold'], [8, 9, 'Inter/Regular'], [9, 10, 'Inter/Bold']],
+      anyMixed: false,
+      loads: {
+        ok: 10,
+        skipped: 0,
+        errors: []
+      }
+    },
+    singleFont: {
+      nodeFontName: 'Inter/Regular',
+      fields: ['fontName'],
+      segments: [[0, 13, 'Inter/Regular']],
+      anyMixed: false,
+      loads: {
+        ok: 1,
+        skipped: 0,
+        errors: []
+      }
+    },
+    emptyText: {
+      nodeFontName: 'Inter/Regular',
+      fields: ['fontName'],
+      segments: [],
+      anyMixed: false,
+      loads: {
+        ok: 0,
+        skipped: 0,
+        errors: []
+      }
     }
   }
 };

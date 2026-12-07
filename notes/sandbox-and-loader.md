@@ -105,11 +105,37 @@ parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
 
 ### Hidden iframe (`{ visible: false }`) work is cut off by `figma.closePlugin()`
 
-- **Field-observed:** 2026-12 · Figma Desktop · `code.js` ↔ `ui.html`
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/hidden-iframe/code.js#L196`](../probes/hidden-iframe/code.js#L196) (`closeAfterShowUI`), [`probes/hidden-iframe/code.js#L211`](../probes/hidden-iframe/code.js#L211) (`closeDuringWork`), [`probes/hidden-iframe/code.js#L248`](../probes/hidden-iframe/code.js#L248) (`safePattern`), [`probes/hidden-iframe/code.js#L255`](../probes/hidden-iframe/code.js#L255) (`safePatternVisible`)
 
-**What happens:** UI-less plugins that need browser APIs (Canvas, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. A field report said that calling `figma.closePlugin()` before the iframe finishes tears it down, cancelling any in-flight work or replies. Exactly when the iframe goes hasn't been probed. In a plugin with no UI, `close` fires after the synchronous turn and its pending microtasks (see [lifecycle-and-commands.md](lifecycle-and-commands.md)), but that probe had no iframe.
+**What happens:** A plugin with no UI can use browser APIs (Canvas, WebSocket, `TextEncoder`, `crypto.getRandomValues`) in a hidden iframe opened with `figma.showUI(__html__, { visible: false })`. Nothing can log after `figma.closePlugin()`, so the probe's iframe reported each step to a local server, and sent a beacon on `pagehide`. Two runs matched on every check; only which requests in flight at close got through varied:
+- **`closePlugin()` in the same turn as `showUI()`:** the iframe's script never ran. Neither the request at the top of the script nor a `pagehide` beacon reached the server.
+- **`closePlugin()` while the iframe was working:** the iframe was torn down about 1 ms after `closePlugin()`, going by its `pagehide` beacon. Nothing it had scheduled ran:
+  - timers at 100 ms (calling `crypto.getRandomValues()`), 200 ms and 2 s never fired;
+  - a `fetch()` the server answered after 1.5 s never resolved in the iframe. In one run the server's reply failed with a broken pipe; in the other the short reply was written, but the iframe never reported it;
+  - a request the iframe started a few ms before close reached the server in one run and was lost in the other;
+  - the iframe never reported getting the message `code.js` posted just before `closePlugin()`.
+- **No message reached `code.js` after `closePlugin()`,** in any of the probe's scenarios. In these runs, the iframe was gone before its timers could post anything, so whether `code.js` would still receive a later message couldn't be tested.
+- **The safe pattern got every result through:** waiting for `UI_READY`, sending 5 jobs and calling `closePlugin()` only after all 5 results arrived, in both runs and in a visible control. The iframe was torn down within 6 ms of `closePlugin()`. In two of those three runs, a request the iframe started straight after posting its last result was lost.
+- **Timers ran late in the hidden iframe:** the jobs' timers, set for 300, 400, 500, 600 and 700 ms, fired in two batches 1 s apart. The first four fired together at about 620–660 ms, and the last at about 1,620–1,660 ms, in both runs. In one run with a small visible UI, the same timers fired on time (301–600 ms; the last one's report was lost at close). So the pattern took about 1.6 s hidden, against 0.7 s visible. This fits Chromium's throttling of timers in hidden frames, but the probe didn't look for the cause.
 
-**Safe pattern:** Wait for a `UI_READY` handshake, exchange work over `postMessage`, and call `figma.closePlugin()` only after the iframe posts back a completion message (plus a timeout fallback so errors never hang the plugin).
+**Not tested:** FigJam and other editors; `figma.ui.close()` or `figma.ui.hide()` in place of `closePlugin()`; WebSocket or Canvas work in the iframe; `requestAnimationFrame` and other timer lengths in a hidden iframe.
+
+**Safe pattern:** Wait for a `UI_READY` handshake, exchange work over `postMessage`, and call `figma.closePlugin()` only after the iframe posts its last result, with a timeout fallback so an error never leaves the plugin open:
+
+```js
+figma.showUI(__html__, { visible: false });
+const fallback = setTimeout(() => figma.closePlugin('Timed out'), 10000);
+figma.ui.onmessage = (msg) => {
+  if (msg.type === 'UI_READY') figma.ui.postMessage({ type: 'WORK', jobs });
+  if (msg.type === 'DONE') {
+    clearTimeout(fallback);
+    figma.closePlugin();
+  }
+};
+```
+
+In the iframe, finish everything, network requests included, before posting that last message: the iframe goes within a few ms of `closePlugin()`, and a request started after the last message was lost. Allow for late timers when choosing the timeout: in the hidden iframe, they fired up to about 1 s late.
 
 ---
 

@@ -193,6 +193,13 @@
                 "text": "listAvailableFontsAsync",
                 "linesAbove": 6
               }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "getStyledTextSegments(",
+                "linesAbove": 12
+              }
             }
           ]
         }

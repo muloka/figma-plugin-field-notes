@@ -10,6 +10,7 @@ Runtime traps with `textAutoResize` resets, UTF-16 surrogate-pair range indexing
 | `text.layoutSizingHorizontal = 'FILL'` | Switches `textAutoResize` from `'WIDTH_AND_HEIGHT'` to `'HEIGHT'` | probe: text-ranges-and-geometry.js textAutoResizeAndResize |
 | `setRange*` on emoji / surrogate pairs | Uses UTF-16 code units (`'A😀B'.length === 4`); splitting a surrogate pair `(1, 2)` expands across `(1, 3)`; `start >= end` and `end > length` throw | probe: text-ranges-and-geometry.js utf16RangeIndexing |
 | `setRangeFills` + `getStyledTextSegments` | Turns `text.fills` into `figma.mixed`; `getStyledTextSegments()` returns `[]` cleanly on empty text | probe: text-ranges-and-geometry.js mixedFillsAndSegments |
+| `getStyledTextSegments(['fontName'])` on multi-font text | Each segment has one font, never `figma.mixed`; a field you didn't ask for is `undefined` on the segments | probe: text-ranges-and-geometry.js segmentFontNames |
 | `getRangeHyperlink()` & `setRangeHyperlink()` | `getRangeHyperlink()` returns primitive number **`1`** (not `null`) on untouched, cleared, or invalid-`NODE` ranges; `getStyledTextSegments(['hyperlink'])` returns segments with `hyperlink: null` | probe: text-ranges-and-geometry.js hyperlinkValidation |
 | `setRangeFontName`, `setRangeFontSize`, `setRangeLineHeight`, `setRangeParagraphSpacing` on styled text | Detach the text style from that range only, even with the style's own value; the node's `textStyleId` then reads `figma.mixed` | probe: text-ranges-and-geometry.js rangeSetterTextStyle |
 
@@ -50,6 +51,40 @@ text.resize(240, text.height);
 **What happens:** Styling character ranges with `setRangeFills()` makes `text.fills === figma.mixed` (`Array.isArray(text.fills) === false`; see [nodes-layout-and-text.md](nodes-layout-and-text.md)). Calling `text.getStyledTextSegments(['fills'])` partitions `'Hello World'` into 3 segments (`[0, 5]`, `[5, 6]`, `[6, 11]`) with keys `['characters', 'end', 'fills', 'start']` — and unlike `getRangeAllFontNames(0, 0)` (which throws on empty text), `getStyledTextSegments(['fills', 'fontName'])` returns `[]` without throwing on an empty `TextNode`.
 
 **Safe pattern:** Prefer `text.getStyledTextSegments(['fills', 'fontName', 'hyperlink'])` when inspecting styled runs across mixed or potentially empty `TextNode`s.
+
+---
+
+### Each segment from `getStyledTextSegments(['fontName'])` has one font, and fields you didn't ask for are missing
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/text-ranges-and-geometry.js#L343`](../probes/text-ranges-and-geometry.js#L343) (`segmentFontNames`)
+
+**What happens:** On text nodes mixing Inter Regular and Inter Bold, where `text.fontName` is `figma.mixed`, no segment's `fontName` was `figma.mixed`:
+- 'Regular Bold Regular', with the middle word Bold, gave three segments: Regular, Bold, Regular.
+- Every other character Bold gave ten one-character segments.
+- Asked for `['fontName', 'fontSize']`, with a size change inside both fonts' runs, it gave five segments. They split wherever either field changes, and each had one font.
+
+`figma.loadFontAsync()` succeeded on every segment's `fontName`. A node with one font gave one segment, and an empty node gave `[]`.
+
+Asked for `['fontSize']` only, `seg.fontName` was `undefined`. Asked for `['fills']`, the segments' keys were `characters`, `end`, `fills` and `start` only ([previous entry](#getstyledtextsegments-safely-returns--on-empty-text-and-handles-figmamixed-range-fills-cleanly)).
+
+**Not tested:** fonts from different families, a font missing on the machine (`hasMissingFont`), and text with a text style applied.
+
+**Safe pattern:** To load every font a text node uses, ask for `'fontName'` and load each segment's font once:
+
+```js
+const seen = new Set();
+for (const seg of node.getStyledTextSegments(['fontName'])) {
+  const key = seg.fontName.family + '/' + seg.fontName.style;
+  if (seen.has(key)) continue;
+  seen.add(key);
+  await figma.loadFontAsync(seg.fontName);
+}
+```
+
+Keep `'fontName'` in the field list, or `seg.fontName` is `undefined`. On empty text this loads nothing, so load `text.fontName` before writing `characters` (see [nodes-layout-and-text.md](nodes-layout-and-text.md#textfontname-returns-figmamixed-on-multi-style-text-and-getrangeallfontnames0-0-throws-on-empty-text)).
+
+The `mixed-font-load-direct` lint rule doesn't flag a `loadFontAsync(x.fontName)` on the same line as a `getStyledTextSegments(` call or up to 12 lines below it. It can't tell which fields the call asks for, or whether the load uses a segment at all.
 
 ---
 

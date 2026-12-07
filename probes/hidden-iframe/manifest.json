@@ -1,0 +1,20 @@
+{
+  "name": "Field Notes — Hidden Iframe Probe",
+  "id": "field-notes-hidden-iframe-probe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["http://localhost:8792"],
+    "reasoning": "Live probe: the hidden iframe reports to a local log server what still runs after figma.closePlugin()."
+  },
+  "menu": [
+    { "name": "1. Close right after showUI", "command": "close-after-showui" },
+    { "name": "2. Close while the iframe is working", "command": "close-during-work" },
+    { "name": "3. Safe pattern", "command": "safe-pattern" },
+    { "name": "4. Safe pattern with a visible UI (control)", "command": "safe-pattern-visible" },
+    { "name": "5. Report", "command": "report" }
+  ]
+}
