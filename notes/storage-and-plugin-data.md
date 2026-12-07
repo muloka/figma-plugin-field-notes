@@ -6,7 +6,7 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 | API | Scope & sync | Value types | Visibility | Limits | Source |
 |---|---|---|---|---|---|
-| `figma.clientStorage` (`getAsync`/`setAsync`) | Per plugin ID, local machine only (shared across all files, does not sync) | Tested: plain objects, `Uint8Array`, primitives and `undefined` round-trip; functions throw (`Cannot unwrap function`, Figma's own serializer) | Only this plugin ID | 5 MB (5 MiB) across all of a plugin's keys, counted by string length / array length, not UTF-8 bytes; no key-length or key-count limit found up to a 1 MiB key and 5,000 keys | probe: storage-and-plugin-data.js clientStorage, clientStorageLimits, keyLengthLimits; client-storage-across-files.js clientStorageAcrossFiles; docs |
+| `figma.clientStorage` (`getAsync`/`setAsync`) | Per plugin ID, local machine only (shared across all files, does not sync) | Tested: plain objects, `Uint8Array` and strings round-trip; `setAsync(key, undefined)` reads back `undefined` (stored or deleted, the probe can't tell); functions throw (`Cannot unwrap function`, Figma's own serializer) | Only this plugin ID | 5 MB (5 MiB) across all of a plugin's keys, counted by string length / array length, not UTF-8 bytes; no key-length or key-count limit found up to a 1 MiB key and 5,000 keys | probe: storage-and-plugin-data.js clientStorage, clientStorageLimits, keyLengthLimits; client-storage-across-files.js clientStorageAcrossFiles; docs |
 | `node.setPluginData` / `figma.root.setPluginData` | Stored on the node / document; travels with file, copies on `node.clone()`, and instances read their main component's data | Strings only (`""` deletes key; `''` is a valid key) | Only this plugin ID | key + value ≤ 102,400 UTF-8 bytes per entry (same on nodes, pages, and `figma.root`); no per-node limit found up to 10,000 keys or ~5 MB | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, cloneInheritance, sizeCeiling, keyLengthLimits, perNodeTotals, documentAndPageCeiling, instancePluginData; docs |
 | `node.setSharedPluginData` | Stored on the node / document under a shared namespace; copies on `node.clone()`, and instances read their main component's data | Strings (`""` deletes key; string-only per docs) | Any plugin knowing the namespace (3–1,000 chars; the error text allows alphanumerics, `_` and `.`) | namespace + key + value ≤ 102,400 UTF-8 bytes per entry; no per-node limit found up to 10,000 keys or ~5 MB | probe: storage-and-plugin-data.js stringOnlyAndEmptyDeletion, sharedNamespaceValidation, cloneInheritance, sizeCeiling, keyLengthLimits, perNodeTotals, instancePluginData; docs |
 | `node.setRelaunchData` | Stored on the node / document; surfaces relaunch buttons in Figma's inspector and copies on `node.clone()` | `{ [command]: description }` strings (`{}` clears) | Visible to all users in Figma UI | Short UI descriptions (command keys not validated against manifest) | probe: lifecycle-and-commands/code.js relaunchData; docs |
@@ -92,10 +92,11 @@ function utf8Bytes(str) {
   let bytes = 0;
   for (let i = 0; i < str.length; i++) {
     const c = str.charCodeAt(i);
+    const next = str.charCodeAt(i + 1);
     if (c < 0x80) bytes += 1;
     else if (c < 0x800) bytes += 2;
-    else if (c >= 0xd800 && c <= 0xdbff) { bytes += 4; i++; } // surrogate pair
-    else bytes += 3;
+    else if (c >= 0xd800 && c <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) { bytes += 4; i++; } // surrogate pair
+    else bytes += 3; // includes a lone surrogate, which UTF-8 encoders write as 3 bytes
   }
   return bytes;
 }
@@ -160,7 +161,7 @@ function utf8Bytes(str) {
 - **Probe:** [`probes/plugin-data-keys-after-clear.js#L166`](../probes/plugin-data-keys-after-clear.js#L166) (`sameRunAfterClear`, `nextRunAfterClear`)
 
 **What happens:** In one run, the probe wrote two shared keys and one private key on 330 rectangles: 300 in a frame on the current page and 30 on another page. In a fresh run, it cleared them with `setSharedPluginData(ns, key, '')` and `setPluginData(key, '')`, leaving 20 rectangles untouched as a control.
-- **Same run:** `getSharedPluginDataKeys()` and `getPluginDataKeys()` listed nothing on the cleared nodes straight away. They also listed nothing after a 0 ms and a 1 s timer, and after a fresh `getNodeByIdAsync()` lookup. A second `findAll()` walk of the frame found no cleared node still listing shared keys. The same held on the other page, after `loadAsync()`.
+- **Same run:** `getSharedPluginDataKeys()` and `getPluginDataKeys()` listed nothing on the cleared nodes straight away. They also listed nothing after a 0 ms and a 1 s timer, and after a fresh `getNodeByIdAsync()` lookup. A second `findAll()` walk of the frame found no cleared node still listing shared keys. On the other page, after `loadAsync()`, the keys also stopped being listed straight away; the timers, lookup and second walk weren't repeated there.
 - **Next run:** a fresh run listed no keys on any cleared node.
 - **Control:** the 20 untouched rectangles listed their keys throughout.
 

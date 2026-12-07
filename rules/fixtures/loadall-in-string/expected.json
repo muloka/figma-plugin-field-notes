@@ -1,0 +1,11 @@
+{
+  "findings": [
+    {
+      "id": "documentchange-without-loadall",
+      "rule": "documentchange-without-loadall",
+      "path": "code.js",
+      "line": 3
+    }
+  ],
+  "negativeFor": []
+}

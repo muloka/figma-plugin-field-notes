@@ -7,9 +7,9 @@ Runtime traps with suffixed component property keys, reading definitions on vari
 ### `instance.setProperties()` requires suffixed keys for `TEXT`/`BOOLEAN`/`INSTANCE_SWAP`, unsuffixed keys for `VARIANT`
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L17`](../probes/components-and-slots.js#L17) (`propertyKeys`)
+- **Probe:** [`probes/components-and-slots.js#L17`](../probes/components-and-slots.js#L17) (`propertyKeys`), [`probes/components-and-slots.js#L116`](../probes/components-and-slots.js#L116) (`slots`), [`probes/components-and-slots.js#L200`](../probes/components-and-slots.js#L200) (`variantClone`)
 
-**What happens:** `addComponentProperty('Label', 'TEXT', 'Click')` returns a suffixed key such as `"Label#42:0"` (probed for `TEXT`, `BOOLEAN`, and `SLOT`, and documented for `INSTANCE_SWAP`), whereas `VARIANT` properties have **unsuffixed** keys (e.g., `"Size"`). Passing the bare display name `{ Label: 'Updated' }` to `instance.setProperties()` throws `in setProperties: Could not find a component property with name: 'Label'`.
+**What happens:** `addComponentProperty('Label', 'TEXT', 'Click')` returns a suffixed key such as `"Label#42:0"`, whereas `VARIANT` properties have **unsuffixed** keys (e.g., `"Size"`). `addComponentProperty()` returned suffixed keys for `TEXT`, `BOOLEAN` and `INSTANCE_SWAP`, and a slot made with `createSlot()` got one too. Passing the bare display name `{ Label: 'Updated' }` to `instance.setProperties()` throws `in setProperties: Could not find a component property with name: 'Label'`. `setProperties()` accepted suffixed `TEXT` and `BOOLEAN` keys and an unsuffixed `VARIANT` key; an `INSTANCE_SWAP` key wasn't passed to it.
 
 **Safe pattern:** Always read the exact keys from `componentPropertyDefinitions` (or `instance.componentProperties`) — or store the key returned by `addComponentProperty()` — before calling `instance.setProperties()`.
 
@@ -49,7 +49,7 @@ const defs = owner.componentPropertyDefinitions;
 
 **What happens:** Figma derives variant axes directly from each child component's `name` using `Prop=Value, Prop2=Value2` syntax. Passing components named `"Primary"` and `"Secondary"` renames them to `"Property 1=Primary"` and `"Property 1=Secondary"` under a `"Property 1"` axis. A stray comma inside a value (such as `"Size=a,b"` alongside `"Size=c"`) renames the child to `"Property 1=Size=a,b"` and leaves the `COMPONENT_SET` broken so reading `componentPropertyDefinitions` throws `in get_componentPropertyDefinitions: Component set has existing errors`.
 
-**Safe pattern:** Validate that axis names and values contain neither `=` nor `,`, format component names as `Axis=Value` before calling `figma.combineAsVariants()`, and snapshot original names so you can restore them if combining fails.
+**Safe pattern:** Validate that axis names and values contain neither `=` nor `,`, format component names as `Axis=Value` before calling `figma.combineAsVariants()`, and snapshot original names so you can restore them. `combineAsVariants()` doesn't throw on a stray comma, so read `componentPropertyDefinitions` on the new set afterwards to check that it isn't broken.
 
 ---
 
@@ -63,7 +63,7 @@ const defs = owner.componentPropertyDefinitions;
 2. Trying to populate a slot via `instance.setProperties({ 'Content#...': ... })` throws `in setProperties: Slot component property values cannot be edited`.
 3. Appending a node at `x=99, y=77` (a clone, in the probe) to a `NONE`-layout slot with `instSlot.appendChild(cloned)` leaves it at `(99, 77)`, which can put it outside the slot's bounds. This is ordinary reparenting behavior: any `appendChild` keeps local `x`/`y` (see [nodes-layout-and-text.md](nodes-layout-and-text.md)).
 
-**Safe pattern:** Call `variant.createSlot()` on each `COMPONENT`; populate an instance's slot by finding its `SLOT` child node and calling `slotNode.appendChild(child)`; validate source nodes before clearing existing slot children; and reset `child.x = 0; child.y = 0` when `slotNode.layoutMode === 'NONE'`.
+**Safe pattern:** Call `createSlot()` on a `COMPONENT`, not on the `COMPONENT_SET` (the probe called it on one variant of a set; calling it on several variants of one set wasn't tried); populate an instance's slot by finding its `SLOT` child node and calling `slotNode.appendChild(child)`; validate source nodes before clearing existing slot children; and reset `child.x = 0; child.y = 0` when `slotNode.layoutMode === 'NONE'`.
 
 ---
 
@@ -78,7 +78,9 @@ const defs = owner.componentPropertyDefinitions;
 
 ```js
 const clean = existing.map(function(a) {
-  const out = a.labelMarkdown !== undefined ? { labelMarkdown: a.labelMarkdown } : { label: a.label };
+  const out = {};
+  if (a.labelMarkdown !== undefined) out.labelMarkdown = a.labelMarkdown;
+  else if (a.label !== undefined) out.label = a.label;
   if (a.categoryId !== undefined) out.categoryId = a.categoryId;
   if (a.properties !== undefined) out.properties = a.properties;
   return out;

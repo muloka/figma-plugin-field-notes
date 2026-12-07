@@ -9,7 +9,7 @@ Runtime traps when binding variables to paints, inspecting `boundVariables`, wri
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`directSetBoundVariableFills`, `setBoundVariableForPaint`)
 
-**What happens:** Calling `rect.setBoundVariable('fills', colorVar)` throws `in setBoundVariable: fills and strokes variable bindings must be set on paints directly`. Unlike scalar fields such as `width` (the one scalar binding probed), paint properties bind per-paint.
+**What happens:** Calling `rect.setBoundVariable('fills', colorVar)` throws `in setBoundVariable: fills and strokes variable bindings must be set on paints directly`. Unlike scalar fields such as `width` (the scalar field this check bound), paint properties bind per-paint.
 
 **Safe pattern:** Clone the `fills` (or `strokes`) array, bind the color onto the paint object with `figma.variables.setBoundVariableForPaint()`, and reassign the array:
 
@@ -21,14 +21,19 @@ rect.fills = fills;
 
 ---
 
-### `node.boundVariables` returns different shapes for scalar vs. array properties
+### `node.boundVariables` returns a single alias for some fields and an array for others
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`setBoundVariableForPaint`)
+- **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`setBoundVariableForPaint`), [`probes/variables-and-tokens.js#L192`](../probes/variables-and-tokens.js#L192) (`cornerRadiusBinding`), [`probes/variables-and-tokens.js#L270`](../probes/variables-and-tokens.js#L270) (`textRangeBindingClear`)
 
-**What happens:** Reading `node.boundVariables.width` returns a **single** `{ type: "VARIABLE_ALIAS", id }` object, whereas `node.boundVariables.fills` returns an **array** `[{ type: "VARIABLE_ALIAS", id }]` (probed with a single bound paint). Treating `boundVariables` uniformly as either an object or an array breaks on half of Figma's bindable fields.
+**What happens:** The shape depends on the field, not on whether the field holds one value:
+- `node.boundVariables.width`, and each of the four corner-radius fields, returned a **single** `{ type: "VARIABLE_ALIAS", id }` object.
+- `node.boundVariables.fills` returned an **array**, `[{ type: "VARIABLE_ALIAS", id }]`, with one bound paint.
+- On a text node, `boundVariables.fontSize` returned an **array** too, even when the whole node was bound with `setBoundVariable('fontSize', v)`.
 
-**Safe pattern:** Normalize each `boundVariables[field]` entry with `Array.isArray(v) ? v : [v]` when enumerating bindings, and use `variable.resolveForConsumer(node)` when you need the resolved value for the node's active mode (note that `COLOR` channel floats are stored as 32-bit floats, e.g. `0.1` reads back as `0.10000000149011612`).
+Code that treats every entry as an object, or every entry as an array, breaks on the other kind. Only these fields were probed.
+
+**Safe pattern:** Normalize each `boundVariables[field]` entry with `Array.isArray(v) ? v : v ? [v] : []` when enumerating bindings, and use `variable.resolveForConsumer(node)` when you need the resolved value for the node's active mode (note that `COLOR` channel floats are stored as 32-bit floats, e.g. `0.1` reads back as `0.10000000149011612`).
 
 ---
 
@@ -89,16 +94,18 @@ try {
 - **Probe:** [`probes/variables-and-tokens.js#L100`](../probes/variables-and-tokens.js#L100) (`effectBindingSpread`)
 
 **What happens:**
-- A drop shadow with `spread: 4`, passed to `figma.variables.setBoundVariableForEffect()`, came back with `spread: 0` whether the bound field was `color`, `radius` or `spread`. An inner shadow with `color` bound did the same (the only field tried on it). Nothing threw, the binding was in place, and the object passed in still had `spread: 4`.
+- A drop shadow with `spread: 4`, passed to `figma.variables.setBoundVariableForEffect()`, came back with `spread: 0` whether the bound field was `color`, `radius` or `spread`. An inner shadow with `color` bound did the same (the only field tried on it). Binding `offsetX` or `offsetY` wasn't tried. Nothing threw, the binding was in place, and the object passed in still had `spread: 4`.
 - Writing the returned effect to `node.effects` or to an effect style's `effects` saved `spread: 0`. Only with `spread` itself bound did the node and the style read back a spread: the variable's value.
 - Binding the effect read back from `node.effects[0]`, which had `spread: 4`, also returned `spread: 0`.
 - With `color` bound, the node and the style read back the variable's colour on the drop shadow. On the inner shadow they read back the colour passed in, with the binding present. What the canvas draws for that inner shadow wasn't checked.
 
-**Safe pattern:** After binding, copy `spread` back onto the returned effect before you write it. For an inner shadow, also write the variable's resolved colour, so reads of `effect.color` match the binding. In the probe this kept the spread, the colour and the binding, on both kinds of shadow:
+**Safe pattern:** After binding a field other than `spread`, copy the returned effect, then set `spread` back on the copy before you write it. For an inner shadow, also write the variable's resolved colour, so reads of `effect.color` match the binding.
+
+In the probe, with `color` bound and the copy written to a node's `effects`, this kept the spread, the colour and the binding, on both kinds of shadow. It wasn't tried on an effect style, or with another field bound. The probe always wrote to a copy, never to the returned object itself:
 
 ```js
-let effect = figma.variables.setBoundVariableForEffect(shadow, 'color', colorVar);
-if (shadow.spread !== undefined) effect = { ...effect, spread: shadow.spread };
+const effect = { ...figma.variables.setBoundVariableForEffect(shadow, 'color', colorVar) };
+if (shadow.spread !== undefined) effect.spread = shadow.spread;
 if (effect.type === 'INNER_SHADOW') effect.color = colorVar.resolveForConsumer(node).value;
 node.effects = [effect];
 ```
@@ -141,7 +148,7 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 - When the binding covered all of the text, whether it was made with `setRangeBoundVariable()` over the whole range or with `setBoundVariable()`, `setBoundVariable('fontSize', null)` cleared it.
 - `getStyledTextSegments(['boundVariables'])` showed which range was bound: one segment `0–5` with `boundVariables.fontSize`, one `5–11` without.
 
-**Safe pattern:** Check `getRangeBoundVariable(0, node.characters.length, field)` first. If it returns `figma.mixed`, part of the text is bound: clear it with `setRangeBoundVariable(0, node.characters.length, field, null)`, as the probe did. Otherwise `setBoundVariable(field, null)` clears it. Skip empty text, because a range with `start >= end` throws (see [text-ranges-and-geometry.md](text-ranges-and-geometry.md)). `getStyledTextSegments(['boundVariables'])` lists the bound ranges.
+**Safe pattern:** Check `getRangeBoundVariable(0, node.characters.length, field)` first. If it returns `figma.mixed`, part of the text is bound: clear it with `setRangeBoundVariable(0, node.characters.length, field, null)`, as the probe did. Otherwise `setBoundVariable(field, null)` clears it. On empty text, don't call the range methods, because a range with `start >= end` throws (see [text-ranges-and-geometry.md](text-ranges-and-geometry.md)); clearing a binding on empty text wasn't tested. `getStyledTextSegments(['boundVariables'])` lists the bound ranges.
 
 ---
 

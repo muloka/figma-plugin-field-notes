@@ -7,7 +7,7 @@ Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` U
 | Capability | `code.js` (QuickJS worker) | `ui.html` (`data:` `null`-origin iframe) | Source |
 |---|---|---|---|
 | `figma.*` scene graph, `clientStorage`, `pluginData` / `sharedPluginData` | Available | Unavailable | docs |
-| `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` enforces both `networkAccess.allowedDomains` and CORS) | Available (`fetch` enforces both `networkAccess.allowedDomains` and `null`-origin CORS) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis (fetch); network-access/code.js workerFetch; network-access/ui.html uiFetch |
+| `fetch`, `atob`, `btoa`, `setTimeout`, `?.` / `??` | Available (`fetch` enforces both `networkAccess.allowedDomains` and CORS; requests carry `Origin: null`) | Available (`fetch` enforces both `networkAccess.allowedDomains` and CORS; requests carry `Origin: null`) | probe: sandbox-and-loader.js globals, optionalChaining; ui-iframe/ui.html browserApis (fetch); network-access/code.js workerFetch; network-access/ui.html uiFetch |
 | DOM, `HTMLCanvasElement`, WebGL, `WebSocket`, `URL`, `TextEncoder`, `Worker`, `Audio` | `undefined` | Present. A `WebSocket` to a listed local server opened (see [network-access-and-cors.md](network-access-and-cors.md)); `Worker` and `Audio` weren't exercised | probe: sandbox-and-loader.js globals, browserOnlyGlobals; ui-iframe/ui.html browserApis; websocket-access/code.js portEntriesOnly; docs |
 | `crypto` | `undefined` | `crypto.getRandomValues` works; `crypto.subtle` & `crypto.randomUUID` are `undefined` (`isSecureContext === false`) | probe: sandbox-and-loader.js globals; ui-iframe/ui.html cryptoApi, uiOrigin |
 | `localStorage`, `sessionStorage`, `indexedDB` | `undefined` | Blocked (throws on property read / `indexedDB.open()`) | probe: sandbox-and-loader.js browserOnlyGlobals; ui-iframe/ui.html browserStorage |
@@ -22,7 +22,7 @@ Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` U
 
 **What happens:** Before executing a plugin, Figma's loader runs `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m` against the **raw source text** (comments included) and rejects the file with `Error: SyntaxError: possible import expression rejected around line 1`. A harmless comment ending in the word `import` (such as `// token-import` on line 6 of `probes/loader-regex/code.js`) directly above another `//` comment line matches across the newline — and Figma reports `around line 1` because `(.*)` does not span newlines.
 
-**Safe pattern:** Never end a comment line with the standalone word `import` above another comment, and guard `code.js` (and extracted `<script>` blocks from `ui.html`) in CI with both `vm.Script` and Figma's exact regex:
+**Safe pattern:** Never end a comment line with the standalone word `import` above another comment, and guard `code.js` in CI with both `vm.Script` and Figma's exact regex. The rejection was reproduced on `code.js` only; checking extracted `<script>` blocks from `ui.html` too is a precaution:
 
 ```js
 const scanner = /^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m;
@@ -103,11 +103,11 @@ parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
 
 ---
 
-### Hidden iframe (`{ visible: false }`) workers are torn down immediately by `figma.closePlugin()`
+### Hidden iframe (`{ visible: false }`) work is cut off by `figma.closePlugin()`
 
 - **Field-observed:** 2026-12 · Figma Desktop · `code.js` ↔ `ui.html`
 
-**What happens:** UI-less plugins that need browser APIs (Canvas, WebAudio, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. Calling `figma.closePlugin()` before the iframe finishes tears the iframe down once the current code finishes (see [lifecycle-and-commands.md](lifecycle-and-commands.md): `close` fires after the synchronous turn and its pending microtasks), cancelling any in-flight work or replies.
+**What happens:** UI-less plugins that need browser APIs (Canvas, WebSocket, `TextEncoder`, `crypto.getRandomValues`) can spin up a hidden iframe with `figma.showUI(__html__, { visible: false })`. A field report said that calling `figma.closePlugin()` before the iframe finishes tears it down, cancelling any in-flight work or replies. Exactly when the iframe goes hasn't been probed. In a plugin with no UI, `close` fires after the synchronous turn and its pending microtasks (see [lifecycle-and-commands.md](lifecycle-and-commands.md)), but that probe had no iframe.
 
 **Safe pattern:** Wait for a `UI_READY` handshake, exchange work over `postMessage`, and call `figma.closePlugin()` only after the iframe posts back a completion message (plus a timeout fallback so errors never hang the plugin).
 

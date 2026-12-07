@@ -119,10 +119,10 @@ figma.on('documentchange', handler);
   - `removed` read `false`, both on the object `remove()` was called on and on the looked-up node.
   - The result was the same in a fresh run 41 s later.
 - **Instances of that component:** `instance.getMainComponentAsync()` returned the same parentless component.
-- **Component deleted by hand** in the canvas, with an instance beside it: the same. The component kept `removed: false` and got `parent: null`, and the instance's `getMainComponentAsync()` returned it.
+- **Component deleted by hand** in the canvas, with an instance beside it: the same. The component kept `removed: false` and got `parent: null`, and the instance's `getMainComponentAsync()` returned it. In the fresh run, the lookup still returned the component, but the probe didn't find the instance, so `getMainComponentAsync()` was only checked in the first run.
 - **Not tested:** how long a deleted component keeps resolving, and whether it still does after the file is closed and reopened.
 
-**Safe pattern:** To check that a component is still in the document, walk its parent chain up to the document. A non-null lookup, `removed === false` and a non-null `getMainComponentAsync()` don't show that it is. Check `removed` first, because reading `parent` on any other removed node throws (see above).
+**Safe pattern:** To check that a component is still in the document, walk its parent chain up to the document. A non-null lookup, `removed === false` and a non-null `getMainComponentAsync()` don't show that it is. Check `removed` first, because reading properties of any other removed node throws (see above).
 
 ```js
 function isInDocument(node) {

@@ -11,12 +11,17 @@ Runtime traps with Auto Layout sizing order, frozen paint/effect arrays, `figma.
 
 **What happens:** Setting `node.layoutSizingHorizontal = 'FILL'` before appending `node` to an auto-layout parent — or setting `'HUG'` on a frame whose `layoutMode` is `'NONE'` — throws `in set_layoutSizingHorizontal: node must be an auto-layout frame or a child of an auto-layout frame` (the same ordering rule applies to `layoutSizingVertical` per `@figma/plugin-typings`).
 
-**Safe pattern:** Always set `parent.layoutMode` and call `parent.appendChild(child)` **before** assigning `FILL` or `HUG`:
+**Safe pattern:** The two values need different things done first:
+- For `'FILL'`, set `parent.layoutMode` and call `parent.appendChild(child)` **before** assigning it.
+- For `'HUG'` on a frame, give that frame its own `layoutMode` (`'HORIZONTAL'` or `'VERTICAL'`) first, as the probe did. Setting `'HUG'` on a frame without auto layout, inside an auto-layout parent, wasn't tried.
 
 ```js
 parent.layoutMode = 'HORIZONTAL';
 parent.appendChild(child);
 child.layoutSizingHorizontal = 'FILL';
+
+frame.layoutMode = 'HORIZONTAL';
+frame.layoutSizingHorizontal = 'HUG';
 ```
 
 ---
@@ -41,7 +46,7 @@ The probe's older single checks agree: a `'FILL'` child resized from width 100 t
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/nodes-layout-and-text.js#L157`](../probes/nodes-layout-and-text.js#L157) (`frozenArrays`)
 
-**What happens:** Figma freezes both the array and the paint objects inside `node.fills`, `node.strokes`, and `node.effects`. Assigning `rect.fills[0].color.r = 0` throws `'r' is read-only`, and calling `.push(...)` on `fills`, `strokes`, or `effects` throws `object is not extensible`. Per `@figma/plugin-typings`, `node.fills` can also be the `figma.mixed` Symbol on `TextNode` rather than an array.
+**What happens:** Figma freezes the `node.fills`, `node.strokes` and `node.effects` arrays, and the objects inside them. Calling `.push(...)` on `fills`, `strokes`, or `effects` throws `object is not extensible`. Assigning `rect.fills[0].color.r = 0` throws `'r' is read-only`; that nested write was only tried on a fill. On a `TextNode` with ranges styled differently, `node.fills` is the `figma.mixed` Symbol rather than an array (live-probed in [text-ranges-and-geometry.md](text-ranges-and-geometry.md#getstyledtextsegments-safely-returns--on-empty-text-and-handles-figmamixed-range-fills-cleanly)).
 
 **Safe pattern:** Guard with `Array.isArray(node.fills)` (for `TextNode` mixed fills), clone both the array and any paint/effect object you modify, then reassign the whole property:
 

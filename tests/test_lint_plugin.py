@@ -81,6 +81,18 @@ class SharedFixtureTests(unittest.TestCase):
         extra = [(f["path"], f["line"]) for f in actual if f not in expected["findings"]]
         self.assertEqual(extra, [("code.js", 5), ("code.js", 12), ("code.js", 23), ("code.js", 50)])
 
+    def test_fixture_runner_fails_when_the_loadall_guard_scans_strings(self) -> None:
+        # Negative control: with noComments, a string naming loadAllPagesAsync() silences the rule again
+        rule = next(r for r in RULES if r.id == "documentchange-without-loadall")
+        saved = rule.data["guard"]["params"]["scan"]
+        rule.data["guard"]["params"]["scan"] = "noComments"
+        try:
+            actual, expected = run_fixture(FIXTURES_DIR / "loadall-in-string")
+        finally:
+            rule.data["guard"]["params"]["scan"] = saved
+        self.assertEqual(actual, [])
+        self.assertNotEqual(actual, expected["findings"])
+
 
 class LintPluginTests(unittest.TestCase):
     def setUp(self) -> None:

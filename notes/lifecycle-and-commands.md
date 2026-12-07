@@ -28,8 +28,12 @@ Runtime behavior of `figma.on('run')`, `figma.command`, optional `parameters`, `
 
 ```js
 figma.on('run', async ({ command, parameters }) => {
-  const params = parameters || {};
-  // async initialization goes here
+  try {
+    const params = parameters || {};
+    // async initialization goes here
+  } catch (err) {
+    figma.notify(String(err), { error: true });
+  }
 });
 ```
 

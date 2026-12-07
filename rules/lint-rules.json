@@ -122,7 +122,7 @@
         "kind": "skipIfProjectMatches",
         "params": {
           "pattern": "\\bloadAllPagesAsync\\s*\\(",
-          "scan": "noComments",
+          "scan": "codeOnly",
           "role": "worker"
         }
       },
@@ -211,7 +211,7 @@
       "dynamicPageOnly": false,
       "captures": {},
       "guard": null,
-      "message": "getRangeAllFontNames(0, 0) throws 'Empty range selected' on empty text nodes.",
+      "message": "getRangeAllFontNames(0, 0) throws 'Empty range selected' on empty text nodes; branch on characters.length > 0, and on empty text load textNode.fontName (when it isn't figma.mixed).",
       "note": "notes/nodes-layout-and-text.md",
       "entry": "textfontname-returns-figmamixed-on-multi-style-text-and-getrangeallfontnames0-0-throws-on-empty-text"
     },
@@ -227,7 +227,7 @@
         "prop": 2
       },
       "guard": null,
-      "message": "setBoundVariable('{prop}', ...) throws; bind paint variables with figma.variables.setBoundVariableForPaint() on a cloned paint.",
+      "message": "setBoundVariable('{prop}', ...) throws; copy the {prop} array, replace the paint with the one figma.variables.setBoundVariableForPaint() returns, and assign the array back.",
       "note": "notes/variables-and-tokens.md",
       "entry": "paint-variable-bindings-cannot-use-nodesetboundvariablefills-variable"
     },
@@ -246,10 +246,10 @@
         "kind": "skipIfCaptureMatches",
         "params": {
           "group": 2,
-          "pattern": "^[A-Za-z0-9_.]{3,}$"
+          "pattern": "^[A-Za-z0-9_.]{3,1000}$"
         }
       },
-      "message": "Shared plugin data namespace '{ns}' is invalid at runtime (must be >= 3 chars using only [A-Za-z0-9_.], no hyphens/spaces).",
+      "message": "Shared plugin data namespace '{ns}' is invalid at runtime (must be 3 to 1,000 chars using only [A-Za-z0-9_.], no hyphens/spaces).",
       "note": "notes/storage-and-plugin-data.md",
       "entry": "setsharedplugindata-namespaces-must-be-31000-characters-and-hyphens-are-rejected"
     },
@@ -295,7 +295,7 @@
         "member": 1
       },
       "guard": null,
-      "message": "crypto.{member} is undefined in ui.html (data: null-origin isSecureContext === false); use crypto.getRandomValues() instead.",
+      "message": "crypto.{member} is undefined in ui.html (data: null-origin isSecureContext === false); check typeof crypto.{member} before using it, and generate UUIDs from crypto.getRandomValues() instead of crypto.randomUUID().",
       "note": "notes/ui-iframe-and-os.md",
       "entry": "non-secure-context-feature-detection-traps-cryptosubtle-cryptorandomuuid-indexeddb"
     },
@@ -314,7 +314,7 @@
           "text": "pluginMessage"
         }
       },
-      "message": "parent.postMessage() without a { pluginMessage: ... } wrapper is silently dropped by Figma.",
+      "message": "parent.postMessage() without a { pluginMessage: ... } wrapper never reaches figma.ui.onmessage as a usable message; wrap it as parent.postMessage({ pluginMessage: payload }, '*').",
       "note": "notes/sandbox-and-loader.md",
       "entry": "asymmetric-postmessage-envelope-and-data-url-null-origin-in-uihtml"
     }

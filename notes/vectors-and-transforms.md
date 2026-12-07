@@ -19,7 +19,7 @@ Runtime traps with `vectorPaths` SVG syntax limits, `rotation` pivot/direction a
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/vectors-and-transforms.js#L24`](../probes/vectors-and-transforms.js#L24) (`vectorPathSyntax`)
 
-**What happens:** Figma's `vectorPaths` parser accepts uppercase `M`, `L`, `Q`, `C`, and `Z` (including compact spacing like `M0 0 L10 0 L10 10 Z`), and rejects lowercase relative commands (`m`, `l`, `z`), `H`/`V` shorthands, and elliptical arcs (`A`) individually with `in set_vectorPaths: Failed to convert path. Invalid command at <cmd>`. Omitting `windingRule` throws a validation error requiring `"NONZERO"`, `"EVENODD"`, or `"NONE"`.
+**What happens:** Figma's `vectorPaths` parser accepts uppercase `M`, `L`, `Q`, `C`, and `Z` (including compact spacing like `M0 0 L10 0 L10 10 Z`), and rejects lowercase commands (`m`, `l`, `z`), `H`/`V` shorthands, and elliptical arcs (`A`) individually with `in set_vectorPaths: Failed to convert path. Invalid command at <cmd>`. Omitting `windingRule` throws a validation error requiring `"NONZERO"`, `"EVENODD"`, or `"NONE"`.
 
 **Safe pattern:** Normalize arbitrary SVG paths to absolute uppercase `M`/`L`/`Q`/`C`/`Z` commands (or use `figma.createNodeFromSvg(svgString)` when importing full SVGs), and always set an explicit `windingRule`.
 

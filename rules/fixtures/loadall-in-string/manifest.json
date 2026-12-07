@@ -1,0 +1,8 @@
+{
+  "name": "loadAllPagesAsync in a string",
+  "id": "fixture-loadall-in-string",
+  "api": "1.0.0",
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"]
+}

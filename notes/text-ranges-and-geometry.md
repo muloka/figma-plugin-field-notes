@@ -1,6 +1,6 @@
 # Rich text ranges & `TextNode` geometry
 
-Runtime traps with `textAutoResize` resets, UTF-16 surrogate-pair range indexing, `getStyledTextSegments()`, and `getRangeHyperlink()` returning primitive `1` instead of `null`.
+Runtime traps with `textAutoResize` resets, UTF-16 surrogate-pair range indexing, `getStyledTextSegments()`, `getRangeHyperlink()` returning primitive `1` instead of `null`, and range setters detaching a text style.
 
 ## `TextNode` Range & Sizing Quirks
 
@@ -10,7 +10,8 @@ Runtime traps with `textAutoResize` resets, UTF-16 surrogate-pair range indexing
 | `text.layoutSizingHorizontal = 'FILL'` | Switches `textAutoResize` from `'WIDTH_AND_HEIGHT'` to `'HEIGHT'` | probe: text-ranges-and-geometry.js textAutoResizeAndResize |
 | `setRange*` on emoji / surrogate pairs | Uses UTF-16 code units (`'A😀B'.length === 4`); splitting a surrogate pair `(1, 2)` expands across `(1, 3)`; `start >= end` and `end > length` throw | probe: text-ranges-and-geometry.js utf16RangeIndexing |
 | `setRangeFills` + `getStyledTextSegments` | Turns `text.fills` into `figma.mixed`; `getStyledTextSegments()` returns `[]` cleanly on empty text | probe: text-ranges-and-geometry.js mixedFillsAndSegments |
-| `getRangeHyperlink()` & `setRangeHyperlink()` | `getRangeHyperlink()` returns primitive number **`1`** (not `null`) on untouched, cleared, or invalid-`NODE` ranges; `getStyledTextSegments(['hyperlink'])` returns `null` | probe: text-ranges-and-geometry.js hyperlinkValidation |
+| `getRangeHyperlink()` & `setRangeHyperlink()` | `getRangeHyperlink()` returns primitive number **`1`** (not `null`) on untouched, cleared, or invalid-`NODE` ranges; `getStyledTextSegments(['hyperlink'])` returns segments with `hyperlink: null` | probe: text-ranges-and-geometry.js hyperlinkValidation |
+| `setRangeFontName`, `setRangeFontSize`, `setRangeLineHeight`, `setRangeParagraphSpacing` on styled text | Detach the text style from that range only, even with the style's own value; the node's `textStyleId` then reads `figma.mixed` | probe: text-ranges-and-geometry.js rangeSetterTextStyle |
 
 ---
 
@@ -70,7 +71,7 @@ text.resize(240, text.height);
 
 **What happens:** The probe applied a text style to three lines of text (`Heading`, `First item`, `Second item`), then called one setter on the middle line.
 - **`setRangeFontName`, `setRangeFontSize`, `setRangeLineHeight` and `setRangeParagraphSpacing`:** `getRangeTextStyleId()` on the middle line returned `''`, the other lines kept the style, and the node's `textStyleId` read `figma.mixed`. This happened even with the style's own value, for example `Inter Regular` on a style set to `Inter Regular`.
-- **`setRangeListOptions` (`UNORDERED` or `NONE`), `setRangeIndentation`, `setRangeHyperlink`, `setRangeFills` and `insertCharacters`:** the style stayed on every line.
+- **`setRangeListOptions` (`UNORDERED` or `NONE`), `setRangeIndentation`, `setRangeHyperlink`, `setRangeFills` and `insertCharacters` (which appended a line at the end, with `'BEFORE'`):** the style stayed on every line.
 - **Inside an instance:** on a text layer bound to a `TEXT` component property, `setRangeFontName` detached the style from the range, and `setRangeListOptions` and `setRangeHyperlink` didn't, as on plain text. The main component's text kept its style.
 - **`setRangeTextStyleIdAsync(start, end, '')`:** removed the style from that range without an error.
 
