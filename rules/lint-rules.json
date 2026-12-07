@@ -186,6 +186,13 @@
                 "assignReceiverGroup": 1,
                 "linesAbove": 5
               }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "listAvailableFontsAsync",
+                "linesAbove": 6
+              }
             }
           ]
         }

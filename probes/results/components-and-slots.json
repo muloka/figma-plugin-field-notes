@@ -22,12 +22,12 @@
         },
         "actual": {
           "definitionKeys": [
-            "Label#60:50",
-            "Disabled#60:53",
+            "Label#60:122",
+            "Disabled#60:125",
             "Size"
           ],
-          "returnedTextKey": "Label#60:50",
-          "returnedBoolKey": "Disabled#60:53",
+          "returnedTextKey": "Label#60:122",
+          "returnedBoolKey": "Disabled#60:125",
           "unsuffixedTextError": "in setProperties: Could not find a component property with name: 'Label'",
           "suffixedTextAndUnsuffixedVariantOk": true
         },
@@ -114,7 +114,7 @@
         "actual": {
           "createSlotOnSetType": "undefined",
           "createSlotOnVariantType": "function",
-          "slotPropertyKey": "Content#60:59",
+          "slotPropertyKey": "Content#60:131",
           "setPropertiesOnSlotThrew": true,
           "setPropertiesOnSlotError": "in setProperties: Slot component property values cannot be edited",
           "clonePosInNoneLayoutSlot": {
@@ -193,8 +193,8 @@
             "labelCharacters": "Changed",
             "badgeVisible": false,
             "instanceProperties": [
-              "Icon#<id>",
               "Badge#<id>",
+              "Icon#<id>",
               "Label#<id>",
               "State"
             ]
@@ -204,8 +204,8 @@
             "labelCharacters": "Label",
             "badgeVisible": true,
             "instanceProperties": [
-              "Icon#<id>",
               "Badge#<id>",
+              "Icon#<id>",
               "Label#<id>",
               "State"
             ]
@@ -226,8 +226,8 @@
             "labelCharacters": "Changed",
             "badgeVisible": false,
             "instanceProperties": [
-              "Icon#<id>",
               "Badge#<id>",
+              "Icon#<id>",
               "Label#<id>",
               "State"
             ]
@@ -236,13 +236,13 @@
         "actual": {
           "originalRefs": {
             "label": {
-              "characters": "Label#60:62"
+              "characters": "Label#60:134"
             },
             "badge": {
-              "visible": "Badge#60:65"
+              "visible": "Badge#60:137"
             },
             "icon": {
-              "mainComponent": "Icon#60:68"
+              "mainComponent": "Icon#60:140"
             }
           },
           "cloneName": "State=default",
@@ -268,9 +268,9 @@
             "icon": {}
           },
           "definitionKeysAfterClone": [
-            "Label#60:62",
-            "Badge#60:65",
-            "Icon#60:68",
+            "Label#60:134",
+            "Badge#60:137",
+            "Icon#60:140",
             "State"
           ],
           "originalInstanceFollows": {
@@ -278,9 +278,9 @@
             "labelCharacters": "Changed",
             "badgeVisible": false,
             "instanceProperties": [
-              "Icon#60:68",
-              "Badge#60:65",
-              "Label#60:62",
+              "Badge#60:137",
+              "Icon#60:140",
+              "Label#60:134",
               "State"
             ]
           },
@@ -289,21 +289,21 @@
             "labelCharacters": "Label",
             "badgeVisible": true,
             "instanceProperties": [
-              "Icon#60:68",
-              "Badge#60:65",
-              "Label#60:62",
+              "Badge#60:137",
+              "Icon#60:140",
+              "Label#60:134",
               "State"
             ]
           },
           "cloneRefsAfterRelink": {
             "label": {
-              "characters": "Label#60:62"
+              "characters": "Label#60:134"
             },
             "badge": {
-              "visible": "Badge#60:65"
+              "visible": "Badge#60:137"
             },
             "icon": {
-              "mainComponent": "Icon#60:68"
+              "mainComponent": "Icon#60:140"
             }
           },
           "relinkedCloneInstanceFollows": {
@@ -311,10 +311,480 @@
             "labelCharacters": "Changed",
             "badgeVisible": false,
             "instanceProperties": [
-              "Icon#60:68",
-              "Badge#60:65",
-              "Label#60:62",
+              "Badge#60:137",
+              "Icon#60:140",
+              "Label#60:134",
               "State"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "componentDocs": {
+        "expected": {
+          "documentationLinks": {
+            "none": {
+              "threw": false
+            },
+            "one": {
+              "threw": false
+            },
+            "oneReadBack": [
+              {
+                "uri": "https://example.com/one"
+              }
+            ],
+            "two": {
+              "threw": true,
+              "error": "in set_documentationLinks: Documentation links API takes a list of size 0 or 1"
+            },
+            "afterTwoReadBack": [
+              {
+                "uri": "https://example.com/one"
+              }
+            ]
+          },
+          "descriptionMarkdown": {
+            "bold": {
+              "threw": false,
+              "markdown": "**Bold** text",
+              "description": "Bold text",
+              "roundTrips": true
+            },
+            "bullets": {
+              "threw": false,
+              "markdown": "- one\n- two",
+              "description": "one\ntwo",
+              "roundTrips": true
+            },
+            "inlineCode": {
+              "threw": false,
+              "markdown": "Use `token` here",
+              "description": "Use token here",
+              "roundTrips": true
+            },
+            "loneAsterisk": {
+              "threw": false,
+              "markdown": "a \\* b",
+              "description": "a * b",
+              "roundTrips": false
+            },
+            "twoAsterisks": {
+              "threw": false,
+              "markdown": "a \\* b \\* c",
+              "description": "a * b * c",
+              "roundTrips": false
+            },
+            "nestedFourSpaces": {
+              "threw": false,
+              "markdown": "- parent\n    - child",
+              "description": "parent\nchild",
+              "roundTrips": true
+            },
+            "nestedTwoSpaces": {
+              "threw": false,
+              "markdown": "- parent\n- child",
+              "description": "parent\nchild",
+              "roundTrips": false
+            },
+            "link": {
+              "threw": false,
+              "markdown": "See [Docs](https://example.com/docs)",
+              "description": "See Docs",
+              "roundTrips": true
+            },
+            "intrawordAsterisks": {
+              "threw": false,
+              "markdown": "file*name and other*thing",
+              "description": "filename and otherthing",
+              "roundTrips": true
+            },
+            "tightEmphasis": {
+              "threw": false,
+              "markdown": "a *b* c",
+              "description": "a b c",
+              "roundTrips": true
+            }
+          },
+          "plainDescription": {
+            "threw": false,
+            "description": "Plain *text* and [a link](https://example.com)",
+            "markdown": "Plain \\*text\\* and [a link](https://example.com)"
+          },
+          "refused": {
+            "descriptionNull": {
+              "threw": true,
+              "error": "in set_description: Property \"description\" failed validation: Expected string, received null"
+            },
+            "descriptionUndefined": {
+              "threw": true,
+              "error": "in set_description: Property \"description\" failed validation: Required value missing"
+            },
+            "markdownNull": {
+              "threw": true,
+              "error": "in set_descriptionMarkdown: Property \"description\" failed validation: Expected string, received null"
+            },
+            "markdownUndefined": {
+              "threw": true,
+              "error": "in set_descriptionMarkdown: Property \"description\" failed validation: Required value missing"
+            }
+          },
+          "clearWithEmptyString": {
+            "threw": false,
+            "description": "",
+            "markdown": ""
+          },
+          "clearedVariant": {
+            "variantDescription": "",
+            "setDescription": "Set description",
+            "instanceMainDescription": "",
+            "instanceMainParentDescription": "Set description"
+          },
+          "linksOnVariant": {
+            "threw": false
+          },
+          "linksOnSet": {
+            "threw": false
+          },
+          "linksReadBack": {
+            "variant": [
+              {
+                "uri": "https://example.com/variant"
+              }
+            ],
+            "set": [
+              {
+                "uri": "https://example.com/set"
+              }
+            ]
+          }
+        },
+        "actual": {
+          "documentationLinks": {
+            "none": {
+              "threw": false
+            },
+            "one": {
+              "threw": false
+            },
+            "oneReadBack": [
+              {
+                "uri": "https://example.com/one"
+              }
+            ],
+            "two": {
+              "threw": true,
+              "error": "in set_documentationLinks: Documentation links API takes a list of size 0 or 1"
+            },
+            "afterTwoReadBack": [
+              {
+                "uri": "https://example.com/one"
+              }
+            ]
+          },
+          "descriptionMarkdown": {
+            "bold": {
+              "threw": false,
+              "markdown": "**Bold** text",
+              "description": "Bold text",
+              "roundTrips": true
+            },
+            "bullets": {
+              "threw": false,
+              "markdown": "- one\n- two",
+              "description": "one\ntwo",
+              "roundTrips": true
+            },
+            "inlineCode": {
+              "threw": false,
+              "markdown": "Use `token` here",
+              "description": "Use token here",
+              "roundTrips": true
+            },
+            "loneAsterisk": {
+              "threw": false,
+              "markdown": "a \\* b",
+              "description": "a * b",
+              "roundTrips": false
+            },
+            "twoAsterisks": {
+              "threw": false,
+              "markdown": "a \\* b \\* c",
+              "description": "a * b * c",
+              "roundTrips": false
+            },
+            "nestedFourSpaces": {
+              "threw": false,
+              "markdown": "- parent\n    - child",
+              "description": "parent\nchild",
+              "roundTrips": true
+            },
+            "nestedTwoSpaces": {
+              "threw": false,
+              "markdown": "- parent\n- child",
+              "description": "parent\nchild",
+              "roundTrips": false
+            },
+            "link": {
+              "threw": false,
+              "markdown": "See [Docs](https://example.com/docs)",
+              "description": "See Docs",
+              "roundTrips": true
+            },
+            "intrawordAsterisks": {
+              "threw": false,
+              "markdown": "file*name and other*thing",
+              "description": "filename and otherthing",
+              "roundTrips": true
+            },
+            "tightEmphasis": {
+              "threw": false,
+              "markdown": "a *b* c",
+              "description": "a b c",
+              "roundTrips": true
+            }
+          },
+          "plainDescription": {
+            "threw": false,
+            "description": "Plain *text* and [a link](https://example.com)",
+            "markdown": "Plain \\*text\\* and [a link](https://example.com)"
+          },
+          "refused": {
+            "descriptionNull": {
+              "threw": true,
+              "error": "in set_description: Property \"description\" failed validation: Expected string, received null"
+            },
+            "descriptionUndefined": {
+              "threw": true,
+              "error": "in set_description: Property \"description\" failed validation: Required value missing"
+            },
+            "markdownNull": {
+              "threw": true,
+              "error": "in set_descriptionMarkdown: Property \"description\" failed validation: Expected string, received null"
+            },
+            "markdownUndefined": {
+              "threw": true,
+              "error": "in set_descriptionMarkdown: Property \"description\" failed validation: Required value missing"
+            }
+          },
+          "clearWithEmptyString": {
+            "threw": false,
+            "description": "",
+            "markdown": ""
+          },
+          "clearedVariant": {
+            "variantDescription": "",
+            "setDescription": "Set description",
+            "instanceMainDescription": "",
+            "instanceMainParentDescription": "Set description"
+          },
+          "linksOnVariant": {
+            "threw": false
+          },
+          "linksOnSet": {
+            "threw": false
+          },
+          "linksReadBack": {
+            "variant": [
+              {
+                "uri": "https://example.com/variant"
+              }
+            ],
+            "set": [
+              {
+                "uri": "https://example.com/set"
+              }
+            ]
+          }
+        },
+        "drift": null
+      },
+      "defaultVariant": {
+        "expected": {
+          "setLayoutMode": "NONE",
+          "afterCombine": {
+            "defaultVariant": "Kind=a",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 0,0",
+              "Kind=b @ 0,0",
+              "Kind=c @ 0,0"
+            ]
+          },
+          "middleChildTopLeft": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 200,200",
+              "Kind=b @ 0,0",
+              "Kind=c @ 100,100"
+            ]
+          },
+          "higherVsLefter": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 200,200",
+              "Kind=b @ 100,0",
+              "Kind=c @ 0,50"
+            ]
+          },
+          "sameRow": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 100,0",
+              "Kind=b @ 0,0",
+              "Kind=c @ 200,0"
+            ]
+          },
+          "sameRowAfterLayerReorder": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=c",
+              "Kind=a",
+              "Kind=b"
+            ],
+            "positions": [
+              "Kind=c @ 200,0",
+              "Kind=a @ 100,0",
+              "Kind=b @ 0,0"
+            ]
+          },
+          "slightlyLowerButLefter": {
+            "defaultVariant": "Kind=c",
+            "layerOrder": [
+              "Kind=c",
+              "Kind=a",
+              "Kind=b"
+            ],
+            "positions": [
+              "Kind=c @ 0,10",
+              "Kind=a @ 200,200",
+              "Kind=b @ 100,0"
+            ]
+          },
+          "tiedAfterReorder": {
+            "defaultVariant": "Kind=a",
+            "layerOrder": [
+              "Kind=c",
+              "Kind=a",
+              "Kind=b"
+            ],
+            "positions": [
+              "Kind=c @ 0,0",
+              "Kind=a @ 0,0",
+              "Kind=b @ 0,0"
+            ]
+          }
+        },
+        "actual": {
+          "setLayoutMode": "NONE",
+          "afterCombine": {
+            "defaultVariant": "Kind=a",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 0,0",
+              "Kind=b @ 0,0",
+              "Kind=c @ 0,0"
+            ]
+          },
+          "middleChildTopLeft": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 200,200",
+              "Kind=b @ 0,0",
+              "Kind=c @ 100,100"
+            ]
+          },
+          "higherVsLefter": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 200,200",
+              "Kind=b @ 100,0",
+              "Kind=c @ 0,50"
+            ]
+          },
+          "sameRow": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=a",
+              "Kind=b",
+              "Kind=c"
+            ],
+            "positions": [
+              "Kind=a @ 100,0",
+              "Kind=b @ 0,0",
+              "Kind=c @ 200,0"
+            ]
+          },
+          "sameRowAfterLayerReorder": {
+            "defaultVariant": "Kind=b",
+            "layerOrder": [
+              "Kind=c",
+              "Kind=a",
+              "Kind=b"
+            ],
+            "positions": [
+              "Kind=c @ 200,0",
+              "Kind=a @ 100,0",
+              "Kind=b @ 0,0"
+            ]
+          },
+          "slightlyLowerButLefter": {
+            "defaultVariant": "Kind=c",
+            "layerOrder": [
+              "Kind=c",
+              "Kind=a",
+              "Kind=b"
+            ],
+            "positions": [
+              "Kind=c @ 0,10",
+              "Kind=a @ 200,200",
+              "Kind=b @ 100,0"
+            ]
+          },
+          "tiedAfterReorder": {
+            "defaultVariant": "Kind=a",
+            "layerOrder": [
+              "Kind=c",
+              "Kind=a",
+              "Kind=b"
+            ],
+            "positions": [
+              "Kind=c @ 0,0",
+              "Kind=a @ 0,0",
+              "Kind=b @ 0,0"
             ]
           }
         },
@@ -323,8 +793,8 @@
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 7,
-      "matched": 7,
+      "total": 9,
+      "matched": 9,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

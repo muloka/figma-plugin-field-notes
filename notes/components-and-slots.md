@@ -111,3 +111,37 @@ for (const child of copy.children) {
   }
 }
 ```
+
+---
+
+### `documentationLinks` takes at most one link, and `descriptionMarkdown` escapes a spaced `*` and flattens 2-space nesting
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/components-and-slots.js#L299`](../probes/components-and-slots.js#L299) (`componentDocs`)
+
+**What happens:**
+- **Links:** a one-link list works on a plain component, a variant and a component set. On the plain component, `documentationLinks = []` also works, and a two-link list throws `in set_documentationLinks: Documentation links API takes a list of size 0 or 1` and leaves the old link in place.
+- **Markdown kept as written:** bold, `- ` bullets, inline code, links, lists nested by 4 spaces, and asterisks that parse as emphasis (`file*name and other*thing`, `a *b* c`) read back from `descriptionMarkdown` unchanged.
+- **Markdown that changes:** a `*` with a space on both sides is stored escaped, so `a * b` reads back as `a \* b`. A list nested by 2 spaces is flattened: `- parent\n  - child` reads back as `- parent\n- child`.
+- **`description`** is the plain text. Markup is dropped, a link keeps its text and loses its URL (`See [Docs](https://example.com/docs)` reads `See Docs`), and asterisks that parse as emphasis disappear (`file*name and other*thing` reads `filename and otherthing`). Writing `description` directly stores the text as given, and `descriptionMarkdown` then reads it back with each `*` escaped.
+- **Clearing:** for both properties, `null` throws `… failed validation: Expected string, received null` and `undefined` throws `… failed validation: Required value missing`. The `descriptionMarkdown` setter's message names `"description"`. `''` clears both.
+- **Variants:** after a variant's description is cleared with `''`, the variant and an instance's main component both read `''`. The API doesn't fall back to the set's description, which stays on the set.
+
+**Field-observed, not checked by the probe:** a field report said an instance of a variant whose description was cleared shows a blank gap in the UI, not the set's description. The probe can't see the UI.
+
+**Safe pattern:** Write `descriptionMarkdown`, keep to one documentation link, and nest lists by 4 spaces. If the text contains asterisks, read `description` back to check none were taken as emphasis. Clear with `''`, never `null`. Don't count on a variant with a cleared description showing the set's.
+
+---
+
+### `defaultVariant` is the top-left variant by position, not the first or last layer
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/components-and-slots.js#L391`](../probes/components-and-slots.js#L391) (`defaultVariant`)
+
+**What happens:** The probe moved three 40×40 variants around a set without auto layout and read `defaultVariant` after each move:
+- The top-left variant was the default when it was the middle child, so neither `children[0]` nor the last child (the top row of the layers panel).
+- With 40×40 variants, one 50 px higher (no vertical overlap) beat one further left, while one only 10 px lower (overlapping vertically) won by being further left. Whether the cutoff is vertical overlap or a fixed y tolerance wasn't measured.
+- In a single row, the leftmost variant was the default. Reordering the layers so another variant became `children[0]` didn't change it.
+- Straight after `combineAsVariants()`, all three variants sat at 0,0, and the default was the variant created and passed first. With all three moved back to 0,0 after the layers were reordered, the default was still that variant, not the new `children[0]`.
+
+**Safe pattern:** To choose the default variant, move it above and to the left of every other variant in the set. Reordering layers doesn't change it, and `children[0]` isn't necessarily the default, so read `defaultVariant`. The probe didn't try sets with auto layout.

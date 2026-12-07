@@ -261,7 +261,7 @@ async function runProbe() {
         var instBadge = inst.findChild(function (n) { return n.name === 'badge'; });
         rec.labelCharacters = instLabel ? instLabel.characters : null;
         rec.badgeVisible = instBadge ? instBadge.visible : null;
-        rec.instanceProperties = Object.keys(inst.componentProperties || {});
+        rec.instanceProperties = Object.keys(inst.componentProperties || {}).sort();
         return rec;
       };
 
@@ -295,6 +295,159 @@ async function runProbe() {
       variantClone.error = e && e.message ? e.message : String(e);
     }
     results.checks.variantClone = variantClone;
+
+    // 8. Component docs: description, descriptionMarkdown and documentationLinks (what round-trips, what's refused)
+    var componentDocs = {};
+    var tryWrite = function (fn) {
+      try {
+        fn();
+        return { threw: false };
+      } catch (e) {
+        return { threw: true, error: e && e.message ? e.message : String(e) };
+      }
+    };
+    try {
+      var docComp = figma.createComponent();
+      root.appendChild(docComp);
+      docComp.name = '__fn_doc_component__';
+
+      var links = {};
+      links.none = tryWrite(function () { docComp.documentationLinks = []; });
+      links.one = tryWrite(function () { docComp.documentationLinks = [{ uri: 'https://example.com/one' }]; });
+      links.oneReadBack = docComp.documentationLinks;
+      links.two = tryWrite(function () { docComp.documentationLinks = [{ uri: 'https://example.com/one' }, { uri: 'https://example.com/two' }]; });
+      links.afterTwoReadBack = docComp.documentationLinks;
+      componentDocs.documentationLinks = links;
+
+      var markdownIn = {
+        bold: '**Bold** text',
+        bullets: '- one\n- two',
+        inlineCode: 'Use `token` here',
+        loneAsterisk: 'a * b',
+        twoAsterisks: 'a * b * c',
+        nestedFourSpaces: '- parent\n    - child',
+        nestedTwoSpaces: '- parent\n  - child',
+        link: 'See [Docs](https://example.com/docs)',
+        intrawordAsterisks: 'file*name and other*thing',
+        tightEmphasis: 'a *b* c'
+      };
+      var markdownOut = {};
+      Object.keys(markdownIn).forEach(function (name) {
+        var rec = tryWrite(function () { docComp.descriptionMarkdown = markdownIn[name]; });
+        if (!rec.threw) {
+          rec.markdown = docComp.descriptionMarkdown;
+          rec.description = docComp.description;
+          rec.roundTrips = rec.markdown === markdownIn[name];
+        }
+        markdownOut[name] = rec;
+      });
+      componentDocs.descriptionMarkdown = markdownOut;
+
+      var plainWrite = tryWrite(function () { docComp.description = 'Plain *text* and [a link](https://example.com)'; });
+      plainWrite.description = docComp.description;
+      plainWrite.markdown = docComp.descriptionMarkdown;
+      componentDocs.plainDescription = plainWrite;
+
+      componentDocs.refused = {
+        descriptionNull: tryWrite(function () { docComp.description = null; }),
+        descriptionUndefined: tryWrite(function () { docComp.description = undefined; }),
+        markdownNull: tryWrite(function () { docComp.descriptionMarkdown = null; }),
+        markdownUndefined: tryWrite(function () { docComp.descriptionMarkdown = undefined; })
+      };
+
+      var clearWrite = tryWrite(function () { docComp.descriptionMarkdown = ''; });
+      clearWrite.description = docComp.description;
+      clearWrite.markdown = docComp.descriptionMarkdown;
+      componentDocs.clearWithEmptyString = clearWrite;
+
+      // A variant whose description was cleared: does the API fall back to the set's description?
+      var docA = figma.createComponent();
+      root.appendChild(docA);
+      docA.name = 'Doc=a';
+      var docB = figma.createComponent();
+      root.appendChild(docB);
+      docB.name = 'Doc=b';
+      var docSet = figma.combineAsVariants([docA, docB], root);
+      docSet.description = 'Set description';
+      docA.description = 'Variant description';
+      docA.description = '';
+      var docInst = docA.createInstance();
+      root.appendChild(docInst);
+      var docMain = await docInst.getMainComponentAsync();
+      componentDocs.clearedVariant = {
+        variantDescription: docA.description,
+        setDescription: docSet.description,
+        instanceMainDescription: docMain ? docMain.description : null,
+        instanceMainParentDescription: docMain && docMain.parent ? docMain.parent.description : null
+      };
+      componentDocs.linksOnVariant = tryWrite(function () { docA.documentationLinks = [{ uri: 'https://example.com/variant' }]; });
+      componentDocs.linksOnSet = tryWrite(function () { docSet.documentationLinks = [{ uri: 'https://example.com/set' }]; });
+      componentDocs.linksReadBack = { variant: docA.documentationLinks, set: docSet.documentationLinks };
+    } catch (e) {
+      componentDocs.error = e && e.message ? e.message : String(e);
+    }
+    results.checks.componentDocs = componentDocs;
+
+    // 9. defaultVariant: the top-left variant on the canvas, or the first in layer order?
+    var defaultVariant = {};
+    try {
+      var makeKind = function (name) {
+        var v = figma.createComponent();
+        root.appendChild(v);
+        v.name = name;
+        v.resize(40, 40);
+        return v;
+      };
+      var kindA = makeKind('Kind=a');
+      var kindB = makeKind('Kind=b');
+      var kindC = makeKind('Kind=c');
+      var kindSet = figma.combineAsVariants([kindA, kindB, kindC], root);
+      kindSet.name = '__fn_default_variant_set__';
+      var placeKind = function (v, x, y) {
+        v.x = x;
+        v.y = y;
+      };
+      var kindSnapshot = function () {
+        return {
+          defaultVariant: kindSet.defaultVariant ? kindSet.defaultVariant.name : null,
+          layerOrder: kindSet.children.map(function (c) { return c.name; }),
+          positions: kindSet.children.map(function (c) { return c.name + ' @ ' + c.x + ',' + c.y; })
+        };
+      };
+      defaultVariant.setLayoutMode = kindSet.layoutMode;
+      defaultVariant.afterCombine = kindSnapshot();
+      // b is top-left, a is children[0], c is the last child (the top row of the layers panel)
+      placeKind(kindA, 200, 200);
+      placeKind(kindB, 0, 0);
+      placeKind(kindC, 100, 100);
+      defaultVariant.middleChildTopLeft = kindSnapshot();
+      // b is higher but further right; c is lower but further left
+      placeKind(kindA, 200, 200);
+      placeKind(kindB, 100, 0);
+      placeKind(kindC, 0, 50);
+      defaultVariant.higherVsLefter = kindSnapshot();
+      // One row: b leftmost, then a, then c
+      placeKind(kindB, 0, 0);
+      placeKind(kindA, 100, 0);
+      placeKind(kindC, 200, 0);
+      defaultVariant.sameRow = kindSnapshot();
+      // Same positions, layers reordered so c is children[0]
+      kindSet.insertChild(0, kindC);
+      defaultVariant.sameRowAfterLayerReorder = kindSnapshot();
+      // c is only 10 px lower than b, so their rows overlap, but further left
+      placeKind(kindA, 200, 200);
+      placeKind(kindB, 100, 0);
+      placeKind(kindC, 0, 10);
+      defaultVariant.slightlyLowerButLefter = kindSnapshot();
+      // All three on the same spot, with c now children[0]
+      placeKind(kindA, 0, 0);
+      placeKind(kindB, 0, 0);
+      placeKind(kindC, 0, 0);
+      defaultVariant.tiedAfterReorder = kindSnapshot();
+    } catch (e) {
+      defaultVariant.error = e && e.message ? e.message : String(e);
+    }
+    results.checks.defaultVariant = defaultVariant;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -384,13 +537,13 @@ var EXPECTED = {
       threw: false,
       labelCharacters: 'Changed',
       badgeVisible: false,
-      instanceProperties: ['Icon#<id>', 'Badge#<id>', 'Label#<id>', 'State']
+      instanceProperties: ['Badge#<id>', 'Icon#<id>', 'Label#<id>', 'State']
     },
     cloneInstanceFollows: {
       threw: false,
       labelCharacters: 'Label',
       badgeVisible: true,
-      instanceProperties: ['Icon#<id>', 'Badge#<id>', 'Label#<id>', 'State']
+      instanceProperties: ['Badge#<id>', 'Icon#<id>', 'Label#<id>', 'State']
     },
     cloneRefsAfterRelink: {
       label: {
@@ -407,7 +560,183 @@ var EXPECTED = {
       threw: false,
       labelCharacters: 'Changed',
       badgeVisible: false,
-      instanceProperties: ['Icon#<id>', 'Badge#<id>', 'Label#<id>', 'State']
+      instanceProperties: ['Badge#<id>', 'Icon#<id>', 'Label#<id>', 'State']
+    }
+  },
+  componentDocs: {
+    documentationLinks: {
+      none: {
+        threw: false
+      },
+      one: {
+        threw: false
+      },
+      oneReadBack: [
+        {
+          uri: 'https://example.com/one'
+        }
+      ],
+      two: {
+        threw: true,
+        error: 'in set_documentationLinks: Documentation links API takes a list of size 0 or 1'
+      },
+      afterTwoReadBack: [
+        {
+          uri: 'https://example.com/one'
+        }
+      ]
+    },
+    descriptionMarkdown: {
+      bold: {
+        threw: false,
+        markdown: '**Bold** text',
+        description: 'Bold text',
+        roundTrips: true
+      },
+      bullets: {
+        threw: false,
+        markdown: '- one\n- two',
+        description: 'one\ntwo',
+        roundTrips: true
+      },
+      inlineCode: {
+        threw: false,
+        markdown: 'Use `token` here',
+        description: 'Use token here',
+        roundTrips: true
+      },
+      loneAsterisk: {
+        threw: false,
+        markdown: 'a \\* b',
+        description: 'a * b',
+        roundTrips: false
+      },
+      twoAsterisks: {
+        threw: false,
+        markdown: 'a \\* b \\* c',
+        description: 'a * b * c',
+        roundTrips: false
+      },
+      nestedFourSpaces: {
+        threw: false,
+        markdown: '- parent\n    - child',
+        description: 'parent\nchild',
+        roundTrips: true
+      },
+      nestedTwoSpaces: {
+        threw: false,
+        markdown: '- parent\n- child',
+        description: 'parent\nchild',
+        roundTrips: false
+      },
+      link: {
+        threw: false,
+        markdown: 'See [Docs](https://example.com/docs)',
+        description: 'See Docs',
+        roundTrips: true
+      },
+      intrawordAsterisks: {
+        threw: false,
+        markdown: 'file*name and other*thing',
+        description: 'filename and otherthing',
+        roundTrips: true
+      },
+      tightEmphasis: {
+        threw: false,
+        markdown: 'a *b* c',
+        description: 'a b c',
+        roundTrips: true
+      }
+    },
+    plainDescription: {
+      threw: false,
+      description: 'Plain *text* and [a link](https://example.com)',
+      markdown: 'Plain \\*text\\* and [a link](https://example.com)'
+    },
+    refused: {
+      descriptionNull: {
+        threw: true,
+        error: 'in set_description: Property "description" failed validation: Expected string, received null'
+      },
+      descriptionUndefined: {
+        threw: true,
+        error: 'in set_description: Property "description" failed validation: Required value missing'
+      },
+      markdownNull: {
+        threw: true,
+        error: 'in set_descriptionMarkdown: Property "description" failed validation: Expected string, received null'
+      },
+      markdownUndefined: {
+        threw: true,
+        error: 'in set_descriptionMarkdown: Property "description" failed validation: Required value missing'
+      }
+    },
+    clearWithEmptyString: {
+      threw: false,
+      description: '',
+      markdown: ''
+    },
+    clearedVariant: {
+      variantDescription: '',
+      setDescription: 'Set description',
+      instanceMainDescription: '',
+      instanceMainParentDescription: 'Set description'
+    },
+    linksOnVariant: {
+      threw: false
+    },
+    linksOnSet: {
+      threw: false
+    },
+    linksReadBack: {
+      variant: [
+        {
+          uri: 'https://example.com/variant'
+        }
+      ],
+      set: [
+        {
+          uri: 'https://example.com/set'
+        }
+      ]
+    }
+  },
+  defaultVariant: {
+    setLayoutMode: 'NONE',
+    afterCombine: {
+      defaultVariant: 'Kind=a',
+      layerOrder: ['Kind=a', 'Kind=b', 'Kind=c'],
+      positions: ['Kind=a @ 0,0', 'Kind=b @ 0,0', 'Kind=c @ 0,0']
+    },
+    middleChildTopLeft: {
+      defaultVariant: 'Kind=b',
+      layerOrder: ['Kind=a', 'Kind=b', 'Kind=c'],
+      positions: ['Kind=a @ 200,200', 'Kind=b @ 0,0', 'Kind=c @ 100,100']
+    },
+    higherVsLefter: {
+      defaultVariant: 'Kind=b',
+      layerOrder: ['Kind=a', 'Kind=b', 'Kind=c'],
+      positions: ['Kind=a @ 200,200', 'Kind=b @ 100,0', 'Kind=c @ 0,50']
+    },
+    sameRow: {
+      defaultVariant: 'Kind=b',
+      layerOrder: ['Kind=a', 'Kind=b', 'Kind=c'],
+      positions: ['Kind=a @ 100,0', 'Kind=b @ 0,0', 'Kind=c @ 200,0']
+    },
+    sameRowAfterLayerReorder: {
+      defaultVariant: 'Kind=b',
+      layerOrder: ['Kind=c', 'Kind=a', 'Kind=b'],
+      positions: ['Kind=c @ 200,0', 'Kind=a @ 100,0', 'Kind=b @ 0,0']
+    },
+    slightlyLowerButLefter: {
+      defaultVariant: 'Kind=c',
+      layerOrder: ['Kind=c', 'Kind=a', 'Kind=b'],
+      positions: ['Kind=c @ 0,10', 'Kind=a @ 200,200', 'Kind=b @ 100,0']
+    },
+    tiedAfterReorder: {
+      defaultVariant: 'Kind=a',
+      layerOrder: ['Kind=c', 'Kind=a', 'Kind=b'],
+      positions: ['Kind=c @ 0,0', 'Kind=a @ 0,0', 'Kind=b @ 0,0']
     }
   }
 };

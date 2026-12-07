@@ -142,3 +142,21 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 - `getStyledTextSegments(['boundVariables'])` showed which range was bound: one segment `0–5` with `boundVariables.fontSize`, one `5–11` without.
 
 **Safe pattern:** Check `getRangeBoundVariable(0, node.characters.length, field)` first. If it returns `figma.mixed`, part of the text is bound: clear it with `setRangeBoundVariable(0, node.characters.length, field, null)`, as the probe did. Otherwise `setBoundVariable(field, null)` clears it. Skip empty text, because a range with `start >= end` throws (see [text-ranges-and-geometry.md](text-ranges-and-geometry.md)). `getStyledTextSegments(['boundVariables'])` lists the bound ranges.
+
+---
+
+### A stroke bound under a frame's explicit mode shows that mode's value, whether the mode was set before or after the child was added
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L299`](../probes/pixel-sampling/code.js#L299) (`boundStrokeExplicitModeFirst`)
+
+**What happens:** The probe made a collection with modes A (red) and B (blue) and one `COLOR` variable. It set explicit mode B on a frame, then added a child rectangle and bound its stroke with `figma.variables.setBoundVariableForPaint(paint, 'color', variable)`, passing a green paint:
+- `strokes[0].color` read back blue (mode B), not the green passed in. `variable.resolveForConsumer(rect)` returned blue, and the child's `resolvedVariableModes` gave mode B.
+- The stroke was blue in a 1× PNG from `exportAsync()`, both straight away and 1 s later, and on the canvas, which was checked by eye.
+- Clearing the frame's explicit mode and setting B again changed nothing. A control frame, where the child was bound first and mode B set after, matched.
+
+Unlike the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), the bound stroke reads back the variable's value, not the colour passed in.
+
+**Field-observed, not reproduced by the probe:** a field report said a bound stroke kept a stale colour on a frame whose explicit modes were set before its children were added.
+
+**Safe pattern:** The order didn't matter here: set the mode, add the child, then bind, or add the child, bind, then set the mode. Binding before `appendChild()` wasn't tested. To check the mode's colour in the API, read `strokes[0].color` or `variable.resolveForConsumer(node)`. Both matched the drawn stroke in the probe. If a stale colour turns up anyway, note the steps that led to it, since this probe's steps didn't produce one.

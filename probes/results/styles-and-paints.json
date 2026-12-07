@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-05",
+  "runDate": "2026-12-07",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -380,12 +380,153 @@
           }
         },
         "drift": null
+      },
+      "styleMoveAcrossFolders": {
+        "expected": {
+          "initialOrder": [
+            "__fnMoveLoose",
+            "__fnMoveA/one",
+            "__fnMoveA/two",
+            "__fnMoveB/three"
+          ],
+          "sameFolder": {
+            "threw": false,
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "crossFolder": {
+            "threw": true,
+            "error": "in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.",
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "folderStyleAfterLoose": {
+            "threw": true,
+            "error": "in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.",
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "looseAfterFolderStyle": {
+            "threw": true,
+            "error": "in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.",
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "nullReference": {
+            "threw": false,
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/one",
+              "__fnMoveA/two",
+              "__fnMoveB/three"
+            ]
+          },
+          "renameThenMove": {
+            "threw": false,
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveB/three",
+              "__fnMoveB/one",
+              "__fnMoveA/two"
+            ]
+          },
+          "paintCrossFolder": {
+            "threw": true,
+            "error": "in moveLocalPaintStyleAfter: Target and reference node must live in the same folder."
+          }
+        },
+        "actual": {
+          "initialOrder": [
+            "__fnMoveLoose",
+            "__fnMoveA/one",
+            "__fnMoveA/two",
+            "__fnMoveB/three"
+          ],
+          "sameFolder": {
+            "threw": false,
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "crossFolder": {
+            "threw": true,
+            "error": "in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.",
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "folderStyleAfterLoose": {
+            "threw": true,
+            "error": "in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.",
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "looseAfterFolderStyle": {
+            "threw": true,
+            "error": "in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.",
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/two",
+              "__fnMoveA/one",
+              "__fnMoveB/three"
+            ]
+          },
+          "nullReference": {
+            "threw": false,
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveA/one",
+              "__fnMoveA/two",
+              "__fnMoveB/three"
+            ]
+          },
+          "renameThenMove": {
+            "threw": false,
+            "order": [
+              "__fnMoveLoose",
+              "__fnMoveB/three",
+              "__fnMoveB/one",
+              "__fnMoveA/two"
+            ]
+          },
+          "paintCrossFolder": {
+            "threw": true,
+            "error": "in moveLocalPaintStyleAfter: Target and reference node must live in the same folder."
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 4,
-      "matched": 4,
+      "total": 5,
+      "matched": 5,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

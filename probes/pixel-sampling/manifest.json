@@ -1,0 +1,9 @@
+{
+  "name": "Field Notes — Pixel Sampling Probe",
+  "id": "field-notes-pixel-sampling-probe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"]
+}

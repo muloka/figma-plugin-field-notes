@@ -1,0 +1,8 @@
+{
+  "name": "Font listing",
+  "id": "fixture-font-listing",
+  "api": "1.0.0",
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "editorType": ["figma"]
+}

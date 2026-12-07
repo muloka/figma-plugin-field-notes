@@ -1,0 +1,569 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/pixel-sampling/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "keep": false,
+      "uiReady": true,
+      "probe": "pixel-sampling"
+    },
+    "checks": {
+      "effectStackOrder": {
+        "expected": {
+          "redFirst": {
+            "effectsOrder": [
+              "red",
+              "blue"
+            ],
+            "pixel": {
+              "classes": {
+                "shadowOnly": "blue",
+                "rect": "green",
+                "background": "white"
+              }
+            }
+          },
+          "blueFirst": {
+            "effectsOrder": [
+              "blue",
+              "red"
+            ],
+            "pixel": {
+              "classes": {
+                "shadowOnly": "red",
+                "rect": "green",
+                "background": "white"
+              }
+            }
+          },
+          "onTop": "last"
+        },
+        "actual": {
+          "redFirst": {
+            "effectsOrder": [
+              "red",
+              "blue"
+            ],
+            "pixel": {
+              "image": {
+                "width": 200,
+                "height": 200,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "shadowOnly": "blue",
+                "rect": "green",
+                "background": "white"
+              },
+              "rgba": {
+                "shadowOnly": [
+                  0,
+                  0,
+                  255,
+                  255
+                ],
+                "rect": [
+                  0,
+                  255,
+                  0,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            }
+          },
+          "blueFirst": {
+            "effectsOrder": [
+              "blue",
+              "red"
+            ],
+            "pixel": {
+              "image": {
+                "width": 200,
+                "height": 200,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "shadowOnly": "red",
+                "rect": "green",
+                "background": "white"
+              },
+              "rgba": {
+                "shadowOnly": [
+                  255,
+                  0,
+                  0,
+                  255
+                ],
+                "rect": [
+                  0,
+                  255,
+                  0,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            }
+          },
+          "onTop": "last"
+        },
+        "drift": null
+      },
+      "boundStrokeExplicitModeFirst": {
+        "expected": {
+          "setup": {
+            "modes": [
+              "A",
+              "B"
+            ]
+          },
+          "explicitFirst": {
+            "modes": {
+              "frameExplicit": "B",
+              "rectResolved": "B"
+            },
+            "strokeColor": {
+              "r": 0,
+              "g": 0,
+              "b": 1
+            },
+            "strokeColorClass": "blue",
+            "strokeBoundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:<id>"
+              }
+            },
+            "resolveForConsumer": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "valueClass": "blue"
+            },
+            "pixel": {
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              }
+            },
+            "pixelAfter1s": {
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              }
+            }
+          },
+          "afterClearAndReset": {
+            "modes": {
+              "frameExplicit": "B",
+              "rectResolved": "B"
+            },
+            "strokeColor": {
+              "r": 0,
+              "g": 0,
+              "b": 1
+            },
+            "strokeColorClass": "blue",
+            "strokeBoundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:<id>"
+              }
+            },
+            "resolveForConsumer": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "valueClass": "blue"
+            },
+            "pixel": {
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              }
+            },
+            "pixelAfter1s": {
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              }
+            }
+          },
+          "controlBindFirst": {
+            "modes": {
+              "frameExplicit": "B",
+              "rectResolved": "B"
+            },
+            "strokeColor": {
+              "r": 0,
+              "g": 0,
+              "b": 1
+            },
+            "strokeColorClass": "blue",
+            "strokeBoundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:<id>"
+              }
+            },
+            "resolveForConsumer": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "valueClass": "blue"
+            },
+            "pixel": {
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              }
+            },
+            "pixelAfter1s": {
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              }
+            }
+          },
+          "explicitModeApi": {
+            "setOnF": "collection",
+            "clearOnF": "collection",
+            "setAgainOnF": "collection",
+            "setOnG": "collection"
+          }
+        },
+        "actual": {
+          "setup": {
+            "modes": [
+              "A",
+              "B"
+            ]
+          },
+          "explicitFirst": {
+            "modes": {
+              "frameExplicit": "B",
+              "rectResolved": "B"
+            },
+            "strokeColor": {
+              "r": 0,
+              "g": 0,
+              "b": 1
+            },
+            "strokeColorClass": "blue",
+            "strokeBoundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:60:1118"
+              }
+            },
+            "resolveForConsumer": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "valueClass": "blue"
+            },
+            "pixel": {
+              "image": {
+                "width": 120,
+                "height": 120,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              },
+              "rgba": {
+                "stroke": [
+                  0,
+                  0,
+                  255,
+                  255
+                ],
+                "inside": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            },
+            "pixelAfter1s": {
+              "image": {
+                "width": 120,
+                "height": 120,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              },
+              "rgba": {
+                "stroke": [
+                  0,
+                  0,
+                  255,
+                  255
+                ],
+                "inside": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            }
+          },
+          "afterClearAndReset": {
+            "modes": {
+              "frameExplicit": "B",
+              "rectResolved": "B"
+            },
+            "strokeColor": {
+              "r": 0,
+              "g": 0,
+              "b": 1
+            },
+            "strokeColorClass": "blue",
+            "strokeBoundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:60:1118"
+              }
+            },
+            "resolveForConsumer": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "valueClass": "blue"
+            },
+            "pixel": {
+              "image": {
+                "width": 120,
+                "height": 120,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              },
+              "rgba": {
+                "stroke": [
+                  0,
+                  0,
+                  255,
+                  255
+                ],
+                "inside": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            },
+            "pixelAfter1s": {
+              "image": {
+                "width": 120,
+                "height": 120,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              },
+              "rgba": {
+                "stroke": [
+                  0,
+                  0,
+                  255,
+                  255
+                ],
+                "inside": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            }
+          },
+          "controlBindFirst": {
+            "modes": {
+              "frameExplicit": "B",
+              "rectResolved": "B"
+            },
+            "strokeColor": {
+              "r": 0,
+              "g": 0,
+              "b": 1
+            },
+            "strokeColorClass": "blue",
+            "strokeBoundVariables": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "id": "VariableID:60:1118"
+              }
+            },
+            "resolveForConsumer": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "valueClass": "blue"
+            },
+            "pixel": {
+              "image": {
+                "width": 120,
+                "height": 120,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              },
+              "rgba": {
+                "stroke": [
+                  0,
+                  0,
+                  255,
+                  255
+                ],
+                "inside": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            },
+            "pixelAfter1s": {
+              "image": {
+                "width": 120,
+                "height": 120,
+                "decodedWith": "createImageBitmap"
+              },
+              "classes": {
+                "stroke": "blue",
+                "inside": "white",
+                "background": "white"
+              },
+              "rgba": {
+                "stroke": [
+                  0,
+                  0,
+                  255,
+                  255
+                ],
+                "inside": [
+                  255,
+                  255,
+                  255,
+                  255
+                ],
+                "background": [
+                  255,
+                  255,
+                  255,
+                  255
+                ]
+              }
+            }
+          },
+          "explicitModeApi": {
+            "setOnF": "collection",
+            "clearOnF": "collection",
+            "setAgainOnF": "collection",
+            "setOnG": "collection"
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 2,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

@@ -69,6 +69,18 @@ class SharedFixtureTests(unittest.TestCase):
             extra, [("code.js", 4), ("code.js", 8), ("code.js", 12), ("code.js", 41), ("code.js", 52), ("label.ts", 3)]
         )
 
+    def test_fixture_runner_fails_when_the_font_listing_guard_is_removed(self) -> None:
+        # Negative control: without the listAvailableFontsAsync guard, loads from the font list are flagged again
+        rule = next(r for r in RULES if r.id == "mixed-font-load-direct")
+        saved = rule.data["guard"]
+        rule.data["guard"] = {"kind": "anyOf", "params": {"guards": saved["params"]["guards"][:2]}}
+        try:
+            actual, expected = run_fixture(FIXTURES_DIR / "font-listing")
+        finally:
+            rule.data["guard"] = saved
+        extra = [(f["path"], f["line"]) for f in actual if f not in expected["findings"]]
+        self.assertEqual(extra, [("code.js", 5), ("code.js", 12), ("code.js", 23), ("code.js", 50)])
+
 
 class LintPluginTests(unittest.TestCase):
     def setUp(self) -> None:

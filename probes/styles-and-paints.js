@@ -328,6 +328,65 @@ async function runProbe() {
       type: 'IMAGE', imageHash: img.hash, scaleMode: 'CROP', imageTransform: halfScale
     });
     results.checks.imagePaintValidation = imgPaintCheck;
+
+    // 5. moveLocalEffectStyleAfter across "/" folders, plus the paint-style call
+    var styleMoves = {};
+    try {
+      var makeEffectStyle = function (name) {
+        var s = figma.createEffectStyle();
+        s.name = name;
+        s.effects = [{ type: 'LAYER_BLUR', radius: 2, visible: true }];
+        createdStyles.push(s);
+        return s;
+      };
+      var folderAOne = makeEffectStyle('__fnMoveA/one');
+      var folderATwo = makeEffectStyle('__fnMoveA/two');
+      var folderBThree = makeEffectStyle('__fnMoveB/three');
+      var noFolder = makeEffectStyle('__fnMoveLoose');
+      var moveOrder = async function () {
+        var all = await figma.getLocalEffectStylesAsync();
+        return all.filter(function (s) { return s.name.indexOf('__fnMove') === 0; }).map(function (s) { return s.name; });
+      };
+      var tryMove = async function (fn) {
+        var rec;
+        try {
+          fn();
+          rec = { threw: false };
+        } catch (e) {
+          rec = { threw: true, error: e && e.message ? e.message : String(e) };
+        }
+        rec.order = await moveOrder();
+        return rec;
+      };
+      styleMoves.initialOrder = await moveOrder();
+      styleMoves.sameFolder = await tryMove(function () { figma.moveLocalEffectStyleAfter(folderAOne, folderATwo); });
+      styleMoves.crossFolder = await tryMove(function () { figma.moveLocalEffectStyleAfter(folderAOne, folderBThree); });
+      styleMoves.folderStyleAfterLoose = await tryMove(function () { figma.moveLocalEffectStyleAfter(folderBThree, noFolder); });
+      styleMoves.looseAfterFolderStyle = await tryMove(function () { figma.moveLocalEffectStyleAfter(noFolder, folderATwo); });
+      // A null reference, on the second style in its folder: to the start of the folder, or of all styles?
+      styleMoves.nullReference = await tryMove(function () { figma.moveLocalEffectStyleAfter(folderAOne, null); });
+      // The workaround: rename the style into the reference's folder, then move it
+      styleMoves.renameThenMove = await tryMove(function () {
+        folderAOne.name = '__fnMoveB/one';
+        figma.moveLocalEffectStyleAfter(folderAOne, folderBThree);
+      });
+
+      var paintA = figma.createPaintStyle();
+      paintA.name = '__fnMoveA/paint';
+      createdStyles.push(paintA);
+      var paintB = figma.createPaintStyle();
+      paintB.name = '__fnMoveB/paint';
+      createdStyles.push(paintB);
+      try {
+        figma.moveLocalPaintStyleAfter(paintA, paintB);
+        styleMoves.paintCrossFolder = { threw: false };
+      } catch (e) {
+        styleMoves.paintCrossFolder = { threw: true, error: e && e.message ? e.message : String(e) };
+      }
+    } catch (e) {
+      styleMoves.error = e && e.message ? e.message : String(e);
+    }
+    results.checks.styleMoveAcrossFolders = styleMoves;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     for (var i = 0; i < createdStyles.length; i++) {
       try { createdStyles[i].remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -407,6 +466,40 @@ var EXPECTED = {
       scaleMode: 'CROP',
       hasImageTransform: true,
       imageTransform: [[0.5, 0, 0.25], [0, 0.5, 0.25]]
+    }
+  },
+  styleMoveAcrossFolders: {
+    initialOrder: ['__fnMoveLoose', '__fnMoveA/one', '__fnMoveA/two', '__fnMoveB/three'],
+    sameFolder: {
+      threw: false,
+      order: ['__fnMoveLoose', '__fnMoveA/two', '__fnMoveA/one', '__fnMoveB/three']
+    },
+    crossFolder: {
+      threw: true,
+      error: 'in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.',
+      order: ['__fnMoveLoose', '__fnMoveA/two', '__fnMoveA/one', '__fnMoveB/three']
+    },
+    folderStyleAfterLoose: {
+      threw: true,
+      error: 'in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.',
+      order: ['__fnMoveLoose', '__fnMoveA/two', '__fnMoveA/one', '__fnMoveB/three']
+    },
+    looseAfterFolderStyle: {
+      threw: true,
+      error: 'in moveLocalEffectStyleAfter: Target and reference node must live in the same folder.',
+      order: ['__fnMoveLoose', '__fnMoveA/two', '__fnMoveA/one', '__fnMoveB/three']
+    },
+    nullReference: {
+      threw: false,
+      order: ['__fnMoveLoose', '__fnMoveA/one', '__fnMoveA/two', '__fnMoveB/three']
+    },
+    renameThenMove: {
+      threw: false,
+      order: ['__fnMoveLoose', '__fnMoveB/three', '__fnMoveB/one', '__fnMoveA/two']
+    },
+    paintCrossFolder: {
+      threw: true,
+      error: 'in moveLocalPaintStyleAfter: Target and reference node must live in the same folder.'
     }
   }
 };
