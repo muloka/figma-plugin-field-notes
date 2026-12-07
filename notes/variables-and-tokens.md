@@ -8,6 +8,7 @@ Runtime traps when binding variables to paints, inspecting `boundVariables`, wri
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`directSetBoundVariableFills`, `setBoundVariableForPaint`)
+- **APIs:** `SceneNodeMixin.setBoundVariable`, `figma.variables.setBoundVariableForPaint`
 
 **What happens:** Calling `rect.setBoundVariable('fills', colorVar)` throws `in setBoundVariable: fills and strokes variable bindings must be set on paints directly`. Unlike scalar fields such as `width` (the scalar field this check bound), paint properties bind per-paint.
 
@@ -25,6 +26,7 @@ rect.fills = fills;
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`setBoundVariableForPaint`), [`probes/variables-and-tokens.js#L192`](../probes/variables-and-tokens.js#L192) (`cornerRadiusBinding`), [`probes/variables-and-tokens.js#L270`](../probes/variables-and-tokens.js#L270) (`textRangeBindingClear`)
+- **APIs:** `SceneNodeMixin.boundVariables`, `VariableAlias`, `Variable.resolveForConsumer`
 
 **What happens:** The shape depends on the field, not on whether the field holds one value:
 - `node.boundVariables.width`, and each of the four corner-radius fields, returned a **single** `{ type: "VARIABLE_ALIAS", id }` object.
@@ -41,6 +43,7 @@ Code that treats every entry as an object, or every entry as an array, breaks on
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L32`](../probes/variables-and-tokens.js#L32) (`variableAlias`)
+- **APIs:** `Variable.setValueForMode`, `VariableAlias`
 
 **What happens:** `variable.setValueForMode(modeId, value)` creates an alias only when passed `{ type: 'VARIABLE_ALIAS', id: targetVariable.id }`. Passing a bare variable ID string (`"VariableID:..."`) throws `in setValueForMode: Mismatched variable resolved type for mode <modeId>` on a `COLOR` variable, and stores the literal string `"VariableID:..."` on a `STRING` variable.
 
@@ -56,6 +59,7 @@ aliasVar.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: targetVar.id });
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (Pro Plan, hit 10-mode ceiling)
 - **Probe:** [`probes/variables-and-tokens.js#L82`](../probes/variables-and-tokens.js#L82) (`modeLimit`)
+- **APIs:** `VariableCollection.addMode`, `figma.variables.createVariableCollection`, `VariableCollection.remove`
 
 **What happens:** Mode ceilings vary by Figma plan and are not exposed as a readable property before calling `addMode()`. Exceeding the file's ceiling throws at runtime (for example, `in addMode: Limited to 10 modes only` on Pro Plan) **after** the collection and earlier modes were already created, leaving a half-configured orphan collection behind if you don't clean up.
 
@@ -78,6 +82,7 @@ try {
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, Dev Mode, FigJam and Slides (`manifest.json` `editorType: ["figma", "figjam", "slides", "dev"]`)
 - **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`)
+- **APIs:** `figma.variables`, `figma.variables.getLocalVariablesAsync`, `figma.variables.createVariableCollection`, `figma.editorType`
 
 **What happens:** Variables support differs in three ways across editors:
 1. **FigJam:** `figma.variables` itself is `undefined`, so `figma.variables.getLocalVariablesAsync()` throws `cannot read property 'getLocalVariablesAsync' of undefined`.
@@ -92,6 +97,7 @@ try {
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L100`](../probes/variables-and-tokens.js#L100) (`effectBindingSpread`)
+- **APIs:** `figma.variables.setBoundVariableForEffect`, `DropShadowEffect`, `InnerShadowEffect`, `BlendMixin.effects`, `EffectStyle.effects`, `Variable.resolveForConsumer`
 
 **What happens:**
 - A drop shadow with `spread: 4`, passed to `figma.variables.setBoundVariableForEffect()`, came back with `spread: 0` whether the bound field was `color`, `radius` or `spread`. An inner shadow with `color` bound did the same (the only field tried on it). Binding `offsetX` or `offsetY` wasn't tried. Nothing threw, the binding was in place, and the object passed in still had `spread: 4`.
@@ -116,6 +122,7 @@ node.effects = [effect];
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L192`](../probes/variables-and-tokens.js#L192) (`cornerRadiusBinding`)
+- **APIs:** `SceneNodeMixin.setBoundVariable`, `SceneNodeMixin.boundVariables`, `CornerMixin.cornerRadius`, `RectangleCornerMixin.topLeftRadius`, `RectangleCornerMixin.topRightRadius`, `RectangleCornerMixin.bottomLeftRadius`, `RectangleCornerMixin.bottomRightRadius`, `Variable.scopes`
 
 **What happens:**
 - On a frame and a rectangle, `setBoundVariable('cornerRadius', v)` set all four corners. `boundVariables` then listed `topLeftRadius`, `topRightRadius`, `bottomLeftRadius` and `bottomRightRadius`, and had no `cornerRadius` key. Binding the four corners one at a time gave the same result. The plugin typings (1.143.0) describe this. On a polygon, which has no separate corners, the binding was listed under `cornerRadius`.
@@ -141,6 +148,7 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L270`](../probes/variables-and-tokens.js#L270) (`textRangeBindingClear`)
+- **APIs:** `TextNode.setBoundVariable`, `TextNode.setRangeBoundVariable`, `TextNode.getRangeBoundVariable`, `TextNode.getStyledTextSegments`
 
 **What happens:**
 - On the text `Hello world`, `setRangeBoundVariable(0, 5, 'fontSize', v)` bound the first word. `getRangeBoundVariable()` over the whole text then returned `figma.mixed`, and `fontSize` read `figma.mixed`.
@@ -156,6 +164,7 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L299`](../probes/pixel-sampling/code.js#L299) (`boundStrokeExplicitModeFirst`)
+- **APIs:** `figma.variables.setBoundVariableForPaint`, `MinimalStrokesMixin.strokes`, `FrameNode.setExplicitVariableModeForCollection`, `Variable.resolveForConsumer`
 
 **What happens:** The probe made a collection with modes A (red) and B (blue) and one `COLOR` variable. It set explicit mode B on a frame, then added a child rectangle and bound its stroke with `figma.variables.setBoundVariableForPaint(paint, 'color', variable)`, passing a green paint:
 - `strokes[0].color` read back blue (mode B), not the green passed in. `variable.resolveForConsumer(rect)` returned blue, and the child's `resolvedVariableModes` gave mode B.
@@ -174,6 +183,7 @@ A field report said a bound stroke kept a stale colour on a frame whose explicit
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L396`](../probes/pixel-sampling/code.js#L396) (`boundStrokeTwoCollectionAlias`), [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`)
+- **APIs:** `figma.variables.setBoundVariableForPaint`, `MinimalStrokesMixin.strokes`, `MinimalFillsMixin.fills`, `Variable.resolveForConsumer`, `ExplicitVariableModesMixin.clearExplicitVariableModeForCollection`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`
 
 **What happens:** The probe followed a field setup step by step. Two collections held the colours:
 - Brand, with modes One and Two;
@@ -240,6 +250,7 @@ Clearing and setting explicit modes only applies to frames that have explicit mo
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`)
+- **APIs:** `MinimalStrokesMixin.strokes`, `IndividualStrokesMixin.strokeTopWeight`, `IndividualStrokesMixin.strokeRightWeight`, `IndividualStrokesMixin.strokeBottomWeight`, `IndividualStrokesMixin.strokeLeftWeight`, `SceneNodeMixin.boundVariables`, `SceneNodeMixin.setBoundVariable`
 
 **What happens:** The probe gave a frame a stroke bound to a COLOR variable. Then it set `strokeAlign = 'OUTSIDE'`, bound each side's weight (`strokeTopWeight` and the other three) to a FLOAT variable set to 6, and set `dashPattern = [6, 4]`, `strokeCap = 'ROUND'` and `strokeJoin = 'ROUND'`. After `node.strokes = []`:
 - the align, the four weights (6), the dash pattern, the cap and the join were all kept;
@@ -274,6 +285,7 @@ Replacing the strokes without clearing them first keeps the bindings. But don't 
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L1007`](../probes/pixel-sampling/code.js#L1007) (`composedColor`)
+- **APIs:** `VariableComposedColor`, `Variable.setValueForMode`, `figma.variables.setBoundVariableForPaint`, `SolidPaint.opacity`, `Variable.resolveForConsumer`, `Variable.valuesByMode`
 
 **What happens:** A COLOR variable's value can be a composed colour, `{ color, opacity }` (`VariableComposedColor`): a colour at an opacity percentage, which the Variables panel shows as a colour "at N%". The typings require at least one of the two parts to be an alias. `setValueForMode()` accepted every shape the probe tried, under `"documentAccess": "dynamic-page"`. The probe bound each variable to a rectangle's fill and read `resolveForConsumer()`, the fill, and the pixel in an export over white. Two runs gave the same results, apart from the paint-opacity cases, which ran in the second run only:
 - **An opaque colour takes the opacity:** blue at 50, 0 and 100 came out at alpha 0.5, 0 and 1, and a literal blue at an opacity alias of 40 at 0.4.
@@ -307,6 +319,7 @@ To read the alpha a node actually shows, use `variable.resolveForConsumer(node).
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L1149`](../probes/pixel-sampling/code.js#L1149) (`opacityVariable`), [`probes/string-id-forms.js#L240`](../probes/string-id-forms.js#L240) (`stringFormsDynamicPage`, `stringFormsNoDocumentAccess`)
+- **APIs:** `SceneNodeMixin.setBoundVariable`, `MinimalBlendMixin.opacity`, `Variable.setValueForMode`, `Variable.resolveForConsumer`
 
 **What happens:** `node.opacity` runs from 0 to 1, but `node.setBoundVariable('opacity', v)` reads the FLOAT variable's value as a percentage. The probe bound each value to an opaque blue rectangle's opacity and read `node.opacity` and the pixel in an export over white:
 - 50 gave `node.opacity` 0.5, the same as setting `opacity = 0.5` directly, and 100 gave 1.

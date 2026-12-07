@@ -18,6 +18,7 @@ How `manifest.json` `networkAccess.allowedDomains` and Chromium CORS actually be
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` & `ui.html`
 - **Probe:** [`probes/network-access/code.js#L51`](../probes/network-access/code.js#L51) (`workerFetch`), [`probes/network-access/ui.html#L72`](../probes/network-access/ui.html#L72) (`uiFetch`)
+- **APIs:** none
 
 **What happens:** Moving a `fetch()` call from `ui.html` to `code.js` does **not** bypass CORS. In Figma Desktop `126.12.8`, `code.js` `fetch()` returns `type: "cors"` on CORS-enabled allowlisted hosts (`https://api.github.com/zen` → `status: 200`), and throws `"Failed to fetch"` on allowlisted hosts that lack CORS headers (`https://example.com/`) — identical to `ui.html`'s `null`-origin iframe. Requests to a non-allowlisted domain (`https://jsonplaceholder.typicode.com/todos/1`) throw the exact same generic `"Failed to fetch"` message in both contexts (the probe didn't also run that host while allowlisted; the [manifest entry below](#networkaccess-edits-apply-on-the-next-run-and-localhost-worked-from-devalloweddomains-or-alloweddomains) did, with the same hosts blocked and then allowed). So a `catch` block sees the same `"Failed to fetch"` for a manifest block, a CORS rejection and a network failure.
 
@@ -29,6 +30,7 @@ How `manifest.json` `networkAccess.allowedDomains` and Chromium CORS actually be
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/manifest-caching/code.js#L63`](../probes/manifest-caching/code.js#L63) (`manifestBaseline`, `manifestRerunWithoutImport`, `localhostInAllowedDomains`, `localhostRemoved`)
+- **APIs:** none
 
 **What happens:**
 - With `"allowedDomains": ["none"]`, `fetch()` to `https://api.github.com/zen` and to a local server at `http://localhost:8787/ping` threw `"Failed to fetch"` in both `code.js` and `ui.html`, and the local server received nothing. In `ui.html`, each blocked request also fired a `securitypolicyviolation` event with a `connect-src` directive and the request's URL as `blockedURI`. The probe collected the events 300 ms after the requests failed.
@@ -48,6 +50,7 @@ How `manifest.json` `networkAccess.allowedDomains` and Chromium CORS actually be
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/websocket-access/code.js#L63`](../probes/websocket-access/code.js#L63) (`portEntriesOnly`, `bareEntriesOnly`, `httpPortEntryOnly`, `wsPortEntryOnly`, `bareAndPortEntriesInBothLists`)
+- **APIs:** none
 
 **What happens:** A local server answered `fetch()` and WebSockets on ports 8790 and 8791. Each run used a different `allowedDomains` list (with `reasoning`) and then tried a WebSocket from `ui.html` to each port and a `fetch()` from both `code.js` and `ui.html`. Port 8791 was never listed, and it was blocked in every run.
 

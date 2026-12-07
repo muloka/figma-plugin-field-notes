@@ -18,6 +18,7 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L22`](../probes/storage-and-plugin-data.js#L22) (`stringOnlyAndEmptyDeletion`)
+- **APIs:** `PluginDataMixin.setPluginData`, `PluginDataMixin.setSharedPluginData`
 
 **What happens:** Passing a non-string value to `setPluginData` throws immediately (`in setPluginData: Property "value" failed validation: Expected string, received number` / `object` / `null`; `setSharedPluginData` is likewise typed as string-only). Writing an empty string `""` does **not** store an empty value — it removes the key from both `getPluginDataKeys()` and `getSharedPluginDataKeys()`.
 
@@ -29,6 +30,7 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L59`](../probes/storage-and-plugin-data.js#L59) (`missingKeyReads`)
+- **APIs:** `PluginDataMixin.getPluginData`, `PluginDataMixin.getSharedPluginData`, `PluginDataMixin.getPluginDataKeys`
 
 **What happens:** Both `node.getPluginData('nonexistent_key')` and `node.getSharedPluginData(ns, 'nonexistent_key')` return `""` (`typeof === 'string'`) rather than `undefined` or `null`. Passing that straight to `JSON.parse(...)` throws `SyntaxError`.
 
@@ -45,6 +47,7 @@ const meta = raw ? JSON.parse(raw) : null;
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L71`](../probes/storage-and-plugin-data.js#L71) (`sharedNamespaceValidation`), [`probes/storage-and-plugin-data.js#L281`](../probes/storage-and-plugin-data.js#L281) (`keyLengthLimits`)
+- **APIs:** `PluginDataMixin.setSharedPluginData`
 
 **What happens:** `setSharedPluginData(namespace, key, value)` enforces strict namespace validation at runtime:
 - Namespaces shorter than 3 characters (`""`, `"a"`, `"ab"`) throw `in setSharedPluginData: The namespace must be at least 3 characters`.
@@ -60,6 +63,7 @@ const meta = raw ? JSON.parse(raw) : null;
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L86`](../probes/storage-and-plugin-data.js#L86) (`cloneInheritance`)
+- **APIs:** `RectangleNode.clone`, `PluginDataMixin.setPluginData`, `PluginDataMixin.setSharedPluginData`
 
 **What happens:** Calling `node.clone()` copies all `pluginData` and `sharedPluginData` keys verbatim onto the clone. Plugins that store unique external IDs or sync keys in `pluginData` silently end up with duplicate IDs pointing at two different nodes.
 
@@ -71,6 +75,7 @@ const meta = raw ? JSON.parse(raw) : null;
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L100`](../probes/storage-and-plugin-data.js#L100) (`sizeCeiling`), [`probes/storage-and-plugin-data.js#L281`](../probes/storage-and-plugin-data.js#L281) (`keyLengthLimits`), [`probes/storage-and-plugin-data.js#L380`](../probes/storage-and-plugin-data.js#L380) (`perNodeTotals`), [`probes/storage-and-plugin-data.js#L481`](../probes/storage-and-plugin-data.js#L481) (`documentAndPageCeiling`)
+- **APIs:** `PluginDataMixin.setPluginData`, `PluginDataMixin.setSharedPluginData`
 
 **What happens:** Every write is checked against one budget per entry, **102,400 UTF-8 bytes** (100 KiB), covering the key, the value, and for shared data the namespace. Going over throws `in setPluginData: This pluginData entry exceeds 100 kB per entry limit.` (or `in setSharedPluginData: ...`). The longest accepted values were:
 
@@ -109,6 +114,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (a plugin with no other `clientStorage` keys)
 - **Probe:** [`probes/storage-and-plugin-data.js#L238`](../probes/storage-and-plugin-data.js#L238) (`clientStorage`), [`probes/storage-and-plugin-data.js#L281`](../probes/storage-and-plugin-data.js#L281) (`keyLengthLimits`), [`probes/storage-and-plugin-data.js#L429`](../probes/storage-and-plugin-data.js#L429) (`clientStorageLimits`)
+- **APIs:** `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`
 
 **What happens:**
 - **Quota:** Going over throws `Failed to set client storage key "<key>": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.`. The quota covers all of the plugin's keys together: four 1 MiB string values fit, and the fifth throws. That it's per plugin ID comes from the error text; only one plugin was tested.
@@ -124,6 +130,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/storage-and-plugin-data.js#L495`](../probes/storage-and-plugin-data.js#L495) (`instancePluginData`)
+- **APIs:** `InstanceNode.getPluginData`, `InstanceNode.getSharedPluginData`, `InstanceNode.getPluginDataKeys`, `InstanceNode.getSharedPluginDataKeys`, `ComponentNode.setPluginData`, `ComponentNode.setSharedPluginData`
 
 **What happens:** After `main.setPluginData('fn_main', 'main-val')` and `mainChild.setPluginData('fn_child', 'child-val')` (plus the same with `setSharedPluginData`), an instance created with `main.createInstance()` returns `'main-val'` from `instance.getPluginData('fn_main')` and lists `fn_main` in `getPluginDataKeys()`. Its matching sublayer returns `'child-val'` the same way, and shared data behaves the same. A new `pluginData` key written to the main component *after* the instance exists shows up on the instance too (overwriting or deleting a key, and late `sharedPluginData` writes, weren't tested). Writing to an instance sublayer works (`instChild.setPluginData(...)` reads back on the instance) and doesn't reach the main component's child.
 
@@ -135,6 +142,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
 - **Probe:** [`probes/ui-iframe/ui.html#L203`](../probes/ui-iframe/ui.html#L203) (`browserStorage`)
+- **APIs:** `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`, `PluginDataMixin.setPluginData`
 
 **What happens:** Inside `ui.html`'s `data:` URL `null`-origin iframe:
 - Reading the `window.localStorage` or `window.sessionStorage` property itself throws `Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs.` (same for `sessionStorage`).
@@ -148,6 +156,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, two files
 - **Probe:** [`probes/client-storage-across-files.js#L17`](../probes/client-storage-across-files.js#L17) (`clientStorageAcrossFiles`)
+- **APIs:** `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`, `PluginDataMixin.setPluginData`
 
 **What happens:** A value the plugin stored with `figma.clientStorage.setAsync` in one file was read back by the same plugin in a different file 28 s later. Per Figma's docs, `clientStorage` is keyed per plugin ID and stored on the user's machine, so it doesn't travel with the document or sync across machines. The probe tested neither that nor whether values survive a Figma restart.
 
@@ -159,6 +168,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/plugin-data-keys-after-clear.js#L166`](../probes/plugin-data-keys-after-clear.js#L166) (`sameRunAfterClear`, `nextRunAfterClear`)
+- **APIs:** `PluginDataMixin.getSharedPluginDataKeys`, `PluginDataMixin.getPluginDataKeys`, `PluginDataMixin.setSharedPluginData`, `PluginDataMixin.setPluginData`
 
 **What happens:** In one run, the probe wrote two shared keys and one private key on 330 rectangles: 300 in a frame on the current page and 30 on another page. In a fresh run, it cleared them with `setSharedPluginData(ns, key, '')` and `setPluginData(key, '')`, leaving 20 rectangles untouched as a control.
 - **Same run:** `getSharedPluginDataKeys()` and `getPluginDataKeys()` listed nothing on the cleared nodes straight away. They also listed nothing after a 0 ms and a 1 s timer, and after a fresh `getNodeByIdAsync()` lookup. A second `findAll()` walk of the frame found no cleared node still listing shared keys. On the other page, after `loadAsync()`, the keys also stopped being listed straight away; the timers, lookup and second walk weren't repeated there.

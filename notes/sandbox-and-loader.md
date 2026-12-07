@@ -19,6 +19,7 @@ Capability split between Figma's QuickJS plugin worker (`code.js`) and `data:` U
 ### Raw-text `import`-expression loader scanner matches comments and reports line 1
 
 - **Field-observed:** 2026-12-04 · Figma Desktop 126.12.8 · Live repro via `probes/loader-regex/` (load-time crash cannot emit probe JSON; regex originally extracted from Figma Desktop bundle)
+- **APIs:** none
 
 **What happens:** Before executing a plugin, Figma's loader runs `/^(.*)\bimport\s*(\(|\/\/|\/\*|<!--|-->)/m` against the **raw source text** (comments included) and rejects the file with `Error: SyntaxError: possible import expression rejected around line 1`. A harmless comment ending in the word `import` (such as `// token-import` on line 6 of `probes/loader-regex/code.js`) directly above another `//` comment line matches across the newline — and Figma reports `around line 1` because `(.*)` does not span newlines.
 
@@ -36,6 +37,7 @@ new vm.Script(source, { filename: 'code.js' });
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
 - **Probe:** [`probes/sandbox-and-loader.js#L18`](../probes/sandbox-and-loader.js#L18) (`globals`), [`probes/sandbox-and-loader.js#L35`](../probes/sandbox-and-loader.js#L35) (`optionalChaining`), [`probes/sandbox-and-loader.js#L50`](../probes/sandbox-and-loader.js#L50) (`figmaBase64`), [`probes/sandbox-and-loader.js#L76`](../probes/sandbox-and-loader.js#L76) (`browserOnlyGlobals`)
+- **APIs:** `figma.base64Encode`, `figma.base64Decode`
 
 **What happens:** Older forum threads claim `code.js` lacks `fetch`, `atob`, `btoa`, or optional chaining (`?.`). On Figma Desktop `126.12.8`, `figma.base64Encode`, `figma.base64Decode`, `?.`, and `??` **all work**, and `fetch`, `atob`, `btoa`, and `setTimeout` exist as globals (`typeof === 'function'`). What is genuinely `undefined` in the QuickJS worker is `WebSocket`, `URL`, `URLSearchParams`, `TextEncoder`, `TextDecoder`, `crypto`, `structuredClone`, `localStorage`, `sessionStorage`, `indexedDB`, `Worker`, `Audio`, `XMLHttpRequest`, `document`, `window`, and `navigator`.
 
@@ -47,6 +49,7 @@ new vm.Script(source, { filename: 'code.js' });
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
 - **Probe:** [`probes/ui-iframe/code.js#L137`](../probes/ui-iframe/code.js#L137) (`unwrappedEnvelope`), [`probes/ui-iframe/ui.html#L90`](../probes/ui-iframe/ui.html#L90) (`uiOrigin`)
+- **APIs:** `figma.ui.postMessage`, `figma.ui.onmessage`
 
 **What happens:** `ui.html` runs inside a `data:` URL iframe (`window.location.protocol === "data:"`, `window.origin === "null"`, `window.isSecureContext === false`). Message envelopes are asymmetric: `figma.ui.postMessage(payload)` arrives in `ui.html` as `event.data.pluginMessage`, while replies from `ui.html` must be wrapped as `parent.postMessage({ pluginMessage: payload }, '*')`. An unwrapped `parent.postMessage(payload, '*')` never reaches `figma.ui.onmessage` as a usable message (`unwrappedEnvelope.received === false`), and no error is thrown. (The probe can't tell whether `onmessage` is skipped or called with `undefined`.)
 
@@ -58,6 +61,7 @@ new vm.Script(source, { filename: 'code.js' });
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
 - **Probe:** [`probes/sandbox-and-loader.js#L64`](../probes/sandbox-and-loader.js#L64) (`sceneNodeSerialization`), [`probes/ui-iframe/code.js#L89`](../probes/ui-iframe/code.js#L89) (`postFromCodeJs`), [`probes/ui-iframe/ui.html#L105`](../probes/ui-iframe/ui.html#L105) (`receivedPayloads`)
+- **APIs:** `figma.ui.postMessage`, `SceneNode`
 
 **What happens:** `SceneNode` properties (`name`, `type`, `x`, `y`, `fills`, etc.) live on prototype getters rather than own enumerable properties — `Object.keys(node)` is `["id"]`, and `JSON.stringify(node)` produces `{"id":"..."}`. Passing a `SceneNode` to `figma.ui.postMessage({ value: node })` does **not** throw (`postFromCodeJs.node.threw === false`), and `ui.html` silently receives `{ id }` (`keys: ["id"]`, `nameType: "undefined"`). By contrast, `new Uint8Array([1, 2, 3])` crosses `postMessage` intact (`instanceof Uint8Array === true`, `byteLength: 3`) without base64 encoding.
 
@@ -76,6 +80,7 @@ figma.ui.postMessage({
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
 - **Probe:** [`probes/ui-iframe/code.js#L89`](../probes/ui-iframe/code.js#L89) (`postFromCodeJs`), [`probes/ui-iframe/ui.html#L105`](../probes/ui-iframe/ui.html#L105) (`receivedPayloads`)
+- **APIs:** `figma.ui.postMessage`, `figma.mixed`, `PageNode`, `Variable`, `VariableCollection`
 
 **What happens:** `figma.ui.postMessage()` from `code.js` doesn't behave like the browser's structured clone, which keeps a `Map`, `Set` or `Date` and rejects a function with a `DataCloneError`:
 - A `Map`, `Set` or `Date` is posted without an error and arrives in `ui.html` as an empty plain object `{}`.
@@ -91,6 +96,7 @@ figma.ui.postMessage({
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` ↔ `ui.html`
 - **Probe:** [`probes/ui-iframe/ui.html#L301`](../probes/ui-iframe/ui.html#L301) (`immediatePostBeforeReady`)
+- **APIs:** `figma.showUI`, `figma.ui.postMessage`, `figma.ui.onmessage`
 
 **What happens:** Calling `figma.ui.postMessage(...)` immediately after `figma.showUI(__html__)` is queued by Figma and delivered when `ui.html` attaches `window.onmessage` synchronously during initial `<script>` execution (`immediatePostBeforeReady.received === true`). Even so, relying on queue timing is fragile when a UI framework registers its `message` listener asynchronously (such as inside a component mount hook or after async initialization).
 
@@ -107,6 +113,7 @@ parent.postMessage({ pluginMessage: { type: 'UI_READY' } }, '*');
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/hidden-iframe/code.js#L196`](../probes/hidden-iframe/code.js#L196) (`closeAfterShowUI`), [`probes/hidden-iframe/code.js#L211`](../probes/hidden-iframe/code.js#L211) (`closeDuringWork`), [`probes/hidden-iframe/code.js#L248`](../probes/hidden-iframe/code.js#L248) (`safePattern`), [`probes/hidden-iframe/code.js#L255`](../probes/hidden-iframe/code.js#L255) (`safePatternVisible`)
+- **APIs:** `figma.showUI`, `ShowUIOptions.visible`, `figma.closePlugin`, `figma.ui.onmessage`, `figma.ui.postMessage`
 
 **What happens:** A plugin with no UI can use browser APIs (Canvas, WebSocket, `TextEncoder`, `crypto.getRandomValues`) in a hidden iframe opened with `figma.showUI(__html__, { visible: false })`. Nothing can log after `figma.closePlugin()`, so the probe's iframe reported each step to a local server, and sent a beacon on `pagehide`. Two runs matched on every check; only which requests in flight at close got through varied:
 - **`closePlugin()` in the same turn as `showUI()`:** the iframe's script never ran. Neither the request at the top of the script nor a `pagehide` beacon reached the server.
@@ -143,6 +150,7 @@ In the iframe, finish everything, network requests included, before posting that
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`manifest.json`)
 - **Probe:** [`probes/manifest-caching/code.js#L63`](../probes/manifest-caching/code.js#L63) (`manifestBaseline`, `manifestRerunWithoutImport`, `manifestSecondEditWithoutImport`, `localhostRemoved`), [`probes/manifest-caching/code.js#L159`](../probes/manifest-caching/code.js#L159) (`openSessionAfterFileEditHotReloadOff`, `openSessionAfterFileEditHotReloadOn`)
+- **APIs:** none
 
 **What happens:**
 - Closing an imported development plugin and running it again from the menu picked up each `manifest.json` edit the probe made, without **Import plugin from manifest…**. **Plugins → Development → Hot reload plugin** was off for these runs, except the one that removed a domain, which had it on with the plugin closed:
@@ -163,6 +171,7 @@ In the iframe, finish everything, network requests included, before posting that
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
 - **Probe:** [`probes/sandbox-and-loader.js#L89`](../probes/sandbox-and-loader.js#L89) (`strictMode`)
+- **APIs:** none
 
 **What happens:** In a development plugin's `code.js`, `this` inside a plain function call was `undefined`, and assigning to a name that was never declared threw `'fnProbeUndeclaredName' is not defined` instead of creating a global. Both are strict-mode behaviour. One of this repo's probes hit it: a variable was assigned inside `try` without `var`, so that line threw. Reading the same name in `finally` then threw again, and that second `ReferenceError` was the only error the run reported. Scripts run through a bridge's `eval` weren't tested.
 

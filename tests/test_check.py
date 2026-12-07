@@ -83,7 +83,8 @@ class CheckRepoTests(unittest.TestCase):
             "| Sample | Works | probe: sample.js check1 |\n\n"
             "### Sample live-probed entry\n\n"
             "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
-            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2) (`check1`)\n\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2) (`check1`)\n"
+            "- **APIs:** `figma.getNodeByIdAsync`\n\n"
             "**What happens:** Works.\n",
         )
 
@@ -119,7 +120,8 @@ class CheckRepoTests(unittest.TestCase):
             self.root / "notes/sample.md",
             "# Sample\n\n"
             "### Pending entry\n\n"
-            "- **Pending live probe:** waiting on Figma Desktop run\n",
+            "- **Pending live probe:** waiting on Figma Desktop run\n"
+            "- **APIs:** none\n",
         )
         default_errors = check_repo(self.root, skip_node=True)
         self.assertTrue(any("Pending live probe" in e for e in default_errors), default_errors)
@@ -158,6 +160,50 @@ class CheckRepoTests(unittest.TestCase):
         errors = check_repo(self.root, skip_node=True)
         self.assertTrue(any("Entry A" in e and "Probe" in e for e in errors), errors)
         self.assertTrue(any("Entry B" in e and "Field-observed" in e for e in errors), errors)
+
+    def test_apis_bullet_is_required_well_formed_and_in_the_header(self) -> None:
+        head = (
+            "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
+            "- **Probe:** [`probes/sample.js#L2`](../probes/sample.js#L2) (`check1`)\n"
+        )
+
+        def errors_for(entry_body: str, before: str = "") -> list[str]:
+            write_file(
+                self.root / "notes/sample.md",
+                "# Sample\n\n" + before + "### Entry\n\n" + entry_body + "\n**What happens:** Works.\n",
+            )
+            return [e for e in check_repo(self.root, skip_node=True) if "APIs" in e]
+
+        # Accepted forms: a figma chain, Type.member, a type name, or 'none'
+        for ok in (
+            "`figma.variables.createVariable`, `ComponentNode.createInstance`, `VariableAlias`",
+            "none",
+        ):
+            self.assertEqual(errors_for(head + f"- **APIs:** {ok}\n"), [], ok)
+
+        self.assertTrue(any("missing '- **APIs:**'" in e for e in errors_for(head)))
+        for bad, why in (
+            ("figma.getNodeByIdAsync", "backticked"),
+            ("`ComponentNode.createInstance()`", "without parentheses"),
+            ("`createInstance`", "'Type.member'"),
+            ("`figma.root`; `figma.mixed`", "backticked"),
+            ("`figma.root`, `figma.root`", "more than once"),
+            ("", "must read"),
+        ):
+            found = errors_for(head + f"- **APIs:** {bad}\n")
+            self.assertTrue(any(why in e for e in found), (bad, found))
+
+        two = errors_for(head + "- **APIs:** none\n- **APIs:** `figma.root`\n")
+        self.assertTrue(any("keep one" in e for e in two), two)
+        first = errors_for("- **APIs:** none\n" + head)
+        self.assertTrue(any("after the provenance" in e for e in first), first)
+        in_body = errors_for(head + "\n- **APIs:** none\n")
+        self.assertTrue(any("after the provenance" in e for e in in_body), in_body)
+        live, probe = head.splitlines(keepends=True)
+        before_probe = errors_for(live + "- **APIs:** none\n\n" + probe)
+        self.assertTrue(any("after the provenance" in e for e in before_probe), before_probe)
+        stray = errors_for(head + "- **APIs:** none\n", before="## Overview\n\n- **APIs:** none\n\n")
+        self.assertTrue(any("inside a '### ' entry" in e for e in stray), stray)
 
     def test_orphan_note_and_skill_over_100_lines_fail(self) -> None:
         write_file(
@@ -215,7 +261,8 @@ class CheckRepoTests(unittest.TestCase):
             self.root / "notes/sample.md",
             "# Sample\n\n"
             "### Valid entry with fence\n\n"
-            "- **Field-observed:** 2026-12 · Figma Desktop\n\n"
+            "- **Field-observed:** 2026-12 · Figma Desktop\n"
+            "- **APIs:** none\n\n"
             "```md\n"
             "### Not an entry\n"
             "- **Verified:** legacy inside fence\n"
@@ -783,7 +830,8 @@ class CheckRepoTests(unittest.TestCase):
             (self.root / "notes/sample.md").read_text(encoding="utf-8")
             + "\n### Multi-editor entry\n\n"
             "- **Live-probed:** 2026-12-03 · Figma Desktop 126.11.11\n"
-            "- **Probe:** [`probes/multi-editor/code.js#L1`](../probes/multi-editor/code.js#L1) (`surface`)\n\n"
+            "- **Probe:** [`probes/multi-editor/code.js#L1`](../probes/multi-editor/code.js#L1) (`surface`)\n"
+            "- **APIs:** `figma.editorType`\n\n"
             "**What happens:** Differs per editor.\n",
         )
 

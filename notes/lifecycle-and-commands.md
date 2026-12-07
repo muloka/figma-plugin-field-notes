@@ -19,6 +19,7 @@ Runtime behavior of `figma.on('run')`, `figma.command`, optional `parameters`, `
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (`menu` + optional `parameters`, `parameterOnly: false`)
 - **Probe:** [`probes/lifecycle-and-commands/code.js#L10`](../probes/lifecycle-and-commands/code.js#L10) (`runEventAndCommand`)
+- **APIs:** `figma.on`, `RunParametersEvent.parameters`
 
 **What happens:** Two startup traps:
 1. `figma.on('run', handler)` dispatches once after top-level sync code and initial microtasks (`earlyRunFired: true`, `microtaskListenerFired: true`), and is **not replayed** — any listener registered after `run` has fired (such as after an async timer or IPC wait) silently misses it (`lateListenerFired: false`).
@@ -43,6 +44,7 @@ figma.on('run', async ({ command, parameters }) => {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/lifecycle-and-commands/code.js#L118`](../probes/lifecycle-and-commands/code.js#L118) (`relaunchData`)
+- **APIs:** `BaseNodeMixin.setRelaunchData`, `RectangleNode.clone`
 
 **What happens:** `node.setRelaunchData({ 'undeclared-cmd': 'Not in manifest' })` and even `node.setRelaunchData({ '': 'Empty key' })` succeed without throwing and read back verbatim — Figma does **not** validate command keys against `manifest.json`'s `relaunchButtons`, so a typo silently stores dead relaunch data. Empty string descriptions (`{ 'relaunch-test': '' }`) are valid, while non-string descriptions throw `in setRelaunchData: Property "relaunchData" failed validation: Expected string, received number at .<command>`. Like `pluginData`, `node.clone()` copies `relaunchData` verbatim onto the clone (`clonedReadBack` matches the original), and passing `{}` clears all keys (`keysAfterClear: []`).
 
@@ -54,6 +56,7 @@ figma.on('run', async ({ command, parameters }) => {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/lifecycle-and-commands/code.js#L64`](../probes/lifecycle-and-commands/code.js#L64) (`notifyApi`)
+- **APIs:** `figma.notify`, `NotificationOptions.timeout`, `NotificationHandler.cancel`
 
 **What happens:** `figma.notify(message, options)` returns a handle with `.cancel()` (`typeof handle.cancel === 'function'`), accepts an empty string `""` and `{ timeout: Infinity }` without throwing, and rejects non-string messages (`in notify: Property "notify message" failed validation: Expected string, received number`) as well as negative timeouts (`in notify: Property "notify options" failed validation: Too small: expected number to be >=0 at .timeout`).
 
@@ -65,6 +68,7 @@ figma.on('run', async ({ command, parameters }) => {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · `code.js` (QuickJS)
 - **Probe:** [`probes/lifecycle-and-commands/code.js#L192`](../probes/lifecycle-and-commands/code.js#L192) (`parametersAndErrors`)
+- **APIs:** `figma.on`, `figma.ui.onmessage`
 
 **What happens:** In `code.js`, both `globalThis.onunhandledrejection` and `globalThis.addEventListener` are **`undefined`**, so standard browser/Node global rejection hooks are absent (`figma.parameters` is exposed as an object with `on`/`once`/`off`, and thrown Figma API errors are standard `Error` instances with `name === 'Error'` and non-empty `.stack`).
 
@@ -76,6 +80,7 @@ figma.on('run', async ({ command, parameters }) => {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/lifecycle-and-commands/code.js#L220`](../probes/lifecycle-and-commands/code.js#L220) (`closePluginContinuation`)
+- **APIs:** `figma.closePlugin`, `figma.on`
 
 **What happens:** Calling `figma.closePlugin()` schedules teardown rather than aborting the current stack like `process.exit()`. In order:
 1. The rest of the synchronous code runs, and a Plugin API read still worked (`figma.currentPage.name` returned a string).

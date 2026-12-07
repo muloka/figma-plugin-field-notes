@@ -42,6 +42,14 @@ FIELD_OBSERVED_PREFIX_RE = re.compile(r"^- \*\*Field-observed:?\*\*:?")
 PENDING_PROBE_RE = re.compile(r"^- \*\*Pending live probe:?\*\*:?")
 VERIFIED_LEGACY_RE = re.compile(r"^- \*\*Verified:?\*\*:?")
 PROBE_BULLET_RE = re.compile(r"^- \*\*Probe:\*\*")
+# '- **APIs:** `figma.a.b`, `Type.member`, `Type`' or '- **APIs:** none' (format in README.md)
+APIS_PREFIX_RE = re.compile(r"^\s*- \*\*APIs:?\*\*:?")
+APIS_BULLET_RE = re.compile(r"^- \*\*APIs:\*\* (\S.*)$")
+API_ITEM_RE = re.compile(r"^`([^`]+)`$")
+API_NAME_RE = re.compile(
+    r"^(?:figma(?:\.[A-Za-z_$][A-Za-z0-9_$]*)+"
+    r"|[A-Z][A-Za-z0-9_]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)?)$"
+)
 PROBE_FILE_ANCHOR_RE = re.compile(r"\(\.\./probes/([^)#\s]+\.(?:js|html))#L(\d+)\)")
 PROBE_ANY_LINK_RE = re.compile(r"\(\.\./probes/[^)\s]+\)")
 PROBE_BOUND_LINK_RE = re.compile(
@@ -844,6 +852,8 @@ def _validate_note_file(
             errors.append(
                 f"{loc}: Field-observed bullet must start with '- **Field-observed:** YYYY-MM'"
             )
+        if APIS_PREFIX_RE.match(line) and current_heading is None:
+            errors.append(f"{loc}: '- **APIs:**' bullet must sit inside a '### ' entry")
 
     probe_cache: dict[Path, list[str]] = {}
     probe_checks_cache: dict[Path, set[str]] = {}
@@ -1041,7 +1051,74 @@ def _validate_note_file(
                 f"{rel}:{heading_line} ({heading_text}): missing valid provenance bullet (Live-probed or Field-observed)"
             )
 
+        errors.extend(_validate_apis_bullet(rel, heading_line, heading_text, body))
+
     return errors
+
+
+def _apis_list_problem(rest: str) -> str | None:
+    """Return why the text after '- **APIs:** ' is malformed, or None."""
+    if rest == "none":
+        return None
+    names: list[str] = []
+    for item in rest.split(", "):
+        m = API_ITEM_RE.match(item)
+        if not m:
+            return f"{item!r} is not one backticked name (separate names with ', ', or write 'none')"
+        if not API_NAME_RE.match(m.group(1)):
+            return (
+                f"{m.group(1)!r} is not a 'figma.a.b' chain, a 'Type.member' or a 'Type' name "
+                "(as in @figma/plugin-typings, without parentheses)"
+            )
+        names.append(m.group(1))
+    dupes = sorted({n for n in names if names.count(n) > 1})
+    if dupes:
+        return f"lists {dupes} more than once"
+    return None
+
+
+def _validate_apis_bullet(
+    rel: str, heading_line: int, heading_text: str, body: list[tuple[int, str]]
+) -> list[str]:
+    """Every entry has exactly one well-formed '- **APIs:**' bullet among its header bullets."""
+    where = f"{rel}:{heading_line} ({heading_text})"
+    apis = [(i, ln_no, ln) for i, (ln_no, ln) in enumerate(body) if APIS_PREFIX_RE.match(ln)]
+    if not apis:
+        return [
+            f"{where}: missing '- **APIs:**' bullet (the APIs the entry is about, or 'none'; see README.md)"
+        ]
+    if len(apis) > 1:
+        return [f"{where}: has {len(apis)} '- **APIs:**' bullets; keep one"]
+    idx, ln_no, line = apis[0]
+    m = APIS_BULLET_RE.match(line)
+    if not m:
+        return [f"{rel}:{ln_no} ({heading_text}): APIs bullet must read '- **APIs:** `Name`, ...' or '- **APIs:** none'"]
+    problem = _apis_list_problem(m.group(1).rstrip())
+    if problem:
+        return [f"{rel}:{ln_no} ({heading_text}): APIs bullet {problem}"]
+    # The header bullets are the first run of '- ' lines under the heading. Provenance and
+    # Probe bullets are looked for in the whole entry, so one after the APIs bullet is caught
+    # even when a blank line separates them.
+    start = 0
+    while start < len(body) and not body[start][1].strip():
+        start += 1
+    end = start
+    while end < len(body) and body[end][1].startswith("- "):
+        end += 1
+    provenance = [
+        i
+        for i, (_, ln) in enumerate(body)
+        if LIVE_PROBED_PREFIX_RE.match(ln)
+        or FIELD_OBSERVED_PREFIX_RE.match(ln)
+        or PENDING_PROBE_RE.match(ln)
+        or PROBE_BULLET_RE.match(ln)
+    ]
+    if not (start <= idx < end) or not provenance or max(provenance) > idx:
+        return [
+            f"{rel}:{ln_no} ({heading_text}): APIs bullet belongs in the bullets under the heading, "
+            "after the provenance and '- **Probe:**' bullets"
+        ]
+    return []
 
 
 def check_repo(

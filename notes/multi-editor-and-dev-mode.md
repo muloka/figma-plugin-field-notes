@@ -27,6 +27,7 @@ Probe manifest: `"capabilities": ["inspect"]`, `"documentAccess": "dynamic-page"
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Dev Mode (`editorType: "dev"`, `mode: "inspect"`), launched from Dev Mode's Plugins panel
 - **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L48`](../probes/multi-editor/code.js#L48) (`designApis`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`), [`probes/multi-editor/code.js#L290`](../probes/multi-editor/code.js#L290) (`inspectAndCodegen`), [`probes/multi-editor/code.js#L305`](../probes/multi-editor/code.js#L305) (`pluginDataWrites`)
+- **APIs:** `figma.createRectangle`, `figma.createComponent`, `figma.createPaintStyle`, `figma.variables.createVariableCollection`, `PageNode.setPluginData`, `PageNode.setRelaunchData`, `figma.editorType`
 
 **What happens:** In Dev Mode, `typeof figma.createRectangle`, `typeof figma.createComponent` and `typeof figma.createPaintStyle` are all `'function'`, and `typeof figma.variables` is `'object'`, exactly as in Design. Calling any of them throws `in createRectangle: Can't call "createRectangle" in read-only mode` (with the same wording for `createComponent`, `createPaintStyle` and `figma.variables.createVariableCollection`). Reads still work: `figma.variables.getLocalVariablesAsync()` resolves to an array, and `figma.currentPage.children` is an array. A `typeof` check passes in Dev Mode, so it can't tell you whether a write will throw there. "Read-only" doesn't cover every write, though: `figma.currentPage.setPluginData('fn_probe_key', 'v1')` and `figma.currentPage.setRelaunchData({ fn_probe_relaunch: '…' })` both succeed in Dev Mode and read back in the same run, as in Design, FigJam, and Slides. Those six calls (four creates, two data writes on the page) are the only writes probed in Dev Mode. Writes to other nodes, `setSharedPluginData`, whether the data is still there after the plugin closes, and files you can only view weren't tested.
 
@@ -45,6 +46,7 @@ if (!readOnly) {
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · FigJam (`editorType: "figjam"`) and Slides (`editorType: "slides"`), compared against Design
 - **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L48`](../probes/multi-editor/code.js#L48) (`designApis`), [`probes/multi-editor/code.js#L75`](../probes/multi-editor/code.js#L75) (`variablesApis`), [`probes/multi-editor/code.js#L96`](../probes/multi-editor/code.js#L96) (`figjamApis`), [`probes/multi-editor/code.js#L269`](../probes/multi-editor/code.js#L269) (`slidesApis`)
+- **APIs:** `figma.variables`, `figma.createComponent`, `figma.createPaintStyle`, `figma.createSticky`, `figma.createConnector`, `figma.createShapeWithText`, `figma.createTable`, `figma.createCodeBlock`, `figma.createSlide`, `figma.getSlideGrid`
 
 **What happens:** Unlike Dev Mode, FigJam and Slides leave out the APIs they don't support (the property is `undefined`), so the call fails with `not a function`:
 1. **FigJam:** `figma.variables` itself is `undefined`, so `figma.variables.getLocalVariablesAsync()` throws `cannot read property 'getLocalVariablesAsync' of undefined`. `figma.createComponent` and `figma.createPaintStyle` are `undefined`. `figma.createRectangle()` still works.
@@ -67,6 +69,7 @@ if (hasVariables && canCreate) {
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · FigJam (`editorType: "figjam"`), fresh plugin run; the first write ran before any font was loaded
 - **Probe:** [`probes/multi-editor/code.js#L96`](../probes/multi-editor/code.js#L96) (`figjamApis`)
+- **APIs:** `figma.createConnector`, `ConnectorNode.text`, `TextSublayerNode.fontName`, `TextSublayerNode.characters`, `TextSublayerNode.getRangeFontName`, `TextSublayerNode.getStyledTextSegments`, `figma.loadFontAsync`
 
 **What happens:** A new sticky (`figma.createSticky()`) and a new shape with text (`figma.createShapeWithText()`) report `text.fontName` as `{ family: "Inter", style: "Medium" }`, and loading that font works. A new connector (`figma.createConnector()`) reports `{ family: "", style: "" }` instead, which misleads in two ways:
 1. The usual "load the node's current font, then write text" step fails, because `figma.loadFontAsync(conn.text.fontName)` throws `Cannot load font family "": family is not available. Pass a specific style with figma.loadFontAsync({ family: "", style: "Regular" }).`
@@ -99,6 +102,7 @@ conn.text.fontName = font; // reads back as Inter Regular
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, Dev Mode, FigJam and Slides (manifest `"capabilities": ["inspect"]`)
 - **Probe:** [`probes/multi-editor/code.js#L22`](../probes/multi-editor/code.js#L22) (`editorSurface`), [`probes/multi-editor/code.js#L290`](../probes/multi-editor/code.js#L290) (`inspectAndCodegen`)
+- **APIs:** `figma.codegen`
 
 **What happens:** `figma.codegen` is a getter that throws when `manifest.json` doesn't list `"codegen"` in `capabilities`. That happens in all four editors, Dev Mode included, and even for `typeof figma.codegen`: `in get_codegen: "codegen" capability is not specified in manifest.json. Add the following to your manifest.json: "capabilities": ["codegen"]. See https://www.figma.com/plugin-docs/manifest/#cpabilities for more details.` A shared feature-detection helper that touches `figma.codegen` therefore crashes every plugin that doesn't do codegen.
 

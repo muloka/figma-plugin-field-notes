@@ -21,6 +21,22 @@ Every `### ` entry in `notes/*.md` carries an explicit provenance bullet (enforc
 - **`Field-observed: YYYY-MM · <environment>`** — observed in real Figma Desktop usage for behaviors a probe script cannot assert on its own (such as fractional-DPI scrollbars or bundle-extracted loader regexes).
 - **`Pending live probe:`** — permitted only locally via `python3 scripts/check.py --allow-pending` while drafting; **fails strict CI on `main`**.
 
+### The APIs bullet
+
+Every `### ` entry also names the Plugin APIs it is about, on one bullet under its heading, after the provenance and `- **Probe:**` bullets (enforced by `scripts/check.py`):
+
+```md
+- **APIs:** `ComponentNode.createInstance`, `ComponentNode.appendChild`, `figma.getNodeByIdAsync`
+```
+
+- **What to list:** the APIs whose behaviour the entry reports, then the APIs its safe pattern says to use instead. Leave out APIs used only to set up or observe the probe, and names the entry mentions only in passing.
+- **Name forms,** as `@figma/plugin-typings` declares them, without parentheses:
+  - a `figma.` chain for anything reached from `figma` (`figma.variables.createVariable`, `figma.ui.postMessage`);
+  - `Type.member` for a member of a node or another object, naming the type the entry is about (`ComponentNode.createInstance`; an inherited member is fine);
+  - a type name for a value shape (`VariableComposedColor`).
+- **Layout:** each name in its own backticks, separated by `, `, and listed once. Write `- **APIs:** none` for an entry about no API, such as one about the manifest alone. Globals such as `fetch` and `__html__` aren't listed.
+- `scripts/check.py` checks that the bullet is there, where it sits and its form, but not that each name exists. [toko-atlas](https://github.com/muloka/toko-atlas) uses these lists to link entries to APIs and checks the names against `@figma/plugin-typings`. To check a name yourself, `npx -y toko-atlas@0.6.6 lookup <name>` must find one member or type for it.
+
 ---
 
 ## Topics
@@ -56,7 +72,7 @@ This repository ships a lean, fixed-size [SKILL.md](SKILL.md) at the repo root (
   python3 scripts/lint_plugin.py /path/to/your-plugin
   ```
   The rules live in [`rules/lint-rules.json`](rules/lint-rules.json), with shared test fixtures, so other linters can read the same list. [`rules/README.md`](rules/README.md) documents the format.
-- **Check scripts with [toko-atlas](https://github.com/muloka/toko-atlas) (optional, Node 22+):** `npx -y toko-atlas@0.6.0 check` runs the same rules on a plugin folder or a script on stdin, and adds what these notes leave out by design: API lookups from `@figma/plugin-typings`, and calls the typings don't have or mark deprecated. It also runs as an MCP server, so an agent can check a script before sending it to `figma_execute`: `claude mcp add toko-atlas -s user -- npx -y toko-atlas@0.6.0 mcp`. Version 0.6.0 bundles these notes at v5.2.0.
+- **Check scripts with [toko-atlas](https://github.com/muloka/toko-atlas) (optional, Node 22+):** `npx -y toko-atlas@0.6.6 check` runs the same rules on a plugin folder or a script on stdin, and adds what these notes leave out by design: API lookups from `@figma/plugin-typings`, and calls the typings don't have or mark deprecated. It also runs as an MCP server, so an agent can check a script before sending it to `figma_execute`: `claude mcp add toko-atlas -s user -- npx -y toko-atlas@0.6.6 mcp`. Version 0.6.6 bundles these notes at v5.9.0.
 
 ---
 
@@ -121,7 +137,7 @@ python3 -m unittest discover -s tests -v
 python3 scripts/check.py
 ```
 
-`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing and replaying each probe's `EXPECTED` + `selfCheck` against `probes/results/*.json`). It enforces zero behavior/message drift and treats a replay that can't run (no `output.checks`, or a probe without `EXPECTED`) as a failure. It requires every results file to belong to a probe, and for a per-editor probe (`probes/multi-editor/`) one results file per editor listed in its `manifest.json`, each with a matching `meta.editorType`. It verifies every `- **Probe:**` anchor assigns the check key(s) it claims (probe links are only allowed on that single bullet line), validates table `Source` cells (none may be empty), and checks that every `Live-probed` version/date, each of which must sit inside a `### ` entry, matches `probes/results/`. Useful flags: `--probes-only`, `--allow-pending`, and `--skip-node` (CI always runs strict mode with Node enabled).
+`scripts/check.py` requires zero third-party packages (Python 3 stdlib + `node` for `vm.Script` parsing and replaying each probe's `EXPECTED` + `selfCheck` against `probes/results/*.json`). It enforces zero behavior/message drift and treats a replay that can't run (no `output.checks`, or a probe without `EXPECTED`) as a failure. It requires every results file to belong to a probe, and for a per-editor probe (`probes/multi-editor/`) one results file per editor listed in its `manifest.json`, each with a matching `meta.editorType`. It verifies every `- **Probe:**` anchor assigns the check key(s) it claims (probe links are only allowed on that single bullet line), validates table `Source` cells (none may be empty), requires one well-formed `- **APIs:**` bullet in every entry, and checks that every `Live-probed` version/date, each of which must sit inside a `### ` entry, matches `probes/results/`. Useful flags: `--probes-only`, `--allow-pending`, and `--skip-node` (CI always runs strict mode with Node enabled).
 
 Each results file's `{ expected, drift }` wrappers and `summary` record the probe's `EXPECTED` at the time it ran, so they go stale when `EXPECTED` is corrected later. `python3 scripts/ingest.py --rewrap` replays every committed `actual` against the current `EXPECTED` and rewrites only those derived fields (it refuses to change any recorded `actual`).
 
@@ -131,7 +147,7 @@ Each results file's `{ expected, drift }` wrappers and `summary` record the prob
 
 Pull requests and re-verification updates are welcome:
 
-1. **Verify live first** against Figma Desktop and stamp entries with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` + a `- **Probe:**` `#L<num>` link naming its check key(s) in backticks (e.g. ``(`checkKey`)``), or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert. Opening mental-model tables sit under `## ` and carry a `Source` column.
+1. **Verify live first** against Figma Desktop and stamp entries with `- **Live-probed:** YYYY-MM-DD · Figma Desktop <version> ...` + a `- **Probe:**` `#L<num>` link naming its check key(s) in backticks (e.g. ``(`checkKey`)``), or `- **Field-observed:** YYYY-MM ...` for UI/OS behaviors a probe cannot assert, then a `- **APIs:**` bullet (see [The APIs bullet](#the-apis-bullet)). Opening mental-model tables sit under `## ` and carry a `Source` column.
 2. **Keep `notes/*.md` tight:** state *what happens* (with exact error text when it throws) and the *safe pattern*. Put runnable repro code in `probes/`, not inline inside `notes/*.md`.
 3. **Follow probe hygiene:** clean up every scratch node, variable collection, and `clientStorage` key in `finally`; name every error-text result field `error` or `*Error`; add `EXPECTED` entries only from live output (Figma IDs as `<id>`, never plan-tier or theme-dependent values); commit updated checkpoint runs to `probes/results/`; pass `python3 scripts/check.py`.
 4. **Keep `SKILL.md` compact** — add entries to `notes/*.md` without growing `SKILL.md` beyond its 100-line router budget.

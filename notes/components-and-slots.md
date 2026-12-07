@@ -8,6 +8,7 @@ Runtime traps with suffixed component property keys, reading definitions on vari
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L17`](../probes/components-and-slots.js#L17) (`propertyKeys`), [`probes/components-and-slots.js#L116`](../probes/components-and-slots.js#L116) (`slots`), [`probes/components-and-slots.js#L200`](../probes/components-and-slots.js#L200) (`variantClone`)
+- **APIs:** `InstanceNode.setProperties`, `ComponentPropertiesMixin.addComponentProperty`, `ComponentPropertiesMixin.componentPropertyDefinitions`, `InstanceNode.componentProperties`, `ComponentNode.createSlot`
 
 **What happens:** `addComponentProperty('Label', 'TEXT', 'Click')` returns a suffixed key such as `"Label#42:0"`, whereas `VARIANT` properties have **unsuffixed** keys (e.g., `"Size"`). `addComponentProperty()` returned suffixed keys for `TEXT`, `BOOLEAN` and `INSTANCE_SWAP`, and a slot made with `createSlot()` got one too. Passing the bare display name `{ Label: 'Updated' }` to `instance.setProperties()` throws `in setProperties: Could not find a component property with name: 'Label'`. `setProperties()` accepted suffixed `TEXT` and `BOOLEAN` keys and an unsuffixed `VARIANT` key; an `INSTANCE_SWAP` key wasn't passed to it.
 
@@ -19,6 +20,7 @@ Runtime traps with suffixed component property keys, reading definitions on vari
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L59`](../probes/components-and-slots.js#L59) (`variantPropertyDefs`)
+- **APIs:** `ComponentNode.componentPropertyDefinitions`, `ComponentSetNode.componentPropertyDefinitions`
 
 **What happens:** Accessing `variant.componentPropertyDefinitions` on a `COMPONENT` whose parent is a `COMPONENT_SET` throws `in get_componentPropertyDefinitions: Can only get component property definitions of a component set or non-variant component`.
 
@@ -35,6 +37,7 @@ const defs = owner.componentPropertyDefinitions;
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L67`](../probes/components-and-slots.js#L67) (`emptyDefaults`)
+- **APIs:** `ComponentSetNode.addComponentProperty`
 
 **What happens:** Calling `set.addComponentProperty('Tone', 'VARIANT', '')` throws `in addComponentProperty: Component property default value cannot be empty`, whereas `set.addComponentProperty('EmptyText', 'TEXT', '')` succeeds.
 
@@ -46,6 +49,7 @@ const defs = owner.componentPropertyDefinitions;
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L85`](../probes/components-and-slots.js#L85) (`combineAsVariantsParsing`)
+- **APIs:** `figma.combineAsVariants`, `ComponentSetNode.componentPropertyDefinitions`
 
 **What happens:** Figma derives variant axes directly from each child component's `name` using `Prop=Value, Prop2=Value2` syntax. Passing components named `"Primary"` and `"Secondary"` renames them to `"Property 1=Primary"` and `"Property 1=Secondary"` under a `"Property 1"` axis. A stray comma inside a value (such as `"Size=a,b"` alongside `"Size=c"`) renames the child to `"Property 1=Size=a,b"` and leaves the `COMPONENT_SET` broken so reading `componentPropertyDefinitions` throws `in get_componentPropertyDefinitions: Component set has existing errors`.
 
@@ -57,6 +61,7 @@ const defs = owner.componentPropertyDefinitions;
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L116`](../probes/components-and-slots.js#L116) (`slots`)
+- **APIs:** `ComponentNode.createSlot`, `InstanceNode.setProperties`, `SlotNode.appendChild`, `SlotNode`
 
 **What happens:** Three traps around `SlotNode`:
 1. `createSlot()` exists on variant `COMPONENT` nodes (and is typed on standalone `COMPONENT` nodes), **not** on `COMPONENT_SET` (`typeof set.createSlot === 'undefined'`).
@@ -71,6 +76,7 @@ const defs = owner.componentPropertyDefinitions;
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L157`](../probes/components-and-slots.js#L157) (`annotations`)
+- **APIs:** `AnnotationsMixin.annotations`, `Annotation`
 
 **What happens:** Writing `node.annotations = [{ labelMarkdown: '**Bold note**' }]` causes Figma to return **both** `label` and `labelMarkdown` keys (`Object.keys(readBack[0]) === ['label', 'labelMarkdown']`) when you read `node.annotations` back. Writing that exact read-back array back to `node.annotations` throws `in set_annotations: Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0`.
 
@@ -93,6 +99,7 @@ const clean = existing.map(function(a) {
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L200`](../probes/components-and-slots.js#L200) (`variantClone`)
+- **APIs:** `ComponentNode.clone`, `SceneNodeMixin.componentPropertyReferences`, `InstanceNode.setProperties`
 
 **What happens:**
 - The probe built a two-variant set whose children used a `TEXT` property (`characters`), a `BOOLEAN` property (`visible`) and an `INSTANCE_SWAP` property (`mainComponent`). `variant.clone()` returned a `COMPONENT` whose parent was the page, not the set. It kept the variant's name, and the set still had two variants.
@@ -120,6 +127,7 @@ for (const child of copy.children) {
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L299`](../probes/components-and-slots.js#L299) (`componentDocs`)
+- **APIs:** `ComponentNode.documentationLinks`, `ComponentSetNode.documentationLinks`, `ComponentNode.descriptionMarkdown`, `ComponentNode.description`
 
 **What happens:**
 - **Links:** a one-link list works on a plain component, a variant and a component set. On the plain component, `documentationLinks = []` also works, and a two-link list throws `in set_documentationLinks: Documentation links API takes a list of size 0 or 1` and leaves the old link in place.
@@ -139,6 +147,7 @@ for (const child of copy.children) {
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/components-and-slots.js#L391`](../probes/components-and-slots.js#L391) (`defaultVariant`)
+- **APIs:** `ComponentSetNode.defaultVariant`, `figma.combineAsVariants`
 
 **What happens:** The probe moved three 40×40 variants around a set without auto layout and read `defaultVariant` after each move:
 - The top-left variant was the default when it was the middle child, so neither `children[0]` nor the last child (the top row of the layers panel).

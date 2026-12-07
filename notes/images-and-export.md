@@ -19,6 +19,7 @@ Image creation limits (`createImage` 4096 px cap) and `exportAsync` return shape
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/images-and-export.js#L92`](../probes/images-and-export.js#L92) (`createImageApi`), [`probes/images-and-export.js#L126`](../probes/images-and-export.js#L126) (`imageDimensionLimit`)
+- **APIs:** `figma.createImage`, `Image.hash`
 
 **What happens:** `figma.createImage(bytes)` accepts a `4096×1` PNG (`await img.getSizeAsync()` returns `{ width: 4096, height: 1 }`), and rejects a `4097×1` PNG immediately with `in createImage: Image is too large` (per Figma docs, the 4096 px limit applies to both width and height). Empty `new Uint8Array(0)` or unrecognized byte headers throw `in createImage: Image type is unsupported`. On success, `img.hash` is a 40-character SHA-1 string and `await img.getBytesAsync()` returns a `Uint8Array`.
 
@@ -30,6 +31,7 @@ Image creation limits (`createImage` 4096 px cap) and `exportAsync` return shape
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/images-and-export.js#L145`](../probes/images-and-export.js#L145) (`exportFormats`)
+- **APIs:** `ExportMixin.exportAsync`
 
 **What happens:** `node.exportAsync({ format })` does not always return a `Uint8Array`: `'PNG'`, `'JPG'`, `'SVG'`, and `'PDF'` return `Uint8Array`, `'SVG_STRING'` returns a JS `string`, and `'JSON_REST_V1'` returns an already-parsed JS `object` (`'document' in result === true`). Treating `'SVG'` as a string (or trying to `TextDecoder`-decode `'SVG'` bytes in `code.js`, where `TextDecoder` is `undefined`) breaks immediately.
 
@@ -41,6 +43,7 @@ Image creation limits (`createImage` 4096 px cap) and `exportAsync` return shape
 
 - **Live-probed:** 2026-12-04 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/images-and-export.js#L214`](../probes/images-and-export.js#L214) (`exportEdgeCases`)
+- **APIs:** `ExportMixin.exportAsync`, `SceneNodeMixin.visible`, `ExportSettingsConstraints`
 
 **What happens:** Unlike `absoluteRenderBounds` (which is `null` on hidden nodes), calling `node.exportAsync({ format: 'PNG' })` on a node with `visible = false` does **not** throw and resolves to a `Uint8Array` (`byteLength: 149` in the probe). Empty transparent frames (`fills = []`) also resolve to a non-empty `Uint8Array`, and invalid scale constraints (`{ type: 'SCALE', value: 0 }` and `{ type: 'SCALE', value: -1 }`) resolve without throwing (`threw: false`; exported bytes for non-positive scales were not inspected).
 

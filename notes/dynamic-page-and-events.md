@@ -8,6 +8,7 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L25`](../probes/dynamic-page-and-events.js#L25) (`syncGetNodeById`), [`probes/dynamic-page-and-events.js#L33`](../probes/dynamic-page-and-events.js#L33) (`syncMainComponent`), [`probes/dynamic-page-and-events.js#L41`](../probes/dynamic-page-and-events.js#L41) (`syncGetStyleById`), [`probes/dynamic-page-and-events.js#L49`](../probes/dynamic-page-and-events.js#L49) (`syncCurrentPageSetter`), [`probes/dynamic-page-and-events.js#L151`](../probes/dynamic-page-and-events.js#L151) (`syncStyleSetters`)
+- **APIs:** `figma.getNodeById`, `InstanceNode.mainComponent`, `figma.getStyleById`, `figma.currentPage`, `MinimalFillsMixin.fillStyleId`, `MinimalStrokesMixin.strokeStyleId`, `BlendMixin.effectStyleId`, `TextNode.textStyleId`, `figma.getLocalPaintStyles`, `figma.getNodeByIdAsync`, `InstanceNode.getMainComponentAsync`, `figma.getStyleByIdAsync`, `figma.setCurrentPageAsync`, `MinimalFillsMixin.setFillStyleIdAsync`, `MinimalStrokesMixin.setStrokeStyleIdAsync`, `BlendMixin.setEffectStyleIdAsync`, `TextNode.setTextStyleIdAsync`, `figma.getLocalPaintStylesAsync`, `PageNode.loadAsync`
 
 **What happens:** Calling legacy synchronous methods under `documentAccess: "dynamic-page"` throws immediately at runtime, even though older snippets and AI training data still generate them:
 - `figma.getNodeById(id)` → `in getNodeById: Cannot call with documentAccess: dynamic-page. Use figma.getNodeByIdAsync instead.`
@@ -24,6 +25,7 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page` and with no `documentAccess`
 - **Probe:** [`probes/string-id-forms.js#L240`](../probes/string-id-forms.js#L240) (`stringFormsDynamicPage`, `stringFormsNoDocumentAccess`)
+- **APIs:** `figma.variables.createVariable`, `SceneNodeMixin.setBoundVariable`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`, `ExplicitVariableModesMixin.clearExplicitVariableModeForCollection`, `TextStyle.setBoundVariable`, `figma.variables.getVariableCollectionByIdAsync`, `figma.variables.getVariableByIdAsync`
 
 **What happens:** Four variable methods have an older form that takes an id instead of the object, which `@figma/plugin-typings` keeps as a deprecated overload. Under `"documentAccess": "dynamic-page"`, each one threw synchronously at the call and changed nothing:
 - `figma.variables.createVariable(name, collection.id, type)` → `in createVariable: Cannot call createVariable with a collection id in incremental mode. Please pass the collection node instead.` No variable was created.
@@ -62,6 +64,7 @@ if (collection && variable) {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/get-node-by-id-async-timing.js#L107`](../probes/get-node-by-id-async-timing.js#L107) (`lookupsFront`, `lookupsBackgroundTab`), [`probes/get-node-by-id-async-timing.js#L119`](../probes/get-node-by-id-async-timing.js#L119) (`lookupsAfterIdle`)
+- **APIs:** `figma.getNodeByIdAsync`
 
 **What happens:** `await figma.getNodeByIdAsync(id)` returned `null`, without throwing, for an id that was never in the file (`98765:4321`), a frame deleted earlier in the run (a deleted component still resolves; see below), a malformed id (`'not-an-id'`), and the id of a node in another open file. It did so with the file in front and after the file sat untouched for 12 hours. In a background tab (where a 100 ms timer took 1,000 ms) the outcomes were the same, but most of those ids had already been looked up 16 s earlier in the same run; only the just-deleted node's id was new there (`null`, 108 ms). Each lookup took at most 660 ms; looking up a missing id again took 0–1 ms. A node on a page created in an earlier session (the file had been closed and reopened) resolved in about 100 ms without `page.loadAsync()` first; the probe didn't confirm that the page was unloaded.
 
@@ -75,6 +78,7 @@ if (collection && variable) {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L57`](../probes/dynamic-page-and-events.js#L57) (`skipInvisibleInstanceChildren`)
+- **APIs:** `figma.skipInvisibleInstanceChildren`, `ChildrenMixin.findAll`, `ChildrenMixin.findOne`
 
 **What happens:** `figma.skipInvisibleInstanceChildren` starts as `false`, so `findAll` / `findOne` walks every hidden layer inside component instances across the page — often the biggest source of plugin stalls on large design systems.
 
@@ -86,6 +90,7 @@ if (collection && variable) {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L63`](../probes/dynamic-page-and-events.js#L63) (`documentChangeBeforeLoadAllPages`)
+- **APIs:** `figma.on`, `figma.loadAllPagesAsync`
 
 **What happens:** Under `documentAccess: "dynamic-page"`, calling `figma.on('documentchange', handler)` before loading all pages throws `in on: Cannot register documentchange handler in incremental mode without calling figma.loadAllPagesAsync first.`.
 
@@ -102,6 +107,7 @@ figma.on('documentchange', handler);
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L86`](../probes/dynamic-page-and-events.js#L86) (`documentChangeOnUnboundVariable`)
+- **APIs:** `figma.on`, `DocumentChangeEvent`, `figma.variables.createVariableCollection`, `figma.variables.createVariable`, `Variable.setValueForMode`
 
 **What happens:** Creating a variable collection, creating a variable, and calling `setValueForMode()` on an unbound variable produced **0 `documentchange` events**, both 150 ms and 1 s after the edit. As a positive control, the same handler then saw renaming a node (`root.name = ...`) as 1 `PROPERTY_CHANGE` event with `origin: 'LOCAL'` within 150 ms. So the listener works and reports the plugin's own edits, but the variable edits produced nothing within a second. Figma has no dedicated variable-change event type. Edits made by hand in the Variables panel weren't probed.
 
@@ -113,6 +119,7 @@ figma.on('documentchange', handler);
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L133`](../probes/dynamic-page-and-events.js#L133) (`detachedNodeRead`)
+- **APIs:** `BaseNodeMixin.removed`, `DocumentChangeEvent`
 
 **What happens:** After a node is removed (`node.removed === true`), reading properties throws with the getter prefix: `node.name` throws `in get_name: The node with id "<id>" does not exist`, and `node.fills` throws `in get_fills: The node with id "<id>" does not exist`. In a `documentchange` batch where a node is edited and deleted before your handler inspects it, expect the same throw when reading `change.node[prop]`.
 
@@ -124,6 +131,7 @@ figma.on('documentchange', handler);
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L172`](../probes/dynamic-page-and-events.js#L172) (`documentChangeMetadataProperties`)
+- **APIs:** `figma.on`, `DocumentChangeEvent`, `PropertyChange`, `NodeChangeProperty`, `AnnotationsMixin.annotations`, `ComponentNode.description`, `ComponentNode.descriptionMarkdown`
 
 **What happens:** Setting `node.annotations` fires one `PROPERTY_CHANGE` with `properties: ['annotations']`, whether the annotation uses `label` or `labelMarkdown`, and also when the list is cleared to `[]`. On a component, setting `description` and setting `descriptionMarkdown` each fire one `PROPERTY_CHANGE` with `properties: ['description']`; `descriptionMarkdown` wasn't reported. `@figma/plugin-typings` 1.143.0's `NodeChangeProperty` lists `'description'` but not `'annotations'`, so TypeScript rejects comparing a property with `'annotations'` even though Figma sends it. Only the plugin's own writes were probed, not annotations added by hand.
 
@@ -135,6 +143,7 @@ figma.on('documentchange', handler);
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/dynamic-page-and-events.js#L224`](../probes/dynamic-page-and-events.js#L224) (`documentChangeCoalescing`), [`probes/dynamic-page-and-events.js#L260`](../probes/dynamic-page-and-events.js#L260) (`documentChangeHandRename`)
+- **APIs:** `figma.on`, `DocumentChangeEvent`, `PropertyChange`
 
 **What happens:**
 - Two renames of one node in the same synchronous turn arrive as **one** `PROPERTY_CHANGE` (`properties: ['name']`). Two renames 300 ms apart arrive as two.
@@ -149,6 +158,7 @@ figma.on('documentchange', handler);
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
 - **Probe:** [`probes/deleted-component-lookup.js#L154`](../probes/deleted-component-lookup.js#L154) (`sameRunLookups`, `nextRunLookups`), [`probes/deleted-component-use.js#L87`](../probes/deleted-component-use.js#L87) (`deletedComponentSet`), [`probes/deleted-component-use.js#L116`](../probes/deleted-component-use.js#L116) (`instanceOfDeletedComponent`), [`probes/deleted-component-use.js#L155`](../probes/deleted-component-use.js#L155) (`appendIntoDeletedComponent`), [`probes/deleted-component-use.js#L191`](../probes/deleted-component-use.js#L191) (`removeOrphanedChild`)
+- **APIs:** `figma.getNodeByIdAsync`, `ComponentNode.remove`, `ComponentNode.removed`, `ComponentNode.parent`, `ComponentSetNode.remove`, `ComponentSetNode.removed`, `ComponentSetNode.parent`, `ComponentSetNode.children`, `ComponentNode.createInstance`, `ComponentNode.appendChild`, `InstanceNode.getMainComponentAsync`, `PageNode.appendChild`
 
 **What happens:**
 - **Plain frame (the control):** after `frame.remove()`, `frame.removed` was `true` and `figma.getNodeByIdAsync(frame.id)` returned `null`.
