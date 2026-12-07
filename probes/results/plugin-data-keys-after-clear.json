@@ -1,0 +1,361 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "step": 3,
+      "secondsSinceStep2": 7,
+      "probe": "plugin-data-keys-after-clear"
+    },
+    "checks": {
+      "sameRunAfterClear": {
+        "expected": {
+          "controlBefore": {
+            "nodes": 20,
+            "stillListingShared": 20,
+            "stillListingPrivate": 20,
+            "stillReadingShared": 20,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "loopBefore": {
+            "nodes": 140,
+            "stillListingShared": 140,
+            "stillListingPrivate": 140,
+            "stillReadingShared": 140,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "loopRightAfter": {
+            "nodes": 140,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "loopAfterTimer0": {
+            "nodes": 140,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "loopAfterTimer1000": {
+            "nodes": 140,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "loopFreshLookup": {
+            "nodes": 5,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "walkFound": 140,
+          "walkRecount": {
+            "stillListingShared": 20,
+            "includingControl": 20
+          },
+          "otherPageBefore": {
+            "nodes": 30,
+            "stillListingShared": 30,
+            "stillListingPrivate": 30,
+            "stillReadingShared": 30,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "otherPageRightAfter": {
+            "nodes": 30,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "controlAfter": {
+            "nodes": 20,
+            "stillListingShared": 20,
+            "stillListingPrivate": 20,
+            "stillReadingShared": 20,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          }
+        },
+        "actual": {
+          "controlBefore": {
+            "nodes": 20,
+            "stillListingShared": 20,
+            "stillListingPrivate": 20,
+            "stillReadingShared": 20,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "loopBefore": {
+            "nodes": 140,
+            "stillListingShared": 140,
+            "stillListingPrivate": 140,
+            "stillReadingShared": 140,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "loopRightAfter": {
+            "nodes": 140,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "loopAfterTimer0": {
+            "nodes": 140,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "loopAfterTimer1000": {
+            "nodes": 140,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "loopFreshLookup": {
+            "nodes": 5,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "walkFound": 140,
+          "walkRecount": {
+            "stillListingShared": 20,
+            "includingControl": 20
+          },
+          "otherPageBefore": {
+            "nodes": 30,
+            "stillListingShared": 30,
+            "stillListingPrivate": 30,
+            "stillReadingShared": 30,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "otherPageRightAfter": {
+            "nodes": 30,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "controlAfter": {
+            "nodes": 20,
+            "stillListingShared": 20,
+            "stillListingPrivate": 20,
+            "stillReadingShared": 20,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          }
+        },
+        "drift": null
+      },
+      "nextRunAfterClear": {
+        "expected": {
+          "control": {
+            "nodes": 20,
+            "stillListingShared": 20,
+            "stillListingPrivate": 20,
+            "stillReadingShared": 20,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "cleared": {
+            "nodes": 280,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "otherPage": {
+            "nodes": 30,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          }
+        },
+        "actual": {
+          "control": {
+            "nodes": 20,
+            "stillListingShared": 20,
+            "stillListingPrivate": 20,
+            "stillReadingShared": 20,
+            "firstNode": {
+              "sharedKeys": [
+                "k1",
+                "k2"
+              ],
+              "privateKeys": [
+                "pk1"
+              ],
+              "sharedK1": "v1"
+            }
+          },
+          "cleared": {
+            "nodes": 280,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          },
+          "otherPage": {
+            "nodes": 30,
+            "stillListingShared": 0,
+            "stillListingPrivate": 0,
+            "stillReadingShared": 0,
+            "firstNode": {
+              "sharedKeys": [],
+              "privateKeys": [],
+              "sharedK1": ""
+            }
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 2,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

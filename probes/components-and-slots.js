@@ -196,6 +196,105 @@ async function runProbe() {
     } else {
       results.checks.annotations = { supported: false };
     }
+
+    // 7. clone() on a variant: where the clone lands, its children's componentPropertyReferences, and whether its instances follow the properties
+    var variantClone = {};
+    try {
+      await figma.loadFontAsync({ family: 'Inter', style: 'Regular' });
+      var swapIcon = figma.createComponent();
+      root.appendChild(swapIcon);
+      swapIcon.name = '__fn_icon__';
+      swapIcon.resize(16, 16);
+      var makeVariant = function (name) {
+        var v = figma.createComponent();
+        root.appendChild(v);
+        v.name = name;
+        v.resize(120, 40);
+        var label = figma.createText();
+        label.name = 'label';
+        label.characters = 'Label';
+        v.appendChild(label);
+        var badge = figma.createFrame();
+        badge.name = 'badge';
+        badge.resize(8, 8);
+        v.appendChild(badge);
+        var iconInst = swapIcon.createInstance();
+        iconInst.name = 'icon';
+        v.appendChild(iconInst);
+        return v;
+      };
+      var vDefault = makeVariant('State=default');
+      var vHover = makeVariant('State=hover');
+      var cloneSet = figma.combineAsVariants([vDefault, vHover], root);
+      cloneSet.name = '__fn_clone_set__';
+      var labelKey = cloneSet.addComponentProperty('Label', 'TEXT', 'Label');
+      var badgeKey = cloneSet.addComponentProperty('Badge', 'BOOLEAN', true);
+      var iconKey = cloneSet.addComponentProperty('Icon', 'INSTANCE_SWAP', swapIcon.id);
+      [vDefault, vHover].forEach(function (v) {
+        v.findChild(function (n) { return n.name === 'label'; }).componentPropertyReferences = { characters: labelKey };
+        v.findChild(function (n) { return n.name === 'badge'; }).componentPropertyReferences = { visible: badgeKey };
+        v.findChild(function (n) { return n.name === 'icon'; }).componentPropertyReferences = { mainComponent: iconKey };
+      });
+      var refsOf = function (v) {
+        var out = {};
+        v.children.forEach(function (c) { out[c.name] = c.componentPropertyReferences; });
+        return out;
+      };
+      var placeOf = function (n) {
+        return { parentType: n.parent ? n.parent.type : null, inOriginalSet: !!n.parent && n.parent.id === cloneSet.id, indexInParent: n.parent ? n.parent.children.indexOf(n) : null };
+      };
+      var followsProperties = async function (variant) {
+        var inst = variant.createInstance();
+        root.appendChild(inst);
+        var props = {};
+        props[labelKey] = 'Changed';
+        props[badgeKey] = false;
+        var rec = {};
+        try {
+          inst.setProperties(props);
+          rec.threw = false;
+        } catch (e) {
+          rec.threw = true;
+          rec.error = e && e.message ? e.message : String(e);
+        }
+        var instLabel = inst.findChild(function (n) { return n.name === 'label'; });
+        var instBadge = inst.findChild(function (n) { return n.name === 'badge'; });
+        rec.labelCharacters = instLabel ? instLabel.characters : null;
+        rec.badgeVisible = instBadge ? instBadge.visible : null;
+        rec.instanceProperties = Object.keys(inst.componentProperties || {});
+        return rec;
+      };
+
+      variantClone.originalRefs = refsOf(vDefault);
+      var variantCopy = vDefault.clone();
+      variantClone.cloneName = variantCopy.name;
+      variantClone.clonePlacement = placeOf(variantCopy);
+      variantClone.cloneRefs = refsOf(variantCopy);
+      variantClone.setVariantCountAfterClone = cloneSet.children.length;
+      if (!variantCopy.parent || variantCopy.parent.id !== cloneSet.id) {
+        cloneSet.appendChild(variantCopy);
+        variantClone.cloneRefsAfterAppendToSet = refsOf(variantCopy);
+      }
+      variantCopy.name = 'State=pressed';
+      variantClone.cloneRefsAfterRename = refsOf(variantCopy);
+      variantClone.definitionKeysAfterClone = Object.keys(cloneSet.componentPropertyDefinitions);
+      variantClone.originalInstanceFollows = await followsProperties(vDefault);
+      variantClone.cloneInstanceFollows = await followsProperties(variantCopy);
+      // The field fix: copy each child's references from the matching child of the source variant
+      try {
+        variantCopy.children.forEach(function (c) {
+          var source = vDefault.findChild(function (n) { return n.name === c.name; });
+          if (source && source.componentPropertyReferences) c.componentPropertyReferences = source.componentPropertyReferences;
+        });
+        variantClone.cloneRefsAfterRelink = refsOf(variantCopy);
+        variantClone.relinkedCloneInstanceFollows = await followsProperties(variantCopy);
+      } catch (e) {
+        variantClone.relinkError = e && e.message ? e.message : String(e);
+      }
+    } catch (e) {
+      variantClone.error = e && e.message ? e.message : String(e);
+    }
+    results.checks.variantClone = variantClone;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -246,6 +345,70 @@ var EXPECTED = {
     roundTripBothError: 'in set_annotations: Property "annotations" failed validation: Only one of label or labelMarkdown should be given. at index 0',
     cleanRoundTripOk: true,
     cleanRoundTripError: null
+  },
+  variantClone: {
+    originalRefs: {
+      label: {
+        characters: 'Label#<id>'
+      },
+      badge: {
+        visible: 'Badge#<id>'
+      },
+      icon: {
+        mainComponent: 'Icon#<id>'
+      }
+    },
+    cloneName: 'State=default',
+    clonePlacement: {
+      parentType: 'PAGE',
+      inOriginalSet: false
+    },
+    cloneRefs: {
+      label: {},
+      badge: {},
+      icon: {}
+    },
+    setVariantCountAfterClone: 2,
+    cloneRefsAfterAppendToSet: {
+      label: {},
+      badge: {},
+      icon: {}
+    },
+    cloneRefsAfterRename: {
+      label: {},
+      badge: {},
+      icon: {}
+    },
+    definitionKeysAfterClone: ['Label#<id>', 'Badge#<id>', 'Icon#<id>', 'State'],
+    originalInstanceFollows: {
+      threw: false,
+      labelCharacters: 'Changed',
+      badgeVisible: false,
+      instanceProperties: ['Icon#<id>', 'Badge#<id>', 'Label#<id>', 'State']
+    },
+    cloneInstanceFollows: {
+      threw: false,
+      labelCharacters: 'Label',
+      badgeVisible: true,
+      instanceProperties: ['Icon#<id>', 'Badge#<id>', 'Label#<id>', 'State']
+    },
+    cloneRefsAfterRelink: {
+      label: {
+        characters: 'Label#<id>'
+      },
+      badge: {
+        visible: 'Badge#<id>'
+      },
+      icon: {
+        mainComponent: 'Icon#<id>'
+      }
+    },
+    relinkedCloneInstanceFollows: {
+      threw: false,
+      labelCharacters: 'Changed',
+      badgeVisible: false,
+      instanceProperties: ['Icon#<id>', 'Badge#<id>', 'Label#<id>', 'State']
+    }
   }
 };
 

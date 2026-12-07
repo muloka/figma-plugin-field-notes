@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-06",
+  "runDate": "2026-12-07",
   "host": "fresh dev plugin (probes/ui-iframe/manifest.json)",
   "output": {
     "meta": {
@@ -344,7 +344,7 @@
               "inner",
               "list"
             ],
-            "json": "{\"inner\":{\"id\":\"173:30\"},\"list\":[{\"id\":\"173:30\"}]}"
+            "json": "{\"inner\":{\"id\":\"60:1043\"},\"list\":[{\"id\":\"60:1043\"}]}"
           },
           "map": {
             "hasValueKey": true,
@@ -384,7 +384,7 @@
             "keys": [
               "id"
             ],
-            "json": "{\"id\":\"VariableID:173:32\"}"
+            "json": "{\"id\":\"VariableID:60:1045\"}"
           },
           "collection": {
             "hasValueKey": true,
@@ -393,7 +393,7 @@
             "keys": [
               "id"
             ],
-            "json": "{\"id\":\"VariableCollectionId:173:31\"}"
+            "json": "{\"id\":\"VariableCollectionId:60:1044\"}"
           },
           "missingPayloads": []
         },

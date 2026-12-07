@@ -1,0 +1,357 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "step": 2,
+      "secondsSinceStep1": 41,
+      "probe": "deleted-component-lookup"
+    },
+    "checks": {
+      "sameRunLookups": {
+        "expected": {
+          "removePlainFrameControl": {
+            "lookup": {
+              "found": false
+            },
+            "objectRemoved": true
+          },
+          "removeNoInstances": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "no instances",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "objectRemoved": false
+          },
+          "removeInstanceSamePage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "objectRemoved": false,
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeInstanceOtherPage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "objectRemoved": false,
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "deleteByHandInstanceSamePage": {
+            "deletedByHand": true,
+            "objectRemoved": false,
+            "instanceStillInFile": {
+              "found": true,
+              "idMatches": true,
+              "type": "INSTANCE",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": "FRAME",
+              "reachesPage": true
+            },
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
+            }
+          }
+        },
+        "actual": {
+          "removePlainFrameControl": {
+            "lookup": {
+              "found": false
+            },
+            "objectRemoved": true
+          },
+          "removeNoInstances": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "no instances",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "objectRemoved": false
+          },
+          "removeInstanceSamePage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "objectRemoved": false,
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeInstanceOtherPage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "objectRemoved": false,
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "deleteByHandInstanceSamePage": {
+            "deletedByHand": true,
+            "msUntilDeleted": 7300,
+            "objectRemoved": false,
+            "instanceStillInFile": {
+              "found": true,
+              "idMatches": true,
+              "type": "INSTANCE",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": "FRAME",
+              "reachesPage": true
+            },
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
+            }
+          }
+        },
+        "drift": null
+      },
+      "nextRunLookups": {
+        "expected": {
+          "plainFrame": {
+            "lookup": {
+              "found": false
+            }
+          },
+          "noInstances": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "no instances",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "instanceSamePage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "instanceOtherPage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "byHand": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
+            }
+          }
+        },
+        "actual": {
+          "plainFrame": {
+            "lookup": {
+              "found": false
+            }
+          },
+          "noInstances": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "no instances",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "instanceSamePage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on this page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "instanceOtherPage": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "instance on another page",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "byHand": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
+            },
+            "mainComponent": {
+              "instanceFound": false
+            }
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 2,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

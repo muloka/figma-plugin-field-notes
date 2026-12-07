@@ -1,0 +1,908 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/websocket-access/manifest.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "stage": 5,
+      "stagesRecorded": [
+        "portEntriesOnly",
+        "bareEntriesOnly",
+        "httpPortEntryOnly",
+        "wsPortEntryOnly",
+        "bareAndPortEntriesInBothLists"
+      ],
+      "note": "Stage 5 recorded.",
+      "recordCleared": true,
+      "probe": "websocket-access"
+    },
+    "checks": {
+      "portEntriesOnly": {
+        "expected": {
+          "codeBuild": {
+            "stage": 1,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost:8790",
+              "ws://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 1,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "open",
+                "message",
+                "close"
+              ],
+              "opened": true,
+              "pong": true,
+              "close": {
+                "code": 1000,
+                "reason": "",
+                "wasClean": true
+              },
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost:8790 ws://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790 ws://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790 ws://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: http://localhost:8790 ws://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 1,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost:8790",
+              "ws://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 1,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "open",
+                "message",
+                "close"
+              ],
+              "opened": true,
+              "pong": true,
+              "close": {
+                "code": 1000,
+                "reason": "",
+                "wasClean": true
+              },
+              "timedOut": false,
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "timedOut": true,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost:8790 ws://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790 ws://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790 ws://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: http://localhost:8790 ws://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "bareEntriesOnly": {
+        "expected": {
+          "codeBuild": {
+            "stage": 2,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost",
+              "ws://localhost"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 2,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8790/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8790/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost ws://localhost; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost ws://localhost; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost ws://localhost; font-src https://static.figma.com/webfont/ data: blob: http://localhost ws://localhost;"
+          ],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 2,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost",
+              "ws://localhost"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 2,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "timedOut": true,
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "timedOut": true,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8790/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8790/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost ws://localhost; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost ws://localhost; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost ws://localhost; font-src https://static.figma.com/webfont/ data: blob: http://localhost ws://localhost;"
+          ],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "httpPortEntryOnly": {
+        "expected": {
+          "codeBuild": {
+            "stage": 3,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 3,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8790/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: http://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 3,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 3,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "timedOut": true,
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "timedOut": true,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8790/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: http://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "wsPortEntryOnly": {
+        "expected": {
+          "codeBuild": {
+            "stage": 4,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "ws://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 4,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "open",
+                "message",
+                "close"
+              ],
+              "opened": true,
+              "pong": true,
+              "close": {
+                "code": 1000,
+                "reason": "",
+                "wasClean": true
+              },
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8790/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: ws://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: ws://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 4,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "ws://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server."
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 4,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "open",
+                "message",
+                "close"
+              ],
+              "opened": true,
+              "pong": true,
+              "close": {
+                "code": 1000,
+                "reason": "",
+                "wasClean": true
+              },
+              "timedOut": false,
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "timedOut": true,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": true,
+              "error": "Failed to fetch"
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8790/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: ws://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: ws://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: ws://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "drift": null
+      },
+      "bareAndPortEntriesInBothLists": {
+        "expected": {
+          "codeBuild": {
+            "stage": 5,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost",
+              "http://localhost:8790",
+              "ws://localhost",
+              "ws://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server.",
+            "devAllowedDomains": [
+              "http://localhost",
+              "http://localhost:8790",
+              "ws://localhost",
+              "ws://localhost:8790"
+            ]
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 5,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "open",
+                "message",
+                "close"
+              ],
+              "opened": true,
+              "pong": true,
+              "close": {
+                "code": 1000,
+                "reason": "",
+                "wasClean": true
+              },
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "actual": {
+          "codeBuild": {
+            "stage": 5,
+            "file": "code.js"
+          },
+          "networkAccess": {
+            "allowedDomains": [
+              "http://localhost",
+              "http://localhost:8790",
+              "ws://localhost",
+              "ws://localhost:8790"
+            ],
+            "reasoning": "Live probe of which networkAccess entries let a plugin UI reach a local WebSocket and HTTP server.",
+            "devAllowedDomains": [
+              "http://localhost",
+              "http://localhost:8790",
+              "ws://localhost",
+              "ws://localhost:8790"
+            ]
+          },
+          "workerFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiBuild": {
+            "stage": 5,
+            "file": "ui.html"
+          },
+          "webSocket": {
+            "port8790": {
+              "threwSync": false,
+              "events": [
+                "open",
+                "message",
+                "close"
+              ],
+              "opened": true,
+              "pong": true,
+              "close": {
+                "code": 1000,
+                "reason": "",
+                "wasClean": true
+              },
+              "timedOut": false,
+              "readyStateAtEnd": 3
+            },
+            "port8791": {
+              "threwSync": false,
+              "events": [
+                "error"
+              ],
+              "opened": false,
+              "pong": false,
+              "close": null,
+              "timedOut": true,
+              "readyStateAtEnd": 3
+            }
+          },
+          "uiFetch": {
+            "port8790": {
+              "threw": false,
+              "ok": true,
+              "status": 200
+            },
+            "port8791": {
+              "threw": true,
+              "error": "Failed to fetch"
+            }
+          },
+          "uiCspViolations": [
+            {
+              "blockedURI": "ws://localhost:8791/",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            },
+            {
+              "blockedURI": "http://localhost:8791/health",
+              "directive": "connect-src",
+              "disposition": "enforce"
+            }
+          ],
+          "uiCspPolicies": [
+            "default-src data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790; script-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790; style-src 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790; font-src https://static.figma.com/webfont/ data: blob: http://localhost http://localhost:8790 ws://localhost ws://localhost:8790;"
+          ],
+          "uiCspMeta": []
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 5,
+      "matched": 5,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

@@ -1,6 +1,6 @@
 // Figma Plugin Field Notes — Rich Text Ranges & TextNode Geometry Probe
 // Safe to run in a scratch dev plugin (probes/manifest.example.json), Scripter, or MCP figma_execute.
-// Cleans up all created scratch nodes in `finally` and logs JSON results.
+// Cleans up all created scratch nodes and its text style in `finally` and logs JSON results.
 
 async function runProbe() {
   var results = {
@@ -233,9 +233,118 @@ async function runProbe() {
       linkCheck.clearUrlWithNull = { threw: true, error: e && e.message ? e.message : String(e) };
     }
     results.checks.hyperlinkValidation = linkCheck;
+
+    // 5. Range setters and an applied text style: which setters detach it, from the range or the whole node, with new or same values
+    var styleDetach = { cases: {} };
+    var sdStyle = null;
+    try {
+      await figma.loadFontAsync({ family: 'Inter', style: 'Bold' });
+      sdStyle = figma.createTextStyle();
+      sdStyle.name = '__field_notes_probe_text_style__';
+      sdStyle.fontName = { family: 'Inter', style: 'Regular' };
+      sdStyle.fontSize = 14;
+      sdStyle.lineHeight = { unit: 'PIXELS', value: 20 };
+      sdStyle.paragraphSpacing = 0;
+      // Lines: 'Heading' 0-7, 'First item' 8-18 (the range each setter touches), 'Second item' 19-30
+      var sdBody = 'Heading\nFirst item\nSecond item';
+      var styleRef = function (v) {
+        if (v === figma.mixed) return 'mixed';
+        if (v === sdStyle.id) return 'style';
+        return v;
+      };
+      var styleState = function (t) {
+        return {
+          node: styleRef(t.textStyleId),
+          firstLine: styleRef(t.getRangeTextStyleId(0, 7)),
+          touchedLine: styleRef(t.getRangeTextStyleId(8, 18)),
+          lastLine: styleRef(t.getRangeTextStyleId(19, 30))
+        };
+      };
+      var styledText = async function (parent) {
+        var t = figma.createText();
+        parent.appendChild(t);
+        t.characters = sdBody;
+        await t.setTextStyleIdAsync(sdStyle.id);
+        return t;
+      };
+      var setterCases = [
+        ['fontNameNew', function (t) { t.setRangeFontName(8, 18, { family: 'Inter', style: 'Bold' }); }],
+        ['fontNameSame', function (t) { t.setRangeFontName(8, 18, { family: 'Inter', style: 'Regular' }); }],
+        ['fontSizeNew', function (t) { t.setRangeFontSize(8, 18, 18); }],
+        ['fontSizeSame', function (t) { t.setRangeFontSize(8, 18, 14); }],
+        ['lineHeightNew', function (t) { t.setRangeLineHeight(8, 18, { unit: 'PIXELS', value: 28 }); }],
+        ['lineHeightSame', function (t) { t.setRangeLineHeight(8, 18, { unit: 'PIXELS', value: 20 }); }],
+        ['paragraphSpacingNew', function (t) { t.setRangeParagraphSpacing(8, 18, 8); }],
+        ['paragraphSpacingSame', function (t) { t.setRangeParagraphSpacing(8, 18, 0); }],
+        ['listOptionsUnordered', function (t) { t.setRangeListOptions(8, 18, { type: 'UNORDERED' }); }],
+        ['listOptionsNone', function (t) { t.setRangeListOptions(8, 18, { type: 'NONE' }); }],
+        ['indentationNew', function (t) { t.setRangeIndentation(8, 18, 1); }],
+        ['indentationSame', function (t) { t.setRangeIndentation(8, 18, 0); }],
+        ['hyperlinkUrl', function (t) { t.setRangeHyperlink(8, 18, { type: 'URL', value: 'https://example.com' }); }],
+        ['fillsNew', function (t) { t.setRangeFills(8, 18, [{ type: 'SOLID', color: { r: 1, g: 0, b: 0 } }]); }],
+        ['insertCharactersAtEnd', function (t) { t.insertCharacters(t.characters.length, '\nThird item', 'BEFORE'); }]
+      ];
+      var baseline = await styledText(root);
+      styleDetach.baseline = styleState(baseline);
+      for (var sc = 0; sc < setterCases.length; sc++) {
+        var target = await styledText(root);
+        var caseRec = {};
+        try {
+          setterCases[sc][1](target);
+          caseRec.threw = false;
+        } catch (e) {
+          caseRec.threw = true;
+          caseRec.error = e && e.message ? e.message : String(e);
+        }
+        caseRec.after = styleState(target);
+        styleDetach.cases[setterCases[sc][0]] = caseRec;
+      }
+      var emptyStyleTarget = await styledText(root);
+      try {
+        await emptyStyleTarget.setRangeTextStyleIdAsync(8, 18, '');
+        styleDetach.cases.rangeTextStyleIdEmpty = { threw: false, after: styleState(emptyStyleTarget) };
+      } catch (e) {
+        styleDetach.cases.rangeTextStyleIdEmpty = { threw: true, error: e && e.message ? e.message : String(e), after: styleState(emptyStyleTarget) };
+      }
+
+      // The field report's setup: a text layer inside an instance, bound to a TEXT component property
+      var sdComp = figma.createComponent();
+      root.appendChild(sdComp);
+      sdComp.resize(240, 80);
+      var sdCompText = await styledText(sdComp);
+      var sdKey = sdComp.addComponentProperty('Body', 'TEXT', sdBody);
+      sdCompText.componentPropertyReferences = { characters: sdKey };
+      var instanceCases = [
+        ['instanceFontNameNew', function (t) { t.setRangeFontName(8, 18, { family: 'Inter', style: 'Bold' }); }],
+        ['instanceListOptionsUnordered', function (t) { t.setRangeListOptions(8, 18, { type: 'UNORDERED' }); }],
+        ['instanceHyperlinkUrl', function (t) { t.setRangeHyperlink(8, 18, { type: 'URL', value: 'https://example.com' }); }]
+      ];
+      for (var ic = 0; ic < instanceCases.length; ic++) {
+        var sdInst = sdComp.createInstance();
+        root.appendChild(sdInst);
+        var instText = sdInst.children[0];
+        var instRec = { before: styleState(instText) };
+        try {
+          instanceCases[ic][1](instText);
+          instRec.threw = false;
+        } catch (e) {
+          instRec.threw = true;
+          instRec.error = e && e.message ? e.message : String(e);
+        }
+        instRec.after = styleState(instText);
+        instRec.mainComponentText = styleState(sdCompText);
+        styleDetach.cases[instanceCases[ic][0]] = instRec;
+      }
+    } catch (e) {
+      styleDetach.error = e && e.message ? e.message : String(e);
+    }
+    results.checks.rangeSetterTextStyle = styleDetach;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
+    }
+    if (sdStyle) {
+      try { sdStyle.remove(); } catch (e) { results.scratchCleanupOk = false; }
     }
   }
 
@@ -297,6 +406,223 @@ var EXPECTED = {
       ],
       readBackAfter: { typeofVal: 'number', isNull: false, isMixed: false, objectTag: '[object Number]', value: 1 },
       segmentsAfter: [{ start: 0, end: 10, hyperlink: null }]
+    }
+  },
+  rangeSetterTextStyle: {
+    cases: {
+      fontNameNew: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      fontNameSame: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      fontSizeNew: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      fontSizeSame: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      lineHeightNew: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      lineHeightSame: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      paragraphSpacingNew: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      paragraphSpacingSame: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      listOptionsUnordered: {
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      listOptionsNone: {
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      indentationNew: {
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      indentationSame: {
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      hyperlinkUrl: {
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      fillsNew: {
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      insertCharactersAtEnd: {
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      rangeTextStyleIdEmpty: {
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        }
+      },
+      instanceFontNameNew: {
+        before: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        },
+        threw: false,
+        after: {
+          node: 'mixed',
+          firstLine: 'style',
+          touchedLine: '',
+          lastLine: 'style'
+        },
+        mainComponentText: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      instanceListOptionsUnordered: {
+        before: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        },
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        },
+        mainComponentText: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      },
+      instanceHyperlinkUrl: {
+        before: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        },
+        threw: false,
+        after: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        },
+        mainComponentText: {
+          node: 'style',
+          firstLine: 'style',
+          touchedLine: 'style',
+          lastLine: 'style'
+        }
+      }
+    },
+    baseline: {
+      node: 'style',
+      firstLine: 'style',
+      touchedLine: 'style',
+      lastLine: 'style'
     }
   }
 };

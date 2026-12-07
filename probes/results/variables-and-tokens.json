@@ -1,7 +1,7 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
-  "host": "figma-console-mcp (Toko Relay v1.35.0, dynamic-page)",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
   "figmaPlan": "Pro Plan",
   "output": {
     "meta": {
@@ -29,11 +29,11 @@
           "aliasObjectOk": true,
           "aliasObjectStored": {
             "type": "VARIABLE_ALIAS",
-            "id": "VariableID:42:9"
+            "id": "VariableID:60:926"
           },
           "bareStringOnColorThrew": true,
-          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode 42:0",
-          "bareStringOnStringStored": "VariableID:42:9"
+          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode 60:33",
+          "bareStringOnStringStored": "VariableID:60:926"
         },
         "drift": null
       },
@@ -66,12 +66,12 @@
           "ok": true,
           "boundWidthShape": {
             "type": "VARIABLE_ALIAS",
-            "id": "VariableID:42:10"
+            "id": "VariableID:60:927"
           },
           "boundFillsShape": [
             {
               "type": "VARIABLE_ALIAS",
-              "id": "VariableID:42:9"
+              "id": "VariableID:60:926"
             }
           ],
           "resolvedAlias": {
@@ -94,12 +94,1387 @@
           "error": "in addMode: Limited to 10 modes only"
         },
         "drift": null
+      },
+      "effectBindingSpread": {
+        "expected": {
+          "cases": {
+            "dropShadowColor": {
+              "field": "color",
+              "returned": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 0,
+                  "g": 0.5,
+                  "b": 0,
+                  "a": 0.800000011920929
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 0,
+                  "g": 0.5,
+                  "b": 0,
+                  "a": 0.800000011920929
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              }
+            },
+            "innerShadowColor": {
+              "field": "color",
+              "returned": {
+                "type": "INNER_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "INNER_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "INNER_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              }
+            },
+            "dropShadowRadius": {
+              "field": "radius",
+              "returned": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "radius": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 12,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "radius": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 12,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "radius": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              }
+            },
+            "dropShadowSpread": {
+              "field": "spread",
+              "returned": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "spread": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 12,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "spread": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 12,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "spread": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:<id>"
+                  }
+                }
+              }
+            }
+          },
+          "spreadWrittenBackAfterBinding": {
+            "nodeRead": {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 0,
+                "g": 0.5,
+                "b": 0,
+                "a": 0.800000011920929
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 4,
+              "hasSpreadKey": true,
+              "showShadowBehindNode": false,
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:<id>"
+                }
+              }
+            }
+          },
+          "innerShadowColorAndSpreadWrittenBack": {
+            "nodeRead": {
+              "type": "INNER_SHADOW",
+              "color": {
+                "r": 0,
+                "g": 0.5,
+                "b": 0,
+                "a": 0.800000011920929
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 4,
+              "hasSpreadKey": true,
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:<id>"
+                }
+              }
+            }
+          },
+          "boundFromNodeEffect": {
+            "nodeBefore": {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 1,
+                "g": 0,
+                "b": 0,
+                "a": 0.5
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 4,
+              "hasSpreadKey": true,
+              "showShadowBehindNode": false,
+              "boundVariables": {}
+            },
+            "returned": {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 1,
+                "g": 0,
+                "b": 0,
+                "a": 0.5
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 0,
+              "hasSpreadKey": true,
+              "showShadowBehindNode": false,
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:<id>"
+                }
+              }
+            }
+          },
+          "colorVariableResolved": {
+            "r": 0,
+            "g": 0.5,
+            "b": 0,
+            "a": 0.800000011920929
+          }
+        },
+        "actual": {
+          "cases": {
+            "dropShadowColor": {
+              "field": "color",
+              "returned": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:933"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 0,
+                  "g": 0.5,
+                  "b": 0,
+                  "a": 0.800000011920929
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:933"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 0,
+                  "g": 0.5,
+                  "b": 0,
+                  "a": 0.800000011920929
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:933"
+                  }
+                }
+              }
+            },
+            "innerShadowColor": {
+              "field": "color",
+              "returned": {
+                "type": "INNER_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:933"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "INNER_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:933"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "INNER_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "boundVariables": {
+                  "color": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:933"
+                  }
+                }
+              }
+            },
+            "dropShadowRadius": {
+              "field": "radius",
+              "returned": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "radius": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:934"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 12,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "radius": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:934"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 12,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "radius": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:934"
+                  }
+                }
+              }
+            },
+            "dropShadowSpread": {
+              "field": "spread",
+              "returned": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 0,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "spread": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:934"
+                  }
+                }
+              },
+              "inputSpreadAfterCall": 4,
+              "nodeRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 12,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "spread": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:934"
+                  }
+                }
+              },
+              "styleRead": {
+                "type": "DROP_SHADOW",
+                "color": {
+                  "r": 1,
+                  "g": 0,
+                  "b": 0,
+                  "a": 0.5
+                },
+                "offset": {
+                  "x": 2,
+                  "y": 3
+                },
+                "radius": 8,
+                "spread": 12,
+                "hasSpreadKey": true,
+                "showShadowBehindNode": false,
+                "boundVariables": {
+                  "spread": {
+                    "type": "VARIABLE_ALIAS",
+                    "id": "VariableID:60:934"
+                  }
+                }
+              }
+            }
+          },
+          "spreadWrittenBackAfterBinding": {
+            "nodeRead": {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 0,
+                "g": 0.5,
+                "b": 0,
+                "a": 0.800000011920929
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 4,
+              "hasSpreadKey": true,
+              "showShadowBehindNode": false,
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:60:933"
+                }
+              }
+            }
+          },
+          "innerShadowColorAndSpreadWrittenBack": {
+            "nodeRead": {
+              "type": "INNER_SHADOW",
+              "color": {
+                "r": 0,
+                "g": 0.5,
+                "b": 0,
+                "a": 0.800000011920929
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 4,
+              "hasSpreadKey": true,
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:60:933"
+                }
+              }
+            }
+          },
+          "boundFromNodeEffect": {
+            "nodeBefore": {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 1,
+                "g": 0,
+                "b": 0,
+                "a": 0.5
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 4,
+              "hasSpreadKey": true,
+              "showShadowBehindNode": false,
+              "boundVariables": {}
+            },
+            "returned": {
+              "type": "DROP_SHADOW",
+              "color": {
+                "r": 1,
+                "g": 0,
+                "b": 0,
+                "a": 0.5
+              },
+              "offset": {
+                "x": 2,
+                "y": 3
+              },
+              "radius": 8,
+              "spread": 0,
+              "hasSpreadKey": true,
+              "showShadowBehindNode": false,
+              "boundVariables": {
+                "color": {
+                  "type": "VARIABLE_ALIAS",
+                  "id": "VariableID:60:933"
+                }
+              }
+            }
+          },
+          "colorVariableResolved": {
+            "r": 0,
+            "g": 0.5,
+            "b": 0,
+            "a": 0.800000011920929
+          }
+        },
+        "drift": null
+      },
+      "cornerRadiusBinding": {
+        "expected": {
+          "scopesAsStored": {
+            "allScopes": [
+              "ALL_SCOPES"
+            ],
+            "empty": [],
+            "gapOnly": [
+              "GAP"
+            ]
+          },
+          "frameAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "frameAggregateUnbound": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "framePerCorner": {
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "framePerCornerUnboundViaAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "framePerCornerUnboundEachCorner": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {}
+            }
+          },
+          "frameOneCorner": {
+            "after": {
+              "values": {
+                "cornerRadius": "mixed",
+                "topLeftRadius": 8,
+                "topRightRadius": 0,
+                "bottomLeftRadius": 0,
+                "bottomRightRadius": 0
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "rectangleAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "polygonAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8
+              },
+              "bound": {
+                "cornerRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "emptyScopesAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 12,
+                "topLeftRadius": 12,
+                "topRightRadius": 12,
+                "bottomLeftRadius": 12,
+                "bottomRightRadius": 12
+              },
+              "bound": {
+                "topLeftRadius": "radius-no-scopes",
+                "topRightRadius": "radius-no-scopes",
+                "bottomLeftRadius": "radius-no-scopes",
+                "bottomRightRadius": "radius-no-scopes"
+              }
+            }
+          },
+          "emptyScopesOneCorner": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": "mixed",
+                "topLeftRadius": 12,
+                "topRightRadius": 0,
+                "bottomLeftRadius": 0,
+                "bottomRightRadius": 0
+              },
+              "bound": {
+                "topLeftRadius": "radius-no-scopes"
+              }
+            }
+          },
+          "gapScopeAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 6,
+                "topLeftRadius": 6,
+                "topRightRadius": 6,
+                "bottomLeftRadius": 6,
+                "bottomRightRadius": 6
+              },
+              "bound": {
+                "topLeftRadius": "radius-gap-scope",
+                "topRightRadius": "radius-gap-scope",
+                "bottomLeftRadius": "radius-gap-scope",
+                "bottomRightRadius": "radius-gap-scope"
+              }
+            }
+          }
+        },
+        "actual": {
+          "scopesAsStored": {
+            "allScopes": [
+              "ALL_SCOPES"
+            ],
+            "empty": [],
+            "gapOnly": [
+              "GAP"
+            ]
+          },
+          "frameAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "frameAggregateUnbound": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "framePerCorner": {
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "framePerCornerUnboundViaAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "framePerCornerUnboundEachCorner": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {}
+            }
+          },
+          "frameOneCorner": {
+            "after": {
+              "values": {
+                "cornerRadius": "mixed",
+                "topLeftRadius": 8,
+                "topRightRadius": 0,
+                "bottomLeftRadius": 0,
+                "bottomRightRadius": 0
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "rectangleAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8,
+                "topLeftRadius": 8,
+                "topRightRadius": 8,
+                "bottomLeftRadius": 8,
+                "bottomRightRadius": 8
+              },
+              "bound": {
+                "topLeftRadius": "radius-all-scopes",
+                "topRightRadius": "radius-all-scopes",
+                "bottomLeftRadius": "radius-all-scopes",
+                "bottomRightRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "polygonAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 8
+              },
+              "bound": {
+                "cornerRadius": "radius-all-scopes"
+              }
+            }
+          },
+          "emptyScopesAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 12,
+                "topLeftRadius": 12,
+                "topRightRadius": 12,
+                "bottomLeftRadius": 12,
+                "bottomRightRadius": 12
+              },
+              "bound": {
+                "topLeftRadius": "radius-no-scopes",
+                "topRightRadius": "radius-no-scopes",
+                "bottomLeftRadius": "radius-no-scopes",
+                "bottomRightRadius": "radius-no-scopes"
+              }
+            }
+          },
+          "emptyScopesOneCorner": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": "mixed",
+                "topLeftRadius": 12,
+                "topRightRadius": 0,
+                "bottomLeftRadius": 0,
+                "bottomRightRadius": 0
+              },
+              "bound": {
+                "topLeftRadius": "radius-no-scopes"
+              }
+            }
+          },
+          "gapScopeAggregate": {
+            "threw": false,
+            "after": {
+              "values": {
+                "cornerRadius": 6,
+                "topLeftRadius": 6,
+                "topRightRadius": 6,
+                "bottomLeftRadius": 6,
+                "bottomRightRadius": 6
+              },
+              "bound": {
+                "topLeftRadius": "radius-gap-scope",
+                "topRightRadius": "radius-gap-scope",
+                "bottomLeftRadius": "radius-gap-scope",
+                "bottomRightRadius": "radius-gap-scope"
+              }
+            }
+          }
+        },
+        "drift": null
+      },
+      "textRangeBindingClear": {
+        "expected": {
+          "boundWholeRange": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "font-size",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": 20
+            }
+          },
+          "wholeRangeThenNodeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": 20
+            }
+          },
+          "wholeRangeThenRangeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": 20
+            }
+          },
+          "boundFirstWord": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "mixed",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": "mixed"
+            }
+          },
+          "firstWordThenNodeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "mixed",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": "mixed"
+            }
+          },
+          "firstWordThenRangeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": "mixed"
+            }
+          },
+          "firstWordSegments": [
+            {
+              "start": 0,
+              "end": 5,
+              "fontSize": "font-size"
+            },
+            {
+              "start": 5,
+              "end": 11,
+              "fontSize": null
+            }
+          ],
+          "firstWordThenWholeRangeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": "mixed"
+            }
+          },
+          "boundWithSetBoundVariable": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "font-size",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": 20
+            }
+          },
+          "nodeBindingThenNodeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": 20
+            }
+          }
+        },
+        "actual": {
+          "boundWholeRange": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "font-size",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": 20
+            }
+          },
+          "wholeRangeThenNodeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": 20
+            }
+          },
+          "wholeRangeThenRangeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": 20
+            }
+          },
+          "boundFirstWord": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "mixed",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": "mixed"
+            }
+          },
+          "firstWordThenNodeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "mixed",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": "mixed"
+            }
+          },
+          "firstWordThenRangeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": "mixed"
+            }
+          },
+          "firstWordSegments": [
+            {
+              "start": 0,
+              "end": 5,
+              "fontSize": "font-size"
+            },
+            {
+              "start": 5,
+              "end": 11,
+              "fontSize": null
+            }
+          ],
+          "firstWordThenWholeRangeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": "mixed"
+            }
+          },
+          "boundWithSetBoundVariable": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": [
+                "font-size"
+              ],
+              "rangeBoundWhole": "font-size",
+              "rangeBoundFirstWord": "font-size",
+              "fontSize": 20
+            }
+          },
+          "nodeBindingThenNodeNull": {
+            "threw": false,
+            "state": {
+              "nodeBoundFontSize": "absent",
+              "rangeBoundWhole": null,
+              "rangeBoundFirstWord": null,
+              "fontSize": 20
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 5,
-      "matched": 4,
+      "total": 8,
+      "matched": 7,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": [

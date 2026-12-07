@@ -1,8 +1,7 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-04",
-  "host": "figma-console-mcp (Toko Relay v1.35.0, dynamic-page)",
-  "figmaPlan": "Pro Plan",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
       "editorType": "figma",
@@ -23,12 +22,12 @@
         },
         "actual": {
           "definitionKeys": [
-            "Label#42:0",
-            "Disabled#42:3",
+            "Label#60:50",
+            "Disabled#60:53",
             "Size"
           ],
-          "returnedTextKey": "Label#42:0",
-          "returnedBoolKey": "Disabled#42:3",
+          "returnedTextKey": "Label#60:50",
+          "returnedBoolKey": "Disabled#60:53",
           "unsuffixedTextError": "in setProperties: Could not find a component property with name: 'Label'",
           "suffixedTextAndUnsuffixedVariantOk": true
         },
@@ -115,7 +114,7 @@
         "actual": {
           "createSlotOnSetType": "undefined",
           "createSlotOnVariantType": "function",
-          "slotPropertyKey": "Content#42:9",
+          "slotPropertyKey": "Content#60:59",
           "setPropertiesOnSlotThrew": true,
           "setPropertiesOnSlotError": "in setProperties: Slot component property values cannot be edited",
           "clonePosInNoneLayoutSlot": {
@@ -148,12 +147,184 @@
           "cleanRoundTripError": null
         },
         "drift": null
+      },
+      "variantClone": {
+        "expected": {
+          "originalRefs": {
+            "label": {
+              "characters": "Label#<id>"
+            },
+            "badge": {
+              "visible": "Badge#<id>"
+            },
+            "icon": {
+              "mainComponent": "Icon#<id>"
+            }
+          },
+          "cloneName": "State=default",
+          "clonePlacement": {
+            "parentType": "PAGE",
+            "inOriginalSet": false
+          },
+          "cloneRefs": {
+            "label": {},
+            "badge": {},
+            "icon": {}
+          },
+          "setVariantCountAfterClone": 2,
+          "cloneRefsAfterAppendToSet": {
+            "label": {},
+            "badge": {},
+            "icon": {}
+          },
+          "cloneRefsAfterRename": {
+            "label": {},
+            "badge": {},
+            "icon": {}
+          },
+          "definitionKeysAfterClone": [
+            "Label#<id>",
+            "Badge#<id>",
+            "Icon#<id>",
+            "State"
+          ],
+          "originalInstanceFollows": {
+            "threw": false,
+            "labelCharacters": "Changed",
+            "badgeVisible": false,
+            "instanceProperties": [
+              "Icon#<id>",
+              "Badge#<id>",
+              "Label#<id>",
+              "State"
+            ]
+          },
+          "cloneInstanceFollows": {
+            "threw": false,
+            "labelCharacters": "Label",
+            "badgeVisible": true,
+            "instanceProperties": [
+              "Icon#<id>",
+              "Badge#<id>",
+              "Label#<id>",
+              "State"
+            ]
+          },
+          "cloneRefsAfterRelink": {
+            "label": {
+              "characters": "Label#<id>"
+            },
+            "badge": {
+              "visible": "Badge#<id>"
+            },
+            "icon": {
+              "mainComponent": "Icon#<id>"
+            }
+          },
+          "relinkedCloneInstanceFollows": {
+            "threw": false,
+            "labelCharacters": "Changed",
+            "badgeVisible": false,
+            "instanceProperties": [
+              "Icon#<id>",
+              "Badge#<id>",
+              "Label#<id>",
+              "State"
+            ]
+          }
+        },
+        "actual": {
+          "originalRefs": {
+            "label": {
+              "characters": "Label#60:62"
+            },
+            "badge": {
+              "visible": "Badge#60:65"
+            },
+            "icon": {
+              "mainComponent": "Icon#60:68"
+            }
+          },
+          "cloneName": "State=default",
+          "clonePlacement": {
+            "parentType": "PAGE",
+            "inOriginalSet": false,
+            "indexInParent": 1
+          },
+          "cloneRefs": {
+            "label": {},
+            "badge": {},
+            "icon": {}
+          },
+          "setVariantCountAfterClone": 2,
+          "cloneRefsAfterAppendToSet": {
+            "label": {},
+            "badge": {},
+            "icon": {}
+          },
+          "cloneRefsAfterRename": {
+            "label": {},
+            "badge": {},
+            "icon": {}
+          },
+          "definitionKeysAfterClone": [
+            "Label#60:62",
+            "Badge#60:65",
+            "Icon#60:68",
+            "State"
+          ],
+          "originalInstanceFollows": {
+            "threw": false,
+            "labelCharacters": "Changed",
+            "badgeVisible": false,
+            "instanceProperties": [
+              "Icon#60:68",
+              "Badge#60:65",
+              "Label#60:62",
+              "State"
+            ]
+          },
+          "cloneInstanceFollows": {
+            "threw": false,
+            "labelCharacters": "Label",
+            "badgeVisible": true,
+            "instanceProperties": [
+              "Icon#60:68",
+              "Badge#60:65",
+              "Label#60:62",
+              "State"
+            ]
+          },
+          "cloneRefsAfterRelink": {
+            "label": {
+              "characters": "Label#60:62"
+            },
+            "badge": {
+              "visible": "Badge#60:65"
+            },
+            "icon": {
+              "mainComponent": "Icon#60:68"
+            }
+          },
+          "relinkedCloneInstanceFollows": {
+            "threw": false,
+            "labelCharacters": "Changed",
+            "badgeVisible": false,
+            "instanceProperties": [
+              "Icon#60:68",
+              "Badge#60:65",
+              "Label#60:62",
+              "State"
+            ]
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 6,
-      "matched": 6,
+      "total": 7,
+      "matched": 7,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

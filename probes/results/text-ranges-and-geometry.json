@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-05",
+  "runDate": "2026-12-07",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -309,12 +309,449 @@
           }
         },
         "drift": null
+      },
+      "rangeSetterTextStyle": {
+        "expected": {
+          "cases": {
+            "fontNameNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "fontNameSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "fontSizeNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "fontSizeSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "lineHeightNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "lineHeightSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "paragraphSpacingNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "paragraphSpacingSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "listOptionsUnordered": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "listOptionsNone": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "indentationNew": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "indentationSame": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "hyperlinkUrl": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "fillsNew": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "insertCharactersAtEnd": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "rangeTextStyleIdEmpty": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "instanceFontNameNew": {
+              "before": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              },
+              "mainComponentText": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "instanceListOptionsUnordered": {
+              "before": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "mainComponentText": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "instanceHyperlinkUrl": {
+              "before": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "mainComponentText": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            }
+          },
+          "baseline": {
+            "node": "style",
+            "firstLine": "style",
+            "touchedLine": "style",
+            "lastLine": "style"
+          }
+        },
+        "actual": {
+          "cases": {
+            "fontNameNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "fontNameSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "fontSizeNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "fontSizeSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "lineHeightNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "lineHeightSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "paragraphSpacingNew": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "paragraphSpacingSame": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "listOptionsUnordered": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "listOptionsNone": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "indentationNew": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "indentationSame": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "hyperlinkUrl": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "fillsNew": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "insertCharactersAtEnd": {
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "rangeTextStyleIdEmpty": {
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              }
+            },
+            "instanceFontNameNew": {
+              "before": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "threw": false,
+              "after": {
+                "node": "mixed",
+                "firstLine": "style",
+                "touchedLine": "",
+                "lastLine": "style"
+              },
+              "mainComponentText": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "instanceListOptionsUnordered": {
+              "before": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "mainComponentText": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            },
+            "instanceHyperlinkUrl": {
+              "before": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "threw": false,
+              "after": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              },
+              "mainComponentText": {
+                "node": "style",
+                "firstLine": "style",
+                "touchedLine": "style",
+                "lastLine": "style"
+              }
+            }
+          },
+          "baseline": {
+            "node": "style",
+            "firstLine": "style",
+            "touchedLine": "style",
+            "lastLine": "style"
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 4,
-      "matched": 4,
+      "total": 5,
+      "matched": 5,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

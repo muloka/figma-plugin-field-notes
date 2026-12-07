@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-06",
+  "runDate": "2026-12-07",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -77,7 +77,7 @@
           ]
         },
         "actual": {
-          "jsonStringify": "{\"id\":\"53:3\"}",
+          "jsonStringify": "{\"id\":\"60:924\"}",
           "ownKeys": [
             "id"
           ]
@@ -108,12 +108,25 @@
           "navigator": "undefined"
         },
         "drift": null
+      },
+      "strictMode": {
+        "expected": {
+          "thisInPlainCall": "undefined",
+          "undeclaredAssignmentThrew": true,
+          "undeclaredAssignmentError": "'fnProbeUndeclaredName' is not defined"
+        },
+        "actual": {
+          "thisInPlainCall": "undefined",
+          "undeclaredAssignmentThrew": true,
+          "undeclaredAssignmentError": "'fnProbeUndeclaredName' is not defined"
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 5,
-      "matched": 5,
+      "total": 6,
+      "matched": 6,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

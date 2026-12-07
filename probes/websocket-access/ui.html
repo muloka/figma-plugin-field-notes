@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Field Notes — WebSocket Access Probe</title>
+  <style>
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      margin: 12px;
+      background: var(--figma-color-bg, #1e1e1e);
+      color: var(--figma-color-text, #f0f0f0);
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    button {
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    #status {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 4px;
+      overflow: auto;
+      max-height: 340px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="copyBtn" type="button" disabled>Copy JSON</button>
+    <button id="closeBtn" type="button">Close</button>
+  </div>
+  <div id="status">Running…</div>
+  <pre id="out">{}</pre>
+  <script>
+    (function () {
+      var UI_BUILD = { stage: 1, file: 'ui.html' };
+      var WS_LIMIT_MS = 3000;
+      var outEl = document.getElementById('out');
+      var statusEl = document.getElementById('status');
+      var copyBtn = document.getElementById('copyBtn');
+      var closeBtn = document.getElementById('closeBtn');
+      var latestJson = '';
+      var cspViolations = [];
+      var cspPolicies = [];
+
+      statusEl.textContent = 'Stage ' + UI_BUILD.stage + ': running…';
+
+      document.addEventListener('securitypolicyviolation', function (e) {
+        cspViolations.push({
+          blockedURI: String(e.blockedURI),
+          directive: String(e.effectiveDirective || e.violatedDirective),
+          disposition: e.disposition ? String(e.disposition) : null
+        });
+        // The policy text Figma built from the manifest; each distinct one is kept once.
+        var policy = typeof e.originalPolicy === 'string' ? e.originalPolicy : null;
+        if (policy !== null && cspPolicies.indexOf(policy) === -1) cspPolicies.push(policy);
+      });
+
+      closeBtn.addEventListener('click', function () {
+        parent.postMessage({ pluginMessage: { type: 'CLOSE_PLUGIN' } }, '*');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!latestJson) return;
+        var ta = document.createElement('textarea');
+        ta.value = latestJson;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          statusEl.textContent += ' Copied.';
+        } catch (e) {
+          statusEl.textContent = 'Copy failed: ' + (e && e.message ? e.message : String(e));
+        }
+        document.body.removeChild(ta);
+      });
+
+      function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      function errText(e) { return e && e.message ? e.message : String(e); }
+
+      // 1. What ui.html sees for each target: a WebSocket (does the constructor throw, does it open, does
+      //    "ping" get "pong", how it closes) and fetch() of /health, plus the CSP violations Chromium reports,
+      //    the policy text they carry, and any CSP <meta> Figma put in the page
+      function probeWebSocket(url) {
+        return new Promise(function (resolve) {
+          var rec = { threwSync: false, events: [], opened: false, pong: false, close: null, timedOut: false };
+          var ws;
+          try {
+            ws = new WebSocket(url);
+          } catch (e) {
+            rec.threwSync = true;
+            rec.error = errText(e);
+            resolve(rec);
+            return;
+          }
+          var done = false;
+          function finish(timedOut) {
+            if (done) return;
+            done = true;
+            rec.timedOut = timedOut;
+            rec.readyStateAtEnd = ws.readyState;
+            if (timedOut) {
+              try { ws.close(); } catch (_) {}
+            }
+            resolve(rec);
+          }
+          setTimeout(function () { finish(true); }, WS_LIMIT_MS);
+          ws.onopen = function () {
+            rec.events.push('open');
+            rec.opened = true;
+            try { ws.send('ping'); } catch (e) { rec.sendError = errText(e); }
+          };
+          ws.onmessage = function (m) {
+            rec.events.push('message');
+            if (m.data === 'pong') {
+              rec.pong = true;
+              ws.close(1000, 'probe done');
+            }
+          };
+          ws.onerror = function () { rec.events.push('error'); };
+          ws.onclose = function (c) {
+            rec.events.push('close');
+            rec.close = { code: c.code, reason: c.reason, wasClean: c.wasClean };
+            finish(false);
+          };
+        });
+      }
+
+      async function probeUiFetch(url) {
+        try {
+          var resp = await Promise.race([fetch(url), wait(WS_LIMIT_MS).then(function () { throw new Error('no answer after 3 s'); })]);
+          return { threw: false, ok: !!resp.ok, status: typeof resp.status === 'number' ? resp.status : null };
+        } catch (e) {
+          return { threw: true, error: errText(e) };
+        }
+      }
+
+      function cspMeta() {
+        var out = [];
+        var metas = document.getElementsByTagName('meta');
+        for (var i = 0; i < metas.length; i++) {
+          var eq = metas[i].getAttribute('http-equiv');
+          if (eq && eq.toLowerCase() === 'content-security-policy') out.push(metas[i].getAttribute('content'));
+        }
+        return out;
+      }
+
+      async function runAll(targets) {
+        // One at a time, in a fixed order, so the CSP violations and the server log line up.
+        var ws = {};
+        var fetches = {};
+        ws.port8790 = await probeWebSocket(targets.ws8790);
+        ws.port8791 = await probeWebSocket(targets.ws8791);
+        fetches.port8790 = await probeUiFetch(targets.http8790);
+        fetches.port8791 = await probeUiFetch(targets.http8791);
+        // Give Chromium a moment to deliver securitypolicyviolation events.
+        await wait(300);
+        return {
+          type: 'UI_RESULTS',
+          uiBuild: UI_BUILD,
+          webSocket: ws,
+          uiFetch: fetches,
+          cspViolations: cspViolations,
+          cspPolicies: cspPolicies,
+          cspMeta: cspMeta()
+        };
+      }
+
+      window.onmessage = function (event) {
+        var msg = event && event.data ? event.data.pluginMessage : null;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'RUN_UI') {
+          runAll(msg.targets || {}).then(function (res) {
+            parent.postMessage({ pluginMessage: res }, '*');
+          }, function (e) {
+            parent.postMessage({ pluginMessage: { type: 'UI_RESULTS', uiBuild: UI_BUILD, fatalError: errText(e) } }, '*');
+          });
+          return;
+        }
+
+        if (msg.type === 'SHOW_JSON') {
+          latestJson = JSON.stringify(msg.results, null, 2);
+          outEl.textContent = latestJson;
+          copyBtn.disabled = false;
+          statusEl.textContent = 'Stage ' + UI_BUILD.stage + ': ' + (msg.note || 'done') + ' Click Copy JSON.';
+        }
+      };
+
+      parent.postMessage({ pluginMessage: { type: 'UI_READY', uiBuild: UI_BUILD } }, '*');
+    })();
+  </script>
+</body>
+</html>

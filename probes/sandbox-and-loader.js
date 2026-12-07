@@ -85,6 +85,18 @@ async function runProbe() {
       window: typeof window,
       navigator: typeof navigator
     };
+
+    // 6. Strict mode: what `this` is in a plain function call, and whether assigning to an undeclared name throws
+    var strictMode = {};
+    strictMode.thisInPlainCall = (function () { return this === undefined ? 'undefined' : typeof this; })();
+    try {
+      fnProbeUndeclaredName = 1;
+      strictMode.undeclaredAssignmentThrew = false;
+    } catch (e) {
+      strictMode.undeclaredAssignmentThrew = true;
+      strictMode.undeclaredAssignmentError = e && e.message ? e.message : String(e);
+    }
+    results.checks.strictMode = strictMode;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -125,6 +137,11 @@ var EXPECTED = {
     document: 'undefined',
     window: 'undefined',
     navigator: 'undefined'
+  },
+  strictMode: {
+    thisInPlainCall: 'undefined',
+    undeclaredAssignmentThrew: true,
+    undeclaredAssignmentError: '\'fnProbeUndeclaredName\' is not defined'
   }
 };
 

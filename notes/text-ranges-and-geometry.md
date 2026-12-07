@@ -16,7 +16,7 @@ Runtime traps with `textAutoResize` resets, UTF-16 surrogate-pair range indexing
 
 ### Changing height with `text.resize()` resets `textAutoResize` to `'NONE'`, while `layoutSizingHorizontal = 'FILL'` sets `'HEIGHT'`
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/text-ranges-and-geometry.js#L26`](../probes/text-ranges-and-geometry.js#L26) (`textAutoResizeAndResize`)
 
 **What happens:** A newly created `TextNode` starts with `textAutoResize === 'WIDTH_AND_HEIGHT'`. Calling `text.resize(200, 50)` resets `textAutoResize` to `'NONE'`. When `textAutoResize` is `'HEIGHT'`, calling `text.resize(150, text.height)` (preserving the current height) keeps `'HEIGHT'`, whereas passing a different height (`text.resize(150, 50)`) silently resets `textAutoResize` back to `'NONE'`. Inside a horizontal Auto Layout frame, assigning `text.layoutSizingHorizontal = 'FILL'` switches `textAutoResize` from `'WIDTH_AND_HEIGHT'` to `'HEIGHT'`.
@@ -32,7 +32,7 @@ text.resize(240, text.height);
 
 ### `setRange*` uses UTF-16 code units, silently expands split surrogate pairs, and throws on `start >= end` or out-of-bounds
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/text-ranges-and-geometry.js#L62`](../probes/text-ranges-and-geometry.js#L62) (`utf16RangeIndexing`)
 
 **What happens:** `TextNode` range APIs index by JavaScript UTF-16 code units (`'A😀B'.length === 4`, with `'😀'` spanning indices `[1, 3)`). Calling `setRangeFontSize(1, 2, 24)` — slicing halfway through the surrogate pair — does **not** throw and expands the style across the whole emoji (`getRangeFontSize(1, 3) === 24`). Passing `end > characters.length` throws `in setRangeFontSize: Range outside of available characters. 'start' must be less than node.characters.length and 'end' must be less than or equal to node.characters.length`, and passing either `start === end` (`(2, 2)`) or `start > end` (`(3, 1)`) throws `in setRangeFontSize: Empty range selected. 'end' must be greater than 'start'`.
@@ -43,7 +43,7 @@ text.resize(240, text.height);
 
 ### `getStyledTextSegments()` safely returns `[]` on empty text and handles `figma.mixed` range fills cleanly
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/text-ranges-and-geometry.js#L115`](../probes/text-ranges-and-geometry.js#L115) (`mixedFillsAndSegments`)
 
 **What happens:** Styling character ranges with `setRangeFills()` makes `text.fills === figma.mixed` (`Array.isArray(text.fills) === false`; see [nodes-layout-and-text.md](nodes-layout-and-text.md)). Calling `text.getStyledTextSegments(['fills'])` partitions `'Hello World'` into 3 segments (`[0, 5]`, `[5, 6]`, `[6, 11]`) with keys `['characters', 'end', 'fills', 'start']` — and unlike `getRangeAllFontNames(0, 0)` (which throws on empty text), `getStyledTextSegments(['fills', 'fontName'])` returns `[]` without throwing on an empty `TextNode`.
@@ -54,9 +54,29 @@ text.resize(240, text.height);
 
 ### `getRangeHyperlink()` returns primitive `1` (not `null`) when no link is set — and `setRangeHyperlink()` silently drops invalid `NODE` IDs
 
-- **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/text-ranges-and-geometry.js#L142`](../probes/text-ranges-and-geometry.js#L142) (`hyperlinkValidation`)
 
 **What happens:** Contradicting `@figma/plugin-typings` (`HyperlinkTarget | null | typeof figma.mixed`), `text.getRangeHyperlink(start, end)` returns the **truthy primitive number `1`** (`typeof === 'number'`, `=== null` is `false`, `Object.prototype.toString.call(v) === '[object Number]'`) whenever a range has no hyperlink — on a brand-new untouched `TextNode`, after clearing a valid `URL` link with `setRangeHyperlink(0, 5, null)`, and after passing an invalid `NODE` ID (`{ type: 'NODE', value: 'invalid-id' }`). That invalid ID doesn't throw, and no link shows up afterwards: `getStyledTextSegments(['hyperlink'])` reports a single segment over the whole text with `hyperlink: null`. `text.getStyledTextSegments(['hyperlink'])` reports `hyperlink: null` accurately for text without a link: the unlinked part of a partly linked node, a range cleared with `null`, and the invalid `NODE` ID case. For `URL` links, both schemeless (`'figma.com'`) and `javascript:` URLs throw `in setRangeHyperlink: Unsupported or invalid hyperlink url`.
 
 **Safe pattern:** Never check `if (text.getRangeHyperlink(s, e))` or `!== null` (both are truthy for `1`) — check `link && typeof link === 'object' && 'type' in link`, or read hyperlinks via `text.getStyledTextSegments(['hyperlink'])`. Always include an explicit `https://` scheme on `URL` links and validate `NODE` IDs with `await figma.getNodeByIdAsync(id)` first.
+
+---
+
+### Range setters for text-style properties detach the style from that range only, even when the value is the style's own
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/text-ranges-and-geometry.js#L237`](../probes/text-ranges-and-geometry.js#L237) (`rangeSetterTextStyle`)
+
+**What happens:** The probe applied a text style to three lines of text (`Heading`, `First item`, `Second item`), then called one setter on the middle line.
+- **`setRangeFontName`, `setRangeFontSize`, `setRangeLineHeight` and `setRangeParagraphSpacing`:** `getRangeTextStyleId()` on the middle line returned `''`, the other lines kept the style, and the node's `textStyleId` read `figma.mixed`. This happened even with the style's own value, for example `Inter Regular` on a style set to `Inter Regular`.
+- **`setRangeListOptions` (`UNORDERED` or `NONE`), `setRangeIndentation`, `setRangeHyperlink`, `setRangeFills` and `insertCharacters`:** the style stayed on every line.
+- **Inside an instance:** on a text layer bound to a `TEXT` component property, `setRangeFontName` detached the style from the range, and `setRangeListOptions` and `setRangeHyperlink` didn't, as on plain text. The main component's text kept its style.
+- **`setRangeTextStyleIdAsync(start, end, '')`:** removed the style from that range without an error.
+
+**Field-observed, not reproduced by the probe:** a field report said these setters detached the style from the whole node, and so did the list, indentation and link setters. A whole-node read of `textStyleId` returns `figma.mixed` after a single range detaches, which looks like the whole node lost its style.
+
+**Safe pattern:**
+- Check styles per range, with `getRangeTextStyleId()` or `getStyledTextSegments(['textStyleId'])`. `textStyleId === figma.mixed` doesn't mean the style has gone from the whole node.
+- Before calling one of the four detaching setters on styled text, compare the range's current value and skip the call if it already matches, because an unchanged value still detaches.
+- If a range loses its style by accident, reapply it with `await node.setRangeTextStyleIdAsync(start, end, styleId)`. That's the documented call; the probe only called it with `''`.

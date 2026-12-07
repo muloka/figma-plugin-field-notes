@@ -132,7 +132,7 @@ function utf8Bytes(str) {
 
 ### `localStorage`, `sessionStorage`, and `indexedDB.open()` throw in `ui.html`
 
-- **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
 - **Probe:** [`probes/ui-iframe/ui.html#L203`](../probes/ui-iframe/ui.html#L203) (`browserStorage`)
 
 **What happens:** Inside `ui.html`'s `data:` URL `null`-origin iframe:
@@ -151,3 +151,19 @@ function utf8Bytes(str) {
 **What happens:** A value the plugin stored with `figma.clientStorage.setAsync` in one file was read back by the same plugin in a different file 28 s later. Per Figma's docs, `clientStorage` is keyed per plugin ID and stored on the user's machine, so it doesn't travel with the document or sync across machines. The probe tested neither that nor whether values survive a Figma restart.
 
 **Safe pattern:** Use `clientStorage` (`getAsync`/`setAsync`) for per-user window/UI preferences (such as minimized state), and use `node.setPluginData` / `figma.root.setPluginData` for data that belongs to a specific file.
+
+---
+
+### Keys cleared with `""` stop being listed straight away, on nodes written in an earlier run too
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/plugin-data-keys-after-clear.js#L166`](../probes/plugin-data-keys-after-clear.js#L166) (`sameRunAfterClear`, `nextRunAfterClear`)
+
+**What happens:** In one run, the probe wrote two shared keys and one private key on 330 rectangles: 300 in a frame on the current page and 30 on another page. In a fresh run, it cleared them with `setSharedPluginData(ns, key, '')` and `setPluginData(key, '')`, leaving 20 rectangles untouched as a control.
+- **Same run:** `getSharedPluginDataKeys()` and `getPluginDataKeys()` listed nothing on the cleared nodes straight away. They also listed nothing after a 0 ms and a 1 s timer, and after a fresh `getNodeByIdAsync()` lookup. A second `findAll()` walk of the frame found no cleared node still listing shared keys. The same held on the other page, after `loadAsync()`.
+- **Next run:** a fresh run listed no keys on any cleared node.
+- **Control:** the 20 untouched rectangles listed their keys throughout.
+
+**Field-observed, not reproduced by the probe:** a field report said `getSharedPluginDataKeys()` still listed keys cleared earlier in the same run, on a few hundred layers under another plugin's namespace, in a script run through an MCP bridge. A fresh run listed none. The report didn't record which call cleared the keys.
+
+**Safe pattern:** Clearing with `""` is enough, and the key lists reflect it at once. If a key still shows up, check that the call used the exact namespace and key that `getSharedPluginDataKeys()` returned before you look for a caching problem.

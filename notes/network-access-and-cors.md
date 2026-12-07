@@ -10,6 +10,7 @@ How `manifest.json` `networkAccess.allowedDomains` and Chromium CORS actually be
 | Domain in `allowedDomains` without CORS allow header | Throws `"Failed to fetch"` | Throws `"Failed to fetch"` | probe: network-access/code.js workerFetch; network-access/ui.html uiFetch |
 | Domain omitted from `allowedDomains` | Throws `"Failed to fetch"` | Throws `"Failed to fetch"` | probe: network-access/code.js workerFetch; network-access/ui.html uiFetch |
 | Local dev server (probed as `http://localhost:8787`), server sends `Access-Control-Allow-Origin: *` | Succeeds in a development run when listed in `devAllowedDomains`, or in `allowedDomains` with `reasoning` | Succeeds in a development run when listed in `devAllowedDomains`, or in `allowedDomains` with `reasoning` | probe: manifest-caching/code.js manifestRerunWithoutImport, localhostInAllowedDomains, localhostRemoved; docs |
+| Local WebSocket server (probed as `ws://localhost:8790`) | No `WebSocket` in `code.js` | `new WebSocket()` opens when `ws://localhost:8790` is listed. `http://localhost:8790` or a bare `ws://localhost` doesn't cover it | probe: websocket-access/code.js portEntriesOnly, bareEntriesOnly, httpPortEntryOnly |
 
 ---
 
@@ -40,3 +41,30 @@ How `manifest.json` `networkAccess.allowedDomains` and Chromium CORS actually be
 - Put servers you only use during development in `devAllowedDomains`, as Figma's docs recommend, and production hosts in `allowedDomains`. A local server in `allowedDomains` needs a `reasoning` string.
 - Requests reach a local server with `Origin: null`, so it needs CORS headers like any other host (a local server without them wasn't tested). Answer `OPTIONS` preflights if you send non-simple requests.
 - To tell a manifest block from other `"Failed to fetch"` causes in `ui.html`, listen for `securitypolicyviolation`. Don't count on the event having arrived by the time your `catch` runs (CORS rejections weren't tested). `code.js` has no such event; use the DevTools console there.
+
+---
+
+### Each `networkAccess` entry covers one scheme and one port: a bare `ws://localhost` doesn't cover `ws://localhost:8790`
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/websocket-access/code.js#L63`](../probes/websocket-access/code.js#L63) (`portEntriesOnly`, `bareEntriesOnly`, `httpPortEntryOnly`, `wsPortEntryOnly`, `bareAndPortEntriesInBothLists`)
+
+**What happens:** A local server answered `fetch()` and WebSockets on ports 8790 and 8791. Each run used a different `allowedDomains` list (with `reasoning`) and then tried a WebSocket from `ui.html` to each port and a `fetch()` from both `code.js` and `ui.html`. Port 8791 was never listed, and it was blocked in every run.
+
+- `http://localhost:8790` and `ws://localhost:8790`: the WebSocket opened and `fetch()` succeeded.
+- `http://localhost` and `ws://localhost`, with no port: both were blocked.
+- `http://localhost:8790` only: `fetch()` succeeded and the WebSocket was blocked.
+- `ws://localhost:8790` only: the WebSocket opened and `fetch()` was blocked.
+- Both kinds of entry, in both `allowedDomains` and `devAllowedDomains`: the WebSocket opened and `fetch()` succeeded.
+
+- **Bare entries:** an entry without a port didn't cover port 8790. Under CSP rules, a source without a port matches only the scheme's default port.
+- **The CSP Figma builds:** the `ui.html` CSP (from the `securitypolicyviolation` event's `originalPolicy`) listed the allowed domains in `default-src`, `script-src`, `style-src` and `font-src`, next to `data:` and `blob:`. It had no `connect-src`, so requests fall back to `default-src`. An allowed domain is therefore also a place the UI may load scripts and styles from.
+- **`code.js`:** it followed the same rules for `fetch()`.
+- **What a blocked WebSocket looks like:** `new WebSocket(url)` didn't throw. The socket fired `error` and reached `readyState` 3, but no `close` event arrived within the probe's 3 s limit. `ui.html` also got a `securitypolicyviolation` event with `connect-src` as the directive and the socket's URL as `blockedURI`.
+- **`Origin: null`:** the server's log showed it on every request that reached it, the WebSocket upgrade included.
+
+**Safe pattern:**
+- List every scheme and port you connect to, for example both `http://localhost:9223` and `ws://localhost:9223`. A bare `localhost` entry won't cover them, and an `http://` entry doesn't allow `ws://` (or the other way round).
+- Handle `error` as well as `close` when you reconnect: a blocked socket fired only `error`.
+- A local WebSocket server sees `Origin: null`. If it checks origins, allow `null` explicitly.
+- List only hosts you trust: anything in `allowedDomains` can also serve scripts to your UI.
