@@ -148,7 +148,7 @@ figma.on('documentchange', handler);
 ### A deleted component still resolves by id, with `parent: null` and `removed: false`
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/deleted-component-lookup.js#L154`](../probes/deleted-component-lookup.js#L154) (`sameRunLookups`, `nextRunLookups`)
+- **Probe:** [`probes/deleted-component-lookup.js#L154`](../probes/deleted-component-lookup.js#L154) (`sameRunLookups`, `nextRunLookups`), [`probes/deleted-component-use.js#L87`](../probes/deleted-component-use.js#L87) (`deletedComponentSet`), [`probes/deleted-component-use.js#L116`](../probes/deleted-component-use.js#L116) (`instanceOfDeletedComponent`), [`probes/deleted-component-use.js#L155`](../probes/deleted-component-use.js#L155) (`appendIntoDeletedComponent`), [`probes/deleted-component-use.js#L191`](../probes/deleted-component-use.js#L191) (`removeOrphanedChild`)
 
 **What happens:**
 - **Plain frame (the control):** after `frame.remove()`, `frame.removed` was `true` and `figma.getNodeByIdAsync(frame.id)` returned `null`.
@@ -158,9 +158,14 @@ figma.on('documentchange', handler);
   - The result was the same in a fresh run 41 s later.
 - **Instances of that component:** `instance.getMainComponentAsync()` returned the same parentless component.
 - **Component deleted by hand** in the canvas, with an instance beside it: the same. The component kept `removed: false` and got `parent: null`, and the instance's `getMainComponentAsync()` returned it. In the fresh run, the lookup still returned the component, but the probe didn't find the instance, so `getMainComponentAsync()` was only checked in the first run.
-- **Not tested:** how long a deleted component keeps resolving, and whether it still does after the file is closed and reopened.
+- **A second probe checked each case in the same run as its `remove()`.** Two runs gave the same results; the second also looked up the other variant, and gave the held-object case below a component of its own.
+  - **A component set deleted with `remove()`** still resolved by id, with `parent: null`, and `removed` read `false`, also on the object `remove()` was called on. `set.children` still listed both variants. Both variants resolved by id too, with `removed: false`, and the deleted set as their `parent`.
+  - **`createInstance()` didn't throw** on a deleted component looked up by id, or on one used only through the object `remove()` was called on, never looked up. It didn't throw on a variant of a deleted set either, looked up by id or found through `set.children`. Each instance was placed on the current page. Its `getMainComponentAsync()` returned the deleted component, which stayed outside the document.
+  - **`appendChild()` into a deleted component didn't throw,** for a new rectangle or an instance. The child's parent became the deleted component, so the child left the document, and `figma.currentPage.findAll()` no longer found it.
+  - **`remove()` on such a child threw** `in remove: Removing this node is not allowed`. After `figma.currentPage.appendChild(child)`, `remove()` worked. A child of a live component, the control, could be removed where it was.
+- **Not tested:** how long a deleted component keeps resolving, and whether it still does after the file is closed and reopened; any of the second probe's cases in a later run, or on a component or set deleted by hand; `appendChild()` into a deleted component set or into a variant of one; `remove()` on a child that was already inside the component before it was deleted; how an instance of a deleted component looks on the canvas or in an export; Figma's own "Restore main component".
 
-**Safe pattern:** To check that a component is still in the document, walk its parent chain up to the document. A non-null lookup, `removed === false` and a non-null `getMainComponentAsync()` don't show that it is. Check `removed` first, because reading properties of any other removed node throws (see above).
+**Safe pattern:** To check that a component is still in the document, walk its parent chain up to the document. A non-null lookup, `removed === false` and a non-null `getMainComponentAsync()` don't show that it is. Check `removed` first, because reading properties of any other removed node throws (see above). For a variant, the walk passes through its set, so a variant of a deleted set fails the check too. Check before `createInstance()` or `appendChild()`, since neither refuses a deleted component.
 
 ```js
 function isInDocument(node) {
@@ -169,4 +174,11 @@ function isInDocument(node) {
   while (p && p.type !== 'DOCUMENT') p = p.parent;
   return p !== null;
 }
+
+const component = await figma.getNodeByIdAsync(componentId);
+if (isInDocument(component) && component.type === 'COMPONENT') {
+  const instance = component.createInstance();
+}
 ```
+
+To remove a child that was appended into a deleted component, move it to a page first: `figma.currentPage.appendChild(child); child.remove();`.

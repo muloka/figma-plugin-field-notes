@@ -1,0 +1,543 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-07",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "probe": "deleted-component-use"
+    },
+    "checks": {
+      "deletedComponentSet": {
+        "expected": {
+          "heldSetRemoved": false,
+          "set": {
+            "found": true,
+            "type": "COMPONENT_SET",
+            "nameReadable": true,
+            "removed": false,
+            "parentType": null,
+            "inDocument": false
+          },
+          "variantS": {
+            "found": true,
+            "type": "COMPONENT",
+            "nameReadable": true,
+            "removed": false,
+            "parentType": "COMPONENT_SET",
+            "parentIsExpected": true,
+            "inDocument": false
+          },
+          "variantL": {
+            "found": true,
+            "type": "COMPONENT",
+            "nameReadable": true,
+            "removed": false,
+            "parentType": "COMPONENT_SET",
+            "parentIsExpected": true,
+            "inDocument": false
+          },
+          "childrenReadable": [
+            "Size=L",
+            "Size=S"
+          ]
+        },
+        "actual": {
+          "heldSetRemoved": false,
+          "set": {
+            "found": true,
+            "type": "COMPONENT_SET",
+            "nameReadable": true,
+            "removed": false,
+            "parentType": null,
+            "inDocument": false
+          },
+          "variantS": {
+            "found": true,
+            "type": "COMPONENT",
+            "nameReadable": true,
+            "removed": false,
+            "parentType": "COMPONENT_SET",
+            "parentIsExpected": true,
+            "inDocument": false
+          },
+          "variantL": {
+            "found": true,
+            "type": "COMPONENT",
+            "nameReadable": true,
+            "removed": false,
+            "parentType": "COMPONENT_SET",
+            "parentIsExpected": true,
+            "inDocument": false
+          },
+          "childrenReadable": [
+            "Size=L",
+            "Size=S"
+          ]
+        },
+        "drift": null
+      },
+      "instanceOfDeletedComponent": {
+        "expected": {
+          "deletedByLookup": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            }
+          },
+          "deletedHeldObject": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            }
+          },
+          "variantFromDeletedSet": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            }
+          },
+          "variantByLookup": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            }
+          },
+          "liveControl": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            }
+          }
+        },
+        "actual": {
+          "deletedByLookup": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            }
+          },
+          "deletedHeldObject": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": null,
+              "inDocument": false
+            }
+          },
+          "variantFromDeletedSet": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            }
+          },
+          "variantByLookup": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT_SET",
+              "inDocument": false
+            }
+          },
+          "liveControl": {
+            "threw": false,
+            "instance": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "instanceOnPage": true,
+            "mainComponentIsTheSame": true,
+            "mainComponent": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            },
+            "componentAfter": {
+              "found": true,
+              "type": "COMPONENT",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "PAGE",
+              "inDocument": true
+            }
+          }
+        },
+        "drift": null
+      },
+      "appendIntoDeletedComponent": {
+        "expected": {
+          "rectangle": {
+            "threw": false,
+            "child": {
+              "found": true,
+              "type": "RECTANGLE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT",
+              "parentIsExpected": true,
+              "inDocument": false
+            },
+            "onPage": false
+          },
+          "instance": {
+            "threw": false,
+            "child": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT",
+              "parentIsExpected": true,
+              "inDocument": false
+            },
+            "onPage": false
+          },
+          "liveControl": {
+            "threw": false,
+            "child": {
+              "found": true,
+              "type": "RECTANGLE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT",
+              "parentIsExpected": true,
+              "inDocument": true
+            },
+            "onPage": true
+          }
+        },
+        "actual": {
+          "rectangle": {
+            "threw": false,
+            "child": {
+              "found": true,
+              "type": "RECTANGLE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT",
+              "parentIsExpected": true,
+              "inDocument": false
+            },
+            "onPage": false
+          },
+          "instance": {
+            "threw": false,
+            "child": {
+              "found": true,
+              "type": "INSTANCE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT",
+              "parentIsExpected": true,
+              "inDocument": false
+            },
+            "onPage": false
+          },
+          "liveControl": {
+            "threw": false,
+            "child": {
+              "found": true,
+              "type": "RECTANGLE",
+              "nameReadable": true,
+              "removed": false,
+              "parentType": "COMPONENT",
+              "parentIsExpected": true,
+              "inDocument": true
+            },
+            "onPage": true
+          }
+        },
+        "drift": null
+      },
+      "removeOrphanedChild": {
+        "expected": {
+          "rectangle": {
+            "removeInPlace": {
+              "threw": true,
+              "error": "in remove: Removing this node is not allowed"
+            },
+            "moveToPage": {
+              "threw": false,
+              "onPage": true
+            },
+            "removeAfterMove": {
+              "threw": false,
+              "removed": true
+            }
+          },
+          "instance": {
+            "removeInPlace": {
+              "threw": true,
+              "error": "in remove: Removing this node is not allowed"
+            },
+            "moveToPage": {
+              "threw": false,
+              "onPage": true
+            },
+            "removeAfterMove": {
+              "threw": false,
+              "removed": true
+            }
+          },
+          "liveControl": {
+            "threw": false,
+            "removed": true
+          }
+        },
+        "actual": {
+          "rectangle": {
+            "removeInPlace": {
+              "threw": true,
+              "error": "in remove: Removing this node is not allowed"
+            },
+            "moveToPage": {
+              "threw": false,
+              "onPage": true
+            },
+            "removeAfterMove": {
+              "threw": false,
+              "removed": true
+            }
+          },
+          "instance": {
+            "removeInPlace": {
+              "threw": true,
+              "error": "in remove: Removing this node is not allowed"
+            },
+            "moveToPage": {
+              "threw": false,
+              "onPage": true
+            },
+            "removeAfterMove": {
+              "threw": false,
+              "removed": true
+            }
+          },
+          "liveControl": {
+            "threw": false,
+            "removed": true
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 4,
+      "matched": 4,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}
