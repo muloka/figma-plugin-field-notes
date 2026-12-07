@@ -35,7 +35,7 @@ Every `### ` entry also names the Plugin APIs it is about, on one bullet under i
   - `Type.member` for a member of a node or another object, naming the type the entry is about (`ComponentNode.createInstance`; an inherited member is fine);
   - a type name for a value shape (`VariableComposedColor`).
 - **Layout:** each name in its own backticks, separated by `, `, and listed once. Write `- **APIs:** none` for an entry about no API, such as one about the manifest alone. Globals such as `fetch` and `__html__` aren't listed.
-- `scripts/check.py` checks that the bullet is there, where it sits and its form, but not that each name exists. [toko-atlas](https://github.com/muloka/toko-atlas) uses these lists to link entries to APIs and checks the names against `@figma/plugin-typings`. To check a name yourself, `npx -y toko-atlas@0.6.6 lookup <name>` must find one member or type for it.
+- `scripts/check.py` checks that the bullet is there, where it sits and its form, but not that each name exists. [toko-atlas](https://github.com/muloka/toko-atlas) uses these lists to link entries to APIs and checks the names against `@figma/plugin-typings`. To check a name yourself, `npx -y toko-atlas@0.6.6 lookup <name>` must find one member or type for it. `lookup` ignores case but toko-atlas's build doesn't, so spell each name with the same case as the typings, as `lookup` prints it.
 
 ---
 
@@ -72,7 +72,7 @@ This repository ships a lean, fixed-size [SKILL.md](SKILL.md) at the repo root (
   python3 scripts/lint_plugin.py /path/to/your-plugin
   ```
   The rules live in [`rules/lint-rules.json`](rules/lint-rules.json), with shared test fixtures, so other linters can read the same list. [`rules/README.md`](rules/README.md) documents the format.
-- **Check scripts with [toko-atlas](https://github.com/muloka/toko-atlas) (optional, Node 22+):** `npx -y toko-atlas@0.6.6 check` runs the same rules on a plugin folder or a script on stdin, and adds what these notes leave out by design: API lookups from `@figma/plugin-typings`, and calls the typings don't have or mark deprecated. It also runs as an MCP server, so an agent can check a script before sending it to `figma_execute`: `claude mcp add toko-atlas -s user -- npx -y toko-atlas@0.6.6 mcp`. Version 0.6.6 bundles these notes at v5.9.0.
+- **Check scripts with [toko-atlas](https://github.com/muloka/toko-atlas) (optional, Node 22+):** `npx -y toko-atlas@0.6.6 check` runs the same rules on a plugin folder or a script on stdin, and adds what these notes leave out by design: API lookups from `@figma/plugin-typings`, and calls the typings don't have or mark deprecated. It also runs as an MCP server, so an agent can check a script before sending it to `figma_execute`: `claude mcp add toko-atlas -s user -- npx -y toko-atlas@0.6.6 mcp`. It bundles a pinned release of these notes, so where the two differ, these notes win.
 
 ---
 

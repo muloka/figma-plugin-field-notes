@@ -114,7 +114,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-05 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (a plugin with no other `clientStorage` keys)
 - **Probe:** [`probes/storage-and-plugin-data.js#L238`](../probes/storage-and-plugin-data.js#L238) (`clientStorage`), [`probes/storage-and-plugin-data.js#L281`](../probes/storage-and-plugin-data.js#L281) (`keyLengthLimits`), [`probes/storage-and-plugin-data.js#L429`](../probes/storage-and-plugin-data.js#L429) (`clientStorageLimits`)
-- **APIs:** `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`
+- **APIs:** `figma.clientStorage`, `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`
 
 **What happens:**
 - **Quota:** Going over throws `Failed to set client storage key "<key>": Client storage quota (5 MB) exceeded for this plugin ID. Please use less client storage.`. The quota covers all of the plugin's keys together: four 1 MiB string values fit, and the fifth throws. That it's per plugin ID comes from the error text; only one plugin was tested.
@@ -142,7 +142,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Chrome 152 / Electron 44) · `ui.html` (`data:` `null`-origin iframe)
 - **Probe:** [`probes/ui-iframe/ui.html#L203`](../probes/ui-iframe/ui.html#L203) (`browserStorage`)
-- **APIs:** `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`, `PluginDataMixin.setPluginData`
+- **APIs:** `figma.clientStorage`, `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`, `PluginDataMixin.setPluginData`
 
 **What happens:** Inside `ui.html`'s `data:` URL `null`-origin iframe:
 - Reading the `window.localStorage` or `window.sessionStorage` property itself throws `Failed to read the 'localStorage' property from 'Window': Storage is disabled inside 'data:' URLs.` (same for `sessionStorage`).
@@ -156,7 +156,7 @@ function utf8Bytes(str) {
 
 - **Live-probed:** 2026-12-06 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, two files
 - **Probe:** [`probes/client-storage-across-files.js#L17`](../probes/client-storage-across-files.js#L17) (`clientStorageAcrossFiles`)
-- **APIs:** `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`, `PluginDataMixin.setPluginData`
+- **APIs:** `figma.clientStorage`, `figma.clientStorage.setAsync`, `figma.clientStorage.getAsync`, `PluginDataMixin.setPluginData`
 
 **What happens:** A value the plugin stored with `figma.clientStorage.setAsync` in one file was read back by the same plugin in a different file 28 s later. Per Figma's docs, `clientStorage` is keyed per plugin ID and stored on the user's machine, so it doesn't travel with the document or sync across machines. The probe tested neither that nor whether values survive a Figma restart.
 
