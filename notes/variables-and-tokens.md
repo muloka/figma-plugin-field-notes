@@ -144,6 +144,38 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 
 ---
 
+### Binding `strokeWeight` binds the four sides, and `setBoundVariable('strokeWeight', null)` doesn't unbind them
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L1500`](../probes/pixel-sampling/code.js#L1500) (`strokeWeightBinding`)
+- **APIs:** `SceneNodeMixin.setBoundVariable`, `SceneNodeMixin.boundVariables`, `MinimalStrokesMixin.strokeWeight`, `IndividualStrokesMixin.strokeTopWeight`, `IndividualStrokesMixin.strokeRightWeight`, `IndividualStrokesMixin.strokeBottomWeight`, `IndividualStrokesMixin.strokeLeftWeight`, `MinimalStrokesMixin.strokes`
+
+**What happens:** The probe gave each node `strokeWeight = 4`, bound its stroke weights to a FLOAT variable set to 3, then set the variable to 6. Three runs gave the same results.
+- On a rectangle and a frame with a stroke, `setBoundVariable('strokeWeight', v)` set the four sides and `strokeWeight` to 3. `boundVariables` then listed `strokeTopWeight`, `strokeRightWeight`, `strokeBottomWeight` and `strokeLeftWeight`, and had no `strokeWeight` key. At 6, the four sides and `strokeWeight` all read 6.
+- `setBoundVariable('strokeWeight', null)` didn't throw and changed nothing: the four sides stayed bound. Passing `null` for each side unbound them, and the weights stayed at 6 as plain numbers.
+- On an ellipse, which has no side weights, the binding was listed under `strokeWeight`, and `setBoundVariable('strokeWeight', null)` removed it.
+- A side can be bound without a stroke. On a rectangle after `strokes = []`, and on one that never had a stroke, `setBoundVariable('strokeTopWeight', v)` didn't throw. The top side read 3, then 6, the other sides kept their weight of 4, and `strokeWeight` read `figma.mixed`. After a stroke was added, the binding was still listed, and a 1× export drew a 6 px top stroke. A rectangle that kept its stroke gave the same weights.
+
+`cornerRadius` works the same way ([previous entry](#binding-cornerradius-binds-the-four-corners-and-setboundvariablecornerradius-null-doesnt-unbind-them)). Since the binding is on the sides, `strokes = []` drops it like any side binding ([`strokes = []` entry](#strokes---drops-the-variable-bindings-on-the-stroke-weights)).
+
+**Field-observed, not reproduced by the probe:** a field report said the other sides read 0 after binding the top side on a rectangle with no strokes. In the probe they kept their weight of 4, whether the strokes had been cleared or never set. A new rectangle, frame or ellipse started at `strokeWeight` 1, but the probe always set 4 before binding.
+
+**Not tested:** binding a side on a node whose weight was never set; `strokes = []` on an ellipse's binding; components, instances and other node types with side weights; polygons, stars, lines and vectors; undo; variable scopes.
+
+**Safe pattern:**
+- To find a stroke-weight binding on a rectangle or frame, read the four side fields, not `boundVariables.strokeWeight`. On an ellipse, read `strokeWeight`.
+- To unbind on a rectangle or frame, pass `null` for each side:
+
+```js
+for (const f of ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']) {
+  node.setBoundVariable(f, null);
+}
+```
+
+- Binding a side doesn't need a stroke, so a script can restore weight bindings before or after it assigns the strokes.
+
+---
+
 ### `setBoundVariable(field, null)` doesn't clear a text binding that covers only part of the text
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
@@ -182,8 +214,8 @@ A field report said a bound stroke kept a stale colour on a frame whose explicit
 ### Binding a stroke or fill again to the same variable keeps the colour passed in
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
-- **Probe:** [`probes/pixel-sampling/code.js#L396`](../probes/pixel-sampling/code.js#L396) (`boundStrokeTwoCollectionAlias`), [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`)
-- **APIs:** `figma.variables.setBoundVariableForPaint`, `MinimalStrokesMixin.strokes`, `MinimalFillsMixin.fills`, `Variable.resolveForConsumer`, `ExplicitVariableModesMixin.clearExplicitVariableModeForCollection`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`
+- **Probe:** [`probes/pixel-sampling/code.js#L396`](../probes/pixel-sampling/code.js#L396) (`boundStrokeTwoCollectionAlias`), [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`), [`probes/pixel-sampling/code.js#L1314`](../probes/pixel-sampling/code.js#L1314) (`boundPaintOpacity`)
+- **APIs:** `figma.variables.setBoundVariableForPaint`, `MinimalStrokesMixin.strokes`, `MinimalFillsMixin.fills`, `Variable.resolveForConsumer`, `ExplicitVariableModesMixin.clearExplicitVariableModeForCollection`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`, `Variable.setValueForMode`
 
 **What happens:** The probe followed a field setup step by step. Two collections held the colours:
 - Brand, with modes One and Two;
@@ -212,12 +244,13 @@ So the four mode combinations resolve `border` to red, blue, green and yellow. E
   - `fills = []` before binding the fill again drew the variable's colour;
   - on a stroke that had already gone stale, `strokes = []` and then binding again repaired it.
 - **Reopening the file doesn't fix it:** after a run that kept its frames, the file was closed and reopened. A run that only read those frames found the stale stroke and fill still red, in `strokes[0].color` / `fills[0].color` and in the export, while `resolveForConsumer()` returned blue. Both were red on the canvas too, checked by eye.
+- **Changing the variable's value does:** in a later probe, a fill and a stroke on rectangles, bound to a blue variable and bound again with red passed in, read and drew red. Setting the variable's value to green made both read and draw green. Three runs gave the same results.
 - **The fix used in the field,** tried in the third pass: on each frame, `clearExplicitVariableModeForCollection()` then `setExplicitVariableModeForCollection()` for both collections. In the API and the export, this restored the modes' colours, including on the fill and on the stroke with no alias. The frame with no explicit modes had none to clear, so the probe left it alone, and it stayed magenta.
 - **A separate mistake:** assigning the paint you passed in, instead of the one `setBoundVariableForPaint()` returns. That paint wasn't bound at all and stayed red throughout.
 
-As with the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), a paint's colour can disagree with its binding.
+As with the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), a paint's colour can disagree with its binding. Binding again keeps the opacity passed in as well ([bound-paint opacity entry](#a-bound-paint-takes-its-variables-alpha-and-an-opacity-assigned-afterwards-lasts-only-until-the-colour-changes)).
 
-**Not tested:** repairing a fill that had already gone stale (the fill case was cleared before it could go stale); whether changing the variable's value refreshes a stale paint; node types other than frames; more than one paint in `fills` or `strokes`; FigJam and Slides.
+**Not tested:** clearing a fill that had already gone stale (a value change repaired one); setting the variable to the value it already has; node types other than frames and rectangles; more than one paint in `fills` or `strokes`; FigJam and Slides.
 
 **Safe pattern:** When a script may bind strokes on nodes it bound before, a second run included, clear them first, then bind. Clearing the strokes drops any variable bindings on the stroke weights ([next entry](#strokes---drops-the-variable-bindings-on-the-stroke-weights)), so read those first and bind them again after:
 
@@ -236,11 +269,11 @@ node.strokes = [paint];
 sides.forEach((f, i) => { if (weightVars[i]) node.setBoundVariable(f, weightVars[i]); });
 ```
 
-For a fill, `node.fills = []` and then the bound paint is enough. Clearing the strokes kept their align, weights, dash pattern, cap and join; only the weight bindings were lost. The snippet restores the four per-side weights only; the next entry says what of it was tested.
+For a fill, `node.fills = []` and then the bound paint is enough. Clearing the strokes kept their align, weights, dash pattern, cap and join; only the weight bindings were lost. The snippet restores the four per-side weights. On rectangles and frames that also covers a binding made through `strokeWeight`, which lands on the sides ([`strokeWeight` entry](#binding-strokeweight-binds-the-four-sides-and-setboundvariablestrokeweight-null-doesnt-unbind-them)); the next entry says how it was tested.
 
 Passing the node's resolved colour, `{ r, g, b }` from `variable.resolveForConsumer(node).value`, also drew the right colour. But that's only because the colour passed in already matched the modes; whether it follows a later mode change wasn't tested.
 
-To find paints that have already gone stale, compare the `r`, `g` and `b` of `strokes[0].color` (or `fills[0].color`) with those of `variable.resolveForConsumer(node).value`, allowing for float rounding. Don't compare the two objects whole, because the resolved value also has an `a`. The paint's `boundVariables.color` looks fine on a stale paint, so it won't show the problem. Stale paints stay stale when the file is reopened, so they stay until something repairs them.
+To find paints that have already gone stale, compare the `r`, `g` and `b` of `strokes[0].color` (or `fills[0].color`) with those of `variable.resolveForConsumer(node).value`, allowing for float rounding. Don't compare the two objects whole, because the resolved value also has an `a`. The paint's `boundVariables.color` looks fine on a stale paint, so it won't show the problem. Stale paints stay stale when the file is reopened, so they stay until something repairs them. A change to the variable's value repaired them in the probe, but setting the value it already has wasn't tested, so clear and bind again instead.
 
 Clearing and setting explicit modes only applies to frames that have explicit modes; the probe didn't try it on the frame without them. Clearing and binding again, as above, repaired a stroke that had already gone stale on a frame with no explicit modes; the probe didn't try that repair under explicit modes.
 
@@ -249,8 +282,8 @@ Clearing and setting explicit modes only applies to frames that have explicit mo
 ### `strokes = []` drops the variable bindings on the stroke weights
 
 - **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
-- **Probe:** [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`)
-- **APIs:** `MinimalStrokesMixin.strokes`, `IndividualStrokesMixin.strokeTopWeight`, `IndividualStrokesMixin.strokeRightWeight`, `IndividualStrokesMixin.strokeBottomWeight`, `IndividualStrokesMixin.strokeLeftWeight`, `SceneNodeMixin.boundVariables`, `SceneNodeMixin.setBoundVariable`
+- **Probe:** [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`), [`probes/pixel-sampling/code.js#L1500`](../probes/pixel-sampling/code.js#L1500) (`strokeWeightBinding`)
+- **APIs:** `MinimalStrokesMixin.strokes`, `IndividualStrokesMixin.strokeTopWeight`, `IndividualStrokesMixin.strokeRightWeight`, `IndividualStrokesMixin.strokeBottomWeight`, `IndividualStrokesMixin.strokeLeftWeight`, `MinimalStrokesMixin.strokeWeight`, `SceneNodeMixin.boundVariables`, `SceneNodeMixin.setBoundVariable`
 
 **What happens:** The probe gave a frame a stroke bound to a COLOR variable. Then it set `strokeAlign = 'OUTSIDE'`, bound each side's weight (`strokeTopWeight` and the other three) to a FLOAT variable set to 6, and set `dashPattern = [6, 4]`, `strokeCap = 'ROUND'` and `strokeJoin = 'ROUND'`. After `node.strokes = []`:
 - the align, the four weights (6), the dash pattern, the cap and the join were all kept;
@@ -258,7 +291,9 @@ Clearing and setting explicit modes only applies to frames that have explicit mo
 
 Assigning a new bound paint afterwards didn't bring the bindings back. Two runs gave the same results. In the second run, a frame set up the same way and given a new paint without clearing first kept all four bindings.
 
-**Not tested:** a binding on `strokeWeight` itself, rather than on each side; node types other than frames; whether undo brings the bindings back.
+A later probe found the same on a rectangle with each side bound, and on a frame bound through `setBoundVariable('strokeWeight', v)`, which binds the four sides ([`strokeWeight` entry](#binding-strokeweight-binds-the-four-sides-and-setboundvariablestrokeweight-null-doesnt-unbind-them)). After `strokes = []`, neither listed a binding, and their weights stayed at 3 when the variable changed to 6. Three runs gave the same results.
+
+**Not tested:** node types other than frames and rectangles, including an ellipse, whose binding is under `strokeWeight` and which the snippet doesn't read; whether undo brings the bindings back.
 
 **Safe pattern:** If a node's stroke weights may be bound to variables, read their bindings before `strokes = []` and bind them again after:
 
@@ -275,7 +310,7 @@ node.strokes = [];
 sides.forEach((f, i) => { if (weightVars[i]) node.setBoundVariable(f, weightVars[i]); });
 ```
 
-The probe bound the four sides with `setBoundVariable()` and saw `strokes = []` drop the bindings, but it didn't run this save-and-restore sequence end to end. The snippet covers only the four sides, since a binding on `strokeWeight` itself wasn't tested.
+The later probe ran this snippet end to end on frames, in three runs: with each side bound, with `strokeWeight` bound, and with no new strokes. Each time the snippet found the variable on all four sides and bound them again, and the weights followed the variable from 3 to 6, in the API and in a 1× export. Binding a side doesn't need a stroke, so the snippet also works when the new list is empty: the bindings stay, and the weight shows once a stroke is added.
 
 Replacing the strokes without clearing them first keeps the bindings. But don't do that to bind a paint again to the variable it's already bound to: it keeps the colour passed in ([previous entry](#binding-a-stroke-or-fill-again-to-the-same-variable-keeps-the-colour-passed-in)).
 
@@ -300,7 +335,7 @@ Replacing the strokes without clearing them first keeps the bindings. But don't 
 
 `resolveForConsumer()`, the fill and the exported pixel agreed in every case.
 
-**Not tested:** a composed value with no alias at all, or with both parts aliases; a colour part that aliases another composed colour; an opacity outside 0 to 100; a colour part whose alpha, or an opacity alias whose value, differs between modes; a paint's own `opacity` with a plain, not composed, colour variable, or changed after binding; strokes, effects and text; the canvas by eye, rather than an export; FigJam and Slides.
+**Not tested:** a composed value with no alias at all, or with both parts aliases; a colour part that aliases another composed colour; an opacity outside 0 to 100; a colour part whose alpha, or an opacity alias whose value, differs between modes; effects and text; the canvas by eye, rather than an export; FigJam and Slides. [The next entry](#a-bound-paint-takes-its-variables-alpha-and-an-opacity-assigned-afterwards-lasts-only-until-the-colour-changes) covers a paint's own `opacity` set after binding, and a stroke bound to blue at 50; a translucent colour part on a stroke wasn't tested.
 
 **Safe pattern:** To make a token translucent with a composed colour, alias an opaque colour. When the colour part may itself be translucent, the opacity does nothing, so work out the alpha the way Figma does rather than multiplying:
 
@@ -311,7 +346,33 @@ function composedAlpha(colorAlpha, opacityPercent) {
 }
 ```
 
-To read the alpha a node actually shows, use `variable.resolveForConsumer(node).value.a`, or the bound fill's `opacity`. Don't rely on a paint's own `opacity` to fade a fill bound to a composed colour: the `opacity` passed to `setBoundVariableForPaint()` was replaced by the variable's alpha (changing it after binding wasn't tested). Make the variable translucent instead.
+To read the alpha a node actually shows, read the bound paint's `opacity`. `variable.resolveForConsumer(node).value.a` gives the same, unless the paint was assigned again with another opacity ([next entry](#a-bound-paint-takes-its-variables-alpha-and-an-opacity-assigned-afterwards-lasts-only-until-the-colour-changes)). Don't rely on a paint's own `opacity` to fade a fill bound to a composed colour: the `opacity` passed to `setBoundVariableForPaint()` was replaced by the variable's alpha, and one assigned afterwards overrode it. On plain colour variables such an opacity lasted only until the colour changed; that wasn't tried on a composed one. Make the variable translucent instead.
+
+---
+
+### A bound paint takes its variable's alpha, and an opacity assigned afterwards lasts only until the colour changes
+
+- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L1314`](../probes/pixel-sampling/code.js#L1314) (`boundPaintOpacity`)
+- **APIs:** `figma.variables.setBoundVariableForPaint`, `SolidPaint.opacity`, `MinimalFillsMixin.fills`, `MinimalStrokesMixin.strokes`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`, `Variable.setValueForMode`, `Variable.resolveForConsumer`, `VariableComposedColor`
+
+**What happens:** The probe bound a rectangle's fill, and another rectangle's stroke, with `figma.variables.setBoundVariableForPaint(paint, 'color', variable)`. It read the paint's `opacity` and colour, `variable.resolveForConsumer(rect)`, and the pixel in a 1× export over white. Fills and strokes gave the same results, in all three runs:
+- **A new binding takes the variable's alpha.** A black paint with `opacity: 0.5`, bound to an opaque blue variable, came back from `setBoundVariableForPaint()` with `opacity: 0.5`. Once assigned, it read and drew blue at 1. Assigning a copy of the bound paint with `opacity: 0.5`, in the same assignment, also gave 1.
+- **Assigning the paint again keeps the opacity passed in.** Once the node had the binding, assigning its own paint again as a copy with `opacity: 0.5` read and drew 0.5, still bound, straight away and 1 s later. Binding a blue paint with `opacity: 0.5` to the same variable again also read and drew 0.5, still bound, as binding again does with the colour ([binding-again entry](#binding-a-stroke-or-fill-again-to-the-same-variable-keeps-the-colour-passed-in)).
+- **That overrides a translucent variable too.** A composed colour, blue at 50 ([previous entry](#a-composed-colours-opacity-applies-only-when-its-colour-is-fully-opaque)), bound with a paint at 0.9 read and drew 0.5. Assigned again as a copy at 0.9, it read and drew 0.9, while `resolveForConsumer()` still gave 0.5.
+- **The opacity lasts until the colour the node shows changes.** The variable was blue in Light and red in Dark, in a frame with explicit mode Light, and the paint was kept at 0.5:
+  - switching the frame to Dark gave red at 1, and switching back to Light gave blue at 1;
+  - setting the Light value to green gave green at 1;
+  - setting the Dark value, which the frame doesn't use, left blue at 0.5.
+- **A variable with its own alpha works.** A plain COLOR variable of blue at alpha 0.5, not composed, read `opacity` 0.5 and drew at 0.5.
+
+In every case the paint's `opacity` matched the export. `resolveForConsumer()` returned the variable's alpha, so it doesn't show an opacity that was kept.
+
+**Not tested:** mode switches and value changes on a translucent or composed variable; changing only the variable's alpha, or setting the value it already has; node types other than rectangles; reopening the file; undo; more than one paint in `fills` or `strokes`; gradient and image paints; effects and text; FigJam and Slides.
+
+**Safe pattern:** To make a bound colour translucent, give the variable the alpha: a colour with an alpha, or a composed colour over an opaque colour. Don't fade it with the paint's `opacity`. On a new binding the opacity is replaced, and when the paint is assigned again it holds only until the next mode switch or value change, which resets it to the variable's alpha: opaque, for an opaque variable.
+
+To find paints whose opacity differs from their variable's, compare the paint's `opacity` with `variable.resolveForConsumer(node).value.a`, allowing for float rounding.
 
 ---
 

@@ -285,7 +285,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:67:338"
+                "id": "VariableID:82:1039"
               }
             },
             "resolveForConsumer": {
@@ -377,7 +377,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:67:338"
+                "id": "VariableID:82:1039"
               }
             },
             "resolveForConsumer": {
@@ -469,7 +469,7 @@
             "strokeBoundVariables": {
               "color": {
                 "type": "VARIABLE_ALIAS",
-                "id": "VariableID:67:338"
+                "id": "VariableID:82:1039"
               }
             },
             "resolveForConsumer": {
@@ -3847,12 +3847,2890 @@
           }
         },
         "drift": null
+      },
+      "boundPaintOpacity": {
+        "expected": {
+          "fill": {
+            "newBinding": {
+              "returnedOpacity": 0.5,
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              }
+            },
+            "sameAssignment": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              }
+            },
+            "assignAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "againAfter1s": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "bindAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "modeSwitch": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "dark": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "red",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1
+              },
+              "lightAgain": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              }
+            },
+            "valueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1
+              }
+            },
+            "otherModeValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "composed": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.9,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.9
+              }
+            },
+            "translucent": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "staleValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1
+              }
+            }
+          },
+          "stroke": {
+            "newBinding": {
+              "returnedOpacity": 0.5,
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              }
+            },
+            "sameAssignment": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              }
+            },
+            "assignAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "againAfter1s": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "bindAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "modeSwitch": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "dark": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "red",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1
+              },
+              "lightAgain": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              }
+            },
+            "valueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1
+              }
+            },
+            "otherModeValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "composed": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.9,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.9
+              }
+            },
+            "translucent": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5
+              }
+            },
+            "staleValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1
+              }
+            }
+          }
+        },
+        "actual": {
+          "fill": {
+            "newBinding": {
+              "returnedOpacity": 0.5,
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              }
+            },
+            "sameAssignment": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              }
+            },
+            "assignAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "againAfter1s": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "bindAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "modeSwitch": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "dark": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "red",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "lightAgain": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              }
+            },
+            "valueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  255,
+                  0,
+                  255
+                ]
+              }
+            },
+            "otherModeValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "composed": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.9,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.9,
+                "pixelRgba": [
+                  26,
+                  26,
+                  255,
+                  255
+                ]
+              }
+            },
+            "translucent": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "staleValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  255,
+                  0,
+                  255
+                ]
+              }
+            }
+          },
+          "stroke": {
+            "newBinding": {
+              "returnedOpacity": 0.5,
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              }
+            },
+            "sameAssignment": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              }
+            },
+            "assignAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "againAfter1s": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "bindAgain": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "modeSwitch": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "dark": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "red",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "lightAgain": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              }
+            },
+            "valueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  255,
+                  0,
+                  255
+                ]
+              }
+            },
+            "otherModeValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "composed": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 0.9,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.9,
+                "pixelRgba": [
+                  26,
+                  26,
+                  255,
+                  255
+                ]
+              }
+            },
+            "translucent": {
+              "bound": {
+                "paints": 1,
+                "opacity": 0.5,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 0.5,
+                "pixel": "blue",
+                "pixelAlpha": 0.5,
+                "pixelRgba": [
+                  128,
+                  128,
+                  255,
+                  255
+                ]
+              }
+            },
+            "staleValueChange": {
+              "bound": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "blue",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "blue",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  0,
+                  255,
+                  255
+                ]
+              },
+              "again": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "red",
+                "bound": true,
+                "resolved": "blue",
+                "resolvedAlpha": 1,
+                "pixel": "red",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  255,
+                  0,
+                  0,
+                  255
+                ]
+              },
+              "changed": {
+                "paints": 1,
+                "opacity": 1,
+                "color": "green",
+                "bound": true,
+                "resolved": "green",
+                "resolvedAlpha": 1,
+                "pixel": "green",
+                "pixelAlpha": 1,
+                "pixelRgba": [
+                  0,
+                  255,
+                  0,
+                  255
+                ]
+              }
+            }
+          }
+        },
+        "drift": null
+      },
+      "strokeWeightBinding": {
+        "expected": {
+          "rectShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "shorthandNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "sidesNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": []
+            }
+          },
+          "frameShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "shorthandNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "sidesNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": []
+            }
+          },
+          "ellipseShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "bound": [
+                "strokeWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "bound": [
+                "strokeWeight"
+              ]
+            },
+            "shorthandNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "bound": []
+            }
+          },
+          "strokedBindTop": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                3,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "emptyStrokes": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "cleared": {
+              "strokes": 0,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                3,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "strokeAdded": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "neverStroked": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 0,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                3,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "strokeAdded": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "restoreShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "found": [
+              "v",
+              "v",
+              "v",
+              "v"
+            ],
+            "restored": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "restoreSides": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "found": [
+              "v",
+              "v",
+              "v",
+              "v"
+            ],
+            "restored": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "restoreEmpty": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "found": [
+              "v",
+              "v",
+              "v",
+              "v"
+            ],
+            "restored": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "strokeAdded": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "clearShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "cleared": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            }
+          },
+          "clearSidesRect": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "cleared": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            }
+          }
+        },
+        "actual": {
+          "rectShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "shorthandNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "sidesNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": []
+            }
+          },
+          "frameShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "shorthandNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "sidesNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": []
+            }
+          },
+          "ellipseShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "bound": [
+                "strokeWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "bound": [
+                "strokeWeight"
+              ]
+            },
+            "shorthandNull": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "bound": []
+            }
+          },
+          "strokedBindTop": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                3,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "emptyStrokes": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "cleared": {
+              "strokes": 0,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                3,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "strokeAdded": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "neverStroked": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 0,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                3,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "strokeAdded": {
+              "strokes": 1,
+              "strokeWeight": "mixed",
+              "sides": [
+                6,
+                4,
+                4,
+                4
+              ],
+              "bound": [
+                "strokeTopWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "restoreShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "found": [
+              "v",
+              "v",
+              "v",
+              "v"
+            ],
+            "restored": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "restoreSides": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "found": [
+              "v",
+              "v",
+              "v",
+              "v"
+            ],
+            "restored": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "restoreEmpty": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "found": [
+              "v",
+              "v",
+              "v",
+              "v"
+            ],
+            "restored": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "strokeAdded": {
+              "strokes": 1,
+              "strokeWeight": 6,
+              "sides": [
+                6,
+                6,
+                6,
+                6
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "pixels": {
+              "top14": "blue",
+              "top18": "white",
+              "left": "blue"
+            }
+          },
+          "clearShorthand": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "cleared": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            }
+          },
+          "clearSidesRect": {
+            "created": {
+              "strokes": 0,
+              "strokeWeight": 1,
+              "sides": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "bound": []
+            },
+            "start": {
+              "strokes": 1,
+              "strokeWeight": 4,
+              "sides": [
+                4,
+                4,
+                4,
+                4
+              ],
+              "bound": []
+            },
+            "bound": {
+              "strokes": 1,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": [
+                "strokeTopWeight",
+                "strokeRightWeight",
+                "strokeBottomWeight",
+                "strokeLeftWeight"
+              ]
+            },
+            "cleared": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            },
+            "at6": {
+              "strokes": 0,
+              "strokeWeight": 3,
+              "sides": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "bound": []
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 6,
-      "matched": 6,
+      "total": 8,
+      "matched": 8,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

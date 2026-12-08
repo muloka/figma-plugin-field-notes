@@ -4,7 +4,7 @@
 // the PNG on a canvas and read chosen pixels. Each pixel is classed by its dominant channel ('red', 'green',
 // 'blue', 'white' or 'other'), since the export's colour handling can shift exact values; the raw RGBA is kept
 // next to each class. Run once in a Design file: it logs the JSON and shows it with a Copy JSON button, and its
-// Close button closes the plugin. Sections 1 and 2 are summarised here; sections 3 to 6 have their own comments.
+// Close button closes the plugin. Sections 1 and 2 are summarised here; sections 3 to 8 have their own comments.
 //   - effectStackOrder: which of two opaque, overlapping drop shadows paints on top, red listed first and then
 //     blue listed first.
 //   - boundStrokeExplicitModeFirst: a stroke bound to a two-mode COLOR variable (A red, B blue; the paint passed
@@ -12,7 +12,7 @@
 //     setting mode B once more; and on a control frame whose child was bound before mode B was set.
 // Caveat: an export is its own render, and may not match what the canvas draws. If a result looks off, set
 // KEEP = true below and run again. The scenes then stay on the canvas as frames named "fn pixel probe · …"
-// (sections 3 to 6 in sections), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
+// (sections 3 to 8 in sections), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
 // delete them by hand afterwards. With KEEP = false the probe removes everything it made.
 
 var KEEP = false;
@@ -374,7 +374,7 @@ async function probeBoundStroke(x, y) {
 
 var YELLOW = { r: 1, g: 1, b: 0 };
 var MAGENTA = { r: 1, g: 0, b: 1 };
-// The collections sections 3 to 6 make, removed in reverse order in runProbe()'s finally.
+// The collections sections 3 to 8 make, removed in reverse order in runProbe()'s finally.
 var aliasCollections = [];
 // Section 3 runs passes 1 to TWO_COLLECTION_LAST_PASS. With KEEP = true, set it to 2 to leave the scenes on the
 // canvas as they are after the second pass, before the clear-and-set fix.
@@ -1274,6 +1274,429 @@ async function probeOpacityVariable(x, y) {
   results.checks.opacityVariable = rec;
 }
 
+// A copy of a paint with some fields replaced, like { ...paint, opacity: 0.5 }.
+function copyWith(paint, fields) {
+  return Object.assign({}, paint, fields);
+}
+
+// Section 7's reading of a case's first paint (its fill, or its stroke).
+async function readBoundOpacity(c) {
+  var r = {};
+  try {
+    var list = c.isFill ? c.rect.fills : c.rect.strokes;
+    r.paints = list.length;
+    var p = list.length ? list[0] : null;
+    if (p) {
+      r.opacity = round3(p.opacity);
+      r.color = classOfMixedColor(p.color);
+      r.bound = !!(p.boundVariables && p.boundVariables.color);
+    }
+    var res = c.variable.resolveForConsumer(c.rect).value;
+    r.resolved = classOfMixedColor({ r: res.r, g: res.g, b: res.b });
+    r.resolvedAlpha = round3(res.a);
+  } catch (e) {
+    r.readError = errText(e);
+  }
+  var s = await sampleNode(c.frame, [{ name: 'paint', x: c.point.x, y: c.point.y }]);
+  var px = s && s.rgba ? s.rgba.paint : null;
+  if (px) {
+    r.pixel = classOfMixed(px[0], px[1], px[2], px[3]);
+    // Over white, a colour at alpha a leaves 255 * (1 - a) in its lowest channel (all three for black).
+    r.pixelAlpha = Math.round((1 - Math.min(px[0], px[1], px[2]) / 255) * 20) / 20;
+    r.pixelRgba = px;
+  } else {
+    r.sampleError = s ? s.error || s.exportError || 'no pixel' : 'no sample';
+  }
+  if (c.errors.length) r.errors = c.errors.splice(0);
+  return r;
+}
+
+// 7. Opacity on a bound paint (issue #6, part 1). One collection with modes Light and Dark holds a COLOR
+//    variable for each case and paint, so a value change touches one case only, and base, an opaque blue that
+//    composed aliases. Each case runs twice, on a fill and on a stroke. In a section, each is a white 60×60 frame
+//    with a 40×40 rectangle inside, filled, or with no fill and a 12 px inside stroke. A paint passed to
+//    setBoundVariableForPaint is black unless the case says otherwise, so a colour class of 'other' (black)
+//    means it kept the colour passed in. After each step, readBoundOpacity() records the paint's opacity, its
+//    colour class, whether its colour is still bound, the class and alpha resolveForConsumer() gives, and the
+//    pixel on the paint: its class, and pixelAlpha, the alpha over white (1 - lowest channel / 255, to 0.05).
+//    - newBinding (blue): a paint with opacity 0.5, bound and assigned. returnedOpacity is the opacity of the
+//      paint setBoundVariableForPaint returns.
+//    - sameAssignment (blue): a paint bound and assigned as a copy with opacity 0.5, in one assignment.
+//    - assignAgain (blue): bound and assigned; then the node's own paint assigned again as a copy with opacity
+//      0.5, read straight away and 1 s later.
+//    - bindAgain (blue): bound and assigned; then a blue paint with opacity 0.5 bound to the same variable and
+//      assigned.
+//    - modeSwitch (blue in Light, red in Dark), in a frame with explicit mode Light: assignAgain's steps, then
+//      explicit mode Dark, then Light again.
+//    - valueChange (the same values and mode): assignAgain's steps, then the Light value set to green.
+//    - otherModeValueChange (the same): assignAgain's steps, then the Dark value, which the frame doesn't use,
+//      set to green.
+//    - composed ({ color: base, opacity: 50 }): a paint with opacity 0.9, bound and assigned; then the node's
+//      own paint assigned again as a copy with opacity 0.9.
+//    - translucent (blue at alpha 0.5, not composed): bound and assigned.
+//    - staleValueChange (blue): bound and assigned; bound again with red passed in, which section 4 showed
+//      keeps red; then the Light value set to green.
+async function probeBoundPaintOpacity(x, y) {
+  var rec = { fill: {}, stroke: {} };
+  var coll, light, dark, base;
+  try {
+    coll = figma.variables.createVariableCollection(COLLECTION_NAME + ' paint opacity');
+    aliasCollections.push(coll);
+    light = coll.modes[0].modeId;
+    coll.renameMode(light, 'Light');
+    dark = coll.addMode('Dark');
+    base = figma.variables.createVariable('base', coll, 'COLOR');
+    base.setValueForMode(light, { r: 0, g: 0, b: 1, a: 1 });
+    base.setValueForMode(dark, { r: 0, g: 0, b: 1, a: 1 });
+  } catch (e) {
+    rec.setupError = errText(e);
+    results.checks.boundPaintOpacity = rec;
+    return;
+  }
+  var OPAQUE_BLUE = { r: 0, g: 0, b: 1, a: 1 };
+  var OPAQUE_RED = { r: 1, g: 0, b: 0, a: 1 };
+  var OPAQUE_GREEN = { r: 0, g: 1, b: 0, a: 1 };
+  var NAMES = ['newBinding', 'sameAssignment', 'assignAgain', 'bindAgain', 'modeSwitch', 'valueChange',
+    'otherModeValueChange', 'composed', 'translucent', 'staleValueChange'];
+  var THEMED = { modeSwitch: true, valueChange: true, otherModeValueChange: true };
+
+  var container = null;
+  try {
+    container = figma.createSection();
+    createdNodes.push(container);
+    container.name = NAME + ' · bound-paint opacity';
+    container.x = x;
+    container.y = y;
+    container.resizeWithoutConstraints(820, 180);
+    container.fills = solid(WHITE);
+  } catch (e) {
+    rec.sectionError = errText(e);
+    container = makeFrame(NAME + ' · bound-paint opacity (frame, not section)', 820, 180, x, y);
+  }
+
+  var cases = [];
+  ['fill', 'stroke'].forEach(function (paintKind, row) {
+    NAMES.forEach(function (name, i) {
+      var c = { name: name, isFill: paintKind === 'fill', errors: [], out: {} };
+      c.point = c.isFill ? { x: 30, y: 30 } : { x: 16, y: 30 };
+      rec[paintKind][name] = c.out;
+      try {
+        var v = figma.variables.createVariable(paintKind + '/' + name, coll, 'COLOR');
+        var lightValue = OPAQUE_BLUE;
+        var darkValue = OPAQUE_BLUE;
+        if (name === 'composed') {
+          lightValue = darkValue = { color: figma.variables.createVariableAlias(base), opacity: 50 };
+        } else if (name === 'translucent') {
+          lightValue = darkValue = { r: 0, g: 0, b: 1, a: 0.5 };
+        } else if (THEMED[name]) {
+          darkValue = OPAQUE_RED;
+        }
+        v.setValueForMode(light, lightValue);
+        v.setValueForMode(dark, darkValue);
+        var f = figma.createFrame();
+        container.appendChild(f);
+        f.name = NAME + ' · ' + paintKind + ' · ' + name;
+        f.resize(60, 60);
+        f.x = 20 + i * 80;
+        f.y = 20 + row * 80;
+        f.fills = solid(WHITE);
+        f.clipsContent = true;
+        if (THEMED[name]) f.setExplicitVariableModeForCollection(coll, light);
+        var r = figma.createRectangle();
+        f.appendChild(r);
+        r.resize(40, 40);
+        r.x = 10;
+        r.y = 10;
+        if (!c.isFill) {
+          // Set once, before any paint, so no later step touches the stroke's other properties.
+          r.fills = [];
+          r.strokeWeight = 12;
+          r.strokeAlign = 'INSIDE';
+        }
+        c.variable = v;
+        c.frame = f;
+        c.rect = r;
+        cases.push(c);
+      } catch (e) {
+        c.out.setupError = errText(e);
+      }
+    });
+  });
+
+  function paintOf(c) { return (c.isFill ? c.rect.fills : c.rect.strokes)[0]; }
+  function assign(c, paint) {
+    if (c.isFill) c.rect.fills = [paint];
+    else c.rect.strokes = [paint];
+  }
+  function bind(c, passed) { return figma.variables.setBoundVariableForPaint(passed, 'color', c.variable); }
+  function black(opacity) {
+    var p = { type: 'SOLID', color: { r: 0, g: 0, b: 0 } };
+    if (opacity !== undefined) p.opacity = opacity;
+    return p;
+  }
+  function step(c, fn) {
+    try { fn(); } catch (e) { c.errors.push(errText(e)); }
+  }
+
+  for (var i = 0; i < cases.length; i++) {
+    var c = cases[i];
+    var out = c.out;
+    if (c.name === 'newBinding') {
+      step(c, function () {
+        var bound = bind(c, black(0.5));
+        out.returnedOpacity = round3(bound.opacity);
+        assign(c, bound);
+      });
+      out.bound = await readBoundOpacity(c);
+    } else if (c.name === 'sameAssignment') {
+      step(c, function () { assign(c, copyWith(bind(c, black()), { opacity: 0.5 })); });
+      out.bound = await readBoundOpacity(c);
+    } else if (c.name === 'bindAgain') {
+      step(c, function () { assign(c, bind(c, black())); });
+      out.bound = await readBoundOpacity(c);
+      step(c, function () { assign(c, bind(c, { type: 'SOLID', color: { r: 0, g: 0, b: 1 }, opacity: 0.5 })); });
+      out.again = await readBoundOpacity(c);
+    } else if (c.name === 'composed') {
+      step(c, function () { assign(c, bind(c, black(0.9))); });
+      out.bound = await readBoundOpacity(c);
+      step(c, function () { assign(c, copyWith(paintOf(c), { opacity: 0.9 })); });
+      out.again = await readBoundOpacity(c);
+    } else if (c.name === 'translucent') {
+      step(c, function () { assign(c, bind(c, black())); });
+      out.bound = await readBoundOpacity(c);
+    } else if (c.name === 'staleValueChange') {
+      step(c, function () { assign(c, bind(c, black())); });
+      out.bound = await readBoundOpacity(c);
+      step(c, function () { assign(c, bind(c, { type: 'SOLID', color: { r: 1, g: 0, b: 0 } })); });
+      out.again = await readBoundOpacity(c);
+      step(c, function () { c.variable.setValueForMode(light, OPAQUE_GREEN); });
+      out.changed = await readBoundOpacity(c);
+    } else {
+      // assignAgain, modeSwitch, valueChange and otherModeValueChange start the same way.
+      step(c, function () { assign(c, bind(c, black())); });
+      out.bound = await readBoundOpacity(c);
+      step(c, function () { assign(c, copyWith(paintOf(c), { opacity: 0.5 })); });
+      out.again = await readBoundOpacity(c);
+      if (c.name === 'assignAgain') {
+        await wait(1000);
+        out.againAfter1s = await readBoundOpacity(c);
+      } else if (c.name === 'modeSwitch') {
+        step(c, function () { c.frame.setExplicitVariableModeForCollection(coll, dark); });
+        out.dark = await readBoundOpacity(c);
+        step(c, function () { c.frame.setExplicitVariableModeForCollection(coll, light); });
+        out.lightAgain = await readBoundOpacity(c);
+      } else if (c.name === 'valueChange') {
+        step(c, function () { c.variable.setValueForMode(light, OPAQUE_GREEN); });
+        out.changed = await readBoundOpacity(c);
+      } else if (c.name === 'otherModeValueChange') {
+        step(c, function () { c.variable.setValueForMode(dark, OPAQUE_GREEN); });
+        out.changed = await readBoundOpacity(c);
+      }
+    }
+  }
+  results.checks.boundPaintOpacity = rec;
+}
+
+// 8. Binding stroke weights (issue #6, parts 2 and 3). One collection with one mode holds paint (blue) and a
+//    FLOAT variable for each case, at 3. In a section, each case is a white 60×60 frame with a 40×40 target
+//    inside, a rectangle unless the case says otherwise, with no fill, strokeAlign INSIDE and strokeWeight 4. "A
+//    stroke" is a plain blue one. After each step, weightState() records how many strokes the target has,
+//    strokeWeight ('mixed' for figma.mixed), the four side weights, and which weight fields boundVariables
+//    lists; created is that reading straight after the target is created, before anything is set. "v = 6" sets
+//    the case's variable to 6.
+//    - rectShorthand: a stroke; setBoundVariable('strokeWeight', v); v = 6; setBoundVariable('strokeWeight',
+//      null); then null for each side.
+//    - frameShorthand: the same on a frame.
+//    - ellipseShorthand: the same on an ellipse, which has no side weights, so no step for the sides.
+//    - strokedBindTop: a stroke; setBoundVariable('strokeTopWeight', v); v = 6. The control for the next two.
+//    - emptyStrokes: a stroke; strokes = []; setBoundVariable('strokeTopWeight', v); v = 6; a stroke added.
+//    - neverStroked: a rectangle that never had a stroke (strokeWeight 4 set all the same); then emptyStrokes'
+//      steps from the binding on.
+//    - restoreShorthand: a frame with a stroke and setBoundVariable('strokeWeight', v); then the save-and-restore
+//      snippet from the `strokes = []` entry in notes/variables-and-tokens.md, with a new paint bound to paint;
+//      v = 6. found lists the variable the snippet found for each side.
+//    - restoreSides: the same, with each side bound to v instead of strokeWeight.
+//    - restoreEmpty: restoreShorthand without the new paint, so strokes stays empty; v = 6; a stroke added.
+//    - clearShorthand: a frame with a stroke and setBoundVariable('strokeWeight', v); strokes = []; v = 6. The
+//      control for restoreShorthand.
+//    - clearSidesRect: a rectangle with a stroke and each side bound to v; strokes = []; v = 6.
+//    The last state of strokedBindTop, emptyStrokes, neverStroked and the restore cases is sampled at top14
+//    (30, 14), inside a 6 px top stroke but not a 3 px one; top18 (30, 18), outside a 6 px one; and left (11, 30),
+//    inside a left stroke of 2 px or more.
+async function probeStrokeWeightBinding(x, y) {
+  var rec = {};
+  var coll, m, paintV;
+  try {
+    coll = figma.variables.createVariableCollection(COLLECTION_NAME + ' stroke weights');
+    aliasCollections.push(coll);
+    m = coll.modes[0].modeId;
+    paintV = figma.variables.createVariable('paint', coll, 'COLOR');
+    paintV.setValueForMode(m, { r: 0, g: 0, b: 1, a: 1 });
+  } catch (e) {
+    rec.setupError = errText(e);
+    results.checks.strokeWeightBinding = rec;
+    return;
+  }
+  var SIDES = ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'];
+  var WEIGHT_FIELDS = ['strokeWeight'].concat(SIDES);
+  var NAMES = ['rectShorthand', 'frameShorthand', 'ellipseShorthand', 'strokedBindTop', 'emptyStrokes',
+    'neverStroked', 'restoreShorthand', 'restoreSides', 'restoreEmpty', 'clearShorthand', 'clearSidesRect'];
+  var POINTS = [{ name: 'top14', x: 30, y: 14 }, { name: 'top18', x: 30, y: 18 }, { name: 'left', x: 11, y: 30 }];
+
+  var container = null;
+  try {
+    container = figma.createSection();
+    createdNodes.push(container);
+    container.name = NAME + ' · stroke weights';
+    container.x = x;
+    container.y = y;
+    container.resizeWithoutConstraints(900, 100);
+    container.fills = solid(WHITE);
+  } catch (e) {
+    rec.sectionError = errText(e);
+    container = makeFrame(NAME + ' · stroke weights (frame, not section)', 900, 100, x, y);
+  }
+
+  function blueStroke() { return { type: 'SOLID', color: { r: 0, g: 0, b: 1 } }; }
+  function step(c, fn) {
+    try { fn(); } catch (e) { c.errors.push(errText(e)); }
+  }
+  function weightState(c) {
+    var t = c.target;
+    var s = {};
+    function get(name, fn) {
+      try { s[name] = fn(); } catch (e) { s[name] = 'threw: ' + errText(e); }
+    }
+    get('strokes', function () { return t.strokes.length; });
+    get('strokeWeight', function () { return t.strokeWeight === figma.mixed ? 'mixed' : t.strokeWeight; });
+    if (c.hasSides) get('sides', function () { return SIDES.map(function (f) { return t[f]; }); });
+    get('bound', function () {
+      var bv = t.boundVariables || {};
+      var list = [];
+      WEIGHT_FIELDS.forEach(function (f) {
+        var al = Array.isArray(bv[f]) ? bv[f][0] : bv[f];
+        if (al) list.push(al.id === c.variable.id ? f : f + ' (another variable)');
+      });
+      return list;
+    });
+    if (c.errors.length) s.errors = c.errors.splice(0);
+    return s;
+  }
+  async function pixels(c) {
+    var smp = await sampleNode(c.frame, POINTS);
+    if (!smp || !smp.classes) return { sampleError: smp ? smp.error || smp.exportError || 'no pixel' : 'no sample' };
+    return { top14: smp.classes.top14, top18: smp.classes.top18, left: smp.classes.left };
+  }
+
+  for (var i = 0; i < NAMES.length; i++) {
+    var name = NAMES[i];
+    var c = { name: name, errors: [], out: {}, hasSides: name !== 'ellipseShorthand' };
+    rec[name] = c.out;
+    var t = null;
+    try {
+      c.variable = figma.variables.createVariable('weight/' + name, coll, 'FLOAT');
+      c.variable.setValueForMode(m, 3);
+      var f = figma.createFrame();
+      container.appendChild(f);
+      f.name = NAME + ' · ' + name;
+      f.resize(60, 60);
+      f.x = 20 + i * 80;
+      f.y = 20;
+      f.fills = solid(WHITE);
+      f.clipsContent = true;
+      if (name === 'ellipseShorthand') t = figma.createEllipse();
+      else if (name === 'frameShorthand' || name === 'clearShorthand' || /^restore/.test(name)) t = figma.createFrame();
+      else t = figma.createRectangle();
+      f.appendChild(t);
+      c.target = t;
+      c.out.created = weightState(c);
+      t.resize(40, 40);
+      t.x = 10;
+      t.y = 10;
+      t.fills = [];
+      t.strokeAlign = 'INSIDE';
+      if (name !== 'neverStroked') t.strokes = [blueStroke()];
+      t.strokeWeight = 4;
+      c.frame = f;
+    } catch (e) {
+      c.out.setupError = errText(e);
+      continue;
+    }
+    var out = c.out;
+    var v = c.variable;
+    out.start = weightState(c);
+
+    if (name === 'rectShorthand' || name === 'frameShorthand' || name === 'ellipseShorthand') {
+      step(c, function () { t.setBoundVariable('strokeWeight', v); });
+      out.bound = weightState(c);
+      step(c, function () { v.setValueForMode(m, 6); });
+      out.at6 = weightState(c);
+      step(c, function () { t.setBoundVariable('strokeWeight', null); });
+      out.shorthandNull = weightState(c);
+      if (c.hasSides) {
+        step(c, function () { SIDES.forEach(function (sf) { t.setBoundVariable(sf, null); }); });
+        out.sidesNull = weightState(c);
+      }
+    } else if (name === 'strokedBindTop' || name === 'emptyStrokes' || name === 'neverStroked') {
+      if (name === 'emptyStrokes') {
+        step(c, function () { t.strokes = []; });
+        out.cleared = weightState(c);
+      }
+      step(c, function () { t.setBoundVariable('strokeTopWeight', v); });
+      out.bound = weightState(c);
+      step(c, function () { v.setValueForMode(m, 6); });
+      out.at6 = weightState(c);
+      if (name !== 'strokedBindTop') {
+        step(c, function () { t.strokes = [blueStroke()]; });
+        out.strokeAdded = weightState(c);
+      }
+      out.pixels = await pixels(c);
+    } else if (name === 'clearShorthand' || name === 'clearSidesRect') {
+      if (name === 'clearSidesRect') step(c, function () { SIDES.forEach(function (sf) { t.setBoundVariable(sf, v); }); });
+      else step(c, function () { t.setBoundVariable('strokeWeight', v); });
+      out.bound = weightState(c);
+      step(c, function () { t.strokes = []; });
+      out.cleared = weightState(c);
+      step(c, function () { v.setValueForMode(m, 6); });
+      out.at6 = weightState(c);
+    } else {
+      if (name === 'restoreSides') step(c, function () { SIDES.forEach(function (sf) { t.setBoundVariable(sf, v); }); });
+      else step(c, function () { t.setBoundVariable('strokeWeight', v); });
+      out.bound = weightState(c);
+      try {
+        // The snippet from the entry, with `node` as t and `variable` as paintV.
+        const node = t;
+        const sides = ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight'];
+        const bound = node.boundVariables || {};
+        const weightVars = [];
+        for (const sf of sides) {
+          const alias = Array.isArray(bound[sf]) ? bound[sf][0] : bound[sf];
+          weightVars.push(alias ? await figma.variables.getVariableByIdAsync(alias.id) : null);
+        }
+        node.strokes = [];
+        if (name !== 'restoreEmpty') {
+          const paint = figma.variables.setBoundVariableForPaint(
+            { type: 'SOLID', color: { r: 0, g: 0, b: 0 } }, 'color', paintV);
+          node.strokes = [paint];
+        }
+        sides.forEach((sf, k) => { if (weightVars[k]) node.setBoundVariable(sf, weightVars[k]); });
+        out.found = weightVars.map(function (w) { return w ? (w.id === v.id ? 'v' : 'another variable') : null; });
+      } catch (e) {
+        c.errors.push(errText(e));
+      }
+      out.restored = weightState(c);
+      step(c, function () { v.setValueForMode(m, 6); });
+      out.at6 = weightState(c);
+      if (name === 'restoreEmpty') {
+        step(c, function () { t.strokes = [blueStroke()]; });
+        out.strokeAdded = weightState(c);
+      }
+      out.pixels = await pixels(c);
+    }
+  }
+  results.checks.strokeWeightBinding = rec;
+}
+
 async function runProbe() {
   try {
     var center = figma.viewport.center;
@@ -1298,6 +1721,10 @@ async function runProbe() {
       await probeComposedColor(x, y + 1720);
       status('Sampling the opacity-variable scenes…');
       await probeOpacityVariable(x, y + 1960);
+      status('Sampling the bound-paint opacity scenes (about 3 s)…');
+      await probeBoundPaintOpacity(x, y + 2200);
+      status('Sampling the stroke-weight scenes…');
+      await probeStrokeWeightBinding(x, y + 2420);
     }
   } catch (e) {
     results.fatalError = errText(e);
@@ -2855,6 +3282,914 @@ var EXPECTED = {
         nodeOpacity: 0.5,
         pixelAlpha: 0.5,
         pixelClass: 'blue'
+      }
+    }
+  },
+  boundPaintOpacity: {
+    fill: {
+      newBinding: {
+        returnedOpacity: 0.5,
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        }
+      },
+      sameAssignment: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        }
+      },
+      assignAgain: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        againAfter1s: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      bindAgain: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      modeSwitch: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        dark: {
+          paints: 1,
+          opacity: 1,
+          color: 'red',
+          bound: true,
+          resolved: 'red',
+          resolvedAlpha: 1,
+          pixel: 'red',
+          pixelAlpha: 1
+        },
+        lightAgain: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        }
+      },
+      valueChange: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        changed: {
+          paints: 1,
+          opacity: 1,
+          color: 'green',
+          bound: true,
+          resolved: 'green',
+          resolvedAlpha: 1,
+          pixel: 'green',
+          pixelAlpha: 1
+        }
+      },
+      otherModeValueChange: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        changed: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      composed: {
+        bound: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 0.5,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        again: {
+          paints: 1,
+          opacity: 0.9,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 0.5,
+          pixel: 'blue',
+          pixelAlpha: 0.9
+        }
+      },
+      translucent: {
+        bound: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 0.5,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      staleValueChange: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 1,
+          color: 'red',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'red',
+          pixelAlpha: 1
+        },
+        changed: {
+          paints: 1,
+          opacity: 1,
+          color: 'green',
+          bound: true,
+          resolved: 'green',
+          resolvedAlpha: 1,
+          pixel: 'green',
+          pixelAlpha: 1
+        }
+      }
+    },
+    stroke: {
+      newBinding: {
+        returnedOpacity: 0.5,
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        }
+      },
+      sameAssignment: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        }
+      },
+      assignAgain: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        againAfter1s: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      bindAgain: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      modeSwitch: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        dark: {
+          paints: 1,
+          opacity: 1,
+          color: 'red',
+          bound: true,
+          resolved: 'red',
+          resolvedAlpha: 1,
+          pixel: 'red',
+          pixelAlpha: 1
+        },
+        lightAgain: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        }
+      },
+      valueChange: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        changed: {
+          paints: 1,
+          opacity: 1,
+          color: 'green',
+          bound: true,
+          resolved: 'green',
+          resolvedAlpha: 1,
+          pixel: 'green',
+          pixelAlpha: 1
+        }
+      },
+      otherModeValueChange: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        changed: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      composed: {
+        bound: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 0.5,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        },
+        again: {
+          paints: 1,
+          opacity: 0.9,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 0.5,
+          pixel: 'blue',
+          pixelAlpha: 0.9
+        }
+      },
+      translucent: {
+        bound: {
+          paints: 1,
+          opacity: 0.5,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 0.5,
+          pixel: 'blue',
+          pixelAlpha: 0.5
+        }
+      },
+      staleValueChange: {
+        bound: {
+          paints: 1,
+          opacity: 1,
+          color: 'blue',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'blue',
+          pixelAlpha: 1
+        },
+        again: {
+          paints: 1,
+          opacity: 1,
+          color: 'red',
+          bound: true,
+          resolved: 'blue',
+          resolvedAlpha: 1,
+          pixel: 'red',
+          pixelAlpha: 1
+        },
+        changed: {
+          paints: 1,
+          opacity: 1,
+          color: 'green',
+          bound: true,
+          resolved: 'green',
+          resolvedAlpha: 1,
+          pixel: 'green',
+          pixelAlpha: 1
+        }
+      }
+    }
+  },
+  strokeWeightBinding: {
+    rectShorthand: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      at6: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      shorthandNull: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      sidesNull: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: []
+      }
+    },
+    frameShorthand: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      at6: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      shorthandNull: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      sidesNull: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: []
+      }
+    },
+    ellipseShorthand: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        bound: ['strokeWeight']
+      },
+      at6: {
+        strokes: 1,
+        strokeWeight: 6,
+        bound: ['strokeWeight']
+      },
+      shorthandNull: {
+        strokes: 1,
+        strokeWeight: 6,
+        bound: []
+      }
+    },
+    strokedBindTop: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 'mixed',
+        sides: [3, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      at6: {
+        strokes: 1,
+        strokeWeight: 'mixed',
+        sides: [6, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      pixels: {
+        top14: 'blue',
+        top18: 'white',
+        left: 'blue'
+      }
+    },
+    emptyStrokes: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      cleared: {
+        strokes: 0,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 0,
+        strokeWeight: 'mixed',
+        sides: [3, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      at6: {
+        strokes: 0,
+        strokeWeight: 'mixed',
+        sides: [6, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      strokeAdded: {
+        strokes: 1,
+        strokeWeight: 'mixed',
+        sides: [6, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      pixels: {
+        top14: 'blue',
+        top18: 'white',
+        left: 'blue'
+      }
+    },
+    neverStroked: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 0,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 0,
+        strokeWeight: 'mixed',
+        sides: [3, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      at6: {
+        strokes: 0,
+        strokeWeight: 'mixed',
+        sides: [6, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      strokeAdded: {
+        strokes: 1,
+        strokeWeight: 'mixed',
+        sides: [6, 4, 4, 4],
+        bound: ['strokeTopWeight']
+      },
+      pixels: {
+        top14: 'blue',
+        top18: 'white',
+        left: 'blue'
+      }
+    },
+    restoreShorthand: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      found: ['v', 'v', 'v', 'v'],
+      restored: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      at6: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      pixels: {
+        top14: 'blue',
+        top18: 'white',
+        left: 'blue'
+      }
+    },
+    restoreSides: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      found: ['v', 'v', 'v', 'v'],
+      restored: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      at6: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      pixels: {
+        top14: 'blue',
+        top18: 'white',
+        left: 'blue'
+      }
+    },
+    restoreEmpty: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      found: ['v', 'v', 'v', 'v'],
+      restored: {
+        strokes: 0,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      at6: {
+        strokes: 0,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      strokeAdded: {
+        strokes: 1,
+        strokeWeight: 6,
+        sides: [6, 6, 6, 6],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      pixels: {
+        top14: 'blue',
+        top18: 'white',
+        left: 'blue'
+      }
+    },
+    clearShorthand: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      cleared: {
+        strokes: 0,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: []
+      },
+      at6: {
+        strokes: 0,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: []
+      }
+    },
+    clearSidesRect: {
+      created: {
+        strokes: 0,
+        strokeWeight: 1,
+        sides: [1, 1, 1, 1],
+        bound: []
+      },
+      start: {
+        strokes: 1,
+        strokeWeight: 4,
+        sides: [4, 4, 4, 4],
+        bound: []
+      },
+      bound: {
+        strokes: 1,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', 'strokeLeftWeight']
+      },
+      cleared: {
+        strokes: 0,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: []
+      },
+      at6: {
+        strokes: 0,
+        strokeWeight: 3,
+        sides: [3, 3, 3, 3],
+        bound: []
       }
     }
   }
