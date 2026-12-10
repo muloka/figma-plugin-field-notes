@@ -448,6 +448,564 @@ async function runProbe() {
       defaultVariant.error = e && e.message ? e.message : String(e);
     }
     results.checks.defaultVariant = defaultVariant;
+
+    // Shared helpers for checks 10-15 (Slots, continued)
+    var errText = function (e) { return e && e.message ? e.message : String(e); };
+    // attempt() records rec[name] (the return value, or 'ok'), or rec[name + 'Error'] if fn throws
+    var attempt = function (rec, name, fn) {
+      try {
+        var value = fn();
+        rec[name] = value === undefined ? 'ok' : value;
+      } catch (e) {
+        rec[name + 'Error'] = errText(e);
+      }
+    };
+    var slotKeysOf = function (owner) {
+      var defs = owner.componentPropertyDefinitions;
+      return Object.keys(defs).filter(function (k) { return defs[k].type === 'SLOT'; }).sort();
+    };
+    var slotRefKey = function (n) {
+      var refs = n && n.componentPropertyReferences;
+      if (!refs) return null;
+      var fields = Object.keys(refs);
+      return fields.length ? refs[fields[0]] : null;
+    };
+    var namesOf = function (n) { return n && !n.removed ? n.children.map(function (c) { return c.name; }) : null; };
+    var refFieldsOf = function (n) {
+      var refs = n.componentPropertyReferences;
+      return refs ? Object.keys(refs).sort() : null;
+    };
+    var layersOf = function (n) {
+      return n.findAll(function () { return true; }).map(function (d) { return d.type + ' ' + d.name + ' in ' + (d.parent ? d.parent.type : 'none'); });
+    };
+    var slotIn = function (n, name) {
+      return n.findOne(function (d) { return d.type === 'SLOT' && (!name || d.name === name); });
+    };
+    var makeComp = function (name, w, h) {
+      var c = figma.createComponent();
+      root.appendChild(c);
+      c.name = name;
+      c.resize(w || 120, h || 60);
+      return c;
+    };
+    var makeRect = function (name) {
+      var r = figma.createRectangle();
+      root.appendChild(r);
+      r.name = name;
+      r.resize(10, 10);
+      return r;
+    };
+
+    // 10. createSlot() on two variants of one set: one property each or one shared? Relinking, and switching variants with content in the slot
+    var slotPerVariant = {};
+    try {
+      var pvSmall = makeComp('Size=Small', 100, 40);
+      var pvLarge = makeComp('Size=Large', 160, 60);
+      var pvSet = figma.combineAsVariants([pvSmall, pvLarge], root);
+      pvSet.name = '__fn_slot_per_variant__';
+      var pvSlotSmall = pvSmall.createSlot();
+      pvSlotSmall.name = 'Content';
+      var pvSlotLarge = pvLarge.createSlot();
+      pvSlotLarge.name = 'Content';
+      var smallKey = slotRefKey(pvSlotSmall);
+      var largeKey = slotRefKey(pvSlotLarge);
+      slotPerVariant.afterCreateSlotOnBoth = {
+        slotKeys: slotKeysOf(pvSet),
+        smallRefs: pvSlotSmall.componentPropertyReferences,
+        largeRefs: pvSlotLarge.componentPropertyReferences,
+        sameKey: smallKey === largeKey
+      };
+      // Fill an instance's slot, then switch it to the other variant
+      var switchToLarge = function () {
+        var rec = {};
+        var inst = pvSmall.createInstance();
+        root.appendChild(inst);
+        var instSlot = slotIn(inst);
+        var filler = makeRect('Filler');
+        instSlot.appendChild(filler);
+        rec.before = { slotName: instSlot.name, children: namesOf(instSlot) };
+        attempt(rec, 'setProperties', function () { inst.setProperties({ Size: 'Large' }); });
+        var after = slotIn(inst);
+        rec.after = {
+          slotName: after ? after.name : null,
+          children: namesOf(after),
+          refKeyIsSmalls: slotRefKey(after) === smallKey,
+          oldSlotRemoved: instSlot.removed,
+          fillerRemoved: filler.removed
+        };
+        return rec;
+      };
+      slotPerVariant.switchWithSeparateProperties = switchToLarge();
+      // Renaming one variant's slot renames only its own property
+      pvSlotLarge.name = 'Main';
+      slotPerVariant.afterRenamingLargeSlot = { slotKeys: slotKeysOf(pvSet), smallName: pvSlotSmall.name, largeName: pvSlotLarge.name };
+      // The field fix: point the second slot at the first slot's property, then delete the orphan
+      var largeRefs = pvSlotLarge.componentPropertyReferences || {};
+      var relinked = {};
+      Object.keys(largeRefs).forEach(function (f) { relinked[f] = smallKey; });
+      attempt(slotPerVariant, 'relink', function () { pvSlotLarge.componentPropertyReferences = relinked; });
+      slotPerVariant.afterRelink = {
+        slotKeys: slotKeysOf(pvSet),
+        largeRefKeyIsSmalls: slotRefKey(pvSlotLarge) === smallKey,
+        largeName: pvSlotLarge.name
+      };
+      // largeKey was read before the rename above
+      attempt(slotPerVariant, 'deleteWithKeyFromBeforeRename', function () { pvSet.deleteComponentProperty(largeKey); });
+      var orphanKey = slotKeysOf(pvSet).filter(function (k) { return k !== smallKey; })[0] || null;
+      slotPerVariant.orphanKeyIsRenamedLarge = !!orphanKey && orphanKey.split('#')[1] === largeKey.split('#')[1];
+      if (orphanKey) {
+        attempt(slotPerVariant, 'deleteOrphan', function () { pvSet.deleteComponentProperty(orphanKey); });
+      }
+      slotPerVariant.afterDeleteOrphan = { slotKeys: slotKeysOf(pvSet), largeRefKeyIsSmalls: slotRefKey(pvSlotLarge) === smallKey };
+      // Renaming the first slot after the relink
+      pvSlotSmall.name = 'Shared';
+      slotPerVariant.afterRenamingSmallSlot = { slotKeys: slotKeysOf(pvSet), smallName: pvSlotSmall.name, largeName: pvSlotLarge.name };
+      smallKey = slotRefKey(pvSlotSmall);
+      slotPerVariant.switchWithSharedProperty = switchToLarge();
+      // A name that's already taken, on a component set
+      var slotLayersOnSet = pvSet.findAll(function (n) { return n.type === 'SLOT'; }).length;
+      attempt(slotPerVariant, 'addSlotPropertyWithTakenNameOnSet', function () { return pvSet.addComponentProperty('Shared', 'SLOT', ''); });
+      slotPerVariant.takenNameOnSet = {
+        newKeyDiffers: slotPerVariant.addSlotPropertyWithTakenNameOnSet !== smallKey,
+        slotKeyCount: slotKeysOf(pvSet).length,
+        slotLayersAdded: pvSet.findAll(function (n) { return n.type === 'SLOT'; }).length - slotLayersOnSet
+      };
+    } catch (e) {
+      slotPerVariant.error = errText(e);
+    }
+    results.checks.slotPerVariant = slotPerVariant;
+
+    // 11. createSlot() on a standalone COMPONENT, and renaming a slot layer vs renaming its property
+    var slotRename = {};
+    try {
+      var solo = makeComp('__fn_slot_solo__', 120, 60);
+      slotRename.createSlotType = typeof solo.createSlot;
+      var soloSlot = solo.createSlot();
+      slotRename.atCreate = {
+        type: soloSlot.type,
+        name: soloSlot.name,
+        parentIsComponent: !!soloSlot.parent && soloSlot.parent.id === solo.id,
+        layoutMode: soloSlot.layoutMode,
+        refFields: Object.keys(soloSlot.componentPropertyReferences || {}),
+        slotKeys: slotKeysOf(solo)
+      };
+      var keyAtCreate = slotRefKey(soloSlot);
+      soloSlot.name = 'Body';
+      var keyAfterLayerRename = slotRefKey(soloSlot);
+      slotRename.afterLayerRename = {
+        slotKeys: slotKeysOf(solo),
+        refKey: keyAfterLayerRename,
+        oldKeyStillDefined: Object.prototype.hasOwnProperty.call(solo.componentPropertyDefinitions, keyAtCreate),
+        sameIdSuffix: !!keyAtCreate && !!keyAfterLayerRename && keyAtCreate.split('#')[1] === keyAfterLayerRename.split('#')[1]
+      };
+      attempt(slotRename, 'editPropertyName', function () { return solo.editComponentProperty(keyAfterLayerRename, { name: 'Footer' }); });
+      slotRename.afterPropertyRename = { slotKeys: slotKeysOf(solo), layerName: soloSlot.name, refKey: slotRefKey(soloSlot) };
+      var soloInst = solo.createInstance();
+      root.appendChild(soloInst);
+      var soloInstSlot = slotIn(soloInst);
+      slotRename.instanceSlot = soloInstSlot ? { name: soloInstSlot.name, refKey: slotRefKey(soloInstSlot) } : null;
+      // An instance's slot layer: rename it and read the main component's property
+      if (soloInstSlot) {
+        attempt(slotRename, 'renameInstanceSlot', function () { soloInstSlot.name = 'Renamed'; return soloInstSlot.name; });
+        slotRename.afterInstanceSlotRename = { slotKeys: slotKeysOf(solo), mainLayerName: soloSlot.name };
+      }
+    } catch (e) {
+      slotRename.error = errText(e);
+    }
+    results.checks.slotRename = slotRename;
+
+    // 12. Instance slot content: removing inherited children, resetSlot(), removeOverrides(), and later edits to the main slot
+    var slotReset = {};
+    try {
+      var rsComp = makeComp('__fn_slot_reset__', 160, 80);
+      var rsSlot = rsComp.createSlot();
+      rsSlot.name = 'Content';
+      rsSlot.appendChild(makeRect('Default'));
+      rsComp.appendChild(makeRect('Plain'));
+      var rsInst = rsComp.createInstance();
+      root.appendChild(rsInst);
+      var rsInstSlot = slotIn(rsInst);
+      var inheritedDefault = rsInstSlot.findChild(function (n) { return n.name === 'Default'; });
+      slotReset.start = {
+        children: namesOf(rsInstSlot),
+        inheritedIdIsInstanceSublayer: !!inheritedDefault && /^I/.test(inheritedDefault.id)
+      };
+      var extra = figma.createEllipse();
+      root.appendChild(extra);
+      extra.name = 'Extra';
+      rsInstSlot.appendChild(extra);
+      slotReset.afterAppend = namesOf(rsInstSlot);
+      attempt(slotReset, 'removeInheritedInSlot', function () { inheritedDefault.remove(); });
+      slotReset.afterRemoveInherited = namesOf(rsInstSlot);
+      var plainInInst = rsInst.findChild(function (n) { return n.name === 'Plain'; });
+      attempt(slotReset, 'removeInheritedOutsideSlot', function () { plainInInst.remove(); });
+      attempt(slotReset, 'resetSlot', function () { rsInstSlot.resetSlot(); });
+      slotReset.afterResetSlot = { children: namesOf(slotIn(rsInst)), sameSlotId: !rsInstSlot.removed && slotIn(rsInst).id === rsInstSlot.id, extraRemoved: extra.removed };
+      // removeOverrides() on the instance: does it also reset the slot? And how does instance.overrides list slot content?
+      var extra2 = makeRect('Extra2');
+      slotIn(rsInst).appendChild(extra2);
+      var rsSlotId = slotIn(rsInst).id;
+      slotReset.overridesWithSlotContent = rsInst.overrides.map(function (o) {
+        return { onSlot: o.id === rsSlotId, onInstance: o.id === rsInst.id, fields: o.overriddenFields.slice().sort() };
+      });
+      attempt(slotReset, 'removeOverrides', function () { rsInst.removeOverrides(); });
+      slotReset.afterRemoveOverrides = { children: namesOf(slotIn(rsInst)), extra2Removed: extra2.removed };
+      // Later edits to the main slot. Four instances first: untouched, one with an added child reset in the same turn,
+      // one with an added child reset only after yielding, and one whose inherited child was removed
+      var pause = function () { return new Promise(function (resolve) { setTimeout(resolve, 250); }); };
+      var readChildren = function (slot) {
+        return slot.children.map(function (c) {
+          var rec = {};
+          try { rec.id = c.id; } catch (e) { rec.idError = errText(e); }
+          try { rec.type = c.type; } catch (e) { rec.typeError = errText(e); }
+          try { rec.removed = c.removed; } catch (e) { rec.removedError = errText(e); }
+          try { rec.name = c.name; } catch (e) { rec.nameError = errText(e); }
+          return rec;
+        });
+      };
+      var safeNames = function (slot) {
+        try { return namesOf(slot); } catch (e) { return { error: errText(e) }; }
+      };
+      var idsOf = function (slot) {
+        return slot.children.map(function (c) { try { return c.id; } catch (e) { return null; } });
+      };
+      var rsFresh = rsComp.createInstance();
+      root.appendChild(rsFresh);
+      var rsAddNow = rsComp.createInstance();
+      root.appendChild(rsAddNow);
+      var rsAddLater = rsComp.createInstance();
+      root.appendChild(rsAddLater);
+      var rsRemoved = rsComp.createInstance();
+      root.appendChild(rsRemoved);
+      var ownNow = makeRect('Own');
+      var ownNowCreatedId = ownNow.id;
+      slotIn(rsAddNow).appendChild(ownNow);
+      var ownLater = makeRect('Own');
+      var ownLaterCreatedId = ownLater.id;
+      slotIn(rsAddLater).appendChild(ownLater);
+      // A listed id that is the node's own id, or an instance-path id ending in the id it was created with
+      var listsNode = function (ids, currentId, createdId) {
+        return ids.some(function (id) { return id === currentId || (typeof id === 'string' && id.slice(-(createdId.length + 1)) === ';' + createdId); });
+      };
+      slotIn(rsRemoved).findChild(function (n) { return n.name === 'Default'; }).remove();
+      var ownNowId = ownNow.id;
+      var addNowDefaultId = slotIn(rsAddNow).findChild(function (n) { return n.name === 'Default'; }).id;
+      slotReset.beforeMainSlotGainsChild = {
+        ownParentType: ownNow.parent ? ownNow.parent.type : null,
+        ownIdChangedByAppend: ownNowId !== ownNowCreatedId,
+        addedChild: namesOf(slotIn(rsAddNow)),
+        removedChild: namesOf(slotIn(rsRemoved))
+      };
+      rsSlot.appendChild(makeRect('Later'));
+      slotReset.sameTurn = {
+        untouched: namesOf(slotIn(rsFresh)),
+        addedChild: namesOf(slotIn(rsAddNow)),
+        removedChild: namesOf(slotIn(rsRemoved))
+      };
+      // resetSlot() in the same turn as the main slot's edit
+      attempt(slotReset, 'resetSameTurn', function () { slotIn(rsAddNow).resetSlot(); });
+      try {
+        var nowIds = idsOf(slotIn(rsAddNow));
+        slotReset.afterSameTurnReset = {
+          children: readChildren(slotIn(rsAddNow)),
+          ownRemoved: ownNow.removed,
+          ownStillListed: listsNode(nowIds, ownNowId, ownNowCreatedId),
+          defaultListed: nowIds.indexOf(addNowDefaultId) >= 0
+        };
+        var removedHit = await figma.getNodeByIdAsync(ownNowId);
+        slotReset.afterSameTurnReset.ownFoundById = !!removedHit;
+        var found = rsAddNow.findAll(function () { return true; });
+        slotReset.afterSameTurnReset.findAllReturnsRemoved = found.some(function (n) { return n.removed; });
+      } catch (e) {
+        slotReset.afterSameTurnResetError = errText(e);
+      }
+      await pause();
+      slotReset.afterYield = {
+        untouched: namesOf(slotIn(rsFresh)),
+        addedChildNotYetReset: safeNames(slotIn(rsAddLater)),
+        removedChild: namesOf(slotIn(rsRemoved)),
+        addedChildResetInSameTurn: readChildren(slotIn(rsAddNow))
+      };
+      // resetSlot() after yielding
+      var ownLaterId = ownLater.id;
+      var addLaterDefault = slotIn(rsAddLater).findChild(function (n) { return n.name === 'Default'; });
+      var addLaterDefaultId = addLaterDefault ? addLaterDefault.id : null;
+      attempt(slotReset, 'resetAfterYield', function () { slotIn(rsAddLater).resetSlot(); });
+      try {
+        var laterIds = idsOf(slotIn(rsAddLater));
+        slotReset.afterResetAfterYield = {
+          children: readChildren(slotIn(rsAddLater)),
+          ownRemoved: ownLater.removed,
+          ownStillListed: listsNode(laterIds, ownLaterId, ownLaterCreatedId),
+          defaultListed: addLaterDefaultId !== null && laterIds.indexOf(addLaterDefaultId) >= 0
+        };
+      } catch (e) {
+        slotReset.afterResetAfterYieldError = errText(e);
+      }
+      attempt(slotReset, 'resetRemovedChildSlot', function () { slotIn(rsRemoved).resetSlot(); });
+      slotReset.removedChildAfterReset = safeNames(slotIn(rsRemoved));
+      await pause();
+      slotReset.afterSecondYield = {
+        addedChildResetInSameTurn: readChildren(slotIn(rsAddNow)),
+        addedChildResetAfterYield: readChildren(slotIn(rsAddLater))
+      };
+      // resetSlot() on the main component's own slot
+      attempt(slotReset, 'resetSlotOnMain', function () { rsSlot.resetSlot(); });
+      slotReset.mainSlotAfterResetSlot = namesOf(rsSlot);
+    } catch (e) {
+      slotReset.error = errText(e);
+    }
+    results.checks.slotReset = slotReset;
+
+    // 13. What a slot accepts: another slot, a move into a plain frame, a main component, and an instance of the slot's own component
+    var slotNesting = {};
+    try {
+      var nsComp = makeComp('__fn_slot_nesting__', 200, 100);
+      var outer = nsComp.createSlot();
+      outer.name = 'Outer';
+      var inner = nsComp.createSlot();
+      inner.name = 'Inner';
+      slotNesting.innerParentAtCreate = inner.parent ? inner.parent.type : null;
+      slotNesting.innerRefFieldsAtCreate = refFieldsOf(inner);
+      attempt(slotNesting, 'slotIntoSlot', function () { outer.appendChild(inner); return inner.parent.type; });
+      slotNesting.afterSlotIntoSlot = { slotKeys: slotKeysOf(nsComp), innerType: inner.type, innerRefFields: refFieldsOf(inner) };
+      var nsInst = nsComp.createInstance();
+      root.appendChild(nsInst);
+      var nsInstInner = slotIn(nsInst, 'Inner');
+      slotNesting.instanceInner = nsInstInner ? { parentType: nsInstInner.parent.type, refKeyMatches: slotRefKey(nsInstInner) === slotRefKey(inner) } : null;
+      slotNesting.instanceLayersWithSlotInSlot = layersOf(nsInst);
+      var holder = figma.createFrame();
+      root.appendChild(holder);
+      holder.name = 'Holder';
+      nsComp.appendChild(holder);
+      attempt(slotNesting, 'slotIntoPlainFrame', function () { holder.appendChild(inner); return inner.parent.type; });
+      slotNesting.afterSlotIntoPlainFrame = { slotKeys: slotKeysOf(nsComp), innerType: inner.type, innerRefFields: refFieldsOf(inner) };
+      var nsInst2 = nsComp.createInstance();
+      root.appendChild(nsInst2);
+      slotNesting.instanceLayersWithSlotInFrame = layersOf(nsInst2);
+      // A slot that's still linked, moved straight into a plain frame
+      var moveComp = makeComp('__fn_slot_frame_move__', 200, 100);
+      var direct = moveComp.createSlot();
+      direct.name = 'Direct';
+      var directKey = slotRefKey(direct);
+      var wrapper = figma.createFrame();
+      root.appendChild(wrapper);
+      wrapper.name = 'Wrapper';
+      moveComp.appendChild(wrapper);
+      attempt(slotNesting, 'linkedSlotIntoPlainFrame', function () { wrapper.appendChild(direct); return direct.parent.type; });
+      var moveInst = moveComp.createInstance();
+      root.appendChild(moveInst);
+      slotNesting.afterLinkedSlotIntoPlainFrame = {
+        type: direct.type,
+        refFields: refFieldsOf(direct),
+        refKeyKept: slotRefKey(direct) === directKey,
+        slotKeys: slotKeysOf(moveComp),
+        instanceLayers: layersOf(moveInst)
+      };
+
+      var hostComp = makeComp('__fn_slot_host__', 200, 100);
+      var hostSlot = hostComp.createSlot();
+      hostSlot.name = 'Content';
+      var hostInst = hostComp.createInstance();
+      root.appendChild(hostInst);
+      var hostInstSlot = slotIn(hostInst);
+      var guestForInstance = makeComp('__fn_guest_a__', 20, 20);
+      attempt(slotNesting, 'mainComponentIntoInstanceSlot', function () { hostInstSlot.appendChild(guestForInstance); return guestForInstance.parent.type; });
+      var guestInstance = guestForInstance.createInstance();
+      root.appendChild(guestInstance);
+      attempt(slotNesting, 'instanceIntoInstanceSlot', function () { hostInstSlot.appendChild(guestInstance); return guestInstance.parent.type; });
+      var otherForMain = guestForInstance.createInstance();
+      root.appendChild(otherForMain);
+      attempt(slotNesting, 'otherInstanceIntoMainSlot', function () { hostSlot.appendChild(otherForMain); return otherForMain.parent.type; });
+      var ownInstanceForInstance = hostComp.createInstance();
+      root.appendChild(ownInstanceForInstance);
+      attempt(slotNesting, 'ownInstanceIntoInstanceSlot', function () { hostInstSlot.appendChild(ownInstanceForInstance); return ownInstanceForInstance.parent.type; });
+      var ownInstance = hostComp.createInstance();
+      root.appendChild(ownInstance);
+      attempt(slotNesting, 'ownInstanceIntoMainSlot', function () { hostSlot.appendChild(ownInstance); return ownInstance.parent.type; });
+      var guestForMain = makeComp('__fn_guest_b__', 20, 20);
+      attempt(slotNesting, 'mainComponentIntoMainSlot', function () { hostSlot.appendChild(guestForMain); return guestForMain.parent.type; });
+      slotNesting.hostSlotChildrenTypes = hostSlot.children.map(function (c) { return c.type; });
+    } catch (e) {
+      slotNesting.error = errText(e);
+    }
+    results.checks.slotNesting = slotNesting;
+
+    // 14. SLOT property definitions: their fields, duplicate names, description, slotSettings and limitViolations, preferred values, deleting a slot's property
+    var slotDefinition = {};
+    try {
+      var dfComp = makeComp('__fn_slot_defs__', 200, 100);
+      var dfSlot = dfComp.createSlot();
+      dfSlot.name = 'Content';
+      var dfKey = slotRefKey(dfSlot);
+      var readDef = function () { return dfComp.componentPropertyDefinitions[dfKey]; };
+      var describe = function (def) {
+        return {
+          fields: Object.keys(def).sort(),
+          description: def.description === undefined ? 'undefined' : def.description,
+          defaultValue: def.defaultValue === undefined ? 'undefined' : def.defaultValue,
+          slotSettings: def.slotSettings === undefined ? 'undefined' : def.slotSettings,
+          preferredValues: def.preferredValues === undefined ? 'undefined' : def.preferredValues
+        };
+      };
+      slotDefinition.atCreate = describe(readDef());
+      slotDefinition.slotNodeFields = {
+        limitViolations: dfSlot.limitViolations,
+        slotSettings: typeof dfSlot.slotSettings,
+        minChildren: typeof dfSlot.minChildren,
+        maxChildren: typeof dfSlot.maxChildren
+      };
+      // A name that's already taken
+      attempt(slotDefinition, 'addSlotPropertyWithTakenName', function () { return dfComp.addComponentProperty('Content', 'SLOT', ''); });
+      slotDefinition.takenNameKeyDiffers = slotDefinition.addSlotPropertyWithTakenName !== dfKey;
+      slotDefinition.slotKeyCountAfterAddSlotProperty = slotKeysOf(dfComp).length;
+      slotDefinition.slotLayersAfterAddSlotProperty = dfComp.findAll(function (n) { return n.type === 'SLOT'; }).length;
+      // description
+      attempt(slotDefinition, 'editDescription', function () { return dfComp.editComponentProperty(dfKey, { description: 'Main content' }); });
+      slotDefinition.afterDescription = describe(readDef());
+      // slotSettings, and the limitViolations they cause
+      attempt(slotDefinition, 'editSlotSettings', function () { return dfComp.editComponentProperty(dfKey, { slotSettings: { minChildren: 1, maxChildren: 2 } }); });
+      slotDefinition.afterSlotSettings = describe(readDef());
+      var dfInst = dfComp.createInstance();
+      root.appendChild(dfInst);
+      var dfInstSlot = slotIn(dfInst);
+      slotDefinition.limitsWhenEmpty = { main: dfSlot.limitViolations, instance: dfInstSlot.limitViolations };
+      dfInstSlot.appendChild(makeRect('One'));
+      dfInstSlot.appendChild(makeRect('Two'));
+      dfInstSlot.appendChild(makeRect('Three'));
+      slotDefinition.limitsWithThreeInInstance = { main: dfSlot.limitViolations, instance: dfInstSlot.limitViolations };
+      attempt(slotDefinition, 'appendBeyondMax', function () { dfInstSlot.appendChild(makeRect('Four')); return dfInstSlot.children.length; });
+      // preferred values, with allowPreferredValuesOnly
+      var preferred = makeComp('__fn_preferred__', 20, 20);
+      var notPreferred = makeComp('__fn_not_preferred__', 20, 20);
+      attempt(slotDefinition, 'editPreferredValues', function () {
+        return dfComp.editComponentProperty(dfKey, {
+          preferredValues: [{ type: 'COMPONENT', key: preferred.key }],
+          slotSettings: { minChildren: null, maxChildren: null, allowPreferredValuesOnly: true }
+        });
+      });
+      var afterPref = readDef();
+      slotDefinition.afterPreferredValues = {
+        fields: Object.keys(afterPref).sort(),
+        preferred: (afterPref.preferredValues || []).map(function (p) { return { type: p.type, keyMatches: p.key === preferred.key }; }),
+        slotSettings: afterPref.slotSettings === undefined ? 'undefined' : afterPref.slotSettings
+      };
+      var dfInst2 = dfComp.createInstance();
+      root.appendChild(dfInst2);
+      var dfInst2Slot = slotIn(dfInst2);
+      var prefInst = preferred.createInstance();
+      root.appendChild(prefInst);
+      attempt(slotDefinition, 'appendPreferred', function () { dfInst2Slot.appendChild(prefInst); return prefInst.parent.type; });
+      slotDefinition.limitsWithPreferredOnly = dfInst2Slot.limitViolations;
+      var notPrefInst = notPreferred.createInstance();
+      root.appendChild(notPrefInst);
+      attempt(slotDefinition, 'appendNotPreferred', function () { dfInst2Slot.appendChild(notPrefInst); return notPrefInst.parent.type; });
+      slotDefinition.limitsWithNotPreferred = dfInst2Slot.limitViolations;
+      // A plain rectangle alone, in another instance's slot
+      var dfInst3 = dfComp.createInstance();
+      root.appendChild(dfInst3);
+      var dfInst3Slot = slotIn(dfInst3);
+      attempt(slotDefinition, 'appendPlainRectangle', function () { dfInst3Slot.appendChild(makeRect('Loose')); return dfInst3Slot.children.length; });
+      slotDefinition.limitsWithOnlyRectangle = dfInst3Slot.limitViolations;
+
+      // Deleting the property a slot still uses
+      var delComp = makeComp('__fn_slot_delete__', 120, 60);
+      var delSlot = delComp.createSlot();
+      delSlot.name = 'Gone';
+      delSlot.appendChild(makeRect('Kept'));
+      var delKey = slotRefKey(delSlot);
+      var delInst = delComp.createInstance();
+      root.appendChild(delInst);
+      attempt(slotDefinition, 'deleteUsedSlotProperty', function () { delComp.deleteComponentProperty(delKey); });
+      var gone = delComp.findOne(function (n) { return n.name === 'Gone'; });
+      slotDefinition.afterDeleteUsedProperty = {
+        slotKeys: slotKeysOf(delComp),
+        heldNodeRemoved: delSlot.removed,
+        layerByName: gone ? { type: gone.type, children: namesOf(gone), refFields: refFieldsOf(gone) } : null,
+        existingInstanceLayers: delInst.findAll(function () { return true; }).map(function (d) { return d.type + ' ' + d.name; })
+      };
+    } catch (e) {
+      slotDefinition.error = errText(e);
+    }
+    results.checks.slotDefinition = slotDefinition;
+
+    // 15. Reading id, type and name on every layer of an instance whose slot holds instances of other components
+    var slotInstanceReads = {};
+    try {
+      var leaf = makeComp('__fn_slot_leaf__', 40, 20);
+      leaf.appendChild(makeRect('LeafRect'));
+      var wrap = makeComp('__fn_slot_wrap__', 60, 30);
+      var wrapLeaf = leaf.createInstance();
+      root.appendChild(wrapLeaf);
+      wrapLeaf.name = 'WrapLeaf';
+      wrap.appendChild(wrapLeaf);
+      var readsComp = makeComp('__fn_slot_reads__', 200, 100);
+      var readsSlot = readsComp.createSlot();
+      readsSlot.name = 'Content';
+      var defaultWrap = wrap.createInstance();
+      root.appendChild(defaultWrap);
+      defaultWrap.name = 'DefaultWrap';
+      readsSlot.appendChild(defaultWrap);
+      var readsInst = readsComp.createInstance();
+      root.appendChild(readsInst);
+      // Walk children by hand so a failing read names its layer; then findAll() and getNodeByIdAsync() as plugins use them
+      var readAll = async function (top) {
+        var rec = { visited: 0, insideSlot: 0, instancesInsideSlot: 0, failures: [] };
+        var slotIds = [];
+        var fail = function (path, field, e) { if (rec.failures.length < 10) rec.failures.push({ path: path, field: field, error: errText(e) }); };
+        var walk = function (n, path, inSlot) {
+          rec.visited++;
+          var t = null;
+          try { n.id; } catch (e) { fail(path, 'id', e); }
+          try { t = n.type; } catch (e) { fail(path, 'type', e); }
+          try { n.name; } catch (e) { fail(path, 'name', e); }
+          if (inSlot) {
+            rec.insideSlot++;
+            if (t === 'INSTANCE') rec.instancesInsideSlot++;
+            try { slotIds.push(n.id); } catch (e) { /* recorded above */ }
+          }
+          var kids = null;
+          try { kids = 'children' in n ? n.children : null; } catch (e) { fail(path, 'children', e); }
+          if (kids) kids.forEach(function (c, i) { walk(c, path + '/' + i, inSlot || t === 'SLOT'); });
+        };
+        walk(top, 'instance', false);
+        try {
+          top.findAll(function () { return true; }).forEach(function (n) { return n.name + n.type + n.id; });
+          rec.findAllReadsThrew = false;
+        } catch (e) {
+          rec.findAllReadsThrew = true;
+          rec.findAllReadsError = errText(e);
+        }
+        var lookups = { found: 0, missing: 0, failures: [] };
+        for (var i = 0; i < slotIds.length; i++) {
+          try {
+            var hit = await figma.getNodeByIdAsync(slotIds[i]);
+            if (hit) {
+              hit.name;
+              lookups.found++;
+            } else {
+              lookups.missing++;
+            }
+          } catch (e) {
+            if (lookups.failures.length < 5) lookups.failures.push(errText(e));
+          }
+        }
+        rec.lookupsById = lookups;
+        return rec;
+      };
+      slotInstanceReads.fresh = await readAll(readsInst);
+      var addedWrap = wrap.createInstance();
+      root.appendChild(addedWrap);
+      addedWrap.name = 'AddedWrap';
+      attempt(slotInstanceReads, 'appendInstanceToInstanceSlot', function () { slotIn(readsInst).appendChild(addedWrap); return addedWrap.parent.type; });
+      slotInstanceReads.afterAppend = await readAll(readsInst);
+      attempt(slotInstanceReads, 'resetSlot', function () { slotIn(readsInst).resetSlot(); });
+      slotInstanceReads.afterResetSlot = await readAll(readsInst);
+      slotInstanceReads.addedWrapRemovedByReset = addedWrap.removed;
+    } catch (e) {
+      slotInstanceReads.error = errText(e);
+    }
+    results.checks.slotInstanceReads = slotInstanceReads;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -738,6 +1296,394 @@ var EXPECTED = {
       layerOrder: ['Kind=c', 'Kind=a', 'Kind=b'],
       positions: ['Kind=c @ 0,0', 'Kind=a @ 0,0', 'Kind=b @ 0,0']
     }
+  },
+  slotPerVariant: {
+    afterCreateSlotOnBoth: {
+      slotKeys: ['Content#<id>', 'Content#<id>'],
+      smallRefs: {
+        slotContentId: 'Content#<id>'
+      },
+      largeRefs: {
+        slotContentId: 'Content#<id>'
+      },
+      sameKey: false
+    },
+    switchWithSeparateProperties: {
+      before: {
+        slotName: 'Content',
+        children: ['Filler']
+      },
+      setProperties: 'ok',
+      after: {
+        slotName: 'Content',
+        children: [],
+        refKeyIsSmalls: false,
+        oldSlotRemoved: false,
+        fillerRemoved: true
+      }
+    },
+    afterRenamingLargeSlot: {
+      slotKeys: ['Content#<id>', 'Main#<id>'],
+      smallName: 'Content',
+      largeName: 'Main'
+    },
+    relink: 'ok',
+    afterRelink: {
+      slotKeys: ['Content#<id>', 'Main#<id>'],
+      largeRefKeyIsSmalls: true,
+      largeName: 'Content'
+    },
+    deleteWithKeyFromBeforeRenameError: 'in deleteComponentProperty: Could not find a component property with name: \'Content#<id>\'',
+    orphanKeyIsRenamedLarge: true,
+    deleteOrphan: 'ok',
+    afterDeleteOrphan: {
+      slotKeys: ['Content#<id>'],
+      largeRefKeyIsSmalls: true
+    },
+    afterRenamingSmallSlot: {
+      slotKeys: ['Shared#<id>'],
+      smallName: 'Shared',
+      largeName: 'Shared'
+    },
+    switchWithSharedProperty: {
+      before: {
+        slotName: 'Shared',
+        children: ['Filler']
+      },
+      setProperties: 'ok',
+      after: {
+        slotName: 'Shared',
+        children: ['Filler'],
+        refKeyIsSmalls: true,
+        oldSlotRemoved: true,
+        fillerRemoved: true
+      }
+    },
+    addSlotPropertyWithTakenNameOnSet: 'Shared#<id>',
+    takenNameOnSet: {
+      newKeyDiffers: true,
+      slotKeyCount: 2,
+      slotLayersAdded: 0
+    }
+  },
+  slotRename: {
+    createSlotType: 'function',
+    atCreate: {
+      type: 'SLOT',
+      name: 'Slot',
+      parentIsComponent: true,
+      layoutMode: 'NONE',
+      refFields: ['slotContentId'],
+      slotKeys: ['Slot#<id>']
+    },
+    afterLayerRename: {
+      slotKeys: ['Body#<id>'],
+      refKey: 'Body#<id>',
+      oldKeyStillDefined: false,
+      sameIdSuffix: true
+    },
+    editPropertyName: 'Footer#<id>',
+    afterPropertyRename: {
+      slotKeys: ['Footer#<id>'],
+      layerName: 'Footer',
+      refKey: 'Footer#<id>'
+    },
+    instanceSlot: {
+      name: 'Footer',
+      refKey: 'Footer#<id>'
+    },
+    renameInstanceSlot: 'Renamed',
+    afterInstanceSlotRename: {
+      slotKeys: ['Footer#<id>'],
+      mainLayerName: 'Footer'
+    }
+  },
+  slotReset: {
+    start: {
+      children: ['Default'],
+      inheritedIdIsInstanceSublayer: true
+    },
+    afterAppend: ['Default', 'Extra'],
+    removeInheritedInSlot: 'ok',
+    afterRemoveInherited: ['Extra'],
+    removeInheritedOutsideSlotError: 'in remove: Removing this node is not allowed',
+    resetSlot: 'ok',
+    afterResetSlot: {
+      children: ['Default'],
+      sameSlotId: true,
+      extraRemoved: true
+    },
+    overridesWithSlotContent: [],
+    removeOverrides: 'ok',
+    afterRemoveOverrides: {
+      children: ['Default', 'Extra2'],
+      extra2Removed: false
+    },
+    beforeMainSlotGainsChild: {
+      ownParentType: 'SLOT',
+      ownIdChangedByAppend: false,
+      addedChild: ['Default', 'Own'],
+      removedChild: []
+    },
+    sameTurn: {
+      untouched: ['Default', 'Later'],
+      addedChild: ['Default', 'Own'],
+      removedChild: []
+    },
+    resetSameTurn: 'ok',
+    afterSameTurnReset: {
+      children: [
+        {
+          id: 'I<id>;<id>;<id>',
+          type: 'RECTANGLE',
+          removed: true,
+          nameError: 'in get_name: The node (instance sublayer or table cell) with id "I<id>;<id>;<id>" does not exist'
+        },
+        {
+          id: 'I<id>;<id>',
+          type: 'RECTANGLE',
+          removed: false,
+          name: 'Later'
+        }
+      ],
+      ownRemoved: true,
+      ownStillListed: false,
+      defaultListed: true,
+      ownFoundById: false,
+      findAllReturnsRemoved: true
+    },
+    afterYield: {
+      untouched: ['Default', 'Later'],
+      addedChildNotYetReset: ['Default', 'Own'],
+      removedChild: [],
+      addedChildResetInSameTurn: [
+        {
+          id: 'I<id>;<id>;<id>',
+          type: 'RECTANGLE',
+          removed: true,
+          nameError: 'in get_name: The node (instance sublayer or table cell) with id "I<id>;<id>;<id>" does not exist'
+        },
+        {
+          id: 'I<id>;<id>',
+          type: 'RECTANGLE',
+          removed: false,
+          name: 'Later'
+        }
+      ]
+    },
+    resetAfterYield: 'ok',
+    afterResetAfterYield: {
+      children: [
+        {
+          id: 'I<id>;<id>;<id>',
+          type: 'RECTANGLE',
+          removed: true,
+          nameError: 'in get_name: The node (instance sublayer or table cell) with id "I<id>;<id>;<id>" does not exist'
+        },
+        {
+          id: 'I<id>;<id>',
+          type: 'RECTANGLE',
+          removed: false,
+          name: 'Later'
+        }
+      ],
+      ownRemoved: true,
+      ownStillListed: false,
+      defaultListed: true
+    },
+    resetRemovedChildSlot: 'ok',
+    removedChildAfterReset: ['Default', 'Later'],
+    afterSecondYield: {
+      addedChildResetInSameTurn: [
+        {
+          id: 'I<id>;<id>;<id>',
+          type: 'RECTANGLE',
+          removed: true,
+          nameError: 'in get_name: The node (instance sublayer or table cell) with id "I<id>;<id>;<id>" does not exist'
+        },
+        {
+          id: 'I<id>;<id>',
+          type: 'RECTANGLE',
+          removed: false,
+          name: 'Later'
+        }
+      ],
+      addedChildResetAfterYield: [
+        {
+          id: 'I<id>;<id>;<id>',
+          type: 'RECTANGLE',
+          removed: true,
+          nameError: 'in get_name: The node (instance sublayer or table cell) with id "I<id>;<id>;<id>" does not exist'
+        },
+        {
+          id: 'I<id>;<id>',
+          type: 'RECTANGLE',
+          removed: false,
+          name: 'Later'
+        }
+      ]
+    },
+    resetSlotOnMain: 'ok',
+    mainSlotAfterResetSlot: ['Default', 'Later']
+  },
+  slotNesting: {
+    innerParentAtCreate: 'COMPONENT',
+    innerRefFieldsAtCreate: ['slotContentId'],
+    slotIntoSlot: 'SLOT',
+    afterSlotIntoSlot: {
+      slotKeys: ['Inner#<id>', 'Outer#<id>'],
+      innerType: 'SLOT',
+      innerRefFields: []
+    },
+    instanceInner: null,
+    instanceLayersWithSlotInSlot: ['SLOT Outer in INSTANCE', 'FRAME Inner in SLOT'],
+    slotIntoPlainFrame: 'FRAME',
+    afterSlotIntoPlainFrame: {
+      slotKeys: ['Inner#<id>', 'Outer#<id>'],
+      innerType: 'SLOT',
+      innerRefFields: []
+    },
+    instanceLayersWithSlotInFrame: ['SLOT Outer in INSTANCE', 'FRAME Holder in INSTANCE', 'FRAME Inner in FRAME'],
+    linkedSlotIntoPlainFrame: 'FRAME',
+    afterLinkedSlotIntoPlainFrame: {
+      type: 'SLOT',
+      refFields: ['slotContentId'],
+      refKeyKept: true,
+      slotKeys: ['Direct#<id>'],
+      instanceLayers: ['FRAME Wrapper in INSTANCE', 'SLOT Direct in FRAME']
+    },
+    mainComponentIntoInstanceSlotError: 'in appendChild: Cannot move node. Node is not allowed SLOT node',
+    instanceIntoInstanceSlot: 'SLOT',
+    otherInstanceIntoMainSlot: 'SLOT',
+    ownInstanceIntoInstanceSlot: 'SLOT',
+    ownInstanceIntoMainSlotError: 'in appendChild: Cannot move node. Node is not allowed SLOT node',
+    mainComponentIntoMainSlotError: 'in appendChild: Cannot move node. Node is not allowed SLOT node',
+    hostSlotChildrenTypes: ['INSTANCE']
+  },
+  slotDefinition: {
+    atCreate: {
+      fields: ['description', 'preferredValues', 'type'],
+      description: null,
+      defaultValue: 'undefined',
+      slotSettings: 'undefined',
+      preferredValues: []
+    },
+    slotNodeFields: {
+      limitViolations: [],
+      slotSettings: 'undefined',
+      minChildren: 'undefined',
+      maxChildren: 'undefined'
+    },
+    addSlotPropertyWithTakenName: 'Content#<id>',
+    takenNameKeyDiffers: true,
+    slotKeyCountAfterAddSlotProperty: 2,
+    slotLayersAfterAddSlotProperty: 1,
+    editDescription: 'Content#<id>',
+    afterDescription: {
+      fields: ['description', 'preferredValues', 'type'],
+      description: 'Main content',
+      defaultValue: 'undefined',
+      slotSettings: 'undefined',
+      preferredValues: []
+    },
+    editSlotSettings: 'Content#<id>',
+    afterSlotSettings: {
+      fields: ['description', 'preferredValues', 'slotSettings', 'type'],
+      description: 'Main content',
+      defaultValue: 'undefined',
+      slotSettings: {
+        stretchChildOnInsert: false,
+        displayEmptyByDefault: false,
+        minChildren: 1,
+        maxChildren: 2,
+        allowPreferredValuesOnly: false
+      },
+      preferredValues: []
+    },
+    limitsWhenEmpty: {
+      main: [],
+      instance: ['BELOW_MIN']
+    },
+    limitsWithThreeInInstance: {
+      main: [],
+      instance: ['ABOVE_MAX']
+    },
+    appendBeyondMax: 4,
+    editPreferredValues: 'Content#<id>',
+    afterPreferredValues: {
+      fields: ['description', 'preferredValues', 'slotSettings', 'type'],
+      preferred: [
+        {
+          type: 'COMPONENT',
+          keyMatches: true
+        }
+      ],
+      slotSettings: {
+        stretchChildOnInsert: false,
+        displayEmptyByDefault: false,
+        minChildren: null,
+        maxChildren: null,
+        allowPreferredValuesOnly: true
+      }
+    },
+    appendPreferred: 'SLOT',
+    limitsWithPreferredOnly: [],
+    appendNotPreferred: 'SLOT',
+    limitsWithNotPreferred: ['HAS_NON_PREFERRED'],
+    appendPlainRectangle: 1,
+    limitsWithOnlyRectangle: ['HAS_NON_PREFERRED'],
+    deleteUsedSlotProperty: 'ok',
+    afterDeleteUsedProperty: {
+      slotKeys: [],
+      heldNodeRemoved: false,
+      layerByName: {
+        type: 'SLOT',
+        children: ['Kept'],
+        refFields: []
+      },
+      existingInstanceLayers: ['FRAME Gone', 'RECTANGLE Kept']
+    }
+  },
+  slotInstanceReads: {
+    fresh: {
+      visited: 5,
+      insideSlot: 3,
+      instancesInsideSlot: 2,
+      failures: [],
+      findAllReadsThrew: false,
+      lookupsById: {
+        found: 3,
+        missing: 0,
+        failures: []
+      }
+    },
+    appendInstanceToInstanceSlot: 'SLOT',
+    afterAppend: {
+      visited: 8,
+      insideSlot: 6,
+      instancesInsideSlot: 4,
+      failures: [],
+      findAllReadsThrew: false,
+      lookupsById: {
+        found: 6,
+        missing: 0,
+        failures: []
+      }
+    },
+    resetSlot: 'ok',
+    afterResetSlot: {
+      visited: 5,
+      insideSlot: 3,
+      instancesInsideSlot: 2,
+      failures: [],
+      findAllReadsThrew: false,
+      lookupsById: {
+        found: 3,
+        missing: 0,
+        failures: []
+      }
+    },
+    addedWrapRemovedByReset: true
   }
 };
 

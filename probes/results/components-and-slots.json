@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-07",
+  "runDate": "2026-12-10",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
@@ -22,12 +22,12 @@
         },
         "actual": {
           "definitionKeys": [
-            "Label#60:122",
-            "Disabled#60:125",
+            "Label#104:189",
+            "Disabled#104:192",
             "Size"
           ],
-          "returnedTextKey": "Label#60:122",
-          "returnedBoolKey": "Disabled#60:125",
+          "returnedTextKey": "Label#104:189",
+          "returnedBoolKey": "Disabled#104:192",
           "unsuffixedTextError": "in setProperties: Could not find a component property with name: 'Label'",
           "suffixedTextAndUnsuffixedVariantOk": true
         },
@@ -114,7 +114,7 @@
         "actual": {
           "createSlotOnSetType": "undefined",
           "createSlotOnVariantType": "function",
-          "slotPropertyKey": "Content#60:131",
+          "slotPropertyKey": "Content#104:198",
           "setPropertiesOnSlotThrew": true,
           "setPropertiesOnSlotError": "in setProperties: Slot component property values cannot be edited",
           "clonePosInNoneLayoutSlot": {
@@ -236,13 +236,13 @@
         "actual": {
           "originalRefs": {
             "label": {
-              "characters": "Label#60:134"
+              "characters": "Label#104:201"
             },
             "badge": {
-              "visible": "Badge#60:137"
+              "visible": "Badge#104:204"
             },
             "icon": {
-              "mainComponent": "Icon#60:140"
+              "mainComponent": "Icon#104:207"
             }
           },
           "cloneName": "State=default",
@@ -268,9 +268,9 @@
             "icon": {}
           },
           "definitionKeysAfterClone": [
-            "Label#60:134",
-            "Badge#60:137",
-            "Icon#60:140",
+            "Label#104:201",
+            "Badge#104:204",
+            "Icon#104:207",
             "State"
           ],
           "originalInstanceFollows": {
@@ -278,9 +278,9 @@
             "labelCharacters": "Changed",
             "badgeVisible": false,
             "instanceProperties": [
-              "Badge#60:137",
-              "Icon#60:140",
-              "Label#60:134",
+              "Badge#104:204",
+              "Icon#104:207",
+              "Label#104:201",
               "State"
             ]
           },
@@ -289,21 +289,21 @@
             "labelCharacters": "Label",
             "badgeVisible": true,
             "instanceProperties": [
-              "Badge#60:137",
-              "Icon#60:140",
-              "Label#60:134",
+              "Badge#104:204",
+              "Icon#104:207",
+              "Label#104:201",
               "State"
             ]
           },
           "cloneRefsAfterRelink": {
             "label": {
-              "characters": "Label#60:134"
+              "characters": "Label#104:201"
             },
             "badge": {
-              "visible": "Badge#60:137"
+              "visible": "Badge#104:204"
             },
             "icon": {
-              "mainComponent": "Icon#60:140"
+              "mainComponent": "Icon#104:207"
             }
           },
           "relinkedCloneInstanceFollows": {
@@ -311,9 +311,9 @@
             "labelCharacters": "Changed",
             "badgeVisible": false,
             "instanceProperties": [
-              "Badge#60:137",
-              "Icon#60:140",
-              "Label#60:134",
+              "Badge#104:204",
+              "Icon#104:207",
+              "Label#104:201",
               "State"
             ]
           }
@@ -789,12 +789,1040 @@
           }
         },
         "drift": null
+      },
+      "slotPerVariant": {
+        "expected": {
+          "afterCreateSlotOnBoth": {
+            "slotKeys": [
+              "Content#<id>",
+              "Content#<id>"
+            ],
+            "smallRefs": {
+              "slotContentId": "Content#<id>"
+            },
+            "largeRefs": {
+              "slotContentId": "Content#<id>"
+            },
+            "sameKey": false
+          },
+          "switchWithSeparateProperties": {
+            "before": {
+              "slotName": "Content",
+              "children": [
+                "Filler"
+              ]
+            },
+            "setProperties": "ok",
+            "after": {
+              "slotName": "Content",
+              "children": [],
+              "refKeyIsSmalls": false,
+              "oldSlotRemoved": false,
+              "fillerRemoved": true
+            }
+          },
+          "afterRenamingLargeSlot": {
+            "slotKeys": [
+              "Content#<id>",
+              "Main#<id>"
+            ],
+            "smallName": "Content",
+            "largeName": "Main"
+          },
+          "relink": "ok",
+          "afterRelink": {
+            "slotKeys": [
+              "Content#<id>",
+              "Main#<id>"
+            ],
+            "largeRefKeyIsSmalls": true,
+            "largeName": "Content"
+          },
+          "deleteWithKeyFromBeforeRenameError": "in deleteComponentProperty: Could not find a component property with name: 'Content#<id>'",
+          "orphanKeyIsRenamedLarge": true,
+          "deleteOrphan": "ok",
+          "afterDeleteOrphan": {
+            "slotKeys": [
+              "Content#<id>"
+            ],
+            "largeRefKeyIsSmalls": true
+          },
+          "afterRenamingSmallSlot": {
+            "slotKeys": [
+              "Shared#<id>"
+            ],
+            "smallName": "Shared",
+            "largeName": "Shared"
+          },
+          "switchWithSharedProperty": {
+            "before": {
+              "slotName": "Shared",
+              "children": [
+                "Filler"
+              ]
+            },
+            "setProperties": "ok",
+            "after": {
+              "slotName": "Shared",
+              "children": [
+                "Filler"
+              ],
+              "refKeyIsSmalls": true,
+              "oldSlotRemoved": true,
+              "fillerRemoved": true
+            }
+          },
+          "addSlotPropertyWithTakenNameOnSet": "Shared#<id>",
+          "takenNameOnSet": {
+            "newKeyDiffers": true,
+            "slotKeyCount": 2,
+            "slotLayersAdded": 0
+          }
+        },
+        "actual": {
+          "afterCreateSlotOnBoth": {
+            "slotKeys": [
+              "Content#104:213",
+              "Content#104:216"
+            ],
+            "smallRefs": {
+              "slotContentId": "Content#104:213"
+            },
+            "largeRefs": {
+              "slotContentId": "Content#104:216"
+            },
+            "sameKey": false
+          },
+          "switchWithSeparateProperties": {
+            "before": {
+              "slotName": "Content",
+              "children": [
+                "Filler"
+              ]
+            },
+            "setProperties": "ok",
+            "after": {
+              "slotName": "Content",
+              "children": [],
+              "refKeyIsSmalls": false,
+              "oldSlotRemoved": false,
+              "fillerRemoved": true
+            }
+          },
+          "afterRenamingLargeSlot": {
+            "slotKeys": [
+              "Content#104:213",
+              "Main#104:216"
+            ],
+            "smallName": "Content",
+            "largeName": "Main"
+          },
+          "relink": "ok",
+          "afterRelink": {
+            "slotKeys": [
+              "Content#104:213",
+              "Main#104:216"
+            ],
+            "largeRefKeyIsSmalls": true,
+            "largeName": "Content"
+          },
+          "deleteWithKeyFromBeforeRenameError": "in deleteComponentProperty: Could not find a component property with name: 'Content#104:216'",
+          "orphanKeyIsRenamedLarge": true,
+          "deleteOrphan": "ok",
+          "afterDeleteOrphan": {
+            "slotKeys": [
+              "Content#104:213"
+            ],
+            "largeRefKeyIsSmalls": true
+          },
+          "afterRenamingSmallSlot": {
+            "slotKeys": [
+              "Shared#104:213"
+            ],
+            "smallName": "Shared",
+            "largeName": "Shared"
+          },
+          "switchWithSharedProperty": {
+            "before": {
+              "slotName": "Shared",
+              "children": [
+                "Filler"
+              ]
+            },
+            "setProperties": "ok",
+            "after": {
+              "slotName": "Shared",
+              "children": [
+                "Filler"
+              ],
+              "refKeyIsSmalls": true,
+              "oldSlotRemoved": true,
+              "fillerRemoved": true
+            }
+          },
+          "addSlotPropertyWithTakenNameOnSet": "Shared#104:219",
+          "takenNameOnSet": {
+            "newKeyDiffers": true,
+            "slotKeyCount": 2,
+            "slotLayersAdded": 0
+          }
+        },
+        "drift": null
+      },
+      "slotRename": {
+        "expected": {
+          "createSlotType": "function",
+          "atCreate": {
+            "type": "SLOT",
+            "name": "Slot",
+            "parentIsComponent": true,
+            "layoutMode": "NONE",
+            "refFields": [
+              "slotContentId"
+            ],
+            "slotKeys": [
+              "Slot#<id>"
+            ]
+          },
+          "afterLayerRename": {
+            "slotKeys": [
+              "Body#<id>"
+            ],
+            "refKey": "Body#<id>",
+            "oldKeyStillDefined": false,
+            "sameIdSuffix": true
+          },
+          "editPropertyName": "Footer#<id>",
+          "afterPropertyRename": {
+            "slotKeys": [
+              "Footer#<id>"
+            ],
+            "layerName": "Footer",
+            "refKey": "Footer#<id>"
+          },
+          "instanceSlot": {
+            "name": "Footer",
+            "refKey": "Footer#<id>"
+          },
+          "renameInstanceSlot": "Renamed",
+          "afterInstanceSlotRename": {
+            "slotKeys": [
+              "Footer#<id>"
+            ],
+            "mainLayerName": "Footer"
+          }
+        },
+        "actual": {
+          "createSlotType": "function",
+          "atCreate": {
+            "type": "SLOT",
+            "name": "Slot",
+            "parentIsComponent": true,
+            "layoutMode": "NONE",
+            "refFields": [
+              "slotContentId"
+            ],
+            "slotKeys": [
+              "Slot#104:222"
+            ]
+          },
+          "afterLayerRename": {
+            "slotKeys": [
+              "Body#104:222"
+            ],
+            "refKey": "Body#104:222",
+            "oldKeyStillDefined": false,
+            "sameIdSuffix": true
+          },
+          "editPropertyName": "Footer#104:222",
+          "afterPropertyRename": {
+            "slotKeys": [
+              "Footer#104:222"
+            ],
+            "layerName": "Footer",
+            "refKey": "Footer#104:222"
+          },
+          "instanceSlot": {
+            "name": "Footer",
+            "refKey": "Footer#104:222"
+          },
+          "renameInstanceSlot": "Renamed",
+          "afterInstanceSlotRename": {
+            "slotKeys": [
+              "Footer#104:222"
+            ],
+            "mainLayerName": "Footer"
+          }
+        },
+        "drift": null
+      },
+      "slotReset": {
+        "expected": {
+          "start": {
+            "children": [
+              "Default"
+            ],
+            "inheritedIdIsInstanceSublayer": true
+          },
+          "afterAppend": [
+            "Default",
+            "Extra"
+          ],
+          "removeInheritedInSlot": "ok",
+          "afterRemoveInherited": [
+            "Extra"
+          ],
+          "removeInheritedOutsideSlotError": "in remove: Removing this node is not allowed",
+          "resetSlot": "ok",
+          "afterResetSlot": {
+            "children": [
+              "Default"
+            ],
+            "sameSlotId": true,
+            "extraRemoved": true
+          },
+          "overridesWithSlotContent": [],
+          "removeOverrides": "ok",
+          "afterRemoveOverrides": {
+            "children": [
+              "Default",
+              "Extra2"
+            ],
+            "extra2Removed": false
+          },
+          "beforeMainSlotGainsChild": {
+            "ownParentType": "SLOT",
+            "ownIdChangedByAppend": false,
+            "addedChild": [
+              "Default",
+              "Own"
+            ],
+            "removedChild": []
+          },
+          "sameTurn": {
+            "untouched": [
+              "Default",
+              "Later"
+            ],
+            "addedChild": [
+              "Default",
+              "Own"
+            ],
+            "removedChild": []
+          },
+          "resetSameTurn": "ok",
+          "afterSameTurnReset": {
+            "children": [
+              {
+                "id": "I<id>;<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I<id>;<id>;<id>\" does not exist"
+              },
+              {
+                "id": "I<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ],
+            "ownRemoved": true,
+            "ownStillListed": false,
+            "defaultListed": true,
+            "ownFoundById": false,
+            "findAllReturnsRemoved": true
+          },
+          "afterYield": {
+            "untouched": [
+              "Default",
+              "Later"
+            ],
+            "addedChildNotYetReset": [
+              "Default",
+              "Own"
+            ],
+            "removedChild": [],
+            "addedChildResetInSameTurn": [
+              {
+                "id": "I<id>;<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I<id>;<id>;<id>\" does not exist"
+              },
+              {
+                "id": "I<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ]
+          },
+          "resetAfterYield": "ok",
+          "afterResetAfterYield": {
+            "children": [
+              {
+                "id": "I<id>;<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I<id>;<id>;<id>\" does not exist"
+              },
+              {
+                "id": "I<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ],
+            "ownRemoved": true,
+            "ownStillListed": false,
+            "defaultListed": true
+          },
+          "resetRemovedChildSlot": "ok",
+          "removedChildAfterReset": [
+            "Default",
+            "Later"
+          ],
+          "afterSecondYield": {
+            "addedChildResetInSameTurn": [
+              {
+                "id": "I<id>;<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I<id>;<id>;<id>\" does not exist"
+              },
+              {
+                "id": "I<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ],
+            "addedChildResetAfterYield": [
+              {
+                "id": "I<id>;<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I<id>;<id>;<id>\" does not exist"
+              },
+              {
+                "id": "I<id>;<id>",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ]
+          },
+          "resetSlotOnMain": "ok",
+          "mainSlotAfterResetSlot": [
+            "Default",
+            "Later"
+          ]
+        },
+        "actual": {
+          "start": {
+            "children": [
+              "Default"
+            ],
+            "inheritedIdIsInstanceSublayer": true
+          },
+          "afterAppend": [
+            "Default",
+            "Extra"
+          ],
+          "removeInheritedInSlot": "ok",
+          "afterRemoveInherited": [
+            "Extra"
+          ],
+          "removeInheritedOutsideSlotError": "in remove: Removing this node is not allowed",
+          "resetSlot": "ok",
+          "afterResetSlot": {
+            "children": [
+              "Default"
+            ],
+            "sameSlotId": true,
+            "extraRemoved": true
+          },
+          "overridesWithSlotContent": [],
+          "removeOverrides": "ok",
+          "afterRemoveOverrides": {
+            "children": [
+              "Default",
+              "Extra2"
+            ],
+            "extra2Removed": false
+          },
+          "beforeMainSlotGainsChild": {
+            "ownParentType": "SLOT",
+            "ownIdChangedByAppend": false,
+            "addedChild": [
+              "Default",
+              "Own"
+            ],
+            "removedChild": []
+          },
+          "sameTurn": {
+            "untouched": [
+              "Default",
+              "Later"
+            ],
+            "addedChild": [
+              "Default",
+              "Own"
+            ],
+            "removedChild": []
+          },
+          "resetSameTurn": "ok",
+          "afterSameTurnReset": {
+            "children": [
+              {
+                "id": "I104:1720;104:1700;104:1734",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I104:1720;104:1700;104:1734\" does not exist"
+              },
+              {
+                "id": "I104:1720;104:1741",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ],
+            "ownRemoved": true,
+            "ownStillListed": false,
+            "defaultListed": true,
+            "ownFoundById": false,
+            "findAllReturnsRemoved": true
+          },
+          "afterYield": {
+            "untouched": [
+              "Default",
+              "Later"
+            ],
+            "addedChildNotYetReset": [
+              "Default",
+              "Own"
+            ],
+            "removedChild": [],
+            "addedChildResetInSameTurn": [
+              {
+                "id": "I104:1720;104:1700;104:1734",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I104:1720;104:1700;104:1734\" does not exist"
+              },
+              {
+                "id": "I104:1720;104:1741",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ]
+          },
+          "resetAfterYield": "ok",
+          "afterResetAfterYield": {
+            "children": [
+              {
+                "id": "I104:1724;104:1700;104:1738",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I104:1724;104:1700;104:1738\" does not exist"
+              },
+              {
+                "id": "I104:1724;104:1741",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ],
+            "ownRemoved": true,
+            "ownStillListed": false,
+            "defaultListed": true
+          },
+          "resetRemovedChildSlot": "ok",
+          "removedChildAfterReset": [
+            "Default",
+            "Later"
+          ],
+          "afterSecondYield": {
+            "addedChildResetInSameTurn": [
+              {
+                "id": "I104:1720;104:1700;104:1734",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I104:1720;104:1700;104:1734\" does not exist"
+              },
+              {
+                "id": "I104:1720;104:1741",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ],
+            "addedChildResetAfterYield": [
+              {
+                "id": "I104:1724;104:1700;104:1738",
+                "type": "RECTANGLE",
+                "removed": true,
+                "nameError": "in get_name: The node (instance sublayer or table cell) with id \"I104:1724;104:1700;104:1738\" does not exist"
+              },
+              {
+                "id": "I104:1724;104:1741",
+                "type": "RECTANGLE",
+                "removed": false,
+                "name": "Later"
+              }
+            ]
+          },
+          "resetSlotOnMain": "ok",
+          "mainSlotAfterResetSlot": [
+            "Default",
+            "Later"
+          ]
+        },
+        "drift": null
+      },
+      "slotNesting": {
+        "expected": {
+          "innerParentAtCreate": "COMPONENT",
+          "innerRefFieldsAtCreate": [
+            "slotContentId"
+          ],
+          "slotIntoSlot": "SLOT",
+          "afterSlotIntoSlot": {
+            "slotKeys": [
+              "Inner#<id>",
+              "Outer#<id>"
+            ],
+            "innerType": "SLOT",
+            "innerRefFields": []
+          },
+          "instanceInner": null,
+          "instanceLayersWithSlotInSlot": [
+            "SLOT Outer in INSTANCE",
+            "FRAME Inner in SLOT"
+          ],
+          "slotIntoPlainFrame": "FRAME",
+          "afterSlotIntoPlainFrame": {
+            "slotKeys": [
+              "Inner#<id>",
+              "Outer#<id>"
+            ],
+            "innerType": "SLOT",
+            "innerRefFields": []
+          },
+          "instanceLayersWithSlotInFrame": [
+            "SLOT Outer in INSTANCE",
+            "FRAME Holder in INSTANCE",
+            "FRAME Inner in FRAME"
+          ],
+          "linkedSlotIntoPlainFrame": "FRAME",
+          "afterLinkedSlotIntoPlainFrame": {
+            "type": "SLOT",
+            "refFields": [
+              "slotContentId"
+            ],
+            "refKeyKept": true,
+            "slotKeys": [
+              "Direct#<id>"
+            ],
+            "instanceLayers": [
+              "FRAME Wrapper in INSTANCE",
+              "SLOT Direct in FRAME"
+            ]
+          },
+          "mainComponentIntoInstanceSlotError": "in appendChild: Cannot move node. Node is not allowed SLOT node",
+          "instanceIntoInstanceSlot": "SLOT",
+          "otherInstanceIntoMainSlot": "SLOT",
+          "ownInstanceIntoInstanceSlot": "SLOT",
+          "ownInstanceIntoMainSlotError": "in appendChild: Cannot move node. Node is not allowed SLOT node",
+          "mainComponentIntoMainSlotError": "in appendChild: Cannot move node. Node is not allowed SLOT node",
+          "hostSlotChildrenTypes": [
+            "INSTANCE"
+          ]
+        },
+        "actual": {
+          "innerParentAtCreate": "COMPONENT",
+          "innerRefFieldsAtCreate": [
+            "slotContentId"
+          ],
+          "slotIntoSlot": "SLOT",
+          "afterSlotIntoSlot": {
+            "slotKeys": [
+              "Inner#104:225",
+              "Outer#104:224"
+            ],
+            "innerType": "SLOT",
+            "innerRefFields": []
+          },
+          "instanceInner": null,
+          "instanceLayersWithSlotInSlot": [
+            "SLOT Outer in INSTANCE",
+            "FRAME Inner in SLOT"
+          ],
+          "slotIntoPlainFrame": "FRAME",
+          "afterSlotIntoPlainFrame": {
+            "slotKeys": [
+              "Inner#104:225",
+              "Outer#104:224"
+            ],
+            "innerType": "SLOT",
+            "innerRefFields": []
+          },
+          "instanceLayersWithSlotInFrame": [
+            "SLOT Outer in INSTANCE",
+            "FRAME Holder in INSTANCE",
+            "FRAME Inner in FRAME"
+          ],
+          "linkedSlotIntoPlainFrame": "FRAME",
+          "afterLinkedSlotIntoPlainFrame": {
+            "type": "SLOT",
+            "refFields": [
+              "slotContentId"
+            ],
+            "refKeyKept": true,
+            "slotKeys": [
+              "Direct#104:226"
+            ],
+            "instanceLayers": [
+              "FRAME Wrapper in INSTANCE",
+              "SLOT Direct in FRAME"
+            ]
+          },
+          "mainComponentIntoInstanceSlotError": "in appendChild: Cannot move node. Node is not allowed SLOT node",
+          "instanceIntoInstanceSlot": "SLOT",
+          "otherInstanceIntoMainSlot": "SLOT",
+          "ownInstanceIntoInstanceSlot": "SLOT",
+          "ownInstanceIntoMainSlotError": "in appendChild: Cannot move node. Node is not allowed SLOT node",
+          "mainComponentIntoMainSlotError": "in appendChild: Cannot move node. Node is not allowed SLOT node",
+          "hostSlotChildrenTypes": [
+            "INSTANCE"
+          ]
+        },
+        "drift": null
+      },
+      "slotDefinition": {
+        "expected": {
+          "atCreate": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "type"
+            ],
+            "description": null,
+            "defaultValue": "undefined",
+            "slotSettings": "undefined",
+            "preferredValues": []
+          },
+          "slotNodeFields": {
+            "limitViolations": [],
+            "slotSettings": "undefined",
+            "minChildren": "undefined",
+            "maxChildren": "undefined"
+          },
+          "addSlotPropertyWithTakenName": "Content#<id>",
+          "takenNameKeyDiffers": true,
+          "slotKeyCountAfterAddSlotProperty": 2,
+          "slotLayersAfterAddSlotProperty": 1,
+          "editDescription": "Content#<id>",
+          "afterDescription": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "type"
+            ],
+            "description": "Main content",
+            "defaultValue": "undefined",
+            "slotSettings": "undefined",
+            "preferredValues": []
+          },
+          "editSlotSettings": "Content#<id>",
+          "afterSlotSettings": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "slotSettings",
+              "type"
+            ],
+            "description": "Main content",
+            "defaultValue": "undefined",
+            "slotSettings": {
+              "stretchChildOnInsert": false,
+              "displayEmptyByDefault": false,
+              "minChildren": 1,
+              "maxChildren": 2,
+              "allowPreferredValuesOnly": false
+            },
+            "preferredValues": []
+          },
+          "limitsWhenEmpty": {
+            "main": [],
+            "instance": [
+              "BELOW_MIN"
+            ]
+          },
+          "limitsWithThreeInInstance": {
+            "main": [],
+            "instance": [
+              "ABOVE_MAX"
+            ]
+          },
+          "appendBeyondMax": 4,
+          "editPreferredValues": "Content#<id>",
+          "afterPreferredValues": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "slotSettings",
+              "type"
+            ],
+            "preferred": [
+              {
+                "type": "COMPONENT",
+                "keyMatches": true
+              }
+            ],
+            "slotSettings": {
+              "stretchChildOnInsert": false,
+              "displayEmptyByDefault": false,
+              "minChildren": null,
+              "maxChildren": null,
+              "allowPreferredValuesOnly": true
+            }
+          },
+          "appendPreferred": "SLOT",
+          "limitsWithPreferredOnly": [],
+          "appendNotPreferred": "SLOT",
+          "limitsWithNotPreferred": [
+            "HAS_NON_PREFERRED"
+          ],
+          "appendPlainRectangle": 1,
+          "limitsWithOnlyRectangle": [
+            "HAS_NON_PREFERRED"
+          ],
+          "deleteUsedSlotProperty": "ok",
+          "afterDeleteUsedProperty": {
+            "slotKeys": [],
+            "heldNodeRemoved": false,
+            "layerByName": {
+              "type": "SLOT",
+              "children": [
+                "Kept"
+              ],
+              "refFields": []
+            },
+            "existingInstanceLayers": [
+              "FRAME Gone",
+              "RECTANGLE Kept"
+            ]
+          }
+        },
+        "actual": {
+          "atCreate": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "type"
+            ],
+            "description": null,
+            "defaultValue": "undefined",
+            "slotSettings": "undefined",
+            "preferredValues": []
+          },
+          "slotNodeFields": {
+            "limitViolations": [],
+            "slotSettings": "undefined",
+            "minChildren": "undefined",
+            "maxChildren": "undefined"
+          },
+          "addSlotPropertyWithTakenName": "Content#104:229",
+          "takenNameKeyDiffers": true,
+          "slotKeyCountAfterAddSlotProperty": 2,
+          "slotLayersAfterAddSlotProperty": 1,
+          "editDescription": "Content#104:228",
+          "afterDescription": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "type"
+            ],
+            "description": "Main content",
+            "defaultValue": "undefined",
+            "slotSettings": "undefined",
+            "preferredValues": []
+          },
+          "editSlotSettings": "Content#104:228",
+          "afterSlotSettings": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "slotSettings",
+              "type"
+            ],
+            "description": "Main content",
+            "defaultValue": "undefined",
+            "slotSettings": {
+              "stretchChildOnInsert": false,
+              "displayEmptyByDefault": false,
+              "minChildren": 1,
+              "maxChildren": 2,
+              "allowPreferredValuesOnly": false
+            },
+            "preferredValues": []
+          },
+          "limitsWhenEmpty": {
+            "main": [],
+            "instance": [
+              "BELOW_MIN"
+            ]
+          },
+          "limitsWithThreeInInstance": {
+            "main": [],
+            "instance": [
+              "ABOVE_MAX"
+            ]
+          },
+          "appendBeyondMax": 4,
+          "editPreferredValues": "Content#104:228",
+          "afterPreferredValues": {
+            "fields": [
+              "description",
+              "preferredValues",
+              "slotSettings",
+              "type"
+            ],
+            "preferred": [
+              {
+                "type": "COMPONENT",
+                "keyMatches": true
+              }
+            ],
+            "slotSettings": {
+              "stretchChildOnInsert": false,
+              "displayEmptyByDefault": false,
+              "minChildren": null,
+              "maxChildren": null,
+              "allowPreferredValuesOnly": true
+            }
+          },
+          "appendPreferred": "SLOT",
+          "limitsWithPreferredOnly": [],
+          "appendNotPreferred": "SLOT",
+          "limitsWithNotPreferred": [
+            "HAS_NON_PREFERRED"
+          ],
+          "appendPlainRectangle": 1,
+          "limitsWithOnlyRectangle": [
+            "HAS_NON_PREFERRED"
+          ],
+          "deleteUsedSlotProperty": "ok",
+          "afterDeleteUsedProperty": {
+            "slotKeys": [],
+            "heldNodeRemoved": false,
+            "layerByName": {
+              "type": "SLOT",
+              "children": [
+                "Kept"
+              ],
+              "refFields": []
+            },
+            "existingInstanceLayers": [
+              "FRAME Gone",
+              "RECTANGLE Kept"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "slotInstanceReads": {
+        "expected": {
+          "fresh": {
+            "visited": 5,
+            "insideSlot": 3,
+            "instancesInsideSlot": 2,
+            "failures": [],
+            "findAllReadsThrew": false,
+            "lookupsById": {
+              "found": 3,
+              "missing": 0,
+              "failures": []
+            }
+          },
+          "appendInstanceToInstanceSlot": "SLOT",
+          "afterAppend": {
+            "visited": 8,
+            "insideSlot": 6,
+            "instancesInsideSlot": 4,
+            "failures": [],
+            "findAllReadsThrew": false,
+            "lookupsById": {
+              "found": 6,
+              "missing": 0,
+              "failures": []
+            }
+          },
+          "resetSlot": "ok",
+          "afterResetSlot": {
+            "visited": 5,
+            "insideSlot": 3,
+            "instancesInsideSlot": 2,
+            "failures": [],
+            "findAllReadsThrew": false,
+            "lookupsById": {
+              "found": 3,
+              "missing": 0,
+              "failures": []
+            }
+          },
+          "addedWrapRemovedByReset": true
+        },
+        "actual": {
+          "fresh": {
+            "visited": 5,
+            "insideSlot": 3,
+            "instancesInsideSlot": 2,
+            "failures": [],
+            "findAllReadsThrew": false,
+            "lookupsById": {
+              "found": 3,
+              "missing": 0,
+              "failures": []
+            }
+          },
+          "appendInstanceToInstanceSlot": "SLOT",
+          "afterAppend": {
+            "visited": 8,
+            "insideSlot": 6,
+            "instancesInsideSlot": 4,
+            "failures": [],
+            "findAllReadsThrew": false,
+            "lookupsById": {
+              "found": 6,
+              "missing": 0,
+              "failures": []
+            }
+          },
+          "resetSlot": "ok",
+          "afterResetSlot": {
+            "visited": 5,
+            "insideSlot": 3,
+            "instancesInsideSlot": 2,
+            "failures": [],
+            "findAllReadsThrew": false,
+            "lookupsById": {
+              "found": 3,
+              "missing": 0,
+              "failures": []
+            }
+          },
+          "addedWrapRemovedByReset": true
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 9,
-      "matched": 9,
+      "total": 15,
+      "matched": 15,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []
