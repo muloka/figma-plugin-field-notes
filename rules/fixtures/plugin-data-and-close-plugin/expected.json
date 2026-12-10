@@ -1,0 +1,89 @@
+{
+  "findings": [
+    {
+      "id": "plugin-data-non-string",
+      "rule": "plugin-data-non-string",
+      "path": "code.js",
+      "line": 4
+    },
+    {
+      "id": "plugin-data-non-string",
+      "rule": "plugin-data-non-string",
+      "path": "code.js",
+      "line": 5
+    },
+    {
+      "id": "plugin-data-non-string",
+      "rule": "plugin-data-non-string",
+      "path": "code.js",
+      "line": 6
+    },
+    {
+      "id": "plugin-data-non-string",
+      "rule": "plugin-data-non-string",
+      "path": "code.js",
+      "line": 7
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "code.js",
+      "line": 9
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "code.js",
+      "line": 13
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "code.js",
+      "line": 15
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "code.js",
+      "line": 22
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "code.js",
+      "line": 28
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "code.js",
+      "line": 34
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "code.js",
+      "line": 39
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "more.js",
+      "line": 2
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "more.js",
+      "line": 10
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "path": "more.js",
+      "line": 14
+    }
+  ],
+  "negativeFor": []
+}

@@ -1,0 +1,65 @@
+{
+  "findings": [
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "path": "code.js",
+      "line": 5
+    },
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "path": "code.js",
+      "line": 9
+    },
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "path": "code.js",
+      "line": 11
+    },
+    {
+      "id": "corner-radius-null-unbind",
+      "rule": "bound-field-null-unbind",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "stroke-weight-null-unbind",
+      "rule": "bound-field-null-unbind",
+      "path": "code.js",
+      "line": 15
+    },
+    {
+      "id": "effect-binding-spread",
+      "rule": "effect-binding-spread",
+      "path": "code.js",
+      "line": 17
+    },
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "path": "helpers.ts",
+      "line": 3
+    },
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "path": "helpers.ts",
+      "line": 6
+    },
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "path": "more.ts",
+      "line": 2
+    },
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "path": "more.ts",
+      "line": 5
+    }
+  ],
+  "negativeFor": []
+}

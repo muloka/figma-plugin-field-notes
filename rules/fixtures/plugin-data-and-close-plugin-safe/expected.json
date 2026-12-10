@@ -1,0 +1,7 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "plugin-data-non-string",
+    "close-plugin-without-return"
+  ]
+}

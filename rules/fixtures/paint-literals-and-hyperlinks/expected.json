@@ -1,0 +1,119 @@
+{
+  "findings": [
+    {
+      "id": "effect-missing-visible",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 3
+    },
+    {
+      "id": "effect-missing-visible",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 4
+    },
+    {
+      "id": "effect-missing-visible",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 8
+    },
+    {
+      "id": "effect-missing-visible",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 9
+    },
+    {
+      "id": "gradient-missing-transform",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 10
+    },
+    {
+      "id": "gradient-missing-transform",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 11
+    },
+    {
+      "id": "gradient-missing-transform",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 12
+    },
+    {
+      "id": "image-paint-missing-scale-mode",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 13
+    },
+    {
+      "id": "vector-path-missing-winding-rule",
+      "rule": "missing-required-field",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "code.js",
+      "line": 16
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "code.js",
+      "line": 17
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "code.js",
+      "line": 18
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "code.js",
+      "line": 19
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "code.js",
+      "line": 20
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "code.js",
+      "line": 21
+    },
+    {
+      "id": "gradient-missing-transform",
+      "rule": "missing-required-field",
+      "path": "more.js",
+      "line": 2
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "more.js",
+      "line": 3
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "more.js",
+      "line": 4
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "path": "more.js",
+      "line": 5
+    }
+  ],
+  "negativeFor": []
+}

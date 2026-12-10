@@ -1,0 +1,9 @@
+{
+  "name": "Paint literals and hyperlinks, safe uses",
+  "id": "fixture-paint-literals-and-hyperlinks-safe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ]
+}

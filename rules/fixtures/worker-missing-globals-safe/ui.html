@@ -1,0 +1,13 @@
+<!doctype html>
+<html>
+<body>
+<script>
+  // ui.html has these globals: nothing here is flagged.
+  const enc = new TextEncoder();
+  const u = new URL(location.href);
+  crypto.getRandomValues(new Uint8Array(4));
+  const copy = structuredClone({ a: 1 });
+  window.onmessage = (e) => parent.postMessage({ pluginMessage: e.data }, '*');
+</script>
+</body>
+</html>

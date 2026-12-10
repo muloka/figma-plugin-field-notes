@@ -1,0 +1,9 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "fill-before-append",
+    "corner-radius-null-unbind",
+    "stroke-weight-null-unbind",
+    "effect-binding-spread"
+  ]
+}

@@ -107,6 +107,88 @@ class SharedFixtureTests(unittest.TestCase):
         self.assertEqual(actual, [])
         self.assertNotEqual(actual, expected["findings"])
 
+    def _extra_without_guards(self, case: str, replace: dict) -> list[tuple[str, int, str]]:
+        """Run a fixture with some rules' guards replaced; return the findings it doesn't expect."""
+        # Check the ids before changing anything, so a misspelled id can't leave other guards changed
+        self.assertLessEqual(set(replace), {rule.id for rule in RULES})
+        saved = {}
+        try:
+            for rule in RULES:
+                if rule.id in replace:
+                    saved[rule.id] = rule.data["guard"]
+                    rule.data["guard"] = replace[rule.id](rule.data["guard"])
+            actual, expected = run_fixture(FIXTURES_DIR / case)
+        finally:
+            for rule in RULES:
+                if rule.id in saved:
+                    rule.data["guard"] = saved[rule.id]
+        return [(f["path"], f["line"], f["id"]) for f in actual if f not in expected["findings"]]
+
+    def test_fixture_runner_fails_when_the_feature_check_guards_are_removed(self) -> None:
+        # Negative control: without the typeof, import.meta and own-crypto guards, checked globals are flagged again
+        ids = [
+            "worker-global-text-encoder",
+            "worker-global-text-decoder",
+            "worker-global-url",
+            "worker-global-url-search-params",
+            "worker-global-structured-clone",
+            "worker-global-crypto",
+        ]
+        extra = self._extra_without_guards("worker-missing-globals-safe", {i: lambda g: None for i in ids})
+        self.assertEqual(
+            extra,
+            [
+                ("code.js", 4, "worker-global-text-encoder"),
+                ("code.js", 7, "worker-global-text-decoder"),
+                ("code.js", 12, "worker-global-structured-clone"),
+                ("code.js", 14, "worker-global-crypto"),
+                ("code.js", 15, "worker-global-url"),
+                ("crypto-check.js", 3, "worker-global-crypto"),
+                ("ids.test.js", 4, "worker-global-crypto"),
+                ("lookalikes.js", 7, "worker-global-crypto"),
+                ("lookalikes.js", 9, "worker-global-url-search-params"),
+                # each typeof form, and the other globalThis.crypto checks
+                ("more.js", 2, "worker-global-text-encoder"),
+                ("more.js", 3, "worker-global-text-decoder"),
+                ("more.js", 4, "worker-global-url"),
+                ("more.js", 5, "worker-global-url-search-params"),
+                ("more.js", 7, "worker-global-crypto"),
+                ("more.js", 8, "worker-global-crypto"),
+                # classes and crypto imported from Node's own modules, more than 10 lines above
+                ("node-modules.test.js", 14, "worker-global-text-encoder"),
+                ("node-modules.test.js", 15, "worker-global-text-decoder"),
+                ("node-modules.test.js", 16, "worker-global-url"),
+                ("node-modules.test.js", 17, "worker-global-url-search-params"),
+                ("node-modules.test.js", 18, "worker-global-crypto"),
+                ("node-modules.test.js", 21, "worker-global-structured-clone"),
+                ("vite.config.js", 3, "worker-global-url"),
+            ],
+        )
+
+    def test_fixture_runner_fails_when_the_websocket_import_guard_is_removed(self) -> None:
+        # Negative control: without the project-wide import guard, Node code's new WebSocket() is flagged
+        extra = self._extra_without_guards("worker-missing-globals-safe", {"worker-global-browser-class": lambda g: None})
+        self.assertEqual(extra, [("server.js", 3, "worker-global-browser-class")])
+
+    def test_fixture_runner_fails_when_the_literal_spread_guard_is_removed(self) -> None:
+        # Negative control: keeping only the field guard flags a literal whose spread may carry the field
+        ids = ["effect-missing-visible", "gradient-missing-transform", "image-paint-missing-scale-mode", "vector-path-missing-winding-rule"]
+        for rule in RULES:
+            if rule.id in ids:
+                self.assertEqual(rule.data["guard"]["params"]["guards"][-1]["params"]["text"], "...")
+        extra = self._extra_without_guards(
+            "paint-literals-and-hyperlinks-safe", {i: lambda g: g["params"]["guards"][0] for i in ids}
+        )
+        self.assertEqual(
+            extra,
+            [
+                ("code.js", 4, "effect-missing-visible"),
+                ("code.js", 15, "gradient-missing-transform"),
+                ("code.js", 16, "image-paint-missing-scale-mode"),
+                ("code.js", 17, "vector-path-missing-winding-rule"),
+            ],
+        )
+
 
 class LintPluginTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -134,6 +216,70 @@ class LintPluginTests(unittest.TestCase):
         self.assertTrue(messages[14].startswith("setExplicitVariableModeForCollection() given a collection id throws"))
         self.assertTrue(messages[17].startswith("clearExplicitVariableModeForCollection() given a collection id throws"))
         self.assertNotIn(20, messages)
+
+    def test_messages_name_the_global_the_node_and_the_field(self) -> None:
+        def messages(case: str) -> dict[int, str]:
+            found = lint_paths([FIXTURES_DIR / case], base_dir=FIXTURES_DIR / case)
+            return {f.line: f.message for f in found if f.path == "code.js"}
+
+        globals_ = messages("worker-missing-globals")
+        self.assertTrue(globals_[3].startswith("TextEncoder is undefined in code.js"))
+        self.assertTrue(globals_[4].startswith("TextDecoder is undefined in code.js"))
+        self.assertTrue(globals_[9].startswith("URLSearchParams is undefined in code.js"))
+        self.assertIn("so crypto.randomUUID throws", globals_[11])
+        self.assertIn("so crypto.subtle throws", globals_[15])
+        self.assertIn("hash or encrypt with a pure-JS library", globals_[15])
+        self.assertTrue(globals_[13].startswith("WebSocket is undefined in code.js"))
+        layout = messages("layout-and-bindings")
+        self.assertTrue(layout[5].startswith("child.layoutSizingHorizontal = 'FILL' further down"))
+        self.assertIn("call parent.appendChild(child) first", layout[5])
+        self.assertTrue(layout[9].startswith("label.layoutSizingVertical = 'FILL'"))
+        self.assertIn("pass null for topLeftRadius", layout[14])
+        self.assertIn("pass null for strokeTopWeight", layout[15])
+        close = messages("plugin-data-and-close-plugin")
+        self.assertIn("at the top level, where return doesn't compile", close[9])
+
+    def test_websocket_import_guard_reads_each_import_form(self) -> None:
+        # A Node file that imports WebSocket at run time hides new WebSocket() everywhere; a type-only import doesn't
+        forms = {
+            "const WebSocket = require('ws');": False,
+            "const { WebSocket } = require('ws');": False,
+            "import WebSocket from 'ws';": False,
+            "import * as WebSocket from 'ws';": False,
+            "import {\n  WebSocket,\n  WebSocketServer\n} from 'ws';": False,
+            "import ws, { WebSocket } from 'ws';": False,
+            "import type { WebSocket } from 'ws';": True,
+            "import { WebSocketServer } from 'ws';": True,
+        }
+        for i, (line, flagged) in enumerate(forms.items()):
+            with self.subTest(form=line):
+                root = self.root / f"case{i}"
+                write_file(root / "code.js", "figma.notify('x');\nconst ws = new WebSocket(url);\n")
+                write_file(root / "server.ts", line + "\n")
+                ids = [f.id for f in lint_paths([root], base_dir=root)]
+                self.assertEqual("worker-global-browser-class" in ids, flagged)
+
+    def test_typeof_check_counts_up_to_10_lines_above(self) -> None:
+        for gap, flagged in ((9, False), (10, True)):
+            with self.subTest(lines_between=gap):
+                root = self.root / f"typeof{gap}"
+                filler = "figma.notify('x');\n" * gap
+                write_file(root / "code.js", "if (typeof URL === 'function') {\n" + filler + "  const u = new URL(s);\n}\n")
+                ids = [f.id for f in lint_paths([root], base_dir=root)]
+                self.assertEqual("worker-global-url" in ids, flagged)
+
+    def test_fill_before_append_looks_800_characters_ahead(self) -> None:
+        # FILL set within the window is flagged; past it, it isn't
+        for filler, flagged in ((700, True), (900, False)):
+            with self.subTest(filler=filler):
+                root = self.root / f"fill{filler}"
+                pad = "x".join(["a"] * (filler // 2))
+                write_file(
+                    root / "code.js",
+                    f"const card = figma.createFrame();\nconst pad = '{pad}';\ncard.layoutSizingHorizontal = 'FILL';\n",
+                )
+                ids = [f.id for f in lint_paths([root], base_dir=root)]
+                self.assertEqual("fill-before-append" in ids, flagged)
 
     def test_ignore_rule_accepts_shared_rule_ids_and_pattern_ids(self) -> None:
         case = FIXTURES_DIR / "all-red-flags"

@@ -1,0 +1,12 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "worker-global-text-encoder",
+    "worker-global-text-decoder",
+    "worker-global-url",
+    "worker-global-url-search-params",
+    "worker-global-structured-clone",
+    "worker-global-crypto",
+    "worker-global-browser-class"
+  ]
+}

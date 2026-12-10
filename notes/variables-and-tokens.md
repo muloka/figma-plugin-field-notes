@@ -178,6 +178,8 @@ if (effect.type === 'INNER_SHADOW') effect.color = colorVar.resolveForConsumer(n
 node.effects = [effect];
 ```
 
+The `effect-binding-spread` lint rule flags `setBoundVariableForEffect(effect, 'color', variable)` when `spread` doesn't appear in the 400 characters after the call. It doesn't flag `null` as the variable, which wasn't tested, or other fields: `radius` also applies to blurs, which have no spread.
+
 ---
 
 ### Binding `cornerRadius` binds the four corners, and `setBoundVariable('cornerRadius', null)` doesn't unbind them
@@ -203,6 +205,8 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 ```
 
 - Don't rely on a variable's `scopes` to stop a script from binding it to the wrong field. Check `variable.scopes` yourself if it matters. Which scopes a variable can have depends on its type: see [the next entry](#assigning-scopes-that-dont-fit-the-variables-type-throws-and-keeps-the-old-scopes).
+
+The `bound-field-null-unbind` lint rule flags `setBoundVariable('cornerRadius', null)`. It can't tell the node type, so it also flags a polygon's, where unbinding `cornerRadius` wasn't tested.
 
 ---
 
@@ -279,6 +283,8 @@ for (const f of ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', '
 ```
 
 - Binding a side doesn't need a stroke, so a script can restore weight bindings before or after it assigns the strokes.
+
+The `bound-field-null-unbind` lint rule flags `setBoundVariable('strokeWeight', null)`. It can't tell the node type, so it also flags the call on an ellipse, where it works.
 
 ---
 

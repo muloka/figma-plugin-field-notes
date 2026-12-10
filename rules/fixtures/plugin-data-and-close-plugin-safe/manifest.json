@@ -1,0 +1,9 @@
+{
+  "name": "Plugin data and closePlugin, safe uses",
+  "id": "fixture-plugin-data-and-close-plugin-safe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ]
+}

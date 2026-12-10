@@ -102,6 +102,8 @@ The `mixed-font-load-direct` lint rule doesn't flag a `loadFontAsync(x.fontName)
 
 **Safe pattern:** Never check `if (text.getRangeHyperlink(s, e))` or `!== null` (both are truthy for `1`) — check `link && typeof link === 'object' && 'type' in link`, or read hyperlinks via `text.getStyledTextSegments(['hyperlink'])`. Always include an explicit `https://` scheme on `URL` links and validate `NODE` IDs with `await figma.getNodeByIdAsync(id)` first.
 
+The `hyperlink-null-check` lint rule flags `getRangeHyperlink(…)` compared with `null` on either side, and the call tested directly in an `if`: `if (x.getRangeHyperlink(…))`, `if (!x.getRangeHyperlink(…))`, or followed by `&&` or `||`. It misses other forms, such as a result stored in a variable and tested later, the call after another `&&` operand, `!!`, a cast such as `(node as TextNode).getRangeHyperlink(…)`, or `?.`.
+
 ---
 
 ### Range setters for text-style properties detach the style from that range only, even when the value is the style's own

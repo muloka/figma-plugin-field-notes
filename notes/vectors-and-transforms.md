@@ -24,6 +24,8 @@ Runtime traps with `vectorPaths` SVG syntax limits, `rotation` pivot/direction a
 
 **Safe pattern:** Normalize arbitrary SVG paths to absolute uppercase `M`/`L`/`Q`/`C`/`Z` commands (or use `figma.createNodeFromSvg(svgString)` when importing full SVGs), and always set an explicit `windingRule`.
 
+The `missing-required-field` lint rule flags `vector.vectorPaths = [{ … }]` when that first path has no `windingRule`. It skips one with a spread (`...`) anywhere in it, and doesn't check the path commands.
+
 ---
 
 ### `node.rotation` pivots counter-clockwise around top-left `(x, y)` and `relativeTransform` is frozen

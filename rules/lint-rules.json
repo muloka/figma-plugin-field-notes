@@ -305,6 +305,846 @@
       "entry": "setsharedplugindata-namespaces-must-be-31000-characters-and-hyphens-are-rejected"
     },
     {
+      "id": "worker-global-text-encoder",
+      "rule": "worker-missing-global",
+      "pattern": "\\bnew\\s+(TextEncoder)\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "name": 1
+      },
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextEncoder ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextEncoder=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextEncoder!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextEncoder)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextEncoder ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextEncoder=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextEncoder!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextEncoder)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof(TextEncoder)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfReceiverAssignedAbove",
+              "params": {
+                "receiverGroup": 1,
+                "assignPattern": "(?:\\b(?:const|let|var|class|function)\\s+|\\bimport\\s+|[{,]\\s*(?=(?:TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\s*[,}][^;\\n]*(?:\\brequire\\s*\\(|\\bfrom\\b)))(TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\b",
+                "assignReceiverGroup": 1,
+                "linesAbove": 1000000
+              }
+            }
+          ]
+        }
+      },
+      "message": "{name} is undefined in code.js (the QuickJS worker); encode or decode in ui.html and send the result over postMessage, or use figma.base64Encode/base64Decode for binary data.",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "quickjs-worker-globals-what-is-actually-missing-and-what-isnt"
+    },
+    {
+      "id": "worker-global-text-decoder",
+      "rule": "worker-missing-global",
+      "pattern": "\\bnew\\s+(TextDecoder)\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "name": 1
+      },
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextDecoder ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextDecoder=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextDecoder!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof TextDecoder)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextDecoder ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextDecoder=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextDecoder!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.TextDecoder)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof(TextDecoder)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfReceiverAssignedAbove",
+              "params": {
+                "receiverGroup": 1,
+                "assignPattern": "(?:\\b(?:const|let|var|class|function)\\s+|\\bimport\\s+|[{,]\\s*(?=(?:TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\s*[,}][^;\\n]*(?:\\brequire\\s*\\(|\\bfrom\\b)))(TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\b",
+                "assignReceiverGroup": 1,
+                "linesAbove": 1000000
+              }
+            }
+          ]
+        }
+      },
+      "message": "{name} is undefined in code.js (the QuickJS worker); encode or decode in ui.html and send the result over postMessage, or use figma.base64Encode/base64Decode for binary data.",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "quickjs-worker-globals-what-is-actually-missing-and-what-isnt"
+    },
+    {
+      "id": "worker-global-url",
+      "rule": "worker-missing-global",
+      "pattern": "\\bnew\\s+(URL)\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "name": 1
+      },
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URL ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URL=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URL!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URL)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URL ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URL=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URL!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URL)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof(URL)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "import.meta",
+                "linesAbove": 0
+              }
+            },
+            {
+              "kind": "skipIfReceiverAssignedAbove",
+              "params": {
+                "receiverGroup": 1,
+                "assignPattern": "(?:\\b(?:const|let|var|class|function)\\s+|\\bimport\\s+|[{,]\\s*(?=(?:TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\s*[,}][^;\\n]*(?:\\brequire\\s*\\(|\\bfrom\\b)))(TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\b",
+                "assignReceiverGroup": 1,
+                "linesAbove": 1000000
+              }
+            }
+          ]
+        }
+      },
+      "message": "{name} is undefined in code.js (the QuickJS worker); parse the URL in ui.html and send the parts over postMessage.",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "quickjs-worker-globals-what-is-actually-missing-and-what-isnt"
+    },
+    {
+      "id": "worker-global-url-search-params",
+      "rule": "worker-missing-global",
+      "pattern": "\\bnew\\s+(URLSearchParams)\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URLSearchParams ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URLSearchParams=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URLSearchParams!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof URLSearchParams)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URLSearchParams ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URLSearchParams=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URLSearchParams!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.URLSearchParams)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof(URLSearchParams)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfReceiverAssignedAbove",
+              "params": {
+                "receiverGroup": 1,
+                "assignPattern": "(?:\\b(?:const|let|var|class|function)\\s+|\\bimport\\s+|[{,]\\s*(?=(?:TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\s*[,}][^;\\n]*(?:\\brequire\\s*\\(|\\bfrom\\b)))(TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\b",
+                "assignReceiverGroup": 1,
+                "linesAbove": 1000000
+              }
+            }
+          ]
+        }
+      },
+      "message": "URLSearchParams is undefined in code.js (the QuickJS worker); build the query string with encodeURIComponent(), or parse it in ui.html and send the parts over postMessage.",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "quickjs-worker-globals-what-is-actually-missing-and-what-isnt"
+    },
+    {
+      "id": "worker-global-structured-clone",
+      "rule": "worker-missing-global",
+      "pattern": "(?<![A-Za-z0-9_$.\\u0080-￿])(?:(?:globalThis|self|window)\\.)?(structuredClone)\\s*\\((?![^()]*\\)\\s*(?::\\s*[A-Za-z_$][A-Za-z0-9_$.<>\\[\\],| &]*)?\\{)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof structuredClone ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof structuredClone=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof structuredClone!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof structuredClone)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.structuredClone ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.structuredClone=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.structuredClone!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.structuredClone)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof(structuredClone)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfReceiverAssignedAbove",
+              "params": {
+                "receiverGroup": 1,
+                "assignPattern": "(?:\\b(?:const|let|var|class|function)\\s+|\\bimport\\s+|[{,]\\s*(?=(?:TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\s*[,}][^;\\n]*(?:\\brequire\\s*\\(|\\bfrom\\b)))(TextEncoder|TextDecoder|URL|URLSearchParams|structuredClone)\\b",
+                "assignReceiverGroup": 1,
+                "linesAbove": 1000000
+              }
+            }
+          ]
+        }
+      },
+      "message": "structuredClone is undefined in code.js (the QuickJS worker); copy with JSON.parse(JSON.stringify(value)) or by hand.",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "quickjs-worker-globals-what-is-actually-missing-and-what-isnt"
+    },
+    {
+      "id": "worker-global-crypto",
+      "rule": "worker-missing-global",
+      "pattern": "(?<![A-Za-z0-9_$.\\u0080-￿])(?:(?:globalThis|self|window)\\.)?(crypto)\\.(getRandomValues(?=\\s*\\()|randomUUID(?=\\s*\\()|subtle(?=\\s*\\.))",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "member": 2
+      },
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof crypto ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof crypto=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof crypto!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof crypto)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.crypto ",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.crypto=",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.crypto!",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof globalThis.crypto)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "typeof(crypto)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "globalThis.crypto &&",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "globalThis.crypto?",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfTextWithinLinesAbove",
+              "params": {
+                "text": "globalThis.crypto)",
+                "linesAbove": 10
+              }
+            },
+            {
+              "kind": "skipIfReceiverAssignedAbove",
+              "params": {
+                "receiverGroup": 1,
+                "assignPattern": "(?:\\b(?:const|let|var)\\s+|\\bimport\\s+(?:\\*\\s*as\\s+)?|\\bas\\s+)(crypto)\\b",
+                "assignReceiverGroup": 1,
+                "linesAbove": 1000000
+              }
+            }
+          ]
+        }
+      },
+      "message": "crypto is undefined in code.js (the QuickJS worker), so crypto.{member} throws. ui.html has only crypto.getRandomValues(): get random bytes there and send them over postMessage, and hash or encrypt with a pure-JS library.",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "quickjs-worker-globals-what-is-actually-missing-and-what-isnt"
+    },
+    {
+      "id": "worker-global-browser-class",
+      "rule": "worker-missing-global",
+      "pattern": "\\bnew\\s+(WebSocket|XMLHttpRequest)\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "name": 1
+      },
+      "guard": {
+        "kind": "skipIfProjectMatches",
+        "params": {
+          "pattern": "\\bimport\\s+(?:[A-Za-z_$][A-Za-z0-9_$]*\\s*,\\s*)?(?:\\{[^}]*\\b(?:WebSocket|XMLHttpRequest)\\b[^}]*\\}|(?:\\*\\s*as\\s+)?(?:WebSocket|XMLHttpRequest)\\b)|\\b(?:WebSocket|XMLHttpRequest)\\b[^;\\n]*=\\s*require\\s*\\(",
+          "scan": "codeOnly",
+          "role": "worker"
+        }
+      },
+      "message": "{name} is undefined in code.js (the QuickJS worker); open it in ui.html and pass messages over postMessage (fetch() does exist in code.js).",
+      "note": "notes/sandbox-and-loader.md",
+      "entry": "quickjs-worker-globals-what-is-actually-missing-and-what-isnt"
+    },
+    {
+      "id": "plugin-data-non-string",
+      "rule": "plugin-data-non-string",
+      "pattern": "\\.\\s*setPluginData\\s*\\(\\s*[^,()]+,\\s*(?:\\{|(?:-?(?:\\d+(?:\\.\\d*)?|\\.\\d+)|null)\\s*,?\\s*\\))",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "setPluginData() throws on anything but a string (an object, a number or null); store JSON.stringify(value), and pass '' to delete the key.",
+      "note": "notes/storage-and-plugin-data.md",
+      "entry": "setplugindata-rejects-non-strings-and-writing--deletes-the-key-in-setplugindata-and-setsharedplugindata"
+    },
+    {
+      "id": "close-plugin-without-return",
+      "rule": "close-plugin-without-return",
+      "pattern": "\\b(?:if\\s*\\((?:[^()]|\\([^()]*\\))*\\)|else)\\s*(?:\\{\\s*(?:(?:[^{};\\s]|\\{[^{}]*\\})(?:[^{};\\n]|\\{[^{}]*\\})*[;\\n]\\s*){0,4}figma\\.closePlugin\\s*\\((?:[^()]|\\([^()]*\\))*\\)(?!\\s*;?\\s*(?:(?:return|break|continue|throw|function|async\\s+function|class)\\b|figma\\.closePlugin\\b|\\}\\s*;?\\s*(?:else\\b|(?:return|break|continue|throw|case|default|if|function|async\\s+function|class|export)\\b|figma\\.closePlugin\\b|\\}|$)))|figma\\.closePlugin\\s*\\((?:[^()]|\\([^()]*\\))*\\)(?!\\s*;?\\s*(?:else\\b|(?:return|break|continue|throw|case|default|if|function|async\\s+function|class|export)\\b|figma\\.closePlugin\\b|\\}|$)))",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "figma.closePlugin() doesn't stop the code after it: the synchronous code that follows still runs. Inside a function, put return right after it; at the top level, where return doesn't compile, put the code that follows in an else branch or move it all into a function.",
+      "note": "notes/lifecycle-and-commands.md",
+      "entry": "figmacloseplugin-does-not-halt-execution-immediately--always-return-after-it"
+    },
+    {
+      "id": "fill-before-append",
+      "rule": "fill-before-append",
+      "pattern": "(?<![A-Za-z0-9_$.\\u0080-￿])([A-Za-z_$][A-Za-z0-9_$]*)(?:\\s*:\\s*[A-Za-z_$][A-Za-z0-9_$.]*(?:<[^<>;=]*>)?)?\\s*=\\s*(?:figma\\.create[A-Z][A-Za-z0-9_]*|[A-Za-z_$][A-Za-z0-9_$.]*\\.createInstance)\\s*\\(\\s*\\)(?:(?!(?<![A-Za-z0-9_$.\\u0080-￿])\\1\\s*=(?!=)|[(,]\\s*\\1(?:\\s*!|\\s+as\\s+[A-Za-z_$][A-Za-z0-9_$.]*)?\\s*[,)]|\\breturn\\b|=>|\\bfunction\\b)[\\s\\S]){0,800}?(?<![A-Za-z0-9_$.\\u0080-￿])\\1\\.layoutSizing(Horizontal|Vertical)\\s*=\\s*(['\"])FILL\\3",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {
+        "name": 1,
+        "axis": 2
+      },
+      "guard": null,
+      "message": "{name}.layoutSizing{axis} = 'FILL' further down runs before {name} is appended to an auto-layout parent, and throws; call parent.appendChild({name}) first.",
+      "note": "notes/nodes-layout-and-text.md",
+      "entry": "layoutsizinghorizontal--fill-throws-before-appending-and-hug-throws-on-non-auto-layout-frames"
+    },
+    {
+      "id": "corner-radius-null-unbind",
+      "rule": "bound-field-null-unbind",
+      "pattern": "\\.\\s*setBoundVariable\\s*\\(\\s*(['\"])cornerRadius\\1\\s*,\\s*null\\s*\\)",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "setBoundVariable('cornerRadius', null) leaves a frame's or rectangle's binding in place, because the binding is on its four corners; pass null for topLeftRadius, topRightRadius, bottomLeftRadius and bottomRightRadius instead.",
+      "note": "notes/variables-and-tokens.md",
+      "entry": "binding-cornerradius-binds-the-four-corners-and-setboundvariablecornerradius-null-doesnt-unbind-them"
+    },
+    {
+      "id": "stroke-weight-null-unbind",
+      "rule": "bound-field-null-unbind",
+      "pattern": "\\.\\s*setBoundVariable\\s*\\(\\s*(['\"])strokeWeight\\1\\s*,\\s*null\\s*\\)",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "setBoundVariable('strokeWeight', null) leaves a frame's or rectangle's binding in place, because the binding is on its four sides; pass null for strokeTopWeight, strokeRightWeight, strokeBottomWeight and strokeLeftWeight instead.",
+      "note": "notes/variables-and-tokens.md",
+      "entry": "binding-strokeweight-binds-the-four-sides-and-setboundvariablestrokeweight-null-doesnt-unbind-them"
+    },
+    {
+      "id": "effect-binding-spread",
+      "rule": "effect-binding-spread",
+      "pattern": "\\bsetBoundVariableForEffect\\s*\\(\\s*[^,()]+,\\s*(['\"])color\\1(?!\\s*,\\s*null\\s*\\))(?![\\s\\S]{0,400}?\\bspread\\b)",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "setBoundVariableForEffect() with 'color' bound returns the shadow with spread: 0; copy the returned effect and set spread back from the shadow you passed in before you write it.",
+      "note": "notes/variables-and-tokens.md",
+      "entry": "setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind"
+    },
+    {
+      "id": "effect-missing-visible",
+      "rule": "missing-required-field",
+      "pattern": "\\.\\s*effects\\s*=\\s*\\[\\s*(?=\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*?\\btype\\s*:\\s*(['\"])(?:DROP_SHADOW|INNER_SHADOW|LAYER_BLUR|BACKGROUND_BLUR)\\1)\\{",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "visible"
+              }
+            },
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "..."
+              }
+            }
+          ]
+        }
+      },
+      "message": "An effect written without visible fails validation (with a long union error); add visible: true, and blendMode plus an RGBA color on shadows.",
+      "note": "notes/styles-and-paints.md",
+      "entry": "effect-objects-require-visible-and-blendmode--rgba-color-on-shadows-or-fail-with-a-giant-7-type-union-error"
+    },
+    {
+      "id": "gradient-missing-transform",
+      "rule": "missing-required-field",
+      "pattern": "\\.\\s*(?:fills|strokes)\\s*=\\s*\\[\\s*(?=\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*?\\btype\\s*:\\s*(['\"])GRADIENT_(?:LINEAR|RADIAL|ANGULAR|DIAMOND)\\1)\\{",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "gradientTransform"
+              }
+            },
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "..."
+              }
+            }
+          ]
+        }
+      },
+      "message": "A gradient paint without gradientTransform fails validation; pass a 2×3 matrix such as [[1, 0, 0], [0, 1, 0]], and RGBA stop colors.",
+      "note": "notes/styles-and-paints.md",
+      "entry": "gradient-paints-require-a-23-gradienttransform-and-rgba-stop-colors-and-allow-1-stop"
+    },
+    {
+      "id": "image-paint-missing-scale-mode",
+      "rule": "missing-required-field",
+      "pattern": "\\.\\s*(?:fills|strokes)\\s*=\\s*\\[\\s*(?=\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*?\\btype\\s*:\\s*(['\"])IMAGE\\1)\\{",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "scaleMode"
+              }
+            },
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "..."
+              }
+            }
+          ]
+        }
+      },
+      "message": "An IMAGE paint without scaleMode fails validation; set scaleMode to 'FILL', 'FIT', 'CROP' or 'TILE'.",
+      "note": "notes/styles-and-paints.md",
+      "entry": "image-paints-validate-imagehash-as-sha-1-require-scalemode-and-keep-an-imagetransform-passed-with-fill"
+    },
+    {
+      "id": "vector-path-missing-winding-rule",
+      "rule": "missing-required-field",
+      "pattern": "\\.\\s*vectorPaths\\s*=\\s*\\[\\s*\\{",
+      "flags": [],
+      "scan": "noComments",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "anyOf",
+        "params": {
+          "guards": [
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "windingRule"
+              }
+            },
+            {
+              "kind": "skipIfObjectLiteralContains",
+              "params": {
+                "text": "..."
+              }
+            }
+          ]
+        }
+      },
+      "message": "A vectorPaths entry without windingRule fails validation; set windingRule to 'NONZERO', 'EVENODD' or 'NONE'.",
+      "note": "notes/vectors-and-transforms.md",
+      "entry": "vectorpaths-rejects-lowercase-relative-commands-hv-and-svg-arcs-a-and-requires-windingrule"
+    },
+    {
+      "id": "hyperlink-null-check",
+      "rule": "hyperlink-null-check",
+      "pattern": "\\bif\\s*\\(\\s*!?\\s*[A-Za-z0-9_$.\\[\\]]+\\.\\s*getRangeHyperlink\\s*\\((?:[^()]|\\([^()]*\\))*\\)\\s*(?:\\)|&&|\\|\\|)|\\.\\s*getRangeHyperlink\\s*\\((?:[^()]|\\([^()]*\\))*\\)\\s*[!=]==?\\s*null\\b|\\bnull\\s*[!=]==?\\s*[A-Za-z0-9_$.\\[\\]]+\\.\\s*getRangeHyperlink\\s*\\(",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "getRangeHyperlink() returns the number 1, not null, when the range has no link, so a truthiness check or a comparison with null treats an unlinked range as linked; check typeof link === 'object' && link !== null, or read getStyledTextSegments(['hyperlink']).",
+      "note": "notes/text-ranges-and-geometry.md",
+      "entry": "getrangehyperlink-returns-primitive-1-not-null-when-no-link-is-set--and-setrangehyperlink-silently-drops-invalid-node-ids"
+    },
+    {
       "id": "ui-web-storage",
       "rule": "ui-blocked-storage",
       "pattern": "(?<![.\\w$])(?:(?:window|globalThis)\\.)?(localStorage|sessionStorage)(?!\\s*:)",

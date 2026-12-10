@@ -34,6 +34,8 @@ Every rule has all of these keys:
 
 Source files are read as UTF-8, with invalid bytes replaced by U+FFFD. Lines are split on `\n` only: other characters that Python or Unicode treat as line breaks (`\v`, `\f`, `\x1c`–`\x1e`, `\x85`, `\u2028`, `\u2029`, a lone `\r`) stay inside their line. Guard line windows count lines the same way.
 
+Python and JavaScript differ in two ways that matter here. `\b` treats non-ASCII letters as word characters in Python and not in JavaScript, so a `\b` next to a name such as `tamaño` can match in one engine only; newer patterns use an ASCII lookaround such as `(?<![A-Za-z0-9_$.\u0080-\uFFFF])` there instead. A counted repetition such as `[\s\S]{0,800}` counts code points in Python and UTF-16 code units in JavaScript, so each character outside the Basic Multilingual Plane (an emoji, say) inside the window makes it one character shorter in JavaScript. Such a character also falls outside a `\u0080-\uFFFF` range in Python but not in JavaScript, which sees two UTF-16 surrogates, so a name containing one (`x𝒜c`) can match in Python only.
+
 For each code chunk (a JS/TS file, or one inline `<script>` of an HTML file, which is always `ui`), and for each rule in file order:
 
 1. Skip the rule if its `role` doesn't apply or it is `dynamicPageOnly` in a non-`dynamic-page` plugin.

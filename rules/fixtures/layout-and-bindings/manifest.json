@@ -1,0 +1,9 @@
+{
+  "name": "Layout and bindings",
+  "id": "fixture-layout-and-bindings",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": [
+    "figma"
+  ]
+}

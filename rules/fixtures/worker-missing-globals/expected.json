@@ -1,0 +1,107 @@
+{
+  "findings": [
+    {
+      "id": "worker-global-url",
+      "rule": "worker-missing-global",
+      "path": "cast.ts",
+      "line": 3
+    },
+    {
+      "id": "worker-global-text-encoder",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 3
+    },
+    {
+      "id": "worker-global-text-decoder",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 4
+    },
+    {
+      "id": "worker-global-url",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 7
+    },
+    {
+      "id": "worker-global-url-search-params",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 9
+    },
+    {
+      "id": "worker-global-structured-clone",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 10
+    },
+    {
+      "id": "worker-global-crypto",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 11
+    },
+    {
+      "id": "worker-global-crypto",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 12
+    },
+    {
+      "id": "worker-global-browser-class",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 13
+    },
+    {
+      "id": "worker-global-browser-class",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "worker-global-crypto",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 15
+    },
+    {
+      "id": "worker-global-structured-clone",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 16
+    },
+    {
+      "id": "worker-global-crypto",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 18
+    },
+    {
+      "id": "worker-global-text-encoder",
+      "rule": "worker-missing-global",
+      "path": "code.js",
+      "line": 20
+    },
+    {
+      "id": "worker-global-structured-clone",
+      "rule": "worker-missing-global",
+      "path": "more.js",
+      "line": 2
+    },
+    {
+      "id": "worker-global-structured-clone",
+      "rule": "worker-missing-global",
+      "path": "more.js",
+      "line": 3
+    },
+    {
+      "id": "worker-global-crypto",
+      "rule": "worker-missing-global",
+      "path": "more.js",
+      "line": 4
+    }
+  ],
+  "negativeFor": []
+}

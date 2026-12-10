@@ -25,6 +25,8 @@ frame.layoutMode = 'HORIZONTAL';
 frame.layoutSizingHorizontal = 'HUG';
 ```
 
+The `fill-before-append` lint rule flags a node created with `figma.create…()` or `.createInstance()` and set to `'FILL'` on either axis in the next 800 characters, before the node is passed to any call, such as `appendChild(node)`, `insertChild(0, node)` or a helper. It reports the line that creates the node. It stops at a reassignment of the node, a `return` or the start of a function (`=>`, `function`), so it misses `'FILL'` set inside a callback, and those words inside a string stop it too. It doesn't check `'HUG'`. The probe set `'FILL'` on a new frame without auto layout; the rule also flags auto-layout frames and other node types, for which the typings say the same thing: `'FILL'` is only valid on auto-layout children.
+
 ---
 
 ### A width-changing `node.resize()` silently resets `FILL` and `HUG` to `FIXED`

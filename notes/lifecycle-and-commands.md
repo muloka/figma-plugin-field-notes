@@ -97,3 +97,5 @@ if (figma.currentPage.selection.length === 0) {
   return;
 }
 ```
+
+The `close-plugin-without-return` lint rule flags `figma.closePlugin()` that is the body of an `if` or `else`, or is in its braces after up to 4 other lines or statements, when more code follows. It doesn't flag the call when `return`, `break`, `continue`, `throw`, another `closePlugin()`, a function or class declaration, `else` or an enclosing `}` comes next. After the closing `}`, a sibling `if`, `case`, `default` or `export` doesn't count either, since a message handler often tests its next message type with a sibling `if`. So it misses a guard clause followed by another `if` or by a declaration, and a `closePlugin()` outside an `if`. At the top level of `code.js`, `return` doesn't compile (TypeScript reports TS1108, and `new vm.Script()` throws `Illegal return statement`), so put the code that follows in an `else` or move it into a function.

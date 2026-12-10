@@ -48,6 +48,8 @@ node.fills = [{
 }];
 ```
 
+The `missing-required-field` lint rule flags a gradient literal without `gradientTransform` when it is the first item of `node.fills = [{ … }]` or `node.strokes = [{ … }]`. The probe tried only `GRADIENT_LINEAR` fills; the rule also flags the other three gradient types and strokes, which the typings declare with the same required `gradientTransform`. It skips a literal with a spread (`...`) anywhere in it, and doesn't check the stop colors.
+
 ---
 
 ### `Effect` objects require `visible` (and `blendMode` + RGBA `color` on shadows), or fail with a giant 7-type union error
@@ -71,6 +73,8 @@ node.effects = [{
 }];
 ```
 
+The `missing-required-field` lint rule flags a `DROP_SHADOW`, `INNER_SHADOW`, `LAYER_BLUR` or `BACKGROUND_BLUR` literal without `visible` when it is the first item of `node.effects = [{ … }]`. It reads only that first literal, skips one with a spread (`...`) anywhere in it, even in a nested object, and doesn't check `blendMode` or `color.a`.
+
 ---
 
 ### `IMAGE` paints validate `imageHash` as SHA-1, require `scaleMode`, and keep an `imageTransform` passed with `FILL`
@@ -82,6 +86,8 @@ node.effects = [{
 **What happens:** Assigning an `IMAGE` paint with an arbitrary non-hash string throws `in set_fills: Invalid SHA1 hash`, and omitting `scaleMode` throws `Invalid option: expected one of "FILL"|"FIT"|"CROP"|"TILE" at [0].scaleMode`. Passing `imageTransform` alongside `scaleMode: 'FILL'` does **not** throw, whereas per `@figma/plugin-typings` `imageTransform` is documented only for `scaleMode: 'CROP'`. Figma also keeps it: a non-identity `[[0.5, 0, 0.25], [0, 0.5, 0.25]]` passed with `FILL` reads back unchanged from `node.fills[0].imageTransform`, the same as with `CROP`. A `FILL` paint passed without a transform read back with the identity `[[1, 0, 0], [0, 1, 0]]` (the node's previous paint also carried the identity, so it may have been carried over rather than added). The probe only reads the paint back, so whether a `FILL` paint *renders* differently with a stored transform is unverified.
 
 **Safe pattern:** Obtain `imageHash` from `figma.createImage(bytes).hash` (or `(await figma.createImageAsync(url)).hash`, which wasn't probed), always set an explicit `scaleMode`, and use `scaleMode: 'CROP'` whenever you intend `imageTransform` to take effect. Don't read `imageTransform` on a `FILL` paint as a sign that the image is cropped: Figma keeps whatever transform you passed.
+
+The `missing-required-field` lint rule flags an `IMAGE` literal without `scaleMode` when it is the first item of `node.fills = [{ … }]` or `node.strokes = [{ … }]`; strokes weren't probed. It skips a literal with a spread (`...`) anywhere in it.
 
 ---
 

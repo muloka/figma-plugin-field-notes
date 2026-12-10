@@ -24,6 +24,8 @@ Decision matrix and runtime traps for `figma.clientStorage`, `setPluginData`, `s
 
 **Safe pattern:** Serialize structured payloads with `JSON.stringify(value)` (and `JSON.parse` on read), and use `node.setPluginData(key, '')` intentionally when deleting a key.
 
+The `plugin-data-non-string` lint rule flags `setPluginData(key, value)` when `value` is an object literal, or a number or `null` that is the whole argument: the three kinds the probe tried. It doesn't flag a variable holding one, an expression such as `100 + 'px'`, or `setSharedPluginData()`, which the probe didn't call with a non-string.
+
 ---
 
 ### `getPluginData(missingKey)` returns `""` (not `undefined` or `null`)

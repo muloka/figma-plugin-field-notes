@@ -1,0 +1,10 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "effect-missing-visible",
+    "gradient-missing-transform",
+    "image-paint-missing-scale-mode",
+    "vector-path-missing-winding-rule",
+    "hyperlink-null-check"
+  ]
+}
