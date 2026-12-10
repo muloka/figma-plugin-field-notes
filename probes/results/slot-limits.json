@@ -1,0 +1,3020 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-10",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "probe": "slot-limits"
+    },
+    "checks": {
+      "sublayerLink": {
+        "expected": {
+          "linkTextInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "linkVisibleInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "innerRefs": [],
+          "linkTextDeepInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "beforeMove": {
+            "keptText": "Per instance",
+            "editedText": "Edited instance"
+          },
+          "moveLinkedIntoSlot": "ok",
+          "afterMove": {
+            "movedParent": "Body",
+            "movedRefs": [],
+            "mainText": "Moved default",
+            "propertyStillDefined": true,
+            "layersLinkedToProperty": 0
+          },
+          "keptInstance": {
+            "found": true,
+            "parent": "Body",
+            "text": "Moved default",
+            "propertyValue": "Per instance"
+          },
+          "editedInstance": {
+            "found": false,
+            "parent": null,
+            "text": null,
+            "propertyValue": "Edited instance"
+          },
+          "setPropertyAfterMove": "ok",
+          "freshInstance": {
+            "found": true,
+            "parent": "Body",
+            "text": "Moved default",
+            "propertyValue": "Set after move"
+          },
+          "clearLinkInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "movedRefsAfterClear": [],
+          "relinkInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "deleteUnusedProperty": "ok",
+          "keptInstanceAfterDelete": {
+            "text": "Moved default"
+          },
+          "writeBackInInstance": "Written back"
+        },
+        "actual": {
+          "linkTextInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "linkVisibleInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "innerRefs": [],
+          "linkTextDeepInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "beforeMove": {
+            "keptText": "Per instance",
+            "editedText": "Edited instance"
+          },
+          "moveLinkedIntoSlot": "ok",
+          "afterMove": {
+            "movedParent": "Body",
+            "movedRefs": [],
+            "mainText": "Moved default",
+            "propertyStillDefined": true,
+            "layersLinkedToProperty": 0
+          },
+          "keptInstance": {
+            "found": true,
+            "parent": "Body",
+            "text": "Moved default",
+            "propertyValue": "Per instance"
+          },
+          "editedInstance": {
+            "found": false,
+            "parent": null,
+            "text": null,
+            "propertyValue": "Edited instance"
+          },
+          "setPropertyAfterMove": "ok",
+          "freshInstance": {
+            "found": true,
+            "parent": "Body",
+            "text": "Moved default",
+            "propertyValue": "Set after move"
+          },
+          "clearLinkInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "movedRefsAfterClear": [],
+          "relinkInSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "deleteUnusedProperty": "ok",
+          "keptInstanceAfterDelete": {
+            "text": "Moved default"
+          },
+          "writeBackInInstance": "Written back"
+        },
+        "drift": null
+      },
+      "bindRefusals": {
+        "expected": {
+          "frameInSlot": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "frameNestedInPlainFrame": {
+            "bind": "ok",
+            "refs": [
+              "slotContentId"
+            ],
+            "criteriaHasIt": true
+          },
+          "autoLayoutFrame": {
+            "bind": "ok",
+            "refs": [
+              "slotContentId"
+            ],
+            "criteriaHasIt": true
+          },
+          "frameHoldingSlot": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "heldAfter": {
+            "refs": [
+              "slotContentId"
+            ],
+            "criteriaHasIt": true
+          },
+          "nestedInstance": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "componentItself": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "frameOutsideComponent": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": null,
+            "criteriaHasIt": false
+          },
+          "frameInInstance": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "slotLayers": [
+            "Auto",
+            "Held",
+            "Main",
+            "Nested"
+          ]
+        },
+        "actual": {
+          "frameInSlot": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "frameNestedInPlainFrame": {
+            "bind": "ok",
+            "refs": [
+              "slotContentId"
+            ],
+            "criteriaHasIt": true
+          },
+          "autoLayoutFrame": {
+            "bind": "ok",
+            "refs": [
+              "slotContentId"
+            ],
+            "criteriaHasIt": true
+          },
+          "frameHoldingSlot": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "heldAfter": {
+            "refs": [
+              "slotContentId"
+            ],
+            "criteriaHasIt": true
+          },
+          "nestedInstance": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "componentItself": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "frameOutsideComponent": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": null,
+            "criteriaHasIt": false
+          },
+          "frameInInstance": {
+            "bindError": "in set_componentPropertyReferences: Slot property cannot be applied to this frame node",
+            "refs": [],
+            "criteriaHasIt": false
+          },
+          "slotLayers": [
+            "Auto",
+            "Held",
+            "Main",
+            "Nested"
+          ]
+        },
+        "drift": null
+      },
+      "slotsAndGrid": {
+        "expected": {
+          "newSlotLayout": "NONE",
+          "slotLayoutGridError": "in set_layoutMode: GRID layoutMode cannot be applied to Slot frames",
+          "slotLayoutAfterGrid": "NONE",
+          "slotLayoutVertical": "ok",
+          "createSlotInGrid": "FN grid comp",
+          "cellSlotColumn": 1,
+          "widenGrid": "ok",
+          "moveSlotCell": "ok",
+          "cellSlotColumnAfterMove": 2,
+          "slotCellFill": "ok",
+          "instanceSlot": {
+            "type": "SLOT",
+            "column": 2
+          },
+          "appendToGridCellSlot": [
+            "In cell"
+          ],
+          "gridIntoMainSlot": "GRID",
+          "gridIntoInstanceSlot": {
+            "children": [
+              "Grid in main",
+              "Grid in instance"
+            ],
+            "layoutMode": "GRID"
+          }
+        },
+        "actual": {
+          "newSlotLayout": "NONE",
+          "slotLayoutGridError": "in set_layoutMode: GRID layoutMode cannot be applied to Slot frames",
+          "slotLayoutAfterGrid": "NONE",
+          "slotLayoutVertical": "ok",
+          "createSlotInGrid": "FN grid comp",
+          "cellSlotColumn": 1,
+          "widenGrid": "ok",
+          "moveSlotCell": "ok",
+          "cellSlotColumnAfterMove": 2,
+          "slotCellFill": "ok",
+          "instanceSlot": {
+            "type": "SLOT",
+            "column": 2
+          },
+          "appendToGridCellSlot": [
+            "In cell"
+          ],
+          "gridIntoMainSlot": "GRID",
+          "gridIntoInstanceSlot": {
+            "children": [
+              "Grid in main",
+              "Grid in instance"
+            ],
+            "layoutMode": "GRID"
+          }
+        },
+        "drift": null
+      },
+      "nestedSlots": {
+        "expected": {
+          "innerIntoMainSlot": [
+            "Inner in main"
+          ],
+          "inMain": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Dot"
+            ],
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Dot"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Inner body#<id>"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotsInMain": [
+            "Inner body",
+            "Outer body"
+          ],
+          "inheritedInInstance": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Dot"
+            ],
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Dot"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Inner body#<id>"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotsInInstance": [
+            "Inner body",
+            "Outer body"
+          ],
+          "appendToInheritedInnerSlot": [
+            "Dot",
+            "Deep add"
+          ],
+          "innerIntoInstanceSlot": [
+            "Inner in main",
+            "Placed inner"
+          ],
+          "placedInInstanceSlot": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Dot"
+            ],
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Dot"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Inner body#<id>"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotsInSecondInstance": [
+            "Inner body",
+            "Inner body",
+            "Outer body"
+          ],
+          "appendToPlacedInnerSlot": [
+            "Dot",
+            "Placed add"
+          ],
+          "instancesOfInner": [
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Placed inner in Outer body",
+            "Placed inner in Outer body"
+          ],
+          "instancesOfInnerIds": {
+            "returned": 7,
+            "distinct": 7,
+            "detail": [
+              "node Inner in main in Outer body of a COMPONENT",
+              "node Inner in main in Outer body of a none, not under the probe frame",
+              "node Inner in main in Outer body of a none, not under the probe frame",
+              "node Placed inner in Outer body of a INSTANCE",
+              "node Placed inner in Outer body of a none, not under the probe frame",
+              "sublayer Inner in main in Outer body of a INSTANCE",
+              "sublayer Inner in main in Outer body of a INSTANCE"
+            ]
+          }
+        },
+        "actual": {
+          "innerIntoMainSlot": [
+            "Inner in main"
+          ],
+          "inMain": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Dot"
+            ],
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Dot"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Inner body#114:774"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotsInMain": [
+            "Inner body",
+            "Outer body"
+          ],
+          "inheritedInInstance": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Dot"
+            ],
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Dot"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Inner body#114:774"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotsInInstance": [
+            "Inner body",
+            "Outer body"
+          ],
+          "appendToInheritedInnerSlot": [
+            "Dot",
+            "Deep add"
+          ],
+          "innerIntoInstanceSlot": [
+            "Inner in main",
+            "Placed inner"
+          ],
+          "placedInInstanceSlot": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Dot"
+            ],
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Dot"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Inner body#114:774"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotsInSecondInstance": [
+            "Inner body",
+            "Inner body",
+            "Outer body"
+          ],
+          "appendToPlacedInnerSlot": [
+            "Dot",
+            "Placed add"
+          ],
+          "instancesOfInner": [
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Inner in main in Outer body",
+            "Placed inner in Outer body",
+            "Placed inner in Outer body"
+          ],
+          "instancesOfInnerIds": {
+            "returned": 7,
+            "distinct": 7,
+            "detail": [
+              "node Inner in main in Outer body of a COMPONENT",
+              "node Inner in main in Outer body of a none, not under the probe frame",
+              "node Inner in main in Outer body of a none, not under the probe frame",
+              "node Placed inner in Outer body of a INSTANCE",
+              "node Placed inner in Outer body of a none, not under the probe frame",
+              "sublayer Inner in main in Outer body of a INSTANCE",
+              "sublayer Inner in main in Outer body of a INSTANCE"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "cloneWithSlot": {
+        "expected": {
+          "original": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Default"
+            ],
+            "refIsOwnersSlotProperty": true,
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Default"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Body#<id>"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "variantCopy": {
+            "type": "COMPONENT",
+            "parentType": "PAGE",
+            "slotProperties": 0,
+            "slot": {
+              "type": "FRAME",
+              "refs": [],
+              "children": [
+                "Default"
+              ],
+              "refIsOwnersSlotProperty": false,
+              "inCriteria": false,
+              "rest": {
+                "type": "FRAME",
+                "children": [
+                  "RECTANGLE Default"
+                ],
+                "componentPropertyReferences": null,
+                "slotOrComponentFields": []
+              }
+            }
+          },
+          "variantCopyInstanceSlot": {
+            "type": "FRAME",
+            "children": [
+              "Default"
+            ]
+          },
+          "setCopy": {
+            "parentType": "PAGE",
+            "slotProperties": 1,
+            "variants": [
+              {
+                "type": "SLOT",
+                "refs": [
+                  "slotContentId"
+                ],
+                "children": [
+                  "Default"
+                ],
+                "refIsOwnersSlotProperty": true,
+                "inCriteria": true,
+                "rest": {
+                  "type": "SLOT",
+                  "children": [
+                    "RECTANGLE Default"
+                  ],
+                  "componentPropertyReferences": {
+                    "slotContentId": "Body#<id>"
+                  },
+                  "slotOrComponentFields": [
+                    "componentPropertyReferences"
+                  ]
+                }
+              },
+              {
+                "type": "SLOT",
+                "refs": [
+                  "slotContentId"
+                ],
+                "children": [],
+                "refIsOwnersSlotProperty": true,
+                "inCriteria": true,
+                "rest": {
+                  "type": "SLOT",
+                  "children": [],
+                  "componentPropertyReferences": {
+                    "slotContentId": "Body#<id>"
+                  },
+                  "slotOrComponentFields": [
+                    "componentPropertyReferences"
+                  ]
+                }
+              }
+            ],
+            "variantsShareOneProperty": true,
+            "usesOriginalKey": true
+          }
+        },
+        "actual": {
+          "original": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Default"
+            ],
+            "refIsOwnersSlotProperty": true,
+            "inCriteria": true,
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Default"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Body#114:776"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "variantCopy": {
+            "type": "COMPONENT",
+            "parentType": "PAGE",
+            "slotProperties": 0,
+            "slot": {
+              "type": "FRAME",
+              "refs": [],
+              "children": [
+                "Default"
+              ],
+              "refIsOwnersSlotProperty": false,
+              "inCriteria": false,
+              "rest": {
+                "type": "FRAME",
+                "children": [
+                  "RECTANGLE Default"
+                ],
+                "componentPropertyReferences": null,
+                "slotOrComponentFields": []
+              }
+            }
+          },
+          "variantCopyInstanceSlot": {
+            "type": "FRAME",
+            "children": [
+              "Default"
+            ]
+          },
+          "setCopy": {
+            "parentType": "PAGE",
+            "slotProperties": 1,
+            "variants": [
+              {
+                "type": "SLOT",
+                "refs": [
+                  "slotContentId"
+                ],
+                "children": [
+                  "Default"
+                ],
+                "refIsOwnersSlotProperty": true,
+                "inCriteria": true,
+                "rest": {
+                  "type": "SLOT",
+                  "children": [
+                    "RECTANGLE Default"
+                  ],
+                  "componentPropertyReferences": {
+                    "slotContentId": "Body#114:776"
+                  },
+                  "slotOrComponentFields": [
+                    "componentPropertyReferences"
+                  ]
+                }
+              },
+              {
+                "type": "SLOT",
+                "refs": [
+                  "slotContentId"
+                ],
+                "children": [],
+                "refIsOwnersSlotProperty": true,
+                "inCriteria": true,
+                "rest": {
+                  "type": "SLOT",
+                  "children": [],
+                  "componentPropertyReferences": {
+                    "slotContentId": "Body#114:776"
+                  },
+                  "slotOrComponentFields": [
+                    "componentPropertyReferences"
+                  ]
+                }
+              }
+            ],
+            "variantsShareOneProperty": true,
+            "usesOriginalKey": true
+          }
+        },
+        "drift": null
+      },
+      "restExport": {
+        "expected": {
+          "mainComponent": {
+            "type": "SLOT",
+            "children": [
+              "RECTANGLE Default"
+            ],
+            "componentPropertyReferences": {
+              "slotContentId": "Body#<id>"
+            },
+            "slotOrComponentFields": [
+              "componentPropertyReferences"
+            ]
+          },
+          "untouchedInstance": {
+            "type": "SLOT",
+            "children": [
+              "RECTANGLE Default"
+            ],
+            "componentPropertyReferences": {
+              "slotContentId": "Body#<id>"
+            },
+            "slotOrComponentFields": [
+              "componentPropertyReferences"
+            ]
+          },
+          "editedInstance": {
+            "type": "SLOT",
+            "children": [
+              "RECTANGLE Default",
+              "RECTANGLE Added"
+            ],
+            "componentPropertyReferences": {
+              "slotContentId": "Body#<id>"
+            },
+            "slotOrComponentFields": [
+              "componentPropertyReferences"
+            ]
+          },
+          "pluginPropertyValue": {
+            "type": "SLOT"
+          },
+          "restInstanceProperty": {
+            "type": "SLOT",
+            "preferredValues": []
+          }
+        },
+        "actual": {
+          "mainComponent": {
+            "type": "SLOT",
+            "children": [
+              "RECTANGLE Default"
+            ],
+            "componentPropertyReferences": {
+              "slotContentId": "Body#114:782"
+            },
+            "slotOrComponentFields": [
+              "componentPropertyReferences"
+            ]
+          },
+          "untouchedInstance": {
+            "type": "SLOT",
+            "children": [
+              "RECTANGLE Default"
+            ],
+            "componentPropertyReferences": {
+              "slotContentId": "Body#114:782"
+            },
+            "slotOrComponentFields": [
+              "componentPropertyReferences"
+            ]
+          },
+          "editedInstance": {
+            "type": "SLOT",
+            "children": [
+              "RECTANGLE Default",
+              "RECTANGLE Added"
+            ],
+            "componentPropertyReferences": {
+              "slotContentId": "Body#114:782"
+            },
+            "slotOrComponentFields": [
+              "componentPropertyReferences"
+            ]
+          },
+          "pluginPropertyValue": {
+            "type": "SLOT"
+          },
+          "restInstanceProperty": {
+            "type": "SLOT",
+            "preferredValues": []
+          }
+        },
+        "drift": null
+      },
+      "variantSwitch": {
+        "expected": {
+          "slotLayout": "NONE",
+          "untouched": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#0066ff",
+              "glyphX": 0
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            }
+          },
+          "replaced": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            }
+          },
+          "glyphRecolored": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            }
+          },
+          "glyphMoved": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            }
+          },
+          "childAdded": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            }
+          },
+          "emptied": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            }
+          },
+          "afterMainRecolor": {
+            "untouched": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#00cc33",
+              "glyphX": 0
+            },
+            "replaced": {
+              "state": "rest",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "glyphRecolored": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            },
+            "glyphMoved": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            },
+            "childAdded": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "emptied": {
+              "state": "rest",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            }
+          },
+          "afterMainResizeAndAdd": {
+            "untouched": {
+              "children": [
+                "Glyph",
+                "Badge"
+              ],
+              "glyphWidth": 20
+            },
+            "replaced": {
+              "children": [
+                "Swapped"
+              ],
+              "glyphWidth": null
+            },
+            "glyphRecolored": {
+              "children": [
+                "Glyph"
+              ],
+              "glyphWidth": 10
+            },
+            "glyphMoved": {
+              "children": [
+                "Glyph"
+              ],
+              "glyphWidth": 10
+            },
+            "childAdded": {
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphWidth": 10
+            },
+            "emptied": {
+              "children": [],
+              "glyphWidth": null
+            }
+          }
+        },
+        "actual": {
+          "slotLayout": "NONE",
+          "untouched": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#0066ff",
+              "glyphX": 0
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            }
+          },
+          "replaced": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            }
+          },
+          "glyphRecolored": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            }
+          },
+          "glyphMoved": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            }
+          },
+          "childAdded": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            }
+          },
+          "emptied": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "backToRest": "ok",
+            "restAgain": {
+              "state": "rest",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            }
+          },
+          "afterMainRecolor": {
+            "untouched": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#00cc33",
+              "glyphX": 0
+            },
+            "replaced": {
+              "state": "rest",
+              "children": [
+                "Swapped"
+              ],
+              "glyphFill": null,
+              "glyphX": null
+            },
+            "glyphRecolored": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphX": 0
+            },
+            "glyphMoved": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 7
+            },
+            "childAdded": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphFill": "#999999",
+              "glyphX": 0
+            },
+            "emptied": {
+              "state": "rest",
+              "children": [],
+              "glyphFill": null,
+              "glyphX": null
+            }
+          },
+          "afterMainResizeAndAdd": {
+            "untouched": {
+              "children": [
+                "Glyph",
+                "Badge"
+              ],
+              "glyphWidth": 20
+            },
+            "replaced": {
+              "children": [
+                "Swapped"
+              ],
+              "glyphWidth": null
+            },
+            "glyphRecolored": {
+              "children": [
+                "Glyph"
+              ],
+              "glyphWidth": 10
+            },
+            "glyphMoved": {
+              "children": [
+                "Glyph"
+              ],
+              "glyphWidth": 10
+            },
+            "childAdded": {
+              "children": [
+                "Glyph",
+                "Extra"
+              ],
+              "glyphWidth": 10
+            },
+            "emptied": {
+              "children": [],
+              "glyphWidth": null
+            }
+          }
+        },
+        "drift": null
+      },
+      "instanceMoves": {
+        "expected": {
+          "freeSlotNoLayout": "ok",
+          "freeSlotStretch": "ok",
+          "slotChildAbsolute": "ok",
+          "slotLayouts": {
+            "free": "NONE",
+            "stack": "VERTICAL"
+          },
+          "plainSlotSetup": {
+            "layoutMode": "NONE",
+            "constraints": {
+              "horizontal": "MIN",
+              "vertical": "MIN"
+            }
+          },
+          "plainChild": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "autoLayoutChild": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "absoluteChild": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "freeSlotDefault": {
+            "move": "ok",
+            "dx": 9
+          },
+          "stackSlotAbsoluteDefault": {
+            "move": "ok",
+            "dx": 9
+          },
+          "freeSlotAdded": {
+            "move": "ok",
+            "dx": 9
+          },
+          "stackAddedAbsolute": "ok",
+          "stackSlotAddedAbsolute": {
+            "move": "ok",
+            "dx": 9
+          },
+          "plainSlotDefault": {
+            "move": "ok",
+            "dx": 9
+          },
+          "stackSlotFlowDefault": {
+            "move": "ok",
+            "dx": 0
+          }
+        },
+        "actual": {
+          "freeSlotNoLayout": "ok",
+          "freeSlotStretch": "ok",
+          "slotChildAbsolute": "ok",
+          "slotLayouts": {
+            "free": "NONE",
+            "stack": "VERTICAL"
+          },
+          "plainSlotSetup": {
+            "layoutMode": "NONE",
+            "constraints": {
+              "horizontal": "MIN",
+              "vertical": "MIN"
+            }
+          },
+          "plainChild": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "autoLayoutChild": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "absoluteChild": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "freeSlotDefault": {
+            "move": "ok",
+            "dx": 9
+          },
+          "stackSlotAbsoluteDefault": {
+            "move": "ok",
+            "dx": 9
+          },
+          "freeSlotAdded": {
+            "move": "ok",
+            "dx": 9
+          },
+          "stackAddedAbsolute": "ok",
+          "stackSlotAddedAbsolute": {
+            "move": "ok",
+            "dx": 9
+          },
+          "plainSlotDefault": {
+            "move": "ok",
+            "dx": 9
+          },
+          "stackSlotFlowDefault": {
+            "move": "ok",
+            "dx": 0
+          }
+        },
+        "drift": null
+      },
+      "instancesOffPage": {
+        "expected": {
+          "mainSlotOnly": {
+            "total": 1,
+            "onPage": 1,
+            "offPage": []
+          },
+          "plusUntouchedInstance": {
+            "total": 2,
+            "onPage": 2,
+            "offPage": []
+          },
+          "plusSecondUntouchedInstance": {
+            "total": 3,
+            "onPage": 3,
+            "offPage": []
+          },
+          "placedInSecondInstance": {
+            "total": 6,
+            "onPage": 4,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "secondPlacedInSecondInstance": {
+            "total": 8,
+            "onPage": 5,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "innerSlotEditedInFirstInstance": {
+            "total": 9,
+            "onPage": 5,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "secondInstanceRemoved": {
+            "total": 6,
+            "onPage": 2,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "firstInstanceRemoved": {
+            "total": 5,
+            "onPage": 1,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          }
+        },
+        "actual": {
+          "mainSlotOnly": {
+            "total": 1,
+            "onPage": 1,
+            "offPage": []
+          },
+          "plusUntouchedInstance": {
+            "total": 2,
+            "onPage": 2,
+            "offPage": []
+          },
+          "plusSecondUntouchedInstance": {
+            "total": 3,
+            "onPage": 3,
+            "offPage": []
+          },
+          "placedInSecondInstance": {
+            "total": 6,
+            "onPage": 4,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "secondPlacedInSecondInstance": {
+            "total": 8,
+            "onPage": 5,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "innerSlotEditedInFirstInstance": {
+            "total": 9,
+            "onPage": 5,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "secondInstanceRemoved": {
+            "total": 6,
+            "onPage": 2,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          },
+          "firstInstanceRemoved": {
+            "total": 5,
+            "onPage": 1,
+            "offPage": [
+              "node Placed A under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Placed B under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null",
+              "node Tally in main under a parentless node FRAME Tally body, found by id, slot refs null"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "cloneIntoSet": {
+        "expected": {
+          "moveIntoSet": "ok",
+          "slotPropertiesAfterMove": 1,
+          "copyBodyBefore": {
+            "refs": [],
+            "inCriteria": false
+          },
+          "copyRefs": {
+            "Body": "ok"
+          },
+          "copyBodyAfter": {
+            "refs": [
+              "slotContentId"
+            ],
+            "sameKey": true,
+            "inCriteria": true,
+            "children": [
+              "Default"
+            ],
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Default"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Body#<id>"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotPropertiesAfterBind": 1,
+          "refsOnLayerInsideSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "copyInstance": {
+            "type": "SLOT",
+            "children": [
+              "Default"
+            ]
+          },
+          "switchToMedium": "ok",
+          "switchedInstance": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Default"
+            ]
+          },
+          "editedSwitchToMedium": "ok",
+          "editedSwitchedInstance": {
+            "type": "SLOT",
+            "children": [
+              "Default",
+              "Added"
+            ]
+          }
+        },
+        "actual": {
+          "moveIntoSet": "ok",
+          "slotPropertiesAfterMove": 1,
+          "copyBodyBefore": {
+            "refs": [],
+            "inCriteria": false
+          },
+          "copyRefs": {
+            "Body": "ok"
+          },
+          "copyBodyAfter": {
+            "refs": [
+              "slotContentId"
+            ],
+            "sameKey": true,
+            "inCriteria": true,
+            "children": [
+              "Default"
+            ],
+            "rest": {
+              "type": "SLOT",
+              "children": [
+                "RECTANGLE Default"
+              ],
+              "componentPropertyReferences": {
+                "slotContentId": "Body#114:794"
+              },
+              "slotOrComponentFields": [
+                "componentPropertyReferences"
+              ]
+            }
+          },
+          "slotPropertiesAfterBind": 1,
+          "refsOnLayerInsideSlotError": "in set_componentPropertyReferences: Cannot set component property references on slot sublayer",
+          "copyInstance": {
+            "type": "SLOT",
+            "children": [
+              "Default"
+            ]
+          },
+          "switchToMedium": "ok",
+          "switchedInstance": {
+            "type": "SLOT",
+            "refs": [
+              "slotContentId"
+            ],
+            "children": [
+              "Default"
+            ]
+          },
+          "editedSwitchToMedium": "ok",
+          "editedSwitchedInstance": {
+            "type": "SLOT",
+            "children": [
+              "Default",
+              "Added"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "slotPropertyValue": {
+        "expected": {
+          "untouched": {
+            "keys": [
+              "preferredValues",
+              "type"
+            ],
+            "type": "SLOT",
+            "hasValue": false,
+            "valueType": "undefined",
+            "preferredValues": []
+          },
+          "edited": {
+            "keys": [
+              "preferredValues",
+              "type"
+            ],
+            "type": "SLOT",
+            "hasValue": false,
+            "valueType": "undefined",
+            "preferredValues": []
+          }
+        },
+        "actual": {
+          "untouched": {
+            "keys": [
+              "preferredValues",
+              "type"
+            ],
+            "type": "SLOT",
+            "hasValue": false,
+            "valueType": "undefined",
+            "preferredValues": []
+          },
+          "edited": {
+            "keys": [
+              "preferredValues",
+              "type"
+            ],
+            "type": "SLOT",
+            "hasValue": false,
+            "valueType": "undefined",
+            "preferredValues": []
+          }
+        },
+        "drift": null
+      },
+      "variantCarry": {
+        "expected": {
+          "untouched": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphWidth": 10,
+              "slotFill": "#ffffff"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Pressed only"
+              ],
+              "glyphFill": "#0066ff",
+              "glyphWidth": 14,
+              "slotFill": "#ffffff"
+            }
+          },
+          "glyphRecolored": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphWidth": 10,
+              "slotFill": "#ffffff"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphWidth": 10,
+              "slotFill": "#ffffff"
+            }
+          },
+          "slotFilled": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphWidth": 10,
+              "slotFill": "#ff0000"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Pressed only"
+              ],
+              "glyphFill": "#0066ff",
+              "glyphWidth": 14,
+              "slotFill": "#ff0000"
+            }
+          },
+          "afterMainAdd": {
+            "untouched": [
+              "Glyph",
+              "Badge"
+            ],
+            "glyphRecolored": [
+              "Glyph"
+            ],
+            "slotFilled": [
+              "Glyph",
+              "Badge"
+            ]
+          }
+        },
+        "actual": {
+          "untouched": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphWidth": 10,
+              "slotFill": "#ffffff"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Pressed only"
+              ],
+              "glyphFill": "#0066ff",
+              "glyphWidth": 14,
+              "slotFill": "#ffffff"
+            }
+          },
+          "glyphRecolored": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphWidth": 10,
+              "slotFill": "#ffffff"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#ff0000",
+              "glyphWidth": 10,
+              "slotFill": "#ffffff"
+            }
+          },
+          "slotFilled": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph"
+              ],
+              "glyphFill": "#999999",
+              "glyphWidth": 10,
+              "slotFill": "#ff0000"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Pressed only"
+              ],
+              "glyphFill": "#0066ff",
+              "glyphWidth": 14,
+              "slotFill": "#ff0000"
+            }
+          },
+          "afterMainAdd": {
+            "untouched": [
+              "Glyph",
+              "Badge"
+            ],
+            "glyphRecolored": [
+              "Glyph"
+            ],
+            "slotFilled": [
+              "Glyph",
+              "Badge"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "moreMoves": {
+        "expected": {
+          "setStretch": "ok",
+          "freeSlotConstraints": {
+            "horizontal": "MIN",
+            "vertical": "STRETCH"
+          },
+          "nestedInFrame": {
+            "move": "ok",
+            "dx": 9
+          },
+          "nestedInInstance": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "untouchedFlowChild": {
+            "move": "ok",
+            "dx": 0
+          },
+          "afterMainAdd": {
+            "flowChildWritten": [
+              "Stack flow"
+            ],
+            "control": [
+              "Stack flow",
+              "Main later"
+            ]
+          }
+        },
+        "actual": {
+          "setStretch": "ok",
+          "freeSlotConstraints": {
+            "horizontal": "MIN",
+            "vertical": "STRETCH"
+          },
+          "nestedInFrame": {
+            "move": "ok",
+            "dx": 9
+          },
+          "nestedInInstance": {
+            "moveError": "in set_x: This property cannot be overridden in an instance: relative-transform",
+            "dx": 0
+          },
+          "untouchedFlowChild": {
+            "move": "ok",
+            "dx": 0
+          },
+          "afterMainAdd": {
+            "flowChildWritten": [
+              "Stack flow"
+            ],
+            "control": [
+              "Stack flow",
+              "Main later"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "offPageMore": {
+        "expected": {
+          "untouched": {
+            "total": 6,
+            "onPage": 6,
+            "offPage": []
+          },
+          "childAdded": {
+            "total": 9,
+            "onPage": 7,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "inheritedRemoved": {
+            "total": 8,
+            "onPage": 6,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "inheritedRecolored": {
+            "total": 9,
+            "onPage": 6,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "inheritedMoved": {
+            "total": 10,
+            "onPage": 6,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "resetFirst": "ok",
+          "childAddedThenReset": {
+            "total": 9,
+            "onPage": 5,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "allOuterRemoved": {
+            "total": 5,
+            "onPage": 1,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "after250ms": {
+            "total": 5,
+            "onPage": 1,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          }
+        },
+        "actual": {
+          "untouched": {
+            "total": 6,
+            "onPage": 6,
+            "offPage": []
+          },
+          "childAdded": {
+            "total": 9,
+            "onPage": 7,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "inheritedRemoved": {
+            "total": 8,
+            "onPage": 6,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "inheritedRecolored": {
+            "total": 9,
+            "onPage": 6,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "inheritedMoved": {
+            "total": 10,
+            "onPage": 6,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "resetFirst": "ok",
+          "childAddedThenReset": {
+            "total": 9,
+            "onPage": 5,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "allOuterRemoved": {
+            "total": 5,
+            "onPage": 1,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          },
+          "after250ms": {
+            "total": 5,
+            "onPage": 1,
+            "offPage": [
+              "Plain added under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body",
+              "Plain in main under a parentless FRAME Plain body"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "editKinds": {
+        "expected": {
+          "untouched": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Pressed only"
+              ],
+              "glyphWidth": 14,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Pressed label",
+              "chipText": "Chip default"
+            }
+          },
+          "childAdded": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Extra"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Extra"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "textEdited": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Edited label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Edited label",
+              "chipText": "Chip default"
+            }
+          },
+          "hidden": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": false,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": false,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "opacity": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 0.5,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 0.5,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "resized": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 12,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 12,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "nestedPropSet": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip edited"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip edited"
+            }
+          },
+          "flowXWrite": {
+            "edit": {
+              "dx": 0
+            },
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "afterMainChanges": {
+            "untouched": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Badge"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "childAdded": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Extra"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "textEdited": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "hidden": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "opacity": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "resized": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "nestedPropSet": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "flowXWrite": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            }
+          }
+        },
+        "actual": {
+          "untouched": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Pressed only"
+              ],
+              "glyphWidth": 14,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Pressed label",
+              "chipText": "Chip default"
+            }
+          },
+          "childAdded": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Extra"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Extra"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "textEdited": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Edited label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Edited label",
+              "chipText": "Chip default"
+            }
+          },
+          "hidden": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": false,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": false,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "opacity": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 0.5,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 0.5,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "resized": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 12,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 12,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "nestedPropSet": {
+            "edit": "ok",
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip edited"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip edited"
+            }
+          },
+          "flowXWrite": {
+            "edit": {
+              "dx": 0
+            },
+            "before": {
+              "state": "rest",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            },
+            "toPressed": "ok",
+            "pressed": {
+              "state": "pressed",
+              "children": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "glyphWidth": 10,
+              "glyphVisible": true,
+              "glyphOpacity": 1,
+              "labelText": "Rest label",
+              "chipText": "Chip default"
+            }
+          },
+          "afterMainChanges": {
+            "untouched": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Badge"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "childAdded": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip",
+                "Extra"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "textEdited": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "hidden": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "opacity": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "resized": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "nestedPropSet": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            },
+            "flowXWrite": {
+              "slotChildren": [
+                "Glyph",
+                "Label",
+                "Chip"
+              ],
+              "backdropFill": "#00cc33"
+            }
+          }
+        },
+        "drift": null
+      },
+      "writeBackFollow": {
+        "expected": {
+          "saved": {
+            "written": "Written value",
+            "sameText": "Caption default",
+            "notWritten": "Lost value"
+          },
+          "moveIntoSlot": "ok",
+          "shownAfterMove": {
+            "written": "Caption default",
+            "sameText": "Caption default"
+          },
+          "writeBack": "ok",
+          "writeSameText": "ok",
+          "deleteProperty": "ok",
+          "after": {
+            "written": {
+              "slotChildren": [
+                "Default",
+                "Caption"
+              ],
+              "caption": "Written value"
+            },
+            "sameText": {
+              "slotChildren": [
+                "Default",
+                "Caption",
+                "Main later"
+              ],
+              "caption": "Caption default"
+            },
+            "notWritten": {
+              "slotChildren": [
+                "Default",
+                "Caption",
+                "Main later"
+              ],
+              "caption": "Caption default"
+            },
+            "control": {
+              "slotChildren": [
+                "Default",
+                "Caption",
+                "Main later"
+              ],
+              "caption": "Caption default"
+            }
+          }
+        },
+        "actual": {
+          "saved": {
+            "written": "Written value",
+            "sameText": "Caption default",
+            "notWritten": "Lost value"
+          },
+          "moveIntoSlot": "ok",
+          "shownAfterMove": {
+            "written": "Caption default",
+            "sameText": "Caption default"
+          },
+          "writeBack": "ok",
+          "writeSameText": "ok",
+          "deleteProperty": "ok",
+          "after": {
+            "written": {
+              "slotChildren": [
+                "Default",
+                "Caption"
+              ],
+              "caption": "Written value"
+            },
+            "sameText": {
+              "slotChildren": [
+                "Default",
+                "Caption",
+                "Main later"
+              ],
+              "caption": "Caption default"
+            },
+            "notWritten": {
+              "slotChildren": [
+                "Default",
+                "Caption",
+                "Main later"
+              ],
+              "caption": "Caption default"
+            },
+            "control": {
+              "slotChildren": [
+                "Default",
+                "Caption",
+                "Main later"
+              ],
+              "caption": "Caption default"
+            }
+          }
+        },
+        "drift": null
+      },
+      "cloneTypeRead": {
+        "expected": {
+          "before": {
+            "type": "FRAME",
+            "refs": []
+          },
+          "after": {
+            "heldType": "FRAME",
+            "byIdType": "FRAME",
+            "byIdSameObject": true,
+            "searchType": "FRAME",
+            "searchSameObject": true,
+            "refs": [
+              "slotContentId"
+            ],
+            "sameKey": true,
+            "inCriteria": true
+          },
+          "instanceBodyType": "SLOT"
+        },
+        "actual": {
+          "before": {
+            "type": "FRAME",
+            "refs": []
+          },
+          "after": {
+            "heldType": "FRAME",
+            "byIdType": "FRAME",
+            "byIdSameObject": true,
+            "searchType": "FRAME",
+            "searchSameObject": true,
+            "refs": [
+              "slotContentId"
+            ],
+            "sameKey": true,
+            "inCriteria": true
+          },
+          "instanceBodyType": "SLOT"
+        },
+        "drift": null
+      },
+      "nestedFollow": {
+        "expected": {
+          "fillNested": "ok",
+          "filled": {
+            "outer": [
+              "Follow inner in main"
+            ],
+            "inner": [
+              "Dot",
+              "Nested add"
+            ]
+          },
+          "control": {
+            "outer": [
+              "Follow inner in main",
+              "Outer later"
+            ],
+            "inner": [
+              "Dot",
+              "Inner later"
+            ]
+          }
+        },
+        "actual": {
+          "fillNested": "ok",
+          "filled": {
+            "outer": [
+              "Follow inner in main"
+            ],
+            "inner": [
+              "Dot",
+              "Nested add"
+            ]
+          },
+          "control": {
+            "outer": [
+              "Follow inner in main",
+              "Outer later"
+            ],
+            "inner": [
+              "Dot",
+              "Inner later"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "offPageRemove": {
+        "expected": {
+          "skipped": [],
+          "frames": [
+            "FRAME Plain body",
+            "FRAME Plain body",
+            "FRAME Plain body",
+            "FRAME Tally body",
+            "FRAME Tally body"
+          ],
+          "results": [
+            "Plain body: in remove: Removing this node is not allowed, id still finds it",
+            "Plain body: in remove: Removing this node is not allowed, id still finds it",
+            "Plain body: in remove: Removing this node is not allowed, id still finds it",
+            "Tally body: in remove: Removing this node is not allowed, id still finds it",
+            "Tally body: in remove: Removing this node is not allowed, id still finds it"
+          ],
+          "tallyInnerAfter": {
+            "total": 5,
+            "offPage": 4,
+            "unreadable": 0
+          },
+          "plainInnerAfter": {
+            "total": 5,
+            "offPage": 4,
+            "unreadable": 0
+          }
+        },
+        "actual": {
+          "skipped": [],
+          "frames": [
+            "FRAME Plain body",
+            "FRAME Plain body",
+            "FRAME Plain body",
+            "FRAME Tally body",
+            "FRAME Tally body"
+          ],
+          "results": [
+            "Plain body: in remove: Removing this node is not allowed, id still finds it",
+            "Plain body: in remove: Removing this node is not allowed, id still finds it",
+            "Plain body: in remove: Removing this node is not allowed, id still finds it",
+            "Tally body: in remove: Removing this node is not allowed, id still finds it",
+            "Tally body: in remove: Removing this node is not allowed, id still finds it"
+          ],
+          "tallyInnerAfter": {
+            "total": 5,
+            "offPage": 4,
+            "unreadable": 0
+          },
+          "plainInnerAfter": {
+            "total": 5,
+            "offPage": 4,
+            "unreadable": 0
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 19,
+      "matched": 19,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

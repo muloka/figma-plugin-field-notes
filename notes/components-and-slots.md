@@ -1,6 +1,6 @@
 # Components, properties, slots & annotations
 
-Runtime traps with suffixed component property keys, reading definitions on variants, `combineAsVariants` name parsing, Figma Slots (`SlotNode`: per-variant properties, renames, instance content and `resetSlot()`, definitions and limits, nesting, frames bound to a slot property), and annotations read/write asymmetry.
+Runtime traps with suffixed component property keys, reading definitions on variants, `combineAsVariants` name parsing, Figma Slots (`SlotNode`: per-variant properties, renames, instance content and `resetSlot()`, edits that stop a slot following variants and the main component's slot, moves in slots, definitions and limits, property links, `GRID`, nesting, frames bound to a slot property, `JSON_REST_V1` exports, `getInstancesAsync()` copies outside the document), and annotations read/write asymmetry.
 
 ---
 
@@ -68,7 +68,7 @@ const defs = owner.componentPropertyDefinitions;
 2. Trying to populate a slot via `instance.setProperties({ 'Content#...': ... })` throws `in setProperties: Slot component property values cannot be edited`. The typings document this refusal (as `cannotSetSlotProperty`) but not the message.
 3. Appending a node at `x=99, y=77` (a clone, in the probe) to a `NONE`-layout slot with `instSlot.appendChild(cloned)` leaves it at `(99, 77)`, which can put it outside the slot's bounds. This is ordinary reparenting behavior: any `appendChild` keeps local `x`/`y` (see [nodes-layout-and-text.md](nodes-layout-and-text.md)).
 
-**Safe pattern:** Call `createSlot()` on a `COMPONENT`, not on the `COMPONENT_SET`. To give several variants one slot, see the next entry. Populate an instance's slot by finding its `SLOT` child node and calling `slotNode.appendChild(child)`; validate source nodes before clearing existing slot children; and reset `child.x = 0; child.y = 0` when `slotNode.layoutMode === 'NONE'`.
+**Safe pattern:** Call `createSlot()` on a `COMPONENT`, not on the `COMPONENT_SET`. To give several variants one slot, see the next entry. Populate an instance's slot by finding its `SLOT` child node and calling `slotNode.appendChild(child)`; validate source nodes before clearing existing slot children; and reset `child.x = 0; child.y = 0` when `slotNode.layoutMode === 'NONE'`. Appending to an instance's slot is an edit, so that slot then stops following variant switches and the main component's slot (see [that entry](#editing-whats-inside-an-instances-slot-stops-it-following-variant-switches-and-the-main-components-slot)).
 
 ---
 
@@ -139,7 +139,7 @@ for (const slot of rest) {
   - Neither edited instance got `Later`, in the same turn or after the plugin yielded for 250 ms.
 - **Resetting them:** on the instance with `Default` removed, `resetSlot()` gave `Default, Later`. On the instance with the added child, see the next entry.
 
-**Safe pattern:** To undo what a plugin put in an instance's slot, call `slot.resetSlot()`, except in the case the next entry describes. `removeOverrides()` won't do it, and `instance.overrides` won't show it. An instance whose slot was edited, by adding or removing a child, doesn't receive children added to the main slot later.
+**Safe pattern:** To undo what a plugin put in an instance's slot, call `slot.resetSlot()`, except in the case the next entry describes. `removeOverrides()` won't do it, and `instance.overrides` won't show it. An instance whose slot was edited, by adding or removing a child, doesn't receive children added to the main slot later. Other edits inside the slot, such as one child's fill, text or position, also stop it following variant switches and the main component's slot (see [that entry](#editing-whats-inside-an-instances-slot-stops-it-following-variant-switches-and-the-main-components-slot)).
 
 ---
 
@@ -167,6 +167,91 @@ It didn't happen in three related cases:
 The probe didn't look at the canvas. It didn't check whether a later plugin run sees the list correctly, or whether a node from `getNodeByIdAsync()` would help.
 
 **Safe pattern:** After `resetSlot()`, check `child.removed` before reading anything else on a slot's children, and skip removed ones. Do the same inside a `findAll()` callback: Figma calls it for the removed node too, and the callback throws if it reads `name` first. Don't trust the slot's `children` list after this kind of reset. It held no live copy of the inherited child.
+
+---
+
+### Editing what's inside an instance's slot stops it following variant switches and the main component's slot
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/slot-limits.js#L503`](../probes/slot-limits.js#L503) (`variantSwitch`), [`probes/slot-limits.js#L789`](../probes/slot-limits.js#L789) (`variantCarry`), [`probes/slot-limits.js#L950`](../probes/slot-limits.js#L950) (`editKinds`), [`probes/slot-limits.js#L854`](../probes/slot-limits.js#L854) (`moreMoves`), [`probes/slot-limits.js#L1043`](../probes/slot-limits.js#L1043) (`writeBackFollow`), [`probes/slot-limits.js#L1138`](../probes/slot-limits.js#L1138) (`nestedFollow`)
+- **APIs:** `InstanceNode.setProperties`, `SlotNode.appendChild`, `BaseNodeMixin.remove`, `MinimalFillsMixin.fills`, `LayoutMixin.x`, `LayoutMixin.resize`, `TextNode.characters`, `SceneNodeMixin.visible`, `MinimalBlendMixin.opacity`
+
+**What happens:** A set had the variants `State=rest` and `State=pressed`, sharing one slot property `Icon` (see [the per-variant entry](#createslot-on-each-variant-makes-a-separate-slot-property-and-switching-variants-then-empties-the-slot)). Each variant's slot held its own `Glyph`: grey in `rest`, blue in `pressed`.
+- **Variant switches:** six instances of `rest` each got one edit in the slot. Each then switched to `pressed` and back with `setProperties({ State: … })`.
+
+  | Edit in the instance's slot | The slot after switching to `pressed` | Source |
+  | --- | --- | --- |
+  | none | the blue `Glyph` from `pressed`; grey again after switching back | probe: slot-limits.js variantSwitch |
+  | `Glyph` recoloured red | red `Glyph` | probe: slot-limits.js variantSwitch |
+  | `Glyph` moved to `x = 7` | grey `Glyph` at `x = 7` | probe: slot-limits.js variantSwitch |
+  | a child `Extra` added | grey `Glyph` and `Extra` | probe: slot-limits.js variantSwitch |
+  | `Glyph` replaced by `Swapped` | `Swapped` | probe: slot-limits.js variantSwitch |
+  | `Glyph` removed | empty | probe: slot-limits.js variantSwitch |
+
+  After any edit, both switches kept the instance's own slot content. A `Glyph` whose fill wasn't edited stayed grey, from `rest`.
+- **A kept slot, not a carried fill:** in a second set, `pressed`'s `Glyph` was 14 wide and had a sibling, `Pressed only`. After a recolour and a switch, the slot held a red `Glyph` 10 wide and no `Pressed only`: `rest`'s content, not a fill carried over to `pressed`'s `Glyph`.
+- **Changes to the main slot:** six more instances of `rest` got the same edits. Then the main component's `Glyph` in `rest` was recoloured green, resized from 10 to 20 wide, and its slot got a new child, `Badge`. Only the untouched instance followed: a green `Glyph`, 20 wide, and `Badge`. In every edited instance, no `Badge` appeared, and where `Glyph` remained, it kept the fill it had and stayed 10 wide. That includes the instance whose only edit was a new fill, and the one whose only edit was a move.
+- **More kinds of edit:** in a third set, the slot had vertical auto layout and held `Glyph`, a text layer `Label` and `Chip`, an instance of a component with a `TEXT` property. In `pressed`, `Glyph` was 14 wide, `Label` read `Pressed label`, and the slot also held `Pressed only`. Each edit went on two new instances of `rest`: one then switched to `pressed`, and the other waited for two changes to the main component. One change was outside the slot: `Backdrop`, a layer beside it, was recoloured green. The other was inside: `Badge` was added to the slot.
+
+  | Edit in the instance's slot | After switching to `pressed` | `Badge` from the main slot | `Backdrop`'s new colour | Source |
+  | --- | --- | --- | --- | --- |
+  | none | `pressed`'s content | arrived | arrived | probe: slot-limits.js editKinds |
+  | a child `Extra` added | `rest`'s content and `Extra` | missing | arrived | probe: slot-limits.js editKinds |
+  | `Label`'s text changed | `rest`'s content, with the new text | missing | arrived | probe: slot-limits.js editKinds |
+  | `Glyph` hidden (`visible = false`) | `rest`'s content, `Glyph` hidden | missing | arrived | probe: slot-limits.js editKinds |
+  | `Glyph`'s opacity set to 0.5 | `rest`'s content, `Glyph` at 0.5 | missing | arrived | probe: slot-limits.js editKinds |
+  | `Glyph` resized to 12 wide | `rest`'s content, `Glyph` 12 wide | missing | arrived | probe: slot-limits.js editKinds |
+  | `Chip`'s `TEXT` property set | `rest`'s content, with the new chip text | missing | arrived | probe: slot-limits.js editKinds |
+  | `x` written on `Glyph`, which didn't move | `rest`'s content | missing | arrived | probe: slot-limits.js editKinds |
+
+  `rest`'s content here is `Glyph` 10 wide, `Label` reading `Rest label`, and `Chip`, with no `Pressed only`.
+- **Writes that change nothing:** the `x` write in the last row set a new value that auto layout cancelled, and it counted, here and on an instance of a component with no variants. Writing the text a layer already showed didn't count: that instance still got a child added to the main slot later (see [the sublayer entry](#a-layer-inside-a-slot-cant-be-linked-to-a-component-property-and-a-linked-text-layer-moved-into-a-slot-loses-its-link-and-its-instances-text)).
+- **The slot's own fill doesn't count:** in the second set, an instance whose slot itself was filled red still switched to `pressed`'s content (the 14-wide `Glyph` and `Pressed only`) and kept the red fill. Another instance with only that edit got a child added to the main slot later, as an untouched one did; one with a recoloured `Glyph` didn't.
+- **A nested slot:** filling a slot of an instance that the outer slot holds counts as an edit of the outer slot (see [the nesting entry](#a-slot-put-inside-another-slot-or-whose-property-was-deleted-becomes-a-plain-frame-and-a-slot-refuses-main-components)).
+
+[The edited-slot entry](#an-instances-slot-content-isnt-an-override-removeoverrides-keeps-it-and-an-edited-slot-stops-picking-up-the-main-slots-new-children) shows the same for children added to the main slot after an instance's slot was edited.
+
+**Safe pattern:**
+- Treat what's inside an instance's slot as one unit. Once a plugin changes any layer in it, or adds or removes one, the slot stops following variant switches and the main component's slot. Every kind of edit the probe tried counted:
+  - a fill, text, visibility, opacity, size or position;
+  - a property of an instance in the slot;
+  - filling a slot nested in it;
+  - an `x` write that auto layout cancelled.
+- Two things didn't count: a fill on the slot itself, and writing the text a text layer already showed. Other writes of an unchanged value weren't tested.
+- Layers outside the slot still follow the main component.
+- Content that must change with the variant has to stay untouched in each instance. Other ways to vary it by variant weren't tested.
+- Moving a slot child is an edit too (see [the next entry](#an-instance-cant-move-its-own-layers-but-it-can-move-layers-in-its-slots)).
+
+**Not tested:** rotation, strokes, effects, constraints or variables on a layer in the slot; slot properties other than its fill, such as its name; a slot edited by hand in Figma; an edit undone back to the original value; what `resetSlot()` brings back after a variant switch.
+
+---
+
+### An instance can't move its own layers, but it can move layers in its slots
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/slot-limits.js#L581`](../probes/slot-limits.js#L581) (`instanceMoves`), [`probes/slot-limits.js#L854`](../probes/slot-limits.js#L854) (`moreMoves`)
+- **APIs:** `LayoutMixin.x`, `AutoLayoutChildrenMixin.layoutPositioning`, `AutoLayoutMixin.layoutMode`
+
+**What happens:**
+- **Outside slots,** setting `x` on an instance's layer throws `in set_x: This property cannot be overridden in an instance: relative-transform`. The probe tried three layers:
+  - a rectangle placed directly in the component;
+  - a child of an auto-layout frame;
+  - an absolutely placed child (`layoutPositioning: 'ABSOLUTE'`) of an auto-layout frame.
+- **Inside the instance's slots,** setting `x` worked, and the layer moved, for:
+  - the inherited child of a slot with no auto layout, with the slot's constraints left as created (`MIN`, `MIN`) or set to `{ horizontal: 'MIN', vertical: 'STRETCH' }`, which read back as set;
+  - a child added to such a slot in the instance;
+  - a rectangle in a plain frame inside such a slot;
+  - an absolutely placed inherited child of a slot with vertical auto layout;
+  - a child added to that slot in the instance and set to `ABSOLUTE` there.
+- **A child in the flow of an auto-layout slot** accepted `x` without an error and didn't move. The typings say so: setting `x` on an auto-layout child does nothing. But the write still counts as an edit. An untouched slot then stopped following variant switches and the main component's slot (see [the previous entry](#editing-whats-inside-an-instances-slot-stops-it-following-variant-switches-and-the-main-components-slot)). The probe also tried it in a slot the instance had already edited.
+- **A layer inside an instance that the main slot holds** threw the same `relative-transform` error.
+
+**Safe pattern:**
+- To let instances place content freely, put it in a slot with no auto layout, or make it an absolutely placed child of an auto-layout slot. Both constraint settings the probe tried worked.
+- Don't set `x` on a child in the flow of an auto-layout slot: it doesn't move, and the slot stops following the main component's slot.
+- A move is an edit, so after it the slot stops following variant switches and the main component's slot. Outside slots, and inside an instance in a slot, positions come from the main component.
+
+**Not tested:** `y`, `rotation`, `resize()` and `relativeTransform`; other constraint settings; a slot with horizontal auto layout; a layer in an instance added to the slot in the instance; moving by hand in Figma.
 
 ---
 
@@ -203,7 +288,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### A slot put inside another slot, or whose property was deleted, becomes a plain frame, and a slot refuses main components
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L760`](../probes/components-and-slots.js#L760) (`slotNesting`), [`probes/components-and-slots.js#L834`](../probes/components-and-slots.js#L834) (`slotDefinition`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`)
+- **Probe:** [`probes/components-and-slots.js#L760`](../probes/components-and-slots.js#L760) (`slotNesting`), [`probes/components-and-slots.js#L834`](../probes/components-and-slots.js#L834) (`slotDefinition`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`), [`probes/slot-limits.js#L339`](../probes/slot-limits.js#L339) (`nestedSlots`), [`probes/slot-limits.js#L1138`](../probes/slot-limits.js#L1138) (`nestedFollow`)
 - **APIs:** `SlotNode.appendChild`, `SlotNode.componentPropertyReferences`, `SlotNode.type`, `ComponentPropertiesMixin.deleteComponentProperty`, `ComponentNode.findAllWithCriteria`
 
 **What happens:**
@@ -213,6 +298,12 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
   - The plugin's node object for it still read `type: 'SLOT'`, with a `resetSlot` function, for the rest of that run. A `.type === 'SLOT'` test found it there; `findAllWithCriteria({ types: ['SLOT'] })` returned only the outer slot. The next entry shows the same effect the other way round.
   - Its property stayed on the component, with nothing using it.
   - Moving it on into a plain frame didn't bring the link back.
+- **An instance with a slot of its own, put in a slot:** the probe put an instance of a component with a slot (`Inner body`, holding `Dot`) in another component's slot. Unlike a slot moved in directly, its slot stayed a slot:
+  - in the main component, in an instance of it (inherited), and when the instance was appended to an instance's slot instead;
+  - in each case `type` read `SLOT`, `slotContentId` was set, and the REST export showed a `SLOT` holding `Dot`;
+  - `findAllWithCriteria({ types: ['SLOT'] })` on the outer component or instance returned it along with the outer slot;
+  - appending a child to it through the outer instance worked.
+- **Filling the inner slot is an edit of the outer one:** in another such pair, the probe filled the inner slot through one outer instance. Then it added a child to the outer main slot, and another to the inner component's slot. That instance got neither child; an untouched one got both (see [the edits entry](#editing-whats-inside-an-instances-slot-stops-it-following-variant-switches-and-the-main-components-slot)). Filling the inner slot also makes `getInstancesAsync()` return copies outside the document (see [that entry](#getinstancesasync-returns-copies-outside-the-document-of-instances-in-an-edited-slot-and-remove-cant-delete-them)).
 - **A slot moved into a plain frame:** a slot that was still linked, moved straight into a plain frame inside the component, kept its link. Instances showed it as a `SLOT` inside that frame.
 - **A deleted property:** `deleteComponentProperty()` on the property a slot uses worked. The layer kept its children, its references became `{}`, and it became a plain `FRAME` in the same way: in a clone, in the REST export, in an existing instance (with the same children), and by id in a later run. The plugin's node object for it read `SLOT` for the rest of that run, and in that run `findAllWithCriteria({ types: ['SLOT'] })` didn't return it, while a `.type` test did.
 - **What a slot refuses:**
@@ -221,7 +312,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
   - Instances of another component were accepted in both kinds of slot.
 
 **Safe pattern:**
-- Keep slots out of other slots; a plain frame is fine.
+- Keep slots out of other slots; a plain frame is fine. To nest slots, put an instance of a component that has its own slot in the outer slot. Filling the inner slot through an outer instance stops the outer slot following the main component's slot.
 - After moving a slot or deleting a property, check that `slot.componentPropertyReferences?.slotContentId` is still set. A slot without it is a plain frame to Figma, though your node object for it reads `SLOT` until the next run; in that run, use `findAllWithCriteria({ types: ['SLOT'] })` instead of a `.type` test.
 - To put a component in a slot, append an instance of it. In the main component's slot, it can't be an instance of that same component.
 
@@ -230,10 +321,10 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### A frame bound to a `SLOT` property becomes a slot, but the plugin's node object for it reads `type: 'FRAME'` for the rest of the run
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L1010`](../probes/components-and-slots.js#L1010) (`frameAsSlot`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`)
+- **Probe:** [`probes/components-and-slots.js#L1010`](../probes/components-and-slots.js#L1010) (`frameAsSlot`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`), [`probes/slot-limits.js#L229`](../probes/slot-limits.js#L229) (`bindRefusals`)
 - **APIs:** `FrameNode.componentPropertyReferences`, `FrameNode.type`, `ComponentPropertiesMixin.addComponentProperty`, `ComponentNode.findAllWithCriteria`, `ComponentNode.findAll`, `figma.getNodeByIdAsync`, `SlotNode.resetSlot`, `SlotNode.limitViolations`
 
-**What happens:** In a component, a plain frame `Area` held a rectangle `Inside`. The probe ran `addComponentProperty('Area', 'SLOT', '')` and then set `area.componentPropertyReferences = { slotContentId: key }`, which worked. Both probes made the same reads in that run; the later-run reads, the instance made before binding and the unbinding come from the second probe, which takes two runs.
+**What happens:** In a component, a plain frame `Area` held a rectangle `Inside`. The probe ran `addComponentProperty('Area', 'SLOT', '')` and then set `area.componentPropertyReferences = { slotContentId: key }`, which worked. `components-and-slots.js` and `slot-types-next-run.js` made the same reads in that run; the later-run reads, the instance made before binding and the unbinding come from `slot-types-next-run.js`, which takes two runs.
 - **In the run that bound it, through the plugin's node objects:**
   - `area.type` read `'FRAME'`, and `resetSlot` and `limitViolations` were `undefined`. It was the same after an instance was made and after the plugin yielded for 250 ms.
   - `figma.getNodeByIdAsync(area.id)` and `comp.findAllWithCriteria({ types: ['SLOT'] })` both returned that same object (`=== area`), still reading `'FRAME'`, and `comp.findAll(n => n.type === 'SLOT')` found nothing.
@@ -248,14 +339,20 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
   - In that run, both frames read `FRAME`. On the set, the criteria search found 2 and the `.type` test found 0.
   - An instance's layer was a `SLOT`, and switching variants kept the content it had been given. As in the per-variant entry above, the content was a copy: afterwards, the held slot layer and the held child both read `removed: true`.
 - **Refused:**
-  - Binding a rectangle throws `in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node`.
+  - Binding a rectangle, an instance placed in the component, or the component itself throws `in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node`.
   - Binding a frame with `GRID` layout throws `in set_componentPropertyReferences: Slot property cannot be applied to frame nodes with "GRID" layoutMode`.
-  - The typings name these refusals (`cannotApplySlotPropertyToNonFrameNode`, `cannotApplySlotPropertyToFrameWithGrid`) but don't give the messages. They also name `cannotApplySlotPropertyToFrame`, which the probe didn't trigger.
+  - Binding one of these frames throws `in set_componentPropertyReferences: Slot property cannot be applied to this frame node`:
+    - a frame inside a slot;
+    - a frame that holds a slot (that slot kept its link);
+    - a frame outside any component;
+    - a frame inside an instance.
+  - The typings name three refusals, `cannotApplySlotPropertyToNonFrameNode`, `cannotApplySlotPropertyToFrameWithGrid` and `cannotApplySlotPropertyToFrame`, but don't give the messages or say which goes with which.
+- **Accepted:** a frame inside a plain frame in the component, and a frame with vertical auto layout. Each became a slot that `findAllWithCriteria({ types: ['SLOT'] })` returned.
 - **Unbinding,** in a component of its own: an instance's slot held `Inside` and an added `Added`. Then `area.componentPropertyReferences = {}` worked, and the property stayed on the component.
   - That instance's layer, found again, was a `FRAME` holding only `Inside`: the content added in the instance was gone. The REST export agreed, and so did a later run.
   - The plugin's old object for that layer still read `SLOT`, with a `resetSlot` function, though its `children` already listed only `Inside`.
   - A new instance had a `FRAME` there.
-- **Not tested:** frames with auto layout; a frame nested deeper than a direct child of the component; two frames in one component bound to one property; whether anything refreshes the held object within the same run (creating an instance, a 250 ms yield, `getNodeByIdAsync()` and searches didn't); calling `resetSlot()` on an object that still reads `SLOT` after the layer became a frame; a frame bound by hand in Figma.
+- **Not tested:** two frames in one component bound to one property; whether anything refreshes the held object within the same run (creating an instance, a 250 ms yield, `getNodeByIdAsync()` and searches didn't); calling `resetSlot()` on an object that still reads `SLOT` after the layer became a frame; a frame bound by hand in Figma.
 
 **Safe pattern:**
 - After your plugin binds or unbinds a frame (or deletes a slot's property, or moves a slot into a slot, see above), don't trust `type` on the node objects for those layers for the rest of that run, in the main component or in instances. Lookups by id and searches return the same objects, and their slot members follow the old type.
@@ -263,6 +360,146 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 - Binding an existing frame keeps its children as the slot's default content.
 - On variants, binding each variant's frame to one property on the set gives a shared slot without `deleteComponentProperty()`. Each frame still has to be bound, and switching variants still copies the content.
 - Unbinding a slot drops content added in existing instances.
+
+---
+
+### A layer inside a slot can't be linked to a component property, and a linked text layer moved into a slot loses its link and its instances' text
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/slot-limits.js#L152`](../probes/slot-limits.js#L152) (`sublayerLink`), [`probes/slot-limits.js#L1043`](../probes/slot-limits.js#L1043) (`writeBackFollow`)
+- **APIs:** `SceneNodeMixin.componentPropertyReferences`, `SlotNode.appendChild`, `InstanceNode.setProperties`, `InstanceNode.componentProperties`, `ComponentPropertiesMixin.deleteComponentProperty`, `TextNode.characters`
+
+**What happens:**
+- **Linking:** a component had a `TEXT` property, a `BOOLEAN` property and a slot. In the slot, setting a text layer's `componentPropertyReferences` throws `in set_componentPropertyReferences: Cannot set component property references on slot sublayer`. It throws for these:
+  - `{ characters: <TEXT key> }` and `{ visible: <BOOLEAN key> }`;
+  - a text layer in a plain frame inside the slot;
+  - setting `{}` on a layer in the slot.
+- **Moving a linked layer in:** a text layer outside the slot was linked to a `TEXT` property, `Moved text`. One instance had set it to `Per instance`. Then the plugin moved the layer into the slot with `slot.appendChild()`. That worked without an error, and then:
+  - the layer's `componentPropertyReferences` read `{}`, and no layer in the component used the property. The property stayed defined.
+  - That instance showed the default text, `Moved default`. Its `componentProperties` still reported `Per instance`.
+  - An instance whose slot already had an added child didn't show the moved layer at all (see [the edited-slot entry](#an-instances-slot-content-isnt-an-override-removeoverrides-keeps-it-and-an-edited-slot-stops-picking-up-the-main-slots-new-children)).
+  - On a new instance, `setProperties()` with that property didn't throw and changed nothing. The text stayed `Moved default`, while `componentProperties` reported the value just set.
+- **Afterwards:**
+  - linking the layer again threw the slot-sublayer error;
+  - `deleteComponentProperty()` on the unused property worked, and the instance's text stayed `Moved default`;
+  - setting `characters` on the text layer in an instance's slot worked.
+- **Writing the text back:** in a second component, the probe ran the safe pattern below in its order. It read each instance's text, moved the linked layer `Caption` into the slot, set `characters` back, deleted the property, and then added `Main later` to the main slot.
+  - The instance given back its own text, `Written value`, showed it, and didn't get `Main later`. Writing the text back is an edit inside the slot (see [the edits entry](#editing-whats-inside-an-instances-slot-stops-it-following-variant-switches-and-the-main-components-slot)).
+  - These instances got `Main later`:
+    - one given the default text it already showed;
+    - one whose property had been set but wasn't written back, which kept showing the default text;
+    - an untouched one.
+
+**Safe pattern:**
+- A component property can't drive anything inside a slot. Keep text and toggles that a property should drive outside the slot.
+- To move a text layer that a property drives into a slot:
+  - Read each instance's text first. After the move, every instance that shows the layer shows the default text, and `componentProperties` no longer matches what's shown.
+  - After the move, load the layer's font and set `characters` back in each instance whose saved text differs from the default.
+  - Those instances' slots then stop following the main component's slot and variant switches. Writing the default text back doesn't cause that, and isn't needed.
+  - An instance whose slot was already edited doesn't get the layer, so there's nothing to write to. Deal with those by hand.
+  - Then delete the property, which nothing uses any more.
+
+**Not tested:** a layer moved into the slot by hand in Figma; `BOOLEAN` and `INSTANCE_SWAP` layers moved into a slot; linking an instance in a slot to an `INSTANCE_SWAP` property; properties exposed from nested instances; whether a property nothing uses stops the library from publishing.
+
+---
+
+### A slot can't use `GRID` layout, but it can be a grid cell and hold a grid
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/slot-limits.js#L285`](../probes/slot-limits.js#L285) (`slotsAndGrid`)
+- **APIs:** `AutoLayoutMixin.layoutMode`, `ComponentNode.createSlot`, `GridChildrenMixin.setGridChildPosition`, `GridChildrenMixin.gridColumnAnchorIndex`, `GridLayoutMixin.gridColumnCount`, `LayoutMixin.layoutSizingHorizontal`, `SlotNode.appendChild`
+
+**What happens:**
+- **On the slot:** a new slot from `createSlot()` had `layoutMode: 'NONE'`. Setting `'GRID'` throws `in set_layoutMode: GRID layoutMode cannot be applied to Slot frames` and leaves it `'NONE'`. The typings name this refusal `cannotApplyGridToSlot`. `'VERTICAL'` worked.
+- **A slot as a grid cell:** the probe made a component with `GRID` layout (1 row, 2 columns) holding a rectangle.
+  - `createSlot()` on it put the slot in the next free cell, column 1.
+  - After `gridColumnCount = 3`, `slot.setGridChildPosition(0, 2)` moved it to column 2, and `layoutSizingHorizontal = 'FILL'` worked.
+  - An instance's slot was in column 2 too, and accepted a child.
+- **A grid as slot content:** a frame with `GRID` layout could be appended to the main component's slot and to an instance's slot, and kept its `GRID` layout in both.
+
+**Safe pattern:** For content laid out as a grid, put a `GRID` frame inside the slot, or make the slot a cell of a component with `GRID` layout. Don't set `GRID` on the slot itself. A frame with `GRID` layout can't be bound to a `SLOT` property either (see [the bound-frame entry](#a-frame-bound-to-a-slot-property-becomes-a-slot-but-the-plugins-node-object-for-it-reads-type-frame-for-the-rest-of-the-run)).
+
+**Not tested:** a slot moved into a `GRID` frame inside a component.
+
+---
+
+### `JSON_REST_V1` exports include slot children, and `componentProperties` gives a `SLOT` property no value
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/slot-limits.js#L479`](../probes/slot-limits.js#L479) (`restExport`), [`probes/slot-limits.js#L761`](../probes/slot-limits.js#L761) (`slotPropertyValue`), [`probes/slot-limits.js#L339`](../probes/slot-limits.js#L339) (`nestedSlots`)
+- **APIs:** `ExportMixin.exportAsync`, `InstanceNode.componentProperties`, `ComponentProperties`, `SlotNode`
+
+**What happens:** A component's slot `Body` held a rectangle, `Default`. In `exportAsync({ format: 'JSON_REST_V1' })`, the slot was a node with `type: 'SLOT'`, `componentPropertyReferences: { slotContentId: <key> }` and its children:
+- for the main component: `Default`;
+- for an instance left as it was: `Default`;
+- for an instance with a rectangle `Added` appended to its slot: `Default` and `Added`.
+- Slots of instances nested in a slot were exported the same way (see [the nesting entry](#a-slot-put-inside-another-slot-or-whose-property-was-deleted-becomes-a-plain-frame-and-a-slot-refuses-main-components)).
+
+The `SLOT` property has no value:
+- On an untouched instance and on one with a child added to its slot, `instance.componentProperties[slotKey]` had only two keys: `type: 'SLOT'` and `preferredValues: []`. There's no `value`, though the typings declare `value: string | boolean`.
+- In the export, the instance's `componentProperties` held the same: `{ type: 'SLOT', preferredValues: [] }`.
+
+**Safe pattern:** To read what an instance's slot holds, walk the slot's `children` or a `JSON_REST_V1` export: both include the content. Don't look for it in `componentProperties`. After some `resetSlot()` calls, `children` can hold a removed node whose `name` throws (see [that entry](#resetslot-on-an-edited-slot-that-missed-the-main-slots-new-children-lists-the-old-inherited-child-as-a-removed-node-and-reading-its-name-throws)).
+
+**Not tested:** what Figma's REST API and its MCP server return for a slot; only the Plugin API's export was checked.
+
+---
+
+### `getInstancesAsync()` returns copies, outside the document, of instances in an edited slot, and `remove()` can't delete them
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/slot-limits.js#L646`](../probes/slot-limits.js#L646) (`instancesOffPage`), [`probes/slot-limits.js#L898`](../probes/slot-limits.js#L898) (`offPageMore`), [`probes/slot-limits.js#L1167`](../probes/slot-limits.js#L1167) (`offPageRemove`), [`probes/slot-limits.js#L339`](../probes/slot-limits.js#L339) (`nestedSlots`)
+- **APIs:** `ComponentNode.getInstancesAsync`, `BaseNodeMixin.parent`, `BaseNodeMixin.remove`, `figma.getNodeByIdAsync`, `SlotNode.resetSlot`
+
+**What happens:** The typings say `getInstancesAsync()` returns "all of the instances of this component in the document". The probe used two components:
+- `Inner`, which had a slot of its own;
+- `Outer`, whose slot `Tally body` held one instance of `Inner`, `Tally in main`.
+
+It called `Inner.getInstancesAsync()` after each of these steps, and walked each result's `parent` chain:
+
+| Step | Returned | In the document | Outside it | Source |
+| --- | --- | --- | --- | --- |
+| An `Inner` instance put in `Outer`'s slot | 1 | 1 | 0 | probe: slot-limits.js instancesOffPage |
+| An instance `O1` of `Outer` made | 2 | 2 | 0 | probe: slot-limits.js instancesOffPage |
+| A second instance `O2` made | 3 | 3 | 0 | probe: slot-limits.js instancesOffPage |
+| An `Inner` instance `Placed A` appended to `O2`'s slot | 6 | 4 | 2 | probe: slot-limits.js instancesOffPage |
+| `Placed B` appended to `O2`'s slot | 8 | 5 | 3 | probe: slot-limits.js instancesOffPage |
+| A rectangle appended to the slot of the `Inner` instance in `O1` | 9 | 5 | 4 | probe: slot-limits.js instancesOffPage |
+| `O2` removed | 6 | 2 | 4 | probe: slot-limits.js instancesOffPage |
+| `O1` removed | 5 | 1 | 4 | probe: slot-limits.js instancesOffPage |
+
+- **The results outside the document:**
+  - each one's `parent` chain ended at a `FRAME` with no parent, named after the outer slot (`Tally body`), with `componentPropertyReferences: null`;
+  - they were copies of the `Inner` instances that the edited outer slot held: `Tally in main` and `Placed A` after the first append to `O2`'s slot, then `Placed B` too. Editing the slot of `O1`'s `Tally in main` added a copy of it as well;
+  - `getNodeByIdAsync()` returned those frames, and `removed` read `false`;
+  - they were still returned after both `Outer` instances were removed.
+- **Ids:** in the document, an instance appended to an instance's slot had a plain id, while the ones an instance inherited from the main slot had `I…` ids. The copies outside the document all had plain ids.
+- **Another case:** `nestedSlots` gave 7 results for 4 instances in the document.
+- **A component with no slot of its own:** `Plain` was in the slot of a second component, `Plain outer`, which had five instances. `Plain.getInstancesAsync()` gave:
+
+  | Step | Returned | In the document | Outside it | Source |
+  | --- | --- | --- | --- | --- |
+  | Five instances of `Plain outer`, untouched | 6 | 6 | 0 | probe: slot-limits.js offPageMore |
+  | A `Plain` instance added to the first one's slot | 9 | 7 | 2 | probe: slot-limits.js offPageMore |
+  | The inherited `Plain` instance removed from the second one's slot | 8 | 6 | 2 | probe: slot-limits.js offPageMore |
+  | The inherited `Plain` instance in the third one's slot recoloured | 9 | 6 | 3 | probe: slot-limits.js offPageMore |
+  | The inherited `Plain` instance in the fourth one's slot moved | 10 | 6 | 4 | probe: slot-limits.js offPageMore |
+  | `resetSlot()` on the first one's slot | 9 | 5 | 4 | probe: slot-limits.js offPageMore |
+  | All five removed | 5 | 1 | 4 | probe: slot-limits.js offPageMore |
+  | 250 ms later | 5 | 1 | 4 | probe: slot-limits.js offPageMore |
+
+  Adding a child added copies of both children of that slot. Recolouring or moving the instance in a slot added a copy of it. Removing the slot's only instance added none, and `resetSlot()` removed none. These copies sat under a parentless `FRAME` named after the outer slot, `Plain body`.
+- **Removing them:** after both tables' steps, there were five parentless frames: two named `Tally body`, three named `Plain body`. `remove()` on each threw `in remove: Removing this node is not allowed`. `getNodeByIdAsync()` still found them, and `Inner` and `Plain` each still had 4 results outside the document.
+
+**Safe pattern:** To count or list instances in the document, keep only the results whose `parent` chain reaches it. Use the `isInDocument()` helper from [the deleted-component entry](dynamic-page-and-events.md#a-deleted-component-still-resolves-by-id-with-parent-null-and-removed-false), which also guards against a node replaced in the same turn:
+
+```js
+const inDocument = (await component.getInstancesAsync()).filter(isInDocument);
+```
+
+This keeps hidden instances, and instances inside main components on a page. A plugin can't delete the copies, so don't try to clean them up.
+
+**Not tested:** whether the frames outside the document last past the run, a save or a reload; whether other APIs, such as `figma.root.findAllWithCriteria()` or `documentchange`, see them; slots edited by hand in Figma; instances on other pages, or on pages not yet loaded under `dynamic-page`.
 
 ---
 
@@ -292,8 +529,8 @@ const clean = existing.map(function(a) {
 ### `clone()` on a variant puts the copy on the page and empties its children's `componentPropertyReferences`
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L200`](../probes/components-and-slots.js#L200) (`variantClone`)
-- **APIs:** `ComponentNode.clone`, `SceneNodeMixin.componentPropertyReferences`, `InstanceNode.setProperties`
+- **Probe:** [`probes/components-and-slots.js#L200`](../probes/components-and-slots.js#L200) (`variantClone`), [`probes/slot-limits.js#L414`](../probes/slot-limits.js#L414) (`cloneWithSlot`), [`probes/slot-limits.js#L702`](../probes/slot-limits.js#L702) (`cloneIntoSet`), [`probes/slot-limits.js#L1091`](../probes/slot-limits.js#L1091) (`cloneTypeRead`)
+- **APIs:** `ComponentNode.clone`, `ComponentSetNode.clone`, `SceneNodeMixin.componentPropertyReferences`, `InstanceNode.setProperties`
 
 **What happens:**
 - The probe built a two-variant set whose children used a `TEXT` property (`characters`), a `BOOLEAN` property (`visible`) and an `INSTANCE_SWAP` property (`mainComponent`). `variant.clone()` returned a `COMPONENT` whose parent was the page, not the set. It kept the variant's name, and the set still had two variants.
@@ -301,12 +538,19 @@ const clean = existing.map(function(a) {
 - Moving the copy into the set with `appendChild()` and renaming it to `State=pressed` didn't bring the references back. The set's property definitions didn't change.
 - On an instance of the copy, `setProperties()` with the label and badge properties didn't throw and changed nothing: the label kept its old text and the badge stayed visible. The same call on an instance of the original variant worked.
 - Copying each child's `componentPropertyReferences` from the matching child of the original variant made the copy's instances follow `setProperties()` again.
+- **Slots:** in another two-variant set, the variants shared one slot property, `Body`.
+  - `clone()` of a variant gave a copy on the page whose slot was a plain `FRAME`, with `componentPropertyReferences` `{}`, and the copy had no `SLOT` property. Its REST export and its instances showed a `FRAME` too.
+  - Moving such a copy into the set, renaming it `Size=Medium` and running the code below bound its `Body` to the set's `SLOT` property again. `findAllWithCriteria()`, the REST export and the copy's instances showed a `SLOT`, and the set still had one `SLOT` property. An instance switched from `Size=Small` to `Size=Medium` had a slot, and one with an added child kept it.
+  - In the same run, the plugin's object for that slot still read `type: 'FRAME'`. The object read before the rebind, the one `getNodeByIdAsync()` returned and the one a new search found were the same object (see [the bound-frame entry](#a-frame-bound-to-a-slot-property-becomes-a-slot-but-the-plugins-node-object-for-it-reads-type-frame-for-the-rest-of-the-run)).
+  - Setting `componentPropertyReferences` to `{}` on the layer inside that slot threw `in set_componentPropertyReferences: Cannot set component property references on slot sublayer`.
+  - `clone()` of the whole set put a set on the page with one `SLOT` property, under the same key as the original's. Both variants' slots were `SLOT`s linked to it.
 
-**Safe pattern:** After cloning a variant, move the copy into the set, then copy the references across. The probe matched children by name; with nested layers or repeated names, match by path instead.
+**Safe pattern:** After cloning a variant, move the copy into the set, give it a variant name no other variant has, then copy the references across. For a variant with a slot, that binds the slot again; cloning the whole set keeps it too. To check the slot in the same run, use `findAllWithCriteria({ types: ['SLOT'] })` or `componentPropertyReferences.slotContentId`, not `type`. The probes matched the copy's direct children by name. With nested layers or repeated names, match by path instead, and skip layers inside a slot, where setting the references throws.
 
 ```js
 const copy = variant.clone();
 variant.parent.appendChild(copy);
+copy.name = 'State=pressed'; // a variant name no other variant in the set has
 for (const child of copy.children) {
   const source = variant.findChild((n) => n.name === child.name);
   if (source && source.componentPropertyReferences) {
