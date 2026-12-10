@@ -6,7 +6,7 @@ Runtime traps when binding variables to paints, inspecting `boundVariables`, wri
 
 ### Paint variable bindings cannot use `node.setBoundVariable('fills', variable)`
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`directSetBoundVariableFills`, `setBoundVariableForPaint`)
 - **APIs:** `SceneNodeMixin.setBoundVariable`, `figma.variables.setBoundVariableForPaint`
 
@@ -24,7 +24,7 @@ rect.fills = fills;
 
 ### `node.boundVariables` returns a single alias for some fields and an array for others
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`setBoundVariableForPaint`), [`probes/variables-and-tokens.js#L192`](../probes/variables-and-tokens.js#L192) (`cornerRadiusBinding`), [`probes/variables-and-tokens.js#L270`](../probes/variables-and-tokens.js#L270) (`textRangeBindingClear`)
 - **APIs:** `SceneNodeMixin.boundVariables`, `VariableAlias`, `Variable.resolveForConsumer`
 
@@ -41,7 +41,7 @@ Code that treats every entry as an object, or every entry as an array, breaks on
 
 ### Writing variable aliases requires Figma's `VARIABLE_ALIAS` object
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L32`](../probes/variables-and-tokens.js#L32) (`variableAlias`)
 - **APIs:** `Variable.setValueForMode`, `VariableAlias`
 
@@ -57,7 +57,7 @@ aliasVar.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: targetVar.id });
 
 ### `collection.addMode()` limits are enforced only at runtime — roll back partial creates
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (Pro Plan, hit 10-mode ceiling)
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (Pro Plan, hit 10-mode ceiling)
 - **Probe:** [`probes/variables-and-tokens.js#L82`](../probes/variables-and-tokens.js#L82) (`modeLimit`)
 - **APIs:** `VariableCollection.addMode`, `figma.variables.createVariableCollection`, `VariableCollection.remove`
 
@@ -73,6 +73,68 @@ try {
 } catch (err) {
   if (col) try { col.remove(); } catch (_) {}
   throw err;
+}
+```
+
+---
+
+### A new variable has a value in every mode before you set one, and a new mode copies the last mode's values
+
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin)
+- **Probe:** [`probes/variables-and-tokens.js#L327`](../probes/variables-and-tokens.js#L327) (`unsetModeValues`), [`probes/variables-by-editor/code.js#L44`](../probes/variables-by-editor/code.js#L44) (`unsetModeValues`)
+- **APIs:** `figma.variables.createVariable`, `Variable.valuesByMode`, `Variable.setValueForMode`, `Variable.resolveForConsumer`, `VariableCollection.addMode`
+
+**What happens:**
+- `createVariable()` gives the variable a value in every mode of its collection before any `setValueForMode()`. `valuesByMode` lists every mode, and `resolveForConsumer()` on a frame set to that mode (a slide, in Slides) returns the same value. A mode nobody set reads:
+  - `FLOAT`: `0`;
+  - `COLOR`: `{ r: 1, g: 1, b: 1, a: 1 }` (white);
+  - `STRING`: `"String value"`;
+  - `BOOLEAN`: `false`.
+- Setting one mode leaves the others at these values. Neither `valuesByMode` nor `resolveForConsumer()` tells a mode nobody set from one set to the same value.
+- `addMode()` on a collection that already has variables gives each of them the value of the collection's **last** mode, not the default mode's. In a collection whose five FLOAT modes held 7, 9, 3, 11 and 5, in order, the new mode read 5, so it wasn't the default, the first other mode, the lowest or the highest either. With Light and Dark set, the new mode took Dark's value on all four types (for BOOLEAN, `true` after `false`). A variable whose last mode was unset got that mode's value, such as `0` or `"String value"`. In these runs the last mode in `collection.modes` was also the newest.
+
+**Not tested:** modes that hold an alias; what the Variables panel shows for an unset mode; variables made in the Figma UI; extended collections. FigJam has no variables. Slides gave the same results as Design.
+
+**Safe pattern:** Set every mode yourself when you create a variable, and set the new mode on each variable after `addMode()`. To report which modes were left unset, keep track of what you set; reading `valuesByMode` back can't show it:
+
+```js
+const v = figma.variables.createVariable(name, collection, 'FLOAT');
+const unset = [];
+for (const mode of collection.modes) {
+  const value = valuesByModeName[mode.name];
+  if (value === undefined) unset.push(mode.name); // valuesByMode reads 0 for it anyway
+  else v.setValueForMode(mode.modeId, value);
+}
+```
+
+---
+
+### `setValueForMode()` throws for a mode outside the variable's collection, and changes nothing
+
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin) · Pro Plan
+- **Probe:** [`probes/variables-and-tokens.js#L420`](../probes/variables-and-tokens.js#L420) (`foreignModeId`), [`probes/variables-and-tokens.js#L460`](../probes/variables-and-tokens.js#L460) (`extendedCollectionModeId`), [`probes/variables-by-editor/code.js#L118`](../probes/variables-by-editor/code.js#L118) (`foreignModeId`)
+- **APIs:** `Variable.setValueForMode`, `Variable.valuesByMode`, `VariableCollection.removeMode`, `VariableCollection.modes`, `figma.variables.getVariableCollectionByIdAsync`
+
+**What happens:** On a FLOAT variable in a collection with three modes:
+- one of its own modes was set;
+- a mode of another collection threw `in setValueForMode: mode with id <modeId> not defined for variable`;
+- an id that exists nowhere (`'999:9'`) threw the same;
+- a mode removed with `removeMode()` threw the same. `removeMode()` had already dropped that mode from `valuesByMode`;
+- a string that isn't an id (`'not-a-mode'`) threw `in setValueForMode: Invalid mode id not-a-mode`.
+
+COLOR, STRING and BOOLEAN variables also threw `in setValueForMode: mode with id <modeId> not defined for variable` for another collection's mode. Each time, `valuesByMode` was left as it was. The value wasn't stored under the other id or moved to one of the variable's own modes. Slides gave the same results.
+
+**Not tested:** extended collections, with either the parent collection's mode id or the extension's. On the Pro plan, `extend()` threw `in extend: Cannot create extended collections outside of enterprise plan.` The probe tries both when `extend()` works.
+
+**Safe pattern:** Check each mode id against the variable's own collection, and set each mode in its own `try`, so one bad id doesn't stop the rest. A variable created just before is still there when a mode fails. This check is for collections that aren't extended: the typings say a mode id of an extended collection sets an override on the extension, and the check below would refuse it.
+
+```js
+const collection = await figma.variables.getVariableCollectionByIdAsync(v.variableCollectionId);
+const own = new Set(collection.modes.map((m) => m.modeId));
+const errors = [];
+for (const [modeId, value] of Object.entries(valuesByModeId)) {
+  if (!own.has(modeId)) { errors.push({ modeId, error: 'not a mode of ' + collection.name }); continue; }
+  try { v.setValueForMode(modeId, value); } catch (e) { errors.push({ modeId, error: e.message }); }
 }
 ```
 
@@ -95,7 +157,7 @@ try {
 
 ### `setBoundVariableForEffect()` returns the effect with `spread: 0`, whichever field you bind
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L100`](../probes/variables-and-tokens.js#L100) (`effectBindingSpread`)
 - **APIs:** `figma.variables.setBoundVariableForEffect`, `DropShadowEffect`, `InnerShadowEffect`, `BlendMixin.effects`, `EffectStyle.effects`, `Variable.resolveForConsumer`
 
@@ -120,7 +182,7 @@ node.effects = [effect];
 
 ### Binding `cornerRadius` binds the four corners, and `setBoundVariable('cornerRadius', null)` doesn't unbind them
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L192`](../probes/variables-and-tokens.js#L192) (`cornerRadiusBinding`)
 - **APIs:** `SceneNodeMixin.setBoundVariable`, `SceneNodeMixin.boundVariables`, `CornerMixin.cornerRadius`, `RectangleCornerMixin.topLeftRadius`, `RectangleCornerMixin.topRightRadius`, `RectangleCornerMixin.bottomLeftRadius`, `RectangleCornerMixin.bottomRightRadius`, `Variable.scopes`
 
@@ -140,7 +202,51 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 }
 ```
 
-- Don't rely on a variable's `scopes` to stop a script from binding it to the wrong field. Check `variable.scopes` yourself if it matters.
+- Don't rely on a variable's `scopes` to stop a script from binding it to the wrong field. Check `variable.scopes` yourself if it matters. Which scopes a variable can have depends on its type: see [the next entry](#assigning-scopes-that-dont-fit-the-variables-type-throws-and-keeps-the-old-scopes).
+
+---
+
+### Assigning `scopes` that don't fit the variable's type throws, and keeps the old scopes
+
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin)
+- **Probe:** [`probes/variables-and-tokens.js#L489`](../probes/variables-and-tokens.js#L489) (`scopeAssignment`), [`probes/variables-by-editor/code.js#L157`](../probes/variables-by-editor/code.js#L157) (`scopeAssignment`)
+- **APIs:** `Variable.scopes`, `VariableScope`, `Variable.resolvedType`
+
+**What happens:** A new variable of each type starts with `scopes: ['ALL_SCOPES']`. A scope that doesn't fit the variable's type throws `in set_scopes: Invalid scope for this variable type`. The probe tried each `VariableScope` alone on each type, on a new variable each time. Each type accepted these:
+- `COLOR`: `ALL_SCOPES`, `ALL_FILLS`, `FRAME_FILL`, `SHAPE_FILL`, `TEXT_FILL`, `STROKE_COLOR`, `EFFECT_COLOR`;
+- `FLOAT`: `ALL_SCOPES`, `TEXT_CONTENT`, `CORNER_RADIUS`, `WIDTH_HEIGHT`, `GAP`, `STROKE_FLOAT`, `EFFECT_FLOAT`, `OPACITY`, `COLOR_OPACITY`, `FONT_WEIGHT`, `FONT_SIZE`, `LINE_HEIGHT`, `LETTER_SPACING`, `PARAGRAPH_SPACING`, `PARAGRAPH_INDENT`, and `TRANSFORM` (below);
+- `STRING`: `ALL_SCOPES`, `TEXT_CONTENT`, `FONT_FAMILY`, `FONT_STYLE`;
+- `BOOLEAN`: `ALL_SCOPES` only. `[]` throws the same error.
+
+- **An array is accepted or refused whole.** With one scope that doesn't fit, first or last, the assignment threw and `scopes` kept its previous value. That isn't always `['ALL_SCOPES']`: a variable set to `['STROKE_COLOR']` kept it.
+- **Other refusals,** each leaving `scopes` as it was:
+  - `ALL_SCOPES` with another scope: `in set_scopes: If ALL_SCOPES is set, other scopes cannot be set`;
+  - `ALL_FILLS` with `FRAME_FILL`: `in set_scopes: If ALL_FILLS is set, other fill scopes cannot be set`;
+  - the same scope twice: `in set_scopes: Duplicate scopes`;
+  - an unknown name: `in set_scopes: Property "scopes" failed validation: Invalid option: expected one of "ALL_SCOPES"|…|"FONT_WEIGHT" at index 0`, listing every scope;
+  - a string instead of an array: `in set_scopes: Property "scopes" failed validation: Expected array, received string`.
+- **Accepted:** `[]` on COLOR, FLOAT and STRING, read back as `[]`, and several scopes that fit. `['STROKE_COLOR', 'FRAME_FILL']` read back as `['FRAME_FILL', 'STROKE_COLOR']`, as the other order did. `FRAME_FILL`, `SHAPE_FILL` and `TEXT_FILL` together stayed three scopes, not `ALL_FILLS`.
+- **`TRANSFORM`:** the validation message lists it, but `@figma/plugin-typings` 1.143.0 doesn't have it. FLOAT accepted it, and the other types refused it. What it shows in the Figma UI wasn't checked.
+
+Scopes only choose the pickers a variable shows up in. They don't stop `setBoundVariable()` (see the [`cornerRadius` entry](#binding-cornerradius-binds-the-four-corners-and-setboundvariablecornerradius-null-doesnt-unbind-them)).
+
+**Not tested:** arrays of several scopes, and the malformed values, on types other than COLOR (each was tried on a COLOR variable); `ALL_FILLS` with a scope that isn't a fill, such as `STROKE_COLOR`; what the Variables panel shows. Slides gave the same results as Design.
+
+**Safe pattern:** Check scopes against the variable's type before assigning them. If the assignment throws, the old scopes stay, so don't treat a caught error as "scopes cleared":
+
+```js
+const SCOPES_BY_TYPE = {
+  COLOR: ['ALL_SCOPES', 'ALL_FILLS', 'FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL', 'STROKE_COLOR', 'EFFECT_COLOR'],
+  FLOAT: ['ALL_SCOPES', 'TEXT_CONTENT', 'CORNER_RADIUS', 'WIDTH_HEIGHT', 'GAP', 'STROKE_FLOAT', 'EFFECT_FLOAT', 'OPACITY',
+    'COLOR_OPACITY', 'FONT_WEIGHT', 'FONT_SIZE', 'LINE_HEIGHT', 'LETTER_SPACING', 'PARAGRAPH_SPACING', 'PARAGRAPH_INDENT'],
+  // FLOAT also accepts 'TRANSFORM', which the typings don't list; add it if you read scopes from existing variables
+  STRING: ['ALL_SCOPES', 'TEXT_CONTENT', 'FONT_FAMILY', 'FONT_STYLE'],
+  BOOLEAN: ['ALL_SCOPES'],
+};
+const wrong = scopes.filter((s) => !SCOPES_BY_TYPE[v.resolvedType].includes(s));
+if (wrong.length) throw new Error(wrong.join(', ') + " can't be used on a " + v.resolvedType + ' variable');
+v.scopes = scopes; // still throws for ALL_SCOPES with others, ALL_FILLS with other fill scopes, duplicates, and [] on BOOLEAN
+```
 
 ---
 
@@ -156,7 +262,7 @@ for (const f of ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomR
 - On an ellipse, which has no side weights, the binding was listed under `strokeWeight`, and `setBoundVariable('strokeWeight', null)` removed it.
 - A side can be bound without a stroke. On a rectangle after `strokes = []`, and on one that never had a stroke, `setBoundVariable('strokeTopWeight', v)` didn't throw. The top side read 3, then 6, the other sides kept their weight of 4, and `strokeWeight` read `figma.mixed`. After a stroke was added, the binding was still listed, and a 1× export drew a 6 px top stroke. A rectangle that kept its stroke gave the same weights.
 
-`cornerRadius` works the same way ([previous entry](#binding-cornerradius-binds-the-four-corners-and-setboundvariablecornerradius-null-doesnt-unbind-them)). Since the binding is on the sides, `strokes = []` drops it like any side binding ([`strokes = []` entry](#strokes---drops-the-variable-bindings-on-the-stroke-weights)).
+`cornerRadius` works the same way ([`cornerRadius` entry](#binding-cornerradius-binds-the-four-corners-and-setboundvariablecornerradius-null-doesnt-unbind-them)). Since the binding is on the sides, `strokes = []` drops it like any side binding ([`strokes = []` entry](#strokes---drops-the-variable-bindings-on-the-stroke-weights)).
 
 **Field-observed, not reproduced by the probe:** a field report said the other sides read 0 after binding the top side on a rectangle with no strokes. In the probe they kept their weight of 4, whether the strokes had been cleared or never set. A new rectangle, frame or ellipse started at `strokeWeight` 1, but the probe always set 4 before binding.
 
@@ -178,7 +284,7 @@ for (const f of ['strokeTopWeight', 'strokeRightWeight', 'strokeBottomWeight', '
 
 ### `setBoundVariable(field, null)` doesn't clear a text binding that covers only part of the text
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L270`](../probes/variables-and-tokens.js#L270) (`textRangeBindingClear`)
 - **APIs:** `TextNode.setBoundVariable`, `TextNode.setRangeBoundVariable`, `TextNode.getRangeBoundVariable`, `TextNode.getStyledTextSegments`
 

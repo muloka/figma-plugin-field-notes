@@ -31,6 +31,7 @@ CHECK_ASSIGN_RE = re.compile(
 )
 PLAN_TIER_NO_EXPECTATION: set[tuple[str, str]] = {
     ("variables-and-tokens", "modeLimit"),
+    ("variables-and-tokens", "extendedCollectionModeId"),
 }
 LIVE_PROBED_RE = re.compile(r"^- \*\*Live-probed:\*\* \d{4}-\d{2}-\d{2}\b")
 LIVE_PROBED_STAMP_RE = re.compile(

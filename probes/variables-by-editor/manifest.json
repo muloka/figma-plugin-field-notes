@@ -1,0 +1,8 @@
+{
+  "name": "Field Notes — Variables by Editor Probe",
+  "id": "field-notes-variables-by-editor-probe",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["slides"],
+  "documentAccess": "dynamic-page"
+}

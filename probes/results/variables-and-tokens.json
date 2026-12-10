@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-07",
+  "runDate": "2026-12-09",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "figmaPlan": "Pro Plan",
   "output": {
@@ -29,11 +29,11 @@
           "aliasObjectOk": true,
           "aliasObjectStored": {
             "type": "VARIABLE_ALIAS",
-            "id": "VariableID:60:926"
+            "id": "VariableID:96:480"
           },
           "bareStringOnColorThrew": true,
-          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode 60:33",
-          "bareStringOnStringStored": "VariableID:60:926"
+          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode 96:63",
+          "bareStringOnStringStored": "VariableID:96:480"
         },
         "drift": null
       },
@@ -66,12 +66,12 @@
           "ok": true,
           "boundWidthShape": {
             "type": "VARIABLE_ALIAS",
-            "id": "VariableID:60:927"
+            "id": "VariableID:96:481"
           },
           "boundFillsShape": [
             {
               "type": "VARIABLE_ALIAS",
-              "id": "VariableID:60:926"
+              "id": "VariableID:96:480"
             }
           ],
           "resolvedAlias": {
@@ -510,7 +510,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:933"
+                    "id": "VariableID:96:487"
                   }
                 }
               },
@@ -534,7 +534,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:933"
+                    "id": "VariableID:96:487"
                   }
                 }
               },
@@ -557,7 +557,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:933"
+                    "id": "VariableID:96:487"
                   }
                 }
               }
@@ -582,7 +582,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:933"
+                    "id": "VariableID:96:487"
                   }
                 }
               },
@@ -605,7 +605,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:933"
+                    "id": "VariableID:96:487"
                   }
                 }
               },
@@ -627,7 +627,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:933"
+                    "id": "VariableID:96:487"
                   }
                 }
               }
@@ -653,7 +653,7 @@
                 "boundVariables": {
                   "radius": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:934"
+                    "id": "VariableID:96:488"
                   }
                 }
               },
@@ -677,7 +677,7 @@
                 "boundVariables": {
                   "radius": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:934"
+                    "id": "VariableID:96:488"
                   }
                 }
               },
@@ -700,7 +700,7 @@
                 "boundVariables": {
                   "radius": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:934"
+                    "id": "VariableID:96:488"
                   }
                 }
               }
@@ -726,7 +726,7 @@
                 "boundVariables": {
                   "spread": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:934"
+                    "id": "VariableID:96:488"
                   }
                 }
               },
@@ -750,7 +750,7 @@
                 "boundVariables": {
                   "spread": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:934"
+                    "id": "VariableID:96:488"
                   }
                 }
               },
@@ -773,7 +773,7 @@
                 "boundVariables": {
                   "spread": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:60:934"
+                    "id": "VariableID:96:488"
                   }
                 }
               }
@@ -799,7 +799,7 @@
               "boundVariables": {
                 "color": {
                   "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:60:933"
+                  "id": "VariableID:96:487"
                 }
               }
             }
@@ -823,7 +823,7 @@
               "boundVariables": {
                 "color": {
                   "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:60:933"
+                  "id": "VariableID:96:487"
                 }
               }
             }
@@ -866,7 +866,7 @@
               "boundVariables": {
                 "color": {
                   "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:60:933"
+                  "id": "VariableID:96:487"
                 }
               }
             }
@@ -1469,16 +1469,1252 @@
           }
         },
         "drift": null
+      },
+      "unsetModeValues": {
+        "expected": {
+          "FLOAT": {
+            "fresh": {
+              "Light": 0,
+              "Dark": 0
+            },
+            "freshResolved": {
+              "Light": 0,
+              "Dark": 0
+            },
+            "afterSettingLight": {
+              "Light": 7,
+              "Dark": 0
+            },
+            "darkResolvedAfterSettingLight": 0
+          },
+          "COLOR": {
+            "fresh": {
+              "Light": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              },
+              "Dark": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "freshResolved": {
+              "Light": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              },
+              "Dark": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "afterSettingLight": {
+              "Light": {
+                "r": 0.25,
+                "g": 0.5,
+                "b": 0.75,
+                "a": 1
+              },
+              "Dark": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "darkResolvedAfterSettingLight": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          },
+          "STRING": {
+            "fresh": {
+              "Light": "String value",
+              "Dark": "String value"
+            },
+            "freshResolved": {
+              "Light": "String value",
+              "Dark": "String value"
+            },
+            "afterSettingLight": {
+              "Light": "set",
+              "Dark": "String value"
+            },
+            "darkResolvedAfterSettingLight": "String value"
+          },
+          "BOOLEAN": {
+            "fresh": {
+              "Light": false,
+              "Dark": false
+            },
+            "freshResolved": {
+              "Light": false,
+              "Dark": false
+            },
+            "afterSettingLight": {
+              "Light": true,
+              "Dark": false
+            },
+            "darkResolvedAfterSettingLight": false
+          },
+          "modeAddedAfterTheVariables": {
+            "FLOAT": {
+              "values": {
+                "Light": 7,
+                "Dark": 0,
+                "Late": 0
+              },
+              "lateResolved": 0
+            },
+            "COLOR": {
+              "values": {
+                "Light": {
+                  "r": 0.25,
+                  "g": 0.5,
+                  "b": 0.75,
+                  "a": 1
+                },
+                "Dark": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                },
+                "Late": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                }
+              },
+              "lateResolved": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "STRING": {
+              "values": {
+                "Light": "set",
+                "Dark": "String value",
+                "Late": "String value"
+              },
+              "lateResolved": "String value"
+            },
+            "BOOLEAN": {
+              "values": {
+                "Light": true,
+                "Dark": false,
+                "Late": false
+              },
+              "lateResolved": false
+            },
+            "neverSetFloat": {
+              "values": {
+                "Light": 0,
+                "Dark": 0,
+                "Late": 0
+              },
+              "lateResolved": 0
+            },
+            "lightAndDarkSetFloat": {
+              "values": {
+                "Light": 7,
+                "Dark": 9,
+                "Late": 9
+              },
+              "lateResolved": 9
+            },
+            "lightAndDarkSetByType": {
+              "COLOR": {
+                "values": {
+                  "Light": {
+                    "r": 0.25,
+                    "g": 0.5,
+                    "b": 0.75,
+                    "a": 1
+                  },
+                  "Dark": {
+                    "r": 0.75,
+                    "g": 0.25,
+                    "b": 0.5,
+                    "a": 1
+                  },
+                  "Late": {
+                    "r": 0.75,
+                    "g": 0.25,
+                    "b": 0.5,
+                    "a": 1
+                  }
+                },
+                "lateResolved": {
+                  "r": 0.75,
+                  "g": 0.25,
+                  "b": 0.5,
+                  "a": 1
+                }
+              },
+              "STRING": {
+                "values": {
+                  "Light": "light",
+                  "Dark": "dark",
+                  "Late": "dark"
+                },
+                "lateResolved": "dark"
+              },
+              "BOOLEAN": {
+                "values": {
+                  "Light": false,
+                  "Dark": true,
+                  "Late": true
+                },
+                "lateResolved": true
+              }
+            }
+          },
+          "modeAddedToFiveModes": {
+            "Light": 7,
+            "Dark": 9,
+            "Dim": 3,
+            "Dusk": 11,
+            "Dawn": 5,
+            "Late": 5
+          }
+        },
+        "actual": {
+          "FLOAT": {
+            "fresh": {
+              "Light": 0,
+              "Dark": 0
+            },
+            "freshResolved": {
+              "Light": 0,
+              "Dark": 0
+            },
+            "afterSettingLight": {
+              "Light": 7,
+              "Dark": 0
+            },
+            "darkResolvedAfterSettingLight": 0
+          },
+          "COLOR": {
+            "fresh": {
+              "Light": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              },
+              "Dark": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "freshResolved": {
+              "Light": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              },
+              "Dark": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "afterSettingLight": {
+              "Light": {
+                "r": 0.25,
+                "g": 0.5,
+                "b": 0.75,
+                "a": 1
+              },
+              "Dark": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "darkResolvedAfterSettingLight": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          },
+          "STRING": {
+            "fresh": {
+              "Light": "String value",
+              "Dark": "String value"
+            },
+            "freshResolved": {
+              "Light": "String value",
+              "Dark": "String value"
+            },
+            "afterSettingLight": {
+              "Light": "set",
+              "Dark": "String value"
+            },
+            "darkResolvedAfterSettingLight": "String value"
+          },
+          "BOOLEAN": {
+            "fresh": {
+              "Light": false,
+              "Dark": false
+            },
+            "freshResolved": {
+              "Light": false,
+              "Dark": false
+            },
+            "afterSettingLight": {
+              "Light": true,
+              "Dark": false
+            },
+            "darkResolvedAfterSettingLight": false
+          },
+          "modeAddedAfterTheVariables": {
+            "FLOAT": {
+              "values": {
+                "Light": 7,
+                "Dark": 0,
+                "Late": 0
+              },
+              "lateResolved": 0
+            },
+            "COLOR": {
+              "values": {
+                "Light": {
+                  "r": 0.25,
+                  "g": 0.5,
+                  "b": 0.75,
+                  "a": 1
+                },
+                "Dark": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                },
+                "Late": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                }
+              },
+              "lateResolved": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "STRING": {
+              "values": {
+                "Light": "set",
+                "Dark": "String value",
+                "Late": "String value"
+              },
+              "lateResolved": "String value"
+            },
+            "BOOLEAN": {
+              "values": {
+                "Light": true,
+                "Dark": false,
+                "Late": false
+              },
+              "lateResolved": false
+            },
+            "neverSetFloat": {
+              "values": {
+                "Light": 0,
+                "Dark": 0,
+                "Late": 0
+              },
+              "lateResolved": 0
+            },
+            "lightAndDarkSetFloat": {
+              "values": {
+                "Light": 7,
+                "Dark": 9,
+                "Late": 9
+              },
+              "lateResolved": 9
+            },
+            "lightAndDarkSetByType": {
+              "COLOR": {
+                "values": {
+                  "Light": {
+                    "r": 0.25,
+                    "g": 0.5,
+                    "b": 0.75,
+                    "a": 1
+                  },
+                  "Dark": {
+                    "r": 0.75,
+                    "g": 0.25,
+                    "b": 0.5,
+                    "a": 1
+                  },
+                  "Late": {
+                    "r": 0.75,
+                    "g": 0.25,
+                    "b": 0.5,
+                    "a": 1
+                  }
+                },
+                "lateResolved": {
+                  "r": 0.75,
+                  "g": 0.25,
+                  "b": 0.5,
+                  "a": 1
+                }
+              },
+              "STRING": {
+                "values": {
+                  "Light": "light",
+                  "Dark": "dark",
+                  "Late": "dark"
+                },
+                "lateResolved": "dark"
+              },
+              "BOOLEAN": {
+                "values": {
+                  "Light": false,
+                  "Dark": true,
+                  "Late": true
+                },
+                "lateResolved": true
+              }
+            }
+          },
+          "modeAddedToFiveModes": {
+            "Light": 7,
+            "Dark": 9,
+            "Dim": 3,
+            "Dusk": 11,
+            "Dawn": 5,
+            "Late": 5
+          }
+        },
+        "drift": null
+      },
+      "foreignModeId": {
+        "expected": {
+          "ownMode": {
+            "threw": false,
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "otherCollectionMode": {
+            "threw": true,
+            "error": "in setValueForMode: mode with id <id> not defined for variable",
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "idThatExistsNowhere": {
+            "threw": true,
+            "error": "in setValueForMode: mode with id <id> not defined for variable",
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "notAnId": {
+            "threw": true,
+            "error": "in setValueForMode: Invalid mode id not-a-mode",
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "goneBeforeRemoval": {
+            "threw": false,
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 8
+            },
+            "modeKeyCount": 3
+          },
+          "afterRemoveMode": {
+            "values": {
+              "Light": 3,
+              "Dark": 0
+            },
+            "modeKeyCount": 2
+          },
+          "removedMode": {
+            "threw": true,
+            "error": "in setValueForMode: mode with id <id> not defined for variable",
+            "after": {
+              "Light": 3,
+              "Dark": 0
+            },
+            "modeKeyCount": 2
+          },
+          "otherCollectionModeByType": {
+            "COLOR": {
+              "threw": true,
+              "error": "in setValueForMode: mode with id <id> not defined for variable",
+              "after": {
+                "Light": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                },
+                "Dark": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                }
+              },
+              "modeKeyCount": 2
+            },
+            "STRING": {
+              "threw": true,
+              "error": "in setValueForMode: mode with id <id> not defined for variable",
+              "after": {
+                "Light": "String value",
+                "Dark": "String value"
+              },
+              "modeKeyCount": 2
+            },
+            "BOOLEAN": {
+              "threw": true,
+              "error": "in setValueForMode: mode with id <id> not defined for variable",
+              "after": {
+                "Light": false,
+                "Dark": false
+              },
+              "modeKeyCount": 2
+            }
+          }
+        },
+        "actual": {
+          "ownMode": {
+            "threw": false,
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "otherCollectionMode": {
+            "threw": true,
+            "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "idThatExistsNowhere": {
+            "threw": true,
+            "error": "in setValueForMode: mode with id 999:9 not defined for variable",
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "notAnId": {
+            "threw": true,
+            "error": "in setValueForMode: Invalid mode id not-a-mode",
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 0
+            },
+            "modeKeyCount": 3
+          },
+          "goneBeforeRemoval": {
+            "threw": false,
+            "after": {
+              "Light": 3,
+              "Dark": 0,
+              "Gone": 8
+            },
+            "modeKeyCount": 3
+          },
+          "afterRemoveMode": {
+            "values": {
+              "Light": 3,
+              "Dark": 0
+            },
+            "modeKeyCount": 2
+          },
+          "removedMode": {
+            "threw": true,
+            "error": "in setValueForMode: mode with id 96:86 not defined for variable",
+            "after": {
+              "Light": 3,
+              "Dark": 0
+            },
+            "modeKeyCount": 2
+          },
+          "otherCollectionModeByType": {
+            "COLOR": {
+              "threw": true,
+              "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+              "after": {
+                "Light": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                },
+                "Dark": {
+                  "r": 1,
+                  "g": 1,
+                  "b": 1,
+                  "a": 1
+                }
+              },
+              "modeKeyCount": 2
+            },
+            "STRING": {
+              "threw": true,
+              "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+              "after": {
+                "Light": "String value",
+                "Dark": "String value"
+              },
+              "modeKeyCount": 2
+            },
+            "BOOLEAN": {
+              "threw": true,
+              "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+              "after": {
+                "Light": false,
+                "Dark": false
+              },
+              "modeKeyCount": 2
+            }
+          }
+        },
+        "drift": null
+      },
+      "extendedCollectionModeId": {
+        "expected": null,
+        "actual": {
+          "extendOk": false,
+          "error": "in extend: Cannot create extended collections outside of enterprise plan."
+        },
+        "drift": null
+      },
+      "scopeAssignment": {
+        "expected": {
+          "freshScopes": {
+            "COLOR": [
+              "ALL_SCOPES"
+            ],
+            "FLOAT": [
+              "ALL_SCOPES"
+            ],
+            "STRING": [
+              "ALL_SCOPES"
+            ],
+            "BOOLEAN": [
+              "ALL_SCOPES"
+            ]
+          },
+          "singleScopeAccepted": {
+            "COLOR": [
+              "ALL_SCOPES",
+              "ALL_FILLS",
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR",
+              "EFFECT_COLOR"
+            ],
+            "FLOAT": [
+              "ALL_SCOPES",
+              "TEXT_CONTENT",
+              "CORNER_RADIUS",
+              "WIDTH_HEIGHT",
+              "GAP",
+              "STROKE_FLOAT",
+              "EFFECT_FLOAT",
+              "OPACITY",
+              "COLOR_OPACITY",
+              "FONT_WEIGHT",
+              "FONT_SIZE",
+              "LINE_HEIGHT",
+              "LETTER_SPACING",
+              "PARAGRAPH_SPACING",
+              "PARAGRAPH_INDENT"
+            ],
+            "STRING": [
+              "ALL_SCOPES",
+              "TEXT_CONTENT",
+              "FONT_FAMILY",
+              "FONT_STYLE"
+            ],
+            "BOOLEAN": [
+              "ALL_SCOPES"
+            ]
+          },
+          "singleScopeStoredOtherwise": [],
+          "refusalError": "in set_scopes: Invalid scope for this variable type",
+          "refusalErrorCount": 1,
+          "refusalsLeftScopesUnchanged": true,
+          "reported": {
+            "colorFontSize": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "floatAllFills": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "stringCornerRadius": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "mixedFitFirst": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Invalid scope for this variable type",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "mixedFitLast": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Invalid scope for this variable type",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "narrowing": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "STROKE_COLOR"
+            ]
+          },
+          "mixedAfterNarrowing": {
+            "before": [
+              "STROKE_COLOR"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Invalid scope for this variable type",
+            "after": [
+              "STROKE_COLOR"
+            ]
+          },
+          "allScopesWithAnother": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: If ALL_SCOPES is set, other scopes cannot be set",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "allFillsWithFrameFill": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: If ALL_FILLS is set, other fill scopes cannot be set",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "duplicate": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Duplicate scopes",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "unknownScope": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Property \"scopes\" failed validation: Invalid option: expected one of \"ALL_SCOPES\"|\"TEXT_CONTENT\"|\"CORNER_RADIUS\"|\"WIDTH_HEIGHT\"|\"GAP\"|\"ALL_FILLS\"|\"FRAME_FILL\"|\"SHAPE_FILL\"|\"TEXT_FILL\"|\"STROKE_FLOAT\"|\"EFFECT_FLOAT\"|\"EFFECT_COLOR\"|\"OPACITY\"|\"FONT_STYLE\"|\"FONT_FAMILY\"|\"FONT_SIZE\"|\"LINE_HEIGHT\"|\"LETTER_SPACING\"|\"PARAGRAPH_SPACING\"|\"PARAGRAPH_INDENT\"|\"TRANSFORM\"|\"COLOR_OPACITY\"|\"STROKE_COLOR\"|\"FONT_WEIGHT\" at index 0",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "notAnArray": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Property \"scopes\" failed validation: Expected array, received string",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "empty": {
+            "COLOR": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": []
+            },
+            "FLOAT": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": []
+            },
+            "STRING": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": []
+            },
+            "BOOLEAN": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "twoThatFit": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "FRAME_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "twoThatFitReversed": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "FRAME_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "threeFillScopes": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "transformScope": {
+            "COLOR": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "FLOAT": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": [
+                "TRANSFORM"
+              ]
+            },
+            "STRING": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "BOOLEAN": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "actual": {
+          "freshScopes": {
+            "COLOR": [
+              "ALL_SCOPES"
+            ],
+            "FLOAT": [
+              "ALL_SCOPES"
+            ],
+            "STRING": [
+              "ALL_SCOPES"
+            ],
+            "BOOLEAN": [
+              "ALL_SCOPES"
+            ]
+          },
+          "singleScopeAccepted": {
+            "COLOR": [
+              "ALL_SCOPES",
+              "ALL_FILLS",
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL",
+              "STROKE_COLOR",
+              "EFFECT_COLOR"
+            ],
+            "FLOAT": [
+              "ALL_SCOPES",
+              "TEXT_CONTENT",
+              "CORNER_RADIUS",
+              "WIDTH_HEIGHT",
+              "GAP",
+              "STROKE_FLOAT",
+              "EFFECT_FLOAT",
+              "OPACITY",
+              "COLOR_OPACITY",
+              "FONT_WEIGHT",
+              "FONT_SIZE",
+              "LINE_HEIGHT",
+              "LETTER_SPACING",
+              "PARAGRAPH_SPACING",
+              "PARAGRAPH_INDENT"
+            ],
+            "STRING": [
+              "ALL_SCOPES",
+              "TEXT_CONTENT",
+              "FONT_FAMILY",
+              "FONT_STYLE"
+            ],
+            "BOOLEAN": [
+              "ALL_SCOPES"
+            ]
+          },
+          "singleScopeStoredOtherwise": [],
+          "refusalError": "in set_scopes: Invalid scope for this variable type",
+          "refusalErrorCount": 1,
+          "refusalsLeftScopesUnchanged": true,
+          "reported": {
+            "colorFontSize": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "floatAllFills": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "stringCornerRadius": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "mixedFitFirst": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Invalid scope for this variable type",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "mixedFitLast": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Invalid scope for this variable type",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "narrowing": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "STROKE_COLOR"
+            ]
+          },
+          "mixedAfterNarrowing": {
+            "before": [
+              "STROKE_COLOR"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Invalid scope for this variable type",
+            "after": [
+              "STROKE_COLOR"
+            ]
+          },
+          "allScopesWithAnother": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: If ALL_SCOPES is set, other scopes cannot be set",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "allFillsWithFrameFill": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: If ALL_FILLS is set, other fill scopes cannot be set",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "duplicate": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Duplicate scopes",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "unknownScope": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Property \"scopes\" failed validation: Invalid option: expected one of \"ALL_SCOPES\"|\"TEXT_CONTENT\"|\"CORNER_RADIUS\"|\"WIDTH_HEIGHT\"|\"GAP\"|\"ALL_FILLS\"|\"FRAME_FILL\"|\"SHAPE_FILL\"|\"TEXT_FILL\"|\"STROKE_FLOAT\"|\"EFFECT_FLOAT\"|\"EFFECT_COLOR\"|\"OPACITY\"|\"FONT_STYLE\"|\"FONT_FAMILY\"|\"FONT_SIZE\"|\"LINE_HEIGHT\"|\"LETTER_SPACING\"|\"PARAGRAPH_SPACING\"|\"PARAGRAPH_INDENT\"|\"TRANSFORM\"|\"COLOR_OPACITY\"|\"STROKE_COLOR\"|\"FONT_WEIGHT\" at index 0",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "notAnArray": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": true,
+            "error": "in set_scopes: Property \"scopes\" failed validation: Expected array, received string",
+            "after": [
+              "ALL_SCOPES"
+            ]
+          },
+          "empty": {
+            "COLOR": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": []
+            },
+            "FLOAT": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": []
+            },
+            "STRING": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": []
+            },
+            "BOOLEAN": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            }
+          },
+          "twoThatFit": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "FRAME_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "twoThatFitReversed": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "FRAME_FILL",
+              "STROKE_COLOR"
+            ]
+          },
+          "threeFillScopes": {
+            "before": [
+              "ALL_SCOPES"
+            ],
+            "threw": false,
+            "after": [
+              "FRAME_FILL",
+              "SHAPE_FILL",
+              "TEXT_FILL"
+            ]
+          },
+          "transformScope": {
+            "COLOR": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "FLOAT": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": false,
+              "after": [
+                "TRANSFORM"
+              ]
+            },
+            "STRING": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            },
+            "BOOLEAN": {
+              "before": [
+                "ALL_SCOPES"
+              ],
+              "threw": true,
+              "error": "in set_scopes: Invalid scope for this variable type",
+              "after": [
+                "ALL_SCOPES"
+              ]
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 8,
-      "matched": 7,
+      "total": 12,
+      "matched": 10,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": [
-        "modeLimit"
+        "modeLimit",
+        "extendedCollectionModeId"
       ]
     }
   }
