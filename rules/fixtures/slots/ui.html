@@ -1,0 +1,8 @@
+<!-- UI code: getInstancesAsync() here isn't flagged, and isInDocument here doesn't silence code.js. -->
+<script>
+  const isInDocument = (node) => node !== null;
+  async function count(component) {
+    return (await component.getInstancesAsync()).length;
+  }
+  parent.postMessage({ pluginMessage: { type: 'count' } }, '*');
+</script>

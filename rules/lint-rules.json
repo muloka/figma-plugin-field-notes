@@ -1145,6 +1145,41 @@
       "entry": "getrangehyperlink-returns-primitive-1-not-null-when-no-link-is-set--and-setrangehyperlink-silently-drops-invalid-node-ids"
     },
     {
+      "id": "get-instances-outside-document",
+      "rule": "get-instances-outside-document",
+      "pattern": "\\.\\s*getInstancesAsync\\s*(?:\\?\\.\\s*)?\\(\\s*\\)",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": {
+        "kind": "skipIfProjectMatches",
+        "params": {
+          "pattern": "(?<![A-Za-z0-9_$\\u0080-\\uFFFF])isInDocument(?![A-Za-z0-9_$\\u0080-\\uFFFF])",
+          "scan": "codeOnly",
+          "role": "worker"
+        }
+      },
+      "message": "getInstancesAsync() can also return copies outside the document: when this component's instances sit in a slot that an instance has edited, it returns copies of them whose parent chain ends at a parentless frame, which remove() can't delete. Keep only the results whose parent chain reaches the DOCUMENT, with an isInDocument() filter as in the entry.",
+      "note": "notes/components-and-slots.md",
+      "entry": "getinstancesasync-returns-copies-outside-the-document-of-instances-in-an-edited-slot-and-remove-cant-delete-them"
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "pattern": "(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])([A-Za-z_$][A-Za-z0-9_$]*(?:\\.[A-Za-z_$][A-Za-z0-9_$]*)*)\\s*[!?]?\\.\\s*resetSlot\\s*\\(\\s*\\)(?=(?:(?!(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])(?:return|function)(?![A-Za-z0-9_$\\u0080-\\uFFFF])|\\.\\s*removed(?![A-Za-z0-9_$\\u0080-\\uFFFF])|(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])\\1\\s*=(?!=))[\\s\\S]){0,800}?(?:(?:(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])of\\s+|\\.\\.\\.\\s*|(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])Array\\s*\\.\\s*from\\s*\\(\\s*)\\1\\s*[!?]?\\.\\s*children(?![A-Za-z0-9_$\\u0080-\\uFFFF])|(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])\\1\\s*[!?]?\\.\\s*(?:children\\s*(?:\\[|\\??\\.\\s*(?:map|forEach|filter|find|findIndex|findLast|some|every|reduce|flatMap|slice|at|values|entries|toSorted|toReversed)\\s*\\(|\\?\\.\\s*\\[)|find(?:All|One|Child|Children|AllWithCriteria)\\s*\\())(?![\\s\\S]{0,200}?\\.\\s*removed(?![A-Za-z0-9_$\\u0080-\\uFFFF])))",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": false,
+      "captures": {},
+      "guard": null,
+      "message": "After resetSlot(), the slot's children can include a removed node whose name throws when read. Check child.removed before reading anything else on each child, also inside findAll() callbacks, and skip removed ones.",
+      "note": "notes/components-and-slots.md",
+      "entry": "resetslot-on-an-edited-slot-that-missed-the-main-slots-new-children-lists-the-old-inherited-child-as-a-removed-node-and-reading-its-name-throws"
+    },
+    {
       "id": "ui-web-storage",
       "rule": "ui-blocked-storage",
       "pattern": "(?<![.\\w$])(?:(?:window|globalThis)\\.)?(localStorage|sessionStorage)(?!\\s*:)",

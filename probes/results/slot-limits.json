@@ -415,7 +415,7 @@
                 "RECTANGLE Dot"
               ],
               "componentPropertyReferences": {
-                "slotContentId": "Inner body#114:774"
+                "slotContentId": "Inner body#116:999"
               },
               "slotOrComponentFields": [
                 "componentPropertyReferences"
@@ -441,7 +441,7 @@
                 "RECTANGLE Dot"
               ],
               "componentPropertyReferences": {
-                "slotContentId": "Inner body#114:774"
+                "slotContentId": "Inner body#116:999"
               },
               "slotOrComponentFields": [
                 "componentPropertyReferences"
@@ -475,7 +475,7 @@
                 "RECTANGLE Dot"
               ],
               "componentPropertyReferences": {
-                "slotContentId": "Inner body#114:774"
+                "slotContentId": "Inner body#116:999"
               },
               "slotOrComponentFields": [
                 "componentPropertyReferences"
@@ -637,7 +637,7 @@
                 "RECTANGLE Default"
               ],
               "componentPropertyReferences": {
-                "slotContentId": "Body#114:776"
+                "slotContentId": "Body#116:1001"
               },
               "slotOrComponentFields": [
                 "componentPropertyReferences"
@@ -692,7 +692,7 @@
                     "RECTANGLE Default"
                   ],
                   "componentPropertyReferences": {
-                    "slotContentId": "Body#114:776"
+                    "slotContentId": "Body#116:1001"
                   },
                   "slotOrComponentFields": [
                     "componentPropertyReferences"
@@ -711,7 +711,7 @@
                   "type": "SLOT",
                   "children": [],
                   "componentPropertyReferences": {
-                    "slotContentId": "Body#114:776"
+                    "slotContentId": "Body#116:1001"
                   },
                   "slotOrComponentFields": [
                     "componentPropertyReferences"
@@ -779,7 +779,7 @@
               "RECTANGLE Default"
             ],
             "componentPropertyReferences": {
-              "slotContentId": "Body#114:782"
+              "slotContentId": "Body#116:1007"
             },
             "slotOrComponentFields": [
               "componentPropertyReferences"
@@ -791,7 +791,7 @@
               "RECTANGLE Default"
             ],
             "componentPropertyReferences": {
-              "slotContentId": "Body#114:782"
+              "slotContentId": "Body#116:1007"
             },
             "slotOrComponentFields": [
               "componentPropertyReferences"
@@ -804,7 +804,7 @@
               "RECTANGLE Added"
             ],
             "componentPropertyReferences": {
-              "slotContentId": "Body#114:782"
+              "slotContentId": "Body#116:1007"
             },
             "slotOrComponentFields": [
               "componentPropertyReferences"
@@ -1670,7 +1670,7 @@
                 "RECTANGLE Default"
               ],
               "componentPropertyReferences": {
-                "slotContentId": "Body#114:794"
+                "slotContentId": "Body#116:1019"
               },
               "slotOrComponentFields": [
                 "componentPropertyReferences"
@@ -3006,12 +3006,163 @@
           }
         },
         "drift": null
+      },
+      "slotsBeforeCombine": {
+        "expected": {
+          "sameName": {
+            "before": {
+              "small": [
+                "Body"
+              ],
+              "large": [
+                "Body"
+              ]
+            },
+            "afterCombine": {
+              "setSlotProperties": [
+                "Body"
+              ],
+              "smallKeptItsKey": false,
+              "largeKeptItsKey": false,
+              "slotsShareAKey": true
+            },
+            "switchBeforeFix": {
+              "fill": "ok",
+              "toLarge": "ok",
+              "slotShown": "Body",
+              "afterSwitch": [
+                "Small default",
+                "Filler"
+              ]
+            },
+            "fix": "skipped"
+          },
+          "differentNames": {
+            "before": {
+              "small": [
+                "Body"
+              ],
+              "large": [
+                "Content"
+              ]
+            },
+            "afterCombine": {
+              "setSlotProperties": [
+                "Body",
+                "Content"
+              ],
+              "smallKeptItsKey": false,
+              "largeKeptItsKey": false,
+              "slotsShareAKey": false
+            },
+            "switchBeforeFix": {
+              "fill": "ok",
+              "toLarge": "ok",
+              "slotShown": "Content",
+              "afterSwitch": [
+                "Large default"
+              ]
+            },
+            "rebindLarge": "ok",
+            "deleteLargeProperty": "ok",
+            "afterFix": {
+              "setSlotProperties": [
+                "Body"
+              ],
+              "slotsShareAKey": true
+            },
+            "switchAfterFix": {
+              "fill": "ok",
+              "toLarge": "ok",
+              "slotShown": "Body",
+              "afterSwitch": [
+                "Small default",
+                "Filler"
+              ]
+            }
+          }
+        },
+        "actual": {
+          "sameName": {
+            "before": {
+              "small": [
+                "Body"
+              ],
+              "large": [
+                "Body"
+              ]
+            },
+            "afterCombine": {
+              "setSlotProperties": [
+                "Body"
+              ],
+              "smallKeptItsKey": false,
+              "largeKeptItsKey": false,
+              "slotsShareAKey": true
+            },
+            "switchBeforeFix": {
+              "fill": "ok",
+              "toLarge": "ok",
+              "slotShown": "Body",
+              "afterSwitch": [
+                "Small default",
+                "Filler"
+              ]
+            },
+            "fix": "skipped"
+          },
+          "differentNames": {
+            "before": {
+              "small": [
+                "Body"
+              ],
+              "large": [
+                "Content"
+              ]
+            },
+            "afterCombine": {
+              "setSlotProperties": [
+                "Body",
+                "Content"
+              ],
+              "smallKeptItsKey": false,
+              "largeKeptItsKey": false,
+              "slotsShareAKey": false
+            },
+            "switchBeforeFix": {
+              "fill": "ok",
+              "toLarge": "ok",
+              "slotShown": "Content",
+              "afterSwitch": [
+                "Large default"
+              ]
+            },
+            "rebindLarge": "ok",
+            "deleteLargeProperty": "ok",
+            "afterFix": {
+              "setSlotProperties": [
+                "Body"
+              ],
+              "slotsShareAKey": true
+            },
+            "switchAfterFix": {
+              "fill": "ok",
+              "toLarge": "ok",
+              "slotShown": "Body",
+              "afterSwitch": [
+                "Small default",
+                "Filler"
+              ]
+            }
+          }
+        },
+        "drift": null
       }
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 19,
-      "matched": 19,
+      "total": 20,
+      "matched": 20,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

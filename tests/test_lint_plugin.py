@@ -189,6 +189,11 @@ class SharedFixtureTests(unittest.TestCase):
             ],
         )
 
+    def test_fixture_runner_fails_when_the_is_in_document_guard_is_removed(self) -> None:
+        # Negative control: without the project-wide isInDocument guard, the filtered call is flagged
+        extra = self._extra_without_guards("slots-safe", {"get-instances-outside-document": lambda g: None})
+        self.assertEqual(extra, [("code.js", 5, "get-instances-outside-document")])
+
 
 class LintPluginTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -280,6 +285,29 @@ class LintPluginTests(unittest.TestCase):
                 )
                 ids = [f.id for f in lint_paths([root], base_dir=root)]
                 self.assertEqual("fill-before-append" in ids, flagged)
+
+    def test_reset_slot_read_looks_800_characters_ahead(self) -> None:
+        # A read of the children within the window is flagged; past it, it isn't
+        for filler, flagged in ((700, True), (900, False)):
+            with self.subTest(filler=filler):
+                root = self.root / f"reset{filler}"
+                pad = "x".join(["a"] * (filler // 2))
+                write_file(root / "code.js", f"slot.resetSlot();\nconst pad = '{pad}';\nfigma.notify(slot.children[0].name);\n")
+                ids = [f.id for f in lint_paths([root], base_dir=root)]
+                self.assertEqual("reset-slot-removed-child" in ids, flagged)
+
+    def test_reset_slot_skips_a_removed_check_up_to_200_characters_after_the_read(self) -> None:
+        for filler, flagged in ((100, False), (300, True)):
+            with self.subTest(filler=filler):
+                root = self.root / f"removed{filler}"
+                pad = "x".join(["a"] * (filler // 2))
+                write_file(
+                    root / "code.js",
+                    f"slot.resetSlot();\nconst names = slot.children.map((c) => c.name);\nconst pad = '{pad}';\n"
+                    "if (names.length && figma.currentPage.selection[0].removed) figma.notify('gone');\n",
+                )
+                ids = [f.id for f in lint_paths([root], base_dir=root)]
+                self.assertEqual("reset-slot-removed-child" in ids, flagged)
 
     def test_ignore_rule_accepts_shared_rule_ids_and_pattern_ids(self) -> None:
         case = FIXTURES_DIR / "all-red-flags"

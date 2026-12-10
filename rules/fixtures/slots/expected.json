@@ -1,0 +1,125 @@
+{
+  "findings": [
+    {
+      "id": "get-instances-outside-document",
+      "rule": "get-instances-outside-document",
+      "path": "code.js",
+      "line": 3
+    },
+    {
+      "id": "get-instances-outside-document",
+      "rule": "get-instances-outside-document",
+      "path": "code.js",
+      "line": 5
+    },
+    {
+      "id": "get-instances-outside-document",
+      "rule": "get-instances-outside-document",
+      "path": "code.js",
+      "line": 7
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 12
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 16
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 18
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 20
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 21
+    },
+    {
+      "id": "get-instances-outside-document",
+      "rule": "get-instances-outside-document",
+      "path": "code.js",
+      "line": 28
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 29
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 31
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 33
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 35
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 37
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 39
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "code.js",
+      "line": 40
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "more.ts",
+      "line": 3
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "more.ts",
+      "line": 5
+    },
+    {
+      "id": "reset-slot-removed-child",
+      "rule": "reset-slot-removed-child",
+      "path": "more.ts",
+      "line": 7
+    }
+  ],
+  "negativeFor": []
+}

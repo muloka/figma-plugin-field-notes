@@ -1,0 +1,7 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "get-instances-outside-document",
+    "reset-slot-removed-child"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-10",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "step": 2,
+      "probe": "slot-hand-edits"
+    },
+    "checks": {
+      "handEdit": {
+        "expected": null,
+        "actual": {
+          "sameRun": {
+            "before": {
+              "total": 3,
+              "inDocument": 3,
+              "outside": 0,
+              "outsideNames": [],
+              "outsideTops": []
+            },
+            "edit": {
+              "slotChildren": [
+                "Hand edit",
+                "Inner in main"
+              ],
+              "sameNodeAsSelected": true,
+              "sameId": true,
+              "mainSlotChildren": [
+                "Inner in main"
+              ],
+              "untouchedSlotChildren": [
+                "Inner in main"
+              ]
+            },
+            "afterEdit": {
+              "total": 4,
+              "inDocument": 3,
+              "outside": 1,
+              "outsideNames": [
+                "Inner in main"
+              ],
+              "outsideTops": [
+                "FRAME Body"
+              ]
+            },
+            "afterEdit250ms": {
+              "total": 4,
+              "inDocument": 3,
+              "outside": 1,
+              "outsideNames": [
+                "Inner in main"
+              ],
+              "outsideTops": [
+                "FRAME Body"
+              ]
+            }
+          },
+          "nextRun": {
+            "total": 4,
+            "inDocument": 3,
+            "outside": 1,
+            "outsideNames": [
+              "Inner in main"
+            ],
+            "outsideTops": [
+              "FRAME Body"
+            ]
+          },
+          "slotChildrenNextRun": [
+            "Hand edit",
+            "Inner in main"
+          ],
+          "mainSlotChildrenNextRun": [
+            "Inner in main"
+          ]
+        },
+        "drift": null
+      },
+      "pluginEditControl": {
+        "expected": null,
+        "actual": {
+          "slotChildrenBefore": [
+            "Inner in main"
+          ],
+          "append": "ok",
+          "slotChildren": [
+            "Inner in main",
+            "Plugin edit"
+          ],
+          "afterEdit": {
+            "total": 5,
+            "inDocument": 3,
+            "outside": 2,
+            "outsideNames": [
+              "Inner in main",
+              "Inner in main"
+            ],
+            "outsideTops": [
+              "FRAME Body",
+              "FRAME Body"
+            ]
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 0,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": [
+        "handEdit",
+        "pluginEditControl"
+      ]
+    }
+  }
+}

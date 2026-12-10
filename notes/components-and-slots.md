@@ -75,8 +75,8 @@ const defs = owner.componentPropertyDefinitions;
 ### `createSlot()` on each variant makes a separate slot property, and switching variants then empties the slot
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L499`](../probes/components-and-slots.js#L499) (`slotPerVariant`)
-- **APIs:** `ComponentNode.createSlot`, `InstanceNode.setProperties`, `SlotNode.componentPropertyReferences`, `ComponentSetNode.deleteComponentProperty`
+- **Probe:** [`probes/components-and-slots.js#L499`](../probes/components-and-slots.js#L499) (`slotPerVariant`), [`probes/slot-limits.js#L1216`](../probes/slot-limits.js#L1216) (`slotsBeforeCombine`)
+- **APIs:** `ComponentNode.createSlot`, `figma.combineAsVariants`, `InstanceNode.setProperties`, `SlotNode.componentPropertyReferences`, `ComponentSetNode.deleteComponentProperty`
 
 **What happens:**
 - The probe called `createSlot()` on both variants of a two-variant set and named both slots `Content`. The set then had two `SLOT` properties, both named `Content` but with different keys (`Content#…`). Each slot's `componentPropertyReferences` was `{ slotContentId: <its own key> }`.
@@ -85,9 +85,13 @@ const defs = owner.componentPropertyDefinitions;
 - After that, renaming the first slot renamed the one property and both slot layers. Switching variants kept the rectangle, but as a copy:
   - the rectangle the plugin had appended read `removed: true`, and the slot held a copy with the same name;
   - the reference to the instance's old slot also read `removed: true`.
+- Slots made before combining depend on their names. A second probe called `createSlot()` on two standalone components, `Size=Small` and `Size=Large`, put a default rectangle in each slot, and then called `figma.combineAsVariants()`:
+  - With both slots named `Body`, the set had one `SLOT` property, `Body`, and both slots had the same `slotContentId`. An instance of `Size=Small` with a rectangle appended to its slot kept `Small default` and that rectangle when switched to `Size=Large`.
+  - With the slots named `Body` and `Content`, the set had two `SLOT` properties. The same switch dropped the rectangle: the instance showed the `Content` slot with only `Large default`. After the fix below (pointing the `Content` slot at `Body`'s key and deleting `Content`), the set had one property, and the switch kept `Small default` and the rectangle.
+  - Either way, combining gave both slots new keys: neither slot's `slotContentId` matched the key read from its component before `combineAsVariants()`.
 - `slotContentId` isn't in `@figma/plugin-typings`. They type `componentPropertyReferences` as `{ visible?, characters?, mainComponent? }` or `null`, so TypeScript needs a cast to read or write it.
 
-**Safe pattern:** For a slot that every variant shares, create it on each variant. Then point every slot at one property and delete the rest. Read the keys again after any rename (see the next entry). After `setProperties()` switches the variant, find the slot and its children again instead of reusing references to them.
+**Safe pattern:** For a slot that every variant shares, the simplest route is to give each component's slot the same name before `combineAsVariants()`. The set then has one slot property and nothing needs rebinding. Read the slots' key again after combining, since combining changes it. For variants already in a set, create the slot on each variant, then point every slot at one property and delete the rest. Slots combined with different names need the same fix. Read the keys again after any rename (see the next entry). After `setProperties()` switches the variant, find the slot and its children again instead of reusing references to them.
 
 ```js
 const set = variants[0].parent;
@@ -168,12 +172,14 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 
 **Safe pattern:** After `resetSlot()`, check `child.removed` before reading anything else on a slot's children, and skip removed ones. Do the same inside a `findAll()` callback: Figma calls it for the removed node too, and the callback throws if it reads `name` first. Don't trust the slot's `children` list after this kind of reset. It held no live copy of the inherited child.
 
+The `reset-slot-removed-child` lint rule flags `x.resetSlot()`, where `x` is a name or a chain such as `this.slot`, followed by a read of the same `x`'s children as nodes: `x.children[…]`, an array method on `x.children` such as `map()`, `forEach()`, `filter()` or `toSorted()`, `for (… of x.children)`, `[...x.children]`, `Array.from(x.children)`, or `x.findAll()`, `findOne()`, `findChild()`, `findChildren()` or `findAllWithCriteria()`. `?.` and `!.` count as well as `.`. The read must come within 800 characters, with no `return`, `function`, reassignment of `x` or `.removed` in between, and the rule reports the `resetSlot()` line. It skips a read with `.removed` within 200 characters after it, as in a filter or a check at the top of a loop, and it doesn't flag `x.children.length`. The probe read `slot.children` and ran `instance.findAll()`; the rule flags the other reads because they go through the same list. It reads the code in order, not by scope, so a read in a later arrow function or method counts. It misses a slot reached without a name, such as `instance.findOne(…).resetSlot()`, a slot passed to a function that reads its children, children stored in a variable or destructured (`const [first] = slot.children`) before they're read, and a search from another node, such as `instance.findAll()`, which returns the removed node too.
+
 ---
 
 ### Editing what's inside an instance's slot stops it following variant switches and the main component's slot
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/slot-limits.js#L503`](../probes/slot-limits.js#L503) (`variantSwitch`), [`probes/slot-limits.js#L789`](../probes/slot-limits.js#L789) (`variantCarry`), [`probes/slot-limits.js#L950`](../probes/slot-limits.js#L950) (`editKinds`), [`probes/slot-limits.js#L854`](../probes/slot-limits.js#L854) (`moreMoves`), [`probes/slot-limits.js#L1043`](../probes/slot-limits.js#L1043) (`writeBackFollow`), [`probes/slot-limits.js#L1138`](../probes/slot-limits.js#L1138) (`nestedFollow`)
+- **Probe:** [`probes/slot-limits.js#L504`](../probes/slot-limits.js#L504) (`variantSwitch`), [`probes/slot-limits.js#L790`](../probes/slot-limits.js#L790) (`variantCarry`), [`probes/slot-limits.js#L951`](../probes/slot-limits.js#L951) (`editKinds`), [`probes/slot-limits.js#L855`](../probes/slot-limits.js#L855) (`moreMoves`), [`probes/slot-limits.js#L1044`](../probes/slot-limits.js#L1044) (`writeBackFollow`), [`probes/slot-limits.js#L1139`](../probes/slot-limits.js#L1139) (`nestedFollow`)
 - **APIs:** `InstanceNode.setProperties`, `SlotNode.appendChild`, `BaseNodeMixin.remove`, `MinimalFillsMixin.fills`, `LayoutMixin.x`, `LayoutMixin.resize`, `TextNode.characters`, `SceneNodeMixin.visible`, `MinimalBlendMixin.opacity`
 
 **What happens:** A set had the variants `State=rest` and `State=pressed`, sharing one slot property `Icon` (see [the per-variant entry](#createslot-on-each-variant-makes-a-separate-slot-property-and-switching-variants-then-empties-the-slot)). Each variant's slot held its own `Glyph`: grey in `rest`, blue in `pressed`.
@@ -229,7 +235,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### An instance can't move its own layers, but it can move layers in its slots
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/slot-limits.js#L581`](../probes/slot-limits.js#L581) (`instanceMoves`), [`probes/slot-limits.js#L854`](../probes/slot-limits.js#L854) (`moreMoves`)
+- **Probe:** [`probes/slot-limits.js#L582`](../probes/slot-limits.js#L582) (`instanceMoves`), [`probes/slot-limits.js#L855`](../probes/slot-limits.js#L855) (`moreMoves`)
 - **APIs:** `LayoutMixin.x`, `AutoLayoutChildrenMixin.layoutPositioning`, `AutoLayoutMixin.layoutMode`
 
 **What happens:**
@@ -288,7 +294,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### A slot put inside another slot, or whose property was deleted, becomes a plain frame, and a slot refuses main components
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L760`](../probes/components-and-slots.js#L760) (`slotNesting`), [`probes/components-and-slots.js#L834`](../probes/components-and-slots.js#L834) (`slotDefinition`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`), [`probes/slot-limits.js#L339`](../probes/slot-limits.js#L339) (`nestedSlots`), [`probes/slot-limits.js#L1138`](../probes/slot-limits.js#L1138) (`nestedFollow`)
+- **Probe:** [`probes/components-and-slots.js#L760`](../probes/components-and-slots.js#L760) (`slotNesting`), [`probes/components-and-slots.js#L834`](../probes/components-and-slots.js#L834) (`slotDefinition`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`), [`probes/slot-limits.js#L340`](../probes/slot-limits.js#L340) (`nestedSlots`), [`probes/slot-limits.js#L1139`](../probes/slot-limits.js#L1139) (`nestedFollow`)
 - **APIs:** `SlotNode.appendChild`, `SlotNode.componentPropertyReferences`, `SlotNode.type`, `ComponentPropertiesMixin.deleteComponentProperty`, `ComponentNode.findAllWithCriteria`
 
 **What happens:**
@@ -321,7 +327,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### A frame bound to a `SLOT` property becomes a slot, but the plugin's node object for it reads `type: 'FRAME'` for the rest of the run
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L1010`](../probes/components-and-slots.js#L1010) (`frameAsSlot`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`), [`probes/slot-limits.js#L229`](../probes/slot-limits.js#L229) (`bindRefusals`)
+- **Probe:** [`probes/components-and-slots.js#L1010`](../probes/components-and-slots.js#L1010) (`frameAsSlot`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`), [`probes/slot-limits.js#L230`](../probes/slot-limits.js#L230) (`bindRefusals`)
 - **APIs:** `FrameNode.componentPropertyReferences`, `FrameNode.type`, `ComponentPropertiesMixin.addComponentProperty`, `ComponentNode.findAllWithCriteria`, `ComponentNode.findAll`, `figma.getNodeByIdAsync`, `SlotNode.resetSlot`, `SlotNode.limitViolations`
 
 **What happens:** In a component, a plain frame `Area` held a rectangle `Inside`. The probe ran `addComponentProperty('Area', 'SLOT', '')` and then set `area.componentPropertyReferences = { slotContentId: key }`, which worked. `components-and-slots.js` and `slot-types-next-run.js` made the same reads in that run; the later-run reads, the instance made before binding and the unbinding come from `slot-types-next-run.js`, which takes two runs.
@@ -366,7 +372,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### A layer inside a slot can't be linked to a component property, and a linked text layer moved into a slot loses its link and its instances' text
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/slot-limits.js#L152`](../probes/slot-limits.js#L152) (`sublayerLink`), [`probes/slot-limits.js#L1043`](../probes/slot-limits.js#L1043) (`writeBackFollow`)
+- **Probe:** [`probes/slot-limits.js#L153`](../probes/slot-limits.js#L153) (`sublayerLink`), [`probes/slot-limits.js#L1044`](../probes/slot-limits.js#L1044) (`writeBackFollow`)
 - **APIs:** `SceneNodeMixin.componentPropertyReferences`, `SlotNode.appendChild`, `InstanceNode.setProperties`, `InstanceNode.componentProperties`, `ComponentPropertiesMixin.deleteComponentProperty`, `TextNode.characters`
 
 **What happens:**
@@ -406,7 +412,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### A slot can't use `GRID` layout, but it can be a grid cell and hold a grid
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/slot-limits.js#L285`](../probes/slot-limits.js#L285) (`slotsAndGrid`)
+- **Probe:** [`probes/slot-limits.js#L286`](../probes/slot-limits.js#L286) (`slotsAndGrid`)
 - **APIs:** `AutoLayoutMixin.layoutMode`, `ComponentNode.createSlot`, `GridChildrenMixin.setGridChildPosition`, `GridChildrenMixin.gridColumnAnchorIndex`, `GridLayoutMixin.gridColumnCount`, `LayoutMixin.layoutSizingHorizontal`, `SlotNode.appendChild`
 
 **What happens:**
@@ -426,7 +432,7 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 ### `JSON_REST_V1` exports include slot children, and `componentProperties` gives a `SLOT` property no value
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/slot-limits.js#L479`](../probes/slot-limits.js#L479) (`restExport`), [`probes/slot-limits.js#L761`](../probes/slot-limits.js#L761) (`slotPropertyValue`), [`probes/slot-limits.js#L339`](../probes/slot-limits.js#L339) (`nestedSlots`)
+- **Probe:** [`probes/slot-limits.js#L480`](../probes/slot-limits.js#L480) (`restExport`), [`probes/slot-limits.js#L762`](../probes/slot-limits.js#L762) (`slotPropertyValue`), [`probes/slot-limits.js#L340`](../probes/slot-limits.js#L340) (`nestedSlots`)
 - **APIs:** `ExportMixin.exportAsync`, `InstanceNode.componentProperties`, `ComponentProperties`, `SlotNode`
 
 **What happens:** A component's slot `Body` held a rectangle, `Default`. In `exportAsync({ format: 'JSON_REST_V1' })`, the slot was a node with `type: 'SLOT'`, `componentPropertyReferences: { slotContentId: <key> }` and its children:
@@ -448,7 +454,7 @@ The `SLOT` property has no value:
 ### `getInstancesAsync()` returns copies, outside the document, of instances in an edited slot, and `remove()` can't delete them
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/slot-limits.js#L646`](../probes/slot-limits.js#L646) (`instancesOffPage`), [`probes/slot-limits.js#L898`](../probes/slot-limits.js#L898) (`offPageMore`), [`probes/slot-limits.js#L1167`](../probes/slot-limits.js#L1167) (`offPageRemove`), [`probes/slot-limits.js#L339`](../probes/slot-limits.js#L339) (`nestedSlots`)
+- **Probe:** [`probes/slot-limits.js#L647`](../probes/slot-limits.js#L647) (`instancesOffPage`), [`probes/slot-limits.js#L899`](../probes/slot-limits.js#L899) (`offPageMore`), [`probes/slot-limits.js#L1168`](../probes/slot-limits.js#L1168) (`offPageRemove`), [`probes/slot-limits.js#L340`](../probes/slot-limits.js#L340) (`nestedSlots`), [`probes/slot-hand-edits.js#L170`](../probes/slot-hand-edits.js#L170) (`handEdit`, `pluginEditControl`)
 - **APIs:** `ComponentNode.getInstancesAsync`, `BaseNodeMixin.parent`, `BaseNodeMixin.remove`, `figma.getNodeByIdAsync`, `SlotNode.resetSlot`
 
 **What happens:** The typings say `getInstancesAsync()` returns "all of the instances of this component in the document". The probe used two components:
@@ -490,6 +496,7 @@ It called `Inner.getInstancesAsync()` after each of these steps, and walked each
 
   Adding a child added copies of both children of that slot. Recolouring or moving the instance in a slot added a copy of it. Removing the slot's only instance added none, and `resetSlot()` removed none. These copies sat under a parentless `FRAME` named after the outer slot, `Plain body`.
 - **Removing them:** after both tables' steps, there were five parentless frames: two named `Tally body`, three named `Plain body`. `remove()` on each threw `in remove: Removing this node is not allowed`. `getNodeByIdAsync()` still found them, and `Inner` and `Plain` each still had 4 results outside the document.
+- **A hand edit:** a second probe made the same setup again: a component `Inner`, a component `Outer` whose slot `Body` held an `Inner` instance, `Inner in main`, and two `Outer` instances. While the plugin waited, a person dragged a rectangle on the canvas into one instance's slot. The other instance's slot and the main slot didn't change. `Inner.getInstancesAsync()` went from 3 results to 4: the 3 instances in the document, and a copy of `Inner in main` under a parentless `FRAME` named `Body`, as after an edit made with `appendChild()`. A later plugin run still got 4. In that run, `appendChild()` into the other instance's slot added a second copy, for 5. This was the same in two runs.
 
 **Safe pattern:** To count or list instances in the document, keep only the results whose `parent` chain reaches it. Use the `isInDocument()` helper from [the deleted-component entry](dynamic-page-and-events.md#a-deleted-component-still-resolves-by-id-with-parent-null-and-removed-false), which also guards against a node replaced in the same turn:
 
@@ -499,7 +506,9 @@ const inDocument = (await component.getInstancesAsync()).filter(isInDocument);
 
 This keeps hidden instances, and instances inside main components on a page. A plugin can't delete the copies, so don't try to clean them up.
 
-**Not tested:** whether the frames outside the document last past the run, a save or a reload; whether other APIs, such as `figma.root.findAllWithCriteria()` or `documentchange`, see them; slots edited by hand in Figma; instances on other pages, or on pages not yet loaded under `dynamic-page`.
+The `get-instances-outside-document` lint rule flags every `getInstancesAsync()` call in worker code, unless the project's worker code uses the name `isInDocument` outside comments and strings. It can't tell whether the component's instances can sit in a slot, or whether the code filters the results it gets: any use of the name skips every call in the project. It doesn't count a filter written another way, such as a `parent` walk that stops at `type === 'DOCUMENT'`. In the public plugin code it was checked against, every such comparison in a file that called `getInstancesAsync()` was a general tree walk, not a filter of the results. Name the filter `isInDocument`, or ignore the rule with `--ignore-rule`.
+
+**Not tested:** whether the frames outside the document last past a save or a reload (a later plugin run still got them); whether other APIs, such as `figma.root.findAllWithCriteria()` or `documentchange`, see them; hand edits other than adding a layer to a slot; instances on other pages, or on pages not yet loaded under `dynamic-page`.
 
 ---
 
@@ -529,7 +538,7 @@ const clean = existing.map(function(a) {
 ### `clone()` on a variant puts the copy on the page and empties its children's `componentPropertyReferences`
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L200`](../probes/components-and-slots.js#L200) (`variantClone`), [`probes/slot-limits.js#L414`](../probes/slot-limits.js#L414) (`cloneWithSlot`), [`probes/slot-limits.js#L702`](../probes/slot-limits.js#L702) (`cloneIntoSet`), [`probes/slot-limits.js#L1091`](../probes/slot-limits.js#L1091) (`cloneTypeRead`)
+- **Probe:** [`probes/components-and-slots.js#L200`](../probes/components-and-slots.js#L200) (`variantClone`), [`probes/slot-limits.js#L415`](../probes/slot-limits.js#L415) (`cloneWithSlot`), [`probes/slot-limits.js#L703`](../probes/slot-limits.js#L703) (`cloneIntoSet`), [`probes/slot-limits.js#L1092`](../probes/slot-limits.js#L1092) (`cloneTypeRead`)
 - **APIs:** `ComponentNode.clone`, `ComponentSetNode.clone`, `SceneNodeMixin.componentPropertyReferences`, `InstanceNode.setProperties`
 
 **What happens:**

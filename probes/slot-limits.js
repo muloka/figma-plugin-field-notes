@@ -25,6 +25,7 @@
 //   cloneTypeRead    the type a cloned variant's rebound slot reads in the same run
 //   nestedFollow     filling a nested slot through an outer instance, then children added to both main slots
 //   offPageRemove    remove() on the parentless frames that held the copies in instancesOffPage and offPageMore
+//   slotsBeforeCombine slots made on each component before combineAsVariants(), same and different names: one property or two
 // Run it once in a Design file: in the fresh dev-plugin runner (probes/manifest.example.json), in Scripter, or via
 // figma_execute under "documentAccess": "dynamic-page". It builds everything under one temporary frame at x -6000,
 // removes that frame (and the clones, which land on the page) in finally, and logs JSON. offPageRemove also removes
@@ -1211,6 +1212,69 @@ async function runProbe() {
       offPageRemove.error = errText(e);
     }
     results.checks.offPageRemove = offPageRemove;
+
+    // 20. Builders often call createSlot() on each component and combine them afterwards. With the same slot name
+    // and with different names: does the set get one SLOT property or one per variant, does a variant switch keep an
+    // instance's slot content, and does the per-variant entry's fix (point every slot at one key, delete the rest) work
+    var slotsBeforeCombine = {};
+    var slotDefs = function (owner) {
+      var defs = owner.componentPropertyDefinitions;
+      return Object.keys(defs).filter(function (k) { return defs[k].type === 'SLOT'; });
+    };
+    var keyName = function (k) { return k.split('#')[0]; };
+    var slotKey = function (slot) { return slot.componentPropertyReferences ? slot.componentPropertyReferences.slotContentId || null : null; };
+    var beforeCombineCase = function (smallName, largeName) {
+      var rec = {};
+      var small = makeComp('Size=Small', 120, 60);
+      var large = makeComp('Size=Large', 160, 80);
+      var smallSlot = small.createSlot();
+      smallSlot.name = smallName;
+      smallSlot.appendChild(makeRect('Small default'));
+      var largeSlot = large.createSlot();
+      largeSlot.name = largeName;
+      largeSlot.appendChild(makeRect('Large default'));
+      var smallKey = slotDefs(small);
+      var largeKey = slotDefs(large);
+      rec.before = { small: smallKey.map(keyName), large: largeKey.map(keyName) };
+      var set = figma.combineAsVariants([small, large], root);
+      set.name = 'FN slots before combine';
+      var smallRef = slotKey(smallSlot);
+      var largeRef = slotKey(largeSlot);
+      rec.afterCombine = {
+        setSlotProperties: slotDefs(set).map(keyName).sort(),
+        smallKeptItsKey: smallRef === smallKey[0],
+        largeKeptItsKey: largeRef === largeKey[0],
+        slotsShareAKey: !!smallRef && smallRef === largeRef
+      };
+      var switchCase = function (label) {
+        var sw = {};
+        var inst = instanceOf(small);
+        try { byName(inst, smallName).appendChild(makeRect('Filler')); sw.fill = 'ok'; } catch (e) { sw.fillError = errText(e); }
+        try { inst.setProperties({ Size: 'Large' }); sw.toLarge = 'ok'; } catch (e) { sw.toLargeError = errText(e); }
+        // Find the slot by name: a rebound slot can read as FRAME (cloneTypeRead)
+        var shown = inst.findOne(function (d) { return d.name === smallName || d.name === largeName; });
+        sw.slotShown = shown ? shown.name : null;
+        sw.afterSwitch = namesOf(shown);
+        rec[label] = sw;
+      };
+      switchCase('switchBeforeFix');
+      // The per-variant entry's fix, after combining; deleting a shared key would delete the only property
+      if (rec.afterCombine.slotsShareAKey || !smallRef || !largeRef) {
+        rec.fix = 'skipped';
+      } else {
+        attempt(rec, 'rebindLarge', function () { largeSlot.componentPropertyReferences = { slotContentId: smallRef }; });
+        attempt(rec, 'deleteLargeProperty', function () { set.deleteComponentProperty(largeRef); });
+        rec.afterFix = {
+          setSlotProperties: slotDefs(set).map(keyName).sort(),
+          slotsShareAKey: slotKey(largeSlot) === smallRef
+        };
+        switchCase('switchAfterFix');
+      }
+      return rec;
+    };
+    try { slotsBeforeCombine.sameName = beforeCombineCase('Body', 'Body'); } catch (e) { slotsBeforeCombine.sameNameError = errText(e); }
+    try { slotsBeforeCombine.differentNames = beforeCombineCase('Body', 'Content'); } catch (e) { slotsBeforeCombine.differentNamesError = errText(e); }
+    results.checks.slotsBeforeCombine = slotsBeforeCombine;
   } catch (e) { results.fatalError = errText(e); } finally {
     for (var xi = 0; xi < extras.length; xi++) {
       try { if (extras[xi] && !extras[xi].removed) extras[xi].remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -2280,6 +2344,57 @@ var EXPECTED = {
       total: 5,
       offPage: 4,
       unreadable: 0
+    }
+  },
+  slotsBeforeCombine: {
+    sameName: {
+      before: {
+        small: ['Body'],
+        large: ['Body']
+      },
+      afterCombine: {
+        setSlotProperties: ['Body'],
+        smallKeptItsKey: false,
+        largeKeptItsKey: false,
+        slotsShareAKey: true
+      },
+      switchBeforeFix: {
+        fill: 'ok',
+        toLarge: 'ok',
+        slotShown: 'Body',
+        afterSwitch: ['Small default', 'Filler']
+      },
+      fix: 'skipped'
+    },
+    differentNames: {
+      before: {
+        small: ['Body'],
+        large: ['Content']
+      },
+      afterCombine: {
+        setSlotProperties: ['Body', 'Content'],
+        smallKeptItsKey: false,
+        largeKeptItsKey: false,
+        slotsShareAKey: false
+      },
+      switchBeforeFix: {
+        fill: 'ok',
+        toLarge: 'ok',
+        slotShown: 'Content',
+        afterSwitch: ['Large default']
+      },
+      rebindLarge: 'ok',
+      deleteLargeProperty: 'ok',
+      afterFix: {
+        setSlotProperties: ['Body'],
+        slotsShareAKey: true
+      },
+      switchAfterFix: {
+        fill: 'ok',
+        toLarge: 'ok',
+        slotShown: 'Body',
+        afterSwitch: ['Small default', 'Filler']
+      }
     }
   }
 };
