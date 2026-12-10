@@ -156,8 +156,8 @@ figma.on('documentchange', handler);
 
 ### A deleted component still resolves by id, with `parent: null` and `removed: false`
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
-- **Probe:** [`probes/deleted-component-lookup.js#L154`](../probes/deleted-component-lookup.js#L154) (`sameRunLookups`, `nextRunLookups`), [`probes/deleted-component-use.js#L87`](../probes/deleted-component-use.js#L87) (`deletedComponentSet`), [`probes/deleted-component-use.js#L116`](../probes/deleted-component-use.js#L116) (`instanceOfDeletedComponent`), [`probes/deleted-component-use.js#L155`](../probes/deleted-component-use.js#L155) (`appendIntoDeletedComponent`), [`probes/deleted-component-use.js#L191`](../probes/deleted-component-use.js#L191) (`removeOrphanedChild`)
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/deleted-component-lookup.js#L312`](../probes/deleted-component-lookup.js#L312) (`sameRunLookups`, `nextRunLookups`), [`probes/deleted-component-use.js#L87`](../probes/deleted-component-use.js#L87) (`deletedComponentSet`), [`probes/deleted-component-use.js#L116`](../probes/deleted-component-use.js#L116) (`instanceOfDeletedComponent`), [`probes/deleted-component-use.js#L155`](../probes/deleted-component-use.js#L155) (`appendIntoDeletedComponent`), [`probes/deleted-component-use.js#L191`](../probes/deleted-component-use.js#L191) (`removeOrphanedChild`)
 - **APIs:** `figma.getNodeByIdAsync`, `ComponentNode.remove`, `ComponentNode.removed`, `ComponentNode.parent`, `ComponentSetNode.remove`, `ComponentSetNode.removed`, `ComponentSetNode.parent`, `ComponentSetNode.children`, `ComponentNode.createInstance`, `ComponentNode.appendChild`, `InstanceNode.getMainComponentAsync`, `PageNode.appendChild`
 
 **What happens:**
@@ -165,24 +165,29 @@ figma.on('documentchange', handler);
 - **Component deleted with `remove()`** (with no instances, with an instance on the same page, and with one on another page):
   - `getNodeByIdAsync()` still returned the component, with its name readable and `parent: null`.
   - `removed` read `false`, both on the object `remove()` was called on and on the looked-up node.
-  - The result was the same in a fresh run 41 s later.
+  - The result was the same in a fresh run 11 to 41 s later (five runs, on 2026-12-07 and 2026-12-10).
 - **Instances of that component:** `instance.getMainComponentAsync()` returned the same parentless component.
-- **Component deleted by hand** in the canvas, with an instance beside it: the same. The component kept `removed: false` and got `parent: null`, and the instance's `getMainComponentAsync()` returned it. In the fresh run, the lookup still returned the component, but the probe didn't find the instance, so `getMainComponentAsync()` was only checked in the first run.
-- **A second probe checked each case in the same run as its `remove()`.** Two runs gave the same results; the second also looked up the other variant, and gave the held-object case below a component of its own.
+- **Component deleted by hand** in the canvas, with an instance beside it: the same. The component kept `removed: false` and got `parent: null`, and the instance's `getMainComponentAsync()` returned it. In the fresh run, the lookup still returned the component. In all four runs on 2026-12-10 the instance was still there, unchanged, and its `getMainComponentAsync()` returned the deleted component; in the 2026-12-07 run the probe didn't find the instance.
+- **Component removed along with a frame or section that holds it:** different. It doesn't resolve by id, and its instances elsewhere become plain frames (see the next entry).
+- **A second probe checked each case in the same run as its `remove()`.** Three runs gave the same results (two on 2026-12-07, one on 2026-12-10); the second also looked up the other variant, and gave the held-object case below a component of its own.
   - **A component set deleted with `remove()`** still resolved by id, with `parent: null`, and `removed` read `false`, also on the object `remove()` was called on. `set.children` still listed both variants. Both variants resolved by id too, with `removed: false`, and the deleted set as their `parent`.
   - **`createInstance()` didn't throw** on a deleted component looked up by id, or on one used only through the object `remove()` was called on, never looked up. It didn't throw on a variant of a deleted set either, looked up by id or found through `set.children`. Each instance was placed on the current page. Its `getMainComponentAsync()` returned the deleted component, which stayed outside the document.
   - **`appendChild()` into a deleted component didn't throw,** for a new rectangle or an instance. The child's parent became the deleted component, so the child left the document, and `figma.currentPage.findAll()` no longer found it.
   - **`remove()` on such a child threw** `in remove: Removing this node is not allowed`. After `figma.currentPage.appendChild(child)`, `remove()` worked. A child of a live component, the control, could be removed where it was.
 - **Not tested:** how long a deleted component keeps resolving, and whether it still does after the file is closed and reopened; any of the second probe's cases in a later run, or on a component or set deleted by hand; `appendChild()` into a deleted component set or into a variant of one; `remove()` on a child that was already inside the component before it was deleted; how an instance of a deleted component looks on the canvas or in an export; Figma's own "Restore main component".
 
-**Safe pattern:** To check that a component is still in the document, walk its parent chain up to the document. A non-null lookup, `removed === false` and a non-null `getMainComponentAsync()` don't show that it is. Check `removed` first, because reading properties of any other removed node throws (see above). For a variant, the walk passes through its set, so a variant of a deleted set fails the check too. Check before `createInstance()` or `appendChild()`, since neither refuses a deleted component.
+**Safe pattern:** To check that a component is still in the document, walk its parent chain up to the document. A non-null lookup, `removed === false` and a non-null `getMainComponentAsync()` don't show that it is. Check `removed` first, because reading properties of any other removed node throws (see above). Keep the walk inside `try`: an instance that Figma replaced in the current turn can still read `removed: false`, and reading its `parent` then throws (see the next entry). For a variant, the walk passes through its set, so a variant of a deleted set fails the check too. Check before `createInstance()` or `appendChild()`, since neither refuses a deleted component.
 
 ```js
 function isInDocument(node) {
-  if (!node || node.removed) return false;
-  let p = node;
-  while (p && p.type !== 'DOCUMENT') p = p.parent;
-  return p !== null;
+  try {
+    if (!node || node.removed) return false;
+    let p = node;
+    while (p && p.type !== 'DOCUMENT') p = p.parent;
+    return p !== null;
+  } catch (e) {
+    return false; // replaced in this turn, before `removed` caught up
+  }
 }
 
 const component = await figma.getNodeByIdAsync(componentId);
@@ -192,3 +197,48 @@ if (isInDocument(component) && component.type === 'COMPONENT') {
 ```
 
 To remove a child that was appended into a deleted component, move it to a page first: `figma.currentPage.appendChild(child); child.remove();`.
+
+---
+
+### Removing a frame or section that holds a component turns its instances elsewhere into plain frames
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page`
+- **Probe:** [`probes/deleted-component-lookup.js#L335`](../probes/deleted-component-lookup.js#L335) (`instanceAfterDeleteSameRun`, `instanceAfterDeleteNextRun`, `instanceAfterDeleteInLaterRun`)
+- **APIs:** `SectionNode.remove`, `FrameNode.remove`, `ComponentNode.remove`, `InstanceNode.removed`, `InstanceNode.name`, `InstanceNode.parent`, `InstanceNode.getMainComponentAsync`, `figma.getNodeByIdAsync`, `SectionNode.findAllWithCriteria`, `FrameNode.findAllWithCriteria`
+
+**What happens:** The probe put a component in a section, or in a plain frame, placed instances of it at a page's top level, and called `remove()` on the section or frame. The same-page section cases ran in four runs, the plain-frame case without a slot in three, and the other cases in two, all with the same results.
+- **Each instance was swapped for a plain `FRAME` at once.** Before the plugin had awaited anything, the page listed a `FRAME` with a new id and the instance's name, position and size, and no longer listed the instance. The same happened:
+  - with either holder;
+  - to an instance on another page;
+  - to both of two instances;
+  - when the section had been made in an earlier run and was removed in a fresh one.
+
+  For the holders removed in the first run, the next run found the frame, not the instance.
+- **A slot became a `FRAME`** that still held the slot's rectangle, with either holder.
+- **The `InstanceNode` object the plugin still held:**
+  - Right after `remove()`, it read `type: 'INSTANCE'` and `removed: false`. Reading `name` then threw `in get_name: The node with id "<id>" does not exist`, and reading `parent` threw `in get_parent: The node with id "<id>" does not exist`. Read again straight after those throws, `removed` was `true`.
+  - When the probe read nothing but `removed`, it read `false` until a single `await Promise.resolve()`, and `true` from then on.
+  - With two instances, the second already read `removed: true` before any `await`, after the probe had read the first one and searched the page.
+  - `figma.getNodeByIdAsync(instance.id)` returned `null`. After a 250 ms yield, `getMainComponentAsync()` threw `in getMainComponentAsync: The node with id "<id>" does not exist`.
+- **The component didn't resolve by id either,** unlike a component deleted on its own (see the previous entry).
+- **The controls:** `remove()` on the component itself, in the probe's frame (with or without a slot) or in a section that stayed, left the instance an `INSTANCE` with the same id, in the same run and in a fresh run. Its `getMainComponentAsync()` returned the deleted component.
+- **Not tested:**
+  - deleting the section or frame by hand;
+  - a group or a page as the holder, or a holder that isn't at the page's top level;
+  - a component set, or a component nested inside another component;
+  - a component deeper inside the holder than its direct child;
+  - an instance inside the same holder, or nested in another frame;
+  - instances with overrides, or with content added to their slots;
+  - whether moving the component out first keeps the instances;
+  - whether Undo brings the instances back.
+
+**Safe pattern:**
+- Before calling `remove()` on a frame or section, check whether it holds components (`holder.findAllWithCriteria({ types: ['COMPONENT'] })`). Removing it turns their instances into frames, on any page. Warn or stop: no way to keep the instances was tested.
+- After such a `remove()`, don't trust instance objects you were holding. Look the id up again: `getNodeByIdAsync()` returns `null` for a replaced instance. `isInDocument()` from the previous entry returns `false` for that `null`, and also for a held object whose `parent` throws, so it works on either:
+
+```js
+const node = await figma.getNodeByIdAsync(instanceId);
+if (!isInDocument(node)) {
+  // Gone: replaced by a frame with a new id, if its component went with a removed frame or section
+}
+```

@@ -1,12 +1,12 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-07",
+  "runDate": "2026-12-10",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "output": {
     "meta": {
       "editorType": "figma",
       "step": 2,
-      "secondsSinceStep1": 41,
+      "secondsSinceStep1": 17,
       "probe": "deleted-component-lookup"
     },
     "checks": {
@@ -167,7 +167,7 @@
           },
           "deleteByHandInstanceSamePage": {
             "deletedByHand": true,
-            "msUntilDeleted": 7300,
+            "msUntilDeleted": 3536,
             "objectRemoved": false,
             "instanceStillInFile": {
               "found": true,
@@ -267,6 +267,15 @@
               "name": "Field notes: delete me by hand",
               "parentType": null,
               "reachesPage": false
+            },
+            "mainComponent": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
             }
           }
         },
@@ -338,7 +347,2356 @@
               "reachesPage": false
             },
             "mainComponent": {
-              "instanceFound": false
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": null,
+              "reachesPage": false
+            }
+          }
+        },
+        "drift": null
+      },
+      "instanceAfterDeleteSameRun": {
+        "expected": {
+          "removeComponent": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "removedAfterDescribe": false,
+                  "listedOnPage": true,
+                  "othersNamed": [],
+                  "removedAfterPageReads": false
+                },
+                "afterMicrotask": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "afterTimeout0": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "removedAfterLookup": false,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "listedOnPage": true
+                },
+                "afterYieldLookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "afterYieldMainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponent",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "afterYieldOthersNamed": []
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponent",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentWithSlot": {
+            "instances": [
+              {
+                "childTypes": [
+                  "SLOT"
+                ],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "removedAfterDescribe": false,
+                  "listedOnPage": true,
+                  "othersNamed": [],
+                  "removedAfterPageReads": false
+                },
+                "afterMicrotask": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "afterTimeout0": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "removedAfterLookup": false,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "listedOnPage": true
+                },
+                "afterYieldLookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "afterYieldMainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentWithSlot",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "afterYieldOthersNamed": []
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentWithSlot",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentInSection": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "removedAfterDescribe": false,
+                  "listedOnPage": true,
+                  "othersNamed": [],
+                  "removedAfterPageReads": false
+                },
+                "afterMicrotask": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "afterTimeout0": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "removedAfterLookup": false,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "listedOnPage": true
+                },
+                "afterYieldLookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "afterYieldMainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentInSection",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "afterYieldOthersNamed": []
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentInSection",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeSection": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionWithSlot": {
+            "instances": [
+              {
+                "childTypes": [
+                  "SLOT"
+                ],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [
+                        "FRAME"
+                      ],
+                      "grandchildTypes": [
+                        [
+                          "RECTANGLE"
+                        ]
+                      ]
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrame": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrameWithSlot": {
+            "instances": [
+              {
+                "childTypes": [
+                  "SLOT"
+                ],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [
+                        "FRAME"
+                      ],
+                      "grandchildTypes": [
+                        [
+                          "RECTANGLE"
+                        ]
+                      ]
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionInstanceOtherPage": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionTwoInstances": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              },
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionQuiet": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "removed": false
+                },
+                "afterMicrotask": {
+                  "removed": true
+                },
+                "afterTimeout0": {
+                  "removed": true
+                },
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                  "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          }
+        },
+        "actual": {
+          "removeComponent": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "removedAfterDescribe": false,
+                  "listedOnPage": true,
+                  "othersNamed": [],
+                  "removedAfterPageReads": false
+                },
+                "afterMicrotask": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "afterTimeout0": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "removedAfterLookup": false,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "listedOnPage": true
+                },
+                "afterYieldLookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "afterYieldMainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponent",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "afterYieldOthersNamed": []
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponent",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentWithSlot": {
+            "instances": [
+              {
+                "childTypes": [
+                  "SLOT"
+                ],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "removedAfterDescribe": false,
+                  "listedOnPage": true,
+                  "othersNamed": [],
+                  "removedAfterPageReads": false
+                },
+                "afterMicrotask": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "afterTimeout0": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "removedAfterLookup": false,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "listedOnPage": true
+                },
+                "afterYieldLookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "afterYieldMainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentWithSlot",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "afterYieldOthersNamed": []
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentWithSlot",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentInSection": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "removedAfterDescribe": false,
+                  "listedOnPage": true,
+                  "othersNamed": [],
+                  "removedAfterPageReads": false
+                },
+                "afterMicrotask": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "afterTimeout0": {
+                  "removed": false,
+                  "listedOnPage": true
+                },
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "removedAfterLookup": false,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true,
+                  "listedOnPage": true
+                },
+                "afterYieldLookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "afterYieldMainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentInSection",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "afterYieldOthersNamed": []
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentInSection",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeSection": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"107:2677\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2677\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2677\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2677\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2677\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionWithSlot": {
+            "instances": [
+              {
+                "childTypes": [
+                  "SLOT"
+                ],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"107:2683\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2683\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [
+                        "FRAME"
+                      ],
+                      "grandchildTypes": [
+                        [
+                          "RECTANGLE"
+                        ]
+                      ]
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2683\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2683\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2683\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrame": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"107:2691\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2691\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2691\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2691\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2691\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrameWithSlot": {
+            "instances": [
+              {
+                "childTypes": [
+                  "SLOT"
+                ],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"107:2697\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2697\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [
+                        "FRAME"
+                      ],
+                      "grandchildTypes": [
+                        [
+                          "RECTANGLE"
+                        ]
+                      ]
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2697\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2697\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2697\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionInstanceOtherPage": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"107:2705\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2705\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2705\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2705\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2705\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionTwoInstances": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "nameError": "in get_name: The node with id \"107:2709\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2709\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2709\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2709\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2709\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              },
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2710\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2710\" does not exist",
+                  "removedAfterDescribe": true,
+                  "listedOnPage": false,
+                  "othersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ],
+                  "removedAfterPageReads": true
+                },
+                "afterMicrotask": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "afterTimeout0": {
+                  "removed": true,
+                  "listedOnPage": false
+                },
+                "lookup": {
+                  "found": false
+                },
+                "removedAfterLookup": true,
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2710\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2710\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2710\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionQuiet": {
+            "instances": [
+              {
+                "childTypes": [],
+                "sameTurn": {
+                  "removed": false
+                },
+                "afterMicrotask": {
+                  "removed": true
+                },
+                "afterTimeout0": {
+                  "removed": true
+                },
+                "afterYield": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": true,
+                  "nameError": "in get_name: The node with id \"107:2715\" does not exist",
+                  "parentError": "in get_parent: The node with id \"107:2715\" does not exist",
+                  "listedOnPage": false
+                },
+                "afterYieldLookup": {
+                  "found": false
+                },
+                "afterYieldMainComponent": {
+                  "threw": true,
+                  "error": "in getMainComponentAsync: The node with id \"107:2715\" does not exist"
+                },
+                "afterYieldOthersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "afterYieldComponentLookup": {
+              "found": false
+            }
+          }
+        },
+        "drift": null
+      },
+      "instanceAfterDeleteNextRun": {
+        "expected": {
+          "removeComponent": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "listedOnPage": true,
+                "mainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponent",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "othersNamed": []
+              }
+            ],
+            "componentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponent",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentWithSlot": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "listedOnPage": true,
+                "mainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentWithSlot",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "othersNamed": []
+              }
+            ],
+            "componentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentWithSlot",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentInSection": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "listedOnPage": true,
+                "mainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentInSection",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "othersNamed": []
+              }
+            ],
+            "componentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentInSection",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeSection": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionWithSlot": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrame": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrameWithSlot": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionInstanceOtherPage": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionTwoInstances": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              },
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionQuiet": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "byHand": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "INSTANCE",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": "FRAME",
+              "reachesPage": true
+            },
+            "othersNamed": []
+          }
+        },
+        "actual": {
+          "removeComponent": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponent",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "listedOnPage": true,
+                "mainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponent",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "othersNamed": []
+              }
+            ],
+            "componentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponent",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentWithSlot": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentWithSlot",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "listedOnPage": true,
+                "mainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentWithSlot",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "othersNamed": []
+              }
+            ],
+            "componentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentWithSlot",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeComponentInSection": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "INSTANCE",
+                  "removed": false,
+                  "name": "Field notes instance: removeComponentInSection",
+                  "parentType": "PAGE",
+                  "reachesPage": true
+                },
+                "listedOnPage": true,
+                "mainComponent": {
+                  "found": true,
+                  "idMatches": true,
+                  "type": "COMPONENT",
+                  "removed": false,
+                  "name": "Field notes component: removeComponentInSection",
+                  "parentType": null,
+                  "reachesPage": false
+                },
+                "othersNamed": []
+              }
+            ],
+            "componentLookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "COMPONENT",
+              "removed": false,
+              "name": "Field notes component: removeComponentInSection",
+              "parentType": null,
+              "reachesPage": false
+            }
+          },
+          "removeSection": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionWithSlot": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrame": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeParentFrameWithSlot": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [
+                      "FRAME"
+                    ],
+                    "grandchildTypes": [
+                      [
+                        "RECTANGLE"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionInstanceOtherPage": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionTwoInstances": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              },
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "removeSectionQuiet": {
+            "instances": [
+              {
+                "lookup": {
+                  "found": false
+                },
+                "listedOnPage": false,
+                "mainComponent": {
+                  "instanceFound": false
+                },
+                "othersNamed": [
+                  {
+                    "type": "FRAME",
+                    "parentType": "PAGE",
+                    "samePlace": true,
+                    "childTypes": [],
+                    "grandchildTypes": []
+                  }
+                ]
+              }
+            ],
+            "componentLookup": {
+              "found": false
+            }
+          },
+          "byHand": {
+            "lookup": {
+              "found": true,
+              "idMatches": true,
+              "type": "INSTANCE",
+              "removed": false,
+              "name": "Field notes: delete me by hand",
+              "parentType": "FRAME",
+              "reachesPage": true
+            },
+            "othersNamed": []
+          }
+        },
+        "drift": null
+      },
+      "instanceAfterDeleteInLaterRun": {
+        "expected": {
+          "removeSectionInLaterRun": {
+            "beforeRemove": {
+              "holderType": "SECTION",
+              "instanceTypes": [
+                "INSTANCE"
+              ]
+            },
+            "watched": {
+              "instances": [
+                {
+                  "childTypes": [],
+                  "sameTurn": {
+                    "found": true,
+                    "idMatches": true,
+                    "type": "INSTANCE",
+                    "removed": false,
+                    "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                    "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                    "removedAfterDescribe": true,
+                    "listedOnPage": false,
+                    "othersNamed": [
+                      {
+                        "type": "FRAME",
+                        "parentType": "PAGE",
+                        "samePlace": true,
+                        "childTypes": [],
+                        "grandchildTypes": []
+                      }
+                    ],
+                    "removedAfterPageReads": true
+                  },
+                  "afterMicrotask": {
+                    "removed": true,
+                    "listedOnPage": false
+                  },
+                  "afterTimeout0": {
+                    "removed": true,
+                    "listedOnPage": false
+                  },
+                  "lookup": {
+                    "found": false
+                  },
+                  "removedAfterLookup": true,
+                  "afterYield": {
+                    "found": true,
+                    "idMatches": true,
+                    "type": "INSTANCE",
+                    "removed": true,
+                    "nameError": "in get_name: The node with id \"<id>\" does not exist",
+                    "parentError": "in get_parent: The node with id \"<id>\" does not exist",
+                    "listedOnPage": false
+                  },
+                  "afterYieldLookup": {
+                    "found": false
+                  },
+                  "afterYieldMainComponent": {
+                    "threw": true,
+                    "error": "in getMainComponentAsync: The node with id \"<id>\" does not exist"
+                  },
+                  "afterYieldOthersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ]
+                }
+              ],
+              "afterYieldComponentLookup": {
+                "found": false
+              }
+            }
+          }
+        },
+        "actual": {
+          "removeSectionInLaterRun": {
+            "beforeRemove": {
+              "holderType": "SECTION",
+              "instanceTypes": [
+                "INSTANCE"
+              ]
+            },
+            "watched": {
+              "instances": [
+                {
+                  "childTypes": [],
+                  "sameTurn": {
+                    "found": true,
+                    "idMatches": true,
+                    "type": "INSTANCE",
+                    "removed": false,
+                    "nameError": "in get_name: The node with id \"107:2719\" does not exist",
+                    "parentError": "in get_parent: The node with id \"107:2719\" does not exist",
+                    "removedAfterDescribe": true,
+                    "listedOnPage": false,
+                    "othersNamed": [
+                      {
+                        "type": "FRAME",
+                        "parentType": "PAGE",
+                        "samePlace": true,
+                        "childTypes": [],
+                        "grandchildTypes": []
+                      }
+                    ],
+                    "removedAfterPageReads": true
+                  },
+                  "afterMicrotask": {
+                    "removed": true,
+                    "listedOnPage": false
+                  },
+                  "afterTimeout0": {
+                    "removed": true,
+                    "listedOnPage": false
+                  },
+                  "lookup": {
+                    "found": false
+                  },
+                  "removedAfterLookup": true,
+                  "afterYield": {
+                    "found": true,
+                    "idMatches": true,
+                    "type": "INSTANCE",
+                    "removed": true,
+                    "nameError": "in get_name: The node with id \"107:2719\" does not exist",
+                    "parentError": "in get_parent: The node with id \"107:2719\" does not exist",
+                    "listedOnPage": false
+                  },
+                  "afterYieldLookup": {
+                    "found": false
+                  },
+                  "afterYieldMainComponent": {
+                    "threw": true,
+                    "error": "in getMainComponentAsync: The node with id \"107:2719\" does not exist"
+                  },
+                  "afterYieldOthersNamed": [
+                    {
+                      "type": "FRAME",
+                      "parentType": "PAGE",
+                      "samePlace": true,
+                      "childTypes": [],
+                      "grandchildTypes": []
+                    }
+                  ]
+                }
+              ],
+              "afterYieldComponentLookup": {
+                "found": false
+              }
             }
           }
         },
@@ -347,8 +2705,8 @@
     },
     "scratchCleanupOk": true,
     "summary": {
-      "total": 2,
-      "matched": 2,
+      "total": 5,
+      "matched": 5,
       "behaviorDrift": [],
       "messageDrift": [],
       "noExpectation": []

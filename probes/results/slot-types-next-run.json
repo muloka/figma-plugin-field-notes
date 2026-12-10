@@ -1,0 +1,792 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-10",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "step": 2,
+      "probe": "slot-types-next-run"
+    },
+    "checks": {
+      "sameRunReads": {
+        "expected": {
+          "boundFrame": {
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "refIsSlotProperty": true,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 0,
+              "criteriaReturnsTarget": true,
+              "criteriaReturnsHeldObject": true,
+              "typeOfReturnedTarget": "FRAME"
+            },
+            "lookupIsHeldObject": true,
+            "restType": "SLOT",
+            "clone": {
+              "type": "SLOT",
+              "typeofResetSlot": "function"
+            },
+            "instanceLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceRestType": "SLOT",
+            "instanceMadeBeforeBind": {
+              "layerTypeBeforeBind": "FRAME",
+              "heldLayer": {
+                "type": "FRAME",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "undefined",
+                "limitViolations": "undefined",
+                "children": [
+                  "Inside"
+                ]
+              },
+              "foundAgain": {
+                "type": "FRAME",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "undefined",
+                "limitViolations": "undefined",
+                "children": [
+                  "Inside"
+                ]
+              },
+              "foundAgainIsHeldObject": true,
+              "restType": "SLOT"
+            }
+          },
+          "deletedProperty": {
+            "mainLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Kept"
+              ]
+            },
+            "foundAgainIsHeldObject": true,
+            "search": {
+              "byCriteria": 0,
+              "byTypeTest": 1,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "clone": {
+              "type": "FRAME",
+              "typeofResetSlot": "undefined"
+            },
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Kept"
+              ]
+            },
+            "instanceRestType": "FRAME"
+          },
+          "slotInSlot": {
+            "mainLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": []
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 2,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "clone": {
+              "type": "FRAME",
+              "typeofResetSlot": "undefined"
+            },
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": []
+            },
+            "instanceRestType": "FRAME"
+          },
+          "unbound": {
+            "beforeUnbind": {
+              "instanceLayer": {
+                "type": "SLOT",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "function",
+                "limitViolations": [],
+                "children": [
+                  "Inside",
+                  "Added"
+                ]
+              }
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "slotPropertyCount": 1,
+            "restType": "FRAME",
+            "instanceHeldLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceLayerFoundAgain": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceFoundAgainIsHeldObject": false,
+            "instanceRestType": "FRAME",
+            "newInstanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            }
+          }
+        },
+        "actual": {
+          "boundFrame": {
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "refIsSlotProperty": true,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 0,
+              "criteriaReturnsTarget": true,
+              "criteriaReturnsHeldObject": true,
+              "typeOfReturnedTarget": "FRAME"
+            },
+            "lookupIsHeldObject": true,
+            "restType": "SLOT",
+            "clone": {
+              "type": "SLOT",
+              "typeofResetSlot": "function"
+            },
+            "instanceLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceRestType": "SLOT",
+            "instanceMadeBeforeBind": {
+              "layerTypeBeforeBind": "FRAME",
+              "heldLayer": {
+                "type": "FRAME",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "undefined",
+                "limitViolations": "undefined",
+                "children": [
+                  "Inside"
+                ]
+              },
+              "foundAgain": {
+                "type": "FRAME",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "undefined",
+                "limitViolations": "undefined",
+                "children": [
+                  "Inside"
+                ]
+              },
+              "foundAgainIsHeldObject": true,
+              "restType": "SLOT"
+            }
+          },
+          "deletedProperty": {
+            "mainLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Kept"
+              ]
+            },
+            "foundAgainIsHeldObject": true,
+            "search": {
+              "byCriteria": 0,
+              "byTypeTest": 1,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "clone": {
+              "type": "FRAME",
+              "typeofResetSlot": "undefined"
+            },
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Kept"
+              ]
+            },
+            "instanceRestType": "FRAME"
+          },
+          "slotInSlot": {
+            "mainLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": []
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 2,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "clone": {
+              "type": "FRAME",
+              "typeofResetSlot": "undefined"
+            },
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": []
+            },
+            "instanceRestType": "FRAME"
+          },
+          "unbound": {
+            "beforeUnbind": {
+              "instanceLayer": {
+                "type": "SLOT",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "function",
+                "limitViolations": [],
+                "children": [
+                  "Inside",
+                  "Added"
+                ]
+              }
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "slotPropertyCount": 1,
+            "restType": "FRAME",
+            "instanceHeldLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceLayerFoundAgain": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceFoundAgainIsHeldObject": false,
+            "instanceRestType": "FRAME",
+            "newInstanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            }
+          }
+        },
+        "drift": null
+      },
+      "nextRunReads": {
+        "expected": {
+          "boundFrame": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "refIsSlotProperty": true,
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 1,
+              "criteriaReturnsTarget": true,
+              "criteriaReturnsHeldObject": true,
+              "typeOfReturnedTarget": "SLOT"
+            },
+            "restType": "SLOT",
+            "instanceLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceRestType": "SLOT",
+            "instanceMadeBeforeBind": {
+              "layer": {
+                "type": "SLOT",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "function",
+                "limitViolations": [],
+                "children": [
+                  "Inside"
+                ]
+              },
+              "restType": "SLOT"
+            }
+          },
+          "deletedProperty": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Kept"
+              ]
+            },
+            "search": {
+              "byCriteria": 0,
+              "byTypeTest": 0,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Kept"
+              ]
+            },
+            "instanceRestType": "FRAME"
+          },
+          "slotInSlot": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": []
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 1,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": []
+            },
+            "instanceRestType": "FRAME"
+          },
+          "unbound": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "search": {
+              "byCriteria": 0,
+              "byTypeTest": 0,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceRestType": "FRAME",
+            "newInstanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            }
+          }
+        },
+        "actual": {
+          "boundFrame": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "refIsSlotProperty": true,
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 1,
+              "criteriaReturnsTarget": true,
+              "criteriaReturnsHeldObject": true,
+              "typeOfReturnedTarget": "SLOT"
+            },
+            "restType": "SLOT",
+            "instanceLayer": {
+              "type": "SLOT",
+              "removed": false,
+              "refFields": [
+                "slotContentId"
+              ],
+              "typeofResetSlot": "function",
+              "limitViolations": [],
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceRestType": "SLOT",
+            "instanceMadeBeforeBind": {
+              "layer": {
+                "type": "SLOT",
+                "removed": false,
+                "refFields": [
+                  "slotContentId"
+                ],
+                "typeofResetSlot": "function",
+                "limitViolations": [],
+                "children": [
+                  "Inside"
+                ]
+              },
+              "restType": "SLOT"
+            }
+          },
+          "deletedProperty": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Kept"
+              ]
+            },
+            "search": {
+              "byCriteria": 0,
+              "byTypeTest": 0,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Kept"
+              ]
+            },
+            "instanceRestType": "FRAME"
+          },
+          "slotInSlot": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": []
+            },
+            "search": {
+              "byCriteria": 1,
+              "byTypeTest": 1,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": []
+            },
+            "instanceRestType": "FRAME"
+          },
+          "unbound": {
+            "found": {
+              "comp": true,
+              "layer": true,
+              "inst": true,
+              "instLayer": true
+            },
+            "mainLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "refIsSlotProperty": false,
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "search": {
+              "byCriteria": 0,
+              "byTypeTest": 0,
+              "criteriaReturnsTarget": false,
+              "criteriaReturnsHeldObject": false,
+              "typeOfReturnedTarget": null
+            },
+            "restType": "FRAME",
+            "instanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            },
+            "instanceRestType": "FRAME",
+            "newInstanceLayer": {
+              "type": "FRAME",
+              "removed": false,
+              "refFields": [],
+              "typeofResetSlot": "undefined",
+              "limitViolations": "undefined",
+              "children": [
+                "Inside"
+              ]
+            }
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 2,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

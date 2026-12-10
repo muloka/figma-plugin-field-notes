@@ -1006,6 +1006,178 @@ async function runProbe() {
       slotInstanceReads.error = errText(e);
     }
     results.checks.slotInstanceReads = slotInstanceReads;
+
+    // 16. A plain FRAME bound to a SLOT property from addComponentProperty(): its type in the main component and in instances, finding it, and what the instance side supports
+    var frameAsSlot = {};
+    try {
+      // Two ways to look for slots: by criteria, and with a .type test
+      var slotSearch = function (n, target) {
+        var byCriteria = n.findAllWithCriteria({ types: ['SLOT'] });
+        var byTypeTest = n.findAll(function (d) { return d.type === 'SLOT'; });
+        var rec = { byCriteria: byCriteria.length, byTypeTest: byTypeTest.length };
+        if (target) {
+          var hit = byCriteria.filter(function (d) { return d.id === target.id; })[0];
+          rec.criteriaReturnsTarget = !!hit;
+          rec.typeOfReturnedTarget = hit ? hit.type : null;
+        }
+        return rec;
+      };
+      // The type Figma itself reports for the first layer named `name` under `node`, from a REST-style JSON export
+      var restTypeOf = async function (node, name) {
+        try {
+          var json = await node.exportAsync({ format: 'JSON_REST_V1' });
+          var found = null;
+          var walk = function (n) {
+            if (found || !n) return;
+            if (n !== json.document && n.name === name) { found = n; return; }
+            (n.children || []).forEach(walk);
+          };
+          walk(json.document);
+          return found ? found.type : 'not found';
+        } catch (e) {
+          return { error: errText(e) };
+        }
+      };
+      var faComp = makeComp('__fn_frame_as_slot__', 200, 100);
+      var area = figma.createFrame();
+      root.appendChild(area);
+      area.name = 'Area';
+      area.resize(120, 60);
+      faComp.appendChild(area);
+      var inside = makeRect('Inside');
+      area.appendChild(inside);
+      var faKey = null;
+      attempt(frameAsSlot, 'addSlotProperty', function () { faKey = faComp.addComponentProperty('Area', 'SLOT', ''); return faKey; });
+      attempt(frameAsSlot, 'bindFrame', function () {
+        var refs = {};
+        var old = area.componentPropertyReferences || {};
+        Object.keys(old).forEach(function (f) { refs[f] = old[f]; });
+        refs.slotContentId = faKey;
+        area.componentPropertyReferences = refs;
+      });
+      frameAsSlot.mainLayer = {
+        type: area.type,
+        refFields: refFieldsOf(area),
+        refKeyIsProperty: slotRefKey(area) === faKey,
+        typeofResetSlot: typeof area.resetSlot,
+        search: slotSearch(faComp, area),
+        layersLinkedToASlotProperty: faComp.findAll(function (n) {
+          var r = n.componentPropertyReferences;
+          return !!r && !!r.slotContentId;
+        }).length
+      };
+      var faInst = faComp.createInstance();
+      root.appendChild(faInst);
+      var faInstArea = faInst.findChild(function (n) { return n.name === 'Area'; });
+      frameAsSlot.instanceLayer = faInstArea ? {
+        type: faInstArea.type,
+        refKeyIsProperty: slotRefKey(faInstArea) === faKey,
+        children: namesOf(faInstArea),
+        typeofResetSlot: typeof faInstArea.resetSlot,
+        search: slotSearch(faInst, faInstArea)
+      } : null;
+      frameAsSlot.mainLayerTypeAfterInstance = area.type;
+      await new Promise(function (resolve) { setTimeout(resolve, 250); });
+      frameAsSlot.mainLayerAfterYield = { type: area.type, typeofResetSlot: typeof area.resetSlot, search: slotSearch(faComp, area) };
+      // Is that FRAME the node object the plugin already held? A lookup by id, a clone (new node objects) and a REST export
+      var lookedUp = await figma.getNodeByIdAsync(area.id);
+      var faClone = faComp.clone();
+      root.appendChild(faClone);
+      var cloneArea = faClone.findChild(function (n) { return n.name === 'Area'; });
+      frameAsSlot.mainLayerCrossChecks = {
+        lookupIsHeldObject: lookedUp === area,
+        lookupType: lookedUp ? lookedUp.type : null,
+        cloneLayerType: cloneArea ? cloneArea.type : null,
+        cloneTypeofResetSlot: cloneArea ? typeof cloneArea.resetSlot : null,
+        restType: await restTypeOf(faComp, 'Area'),
+        instanceRestType: await restTypeOf(faInst, 'Area')
+      };
+      if (faInstArea) {
+        attempt(frameAsSlot, 'appendToInstanceSlot', function () { faInstArea.appendChild(makeRect('Added')); return namesOf(faInstArea); });
+        attempt(frameAsSlot, 'resetInstanceSlot', function () { faInstArea.resetSlot(); return namesOf(faInstArea); });
+        attempt(frameAsSlot, 'removeInheritedInInstanceSlot', function () {
+          faInstArea.findChild(function (n) { return n.name === 'Inside'; }).remove();
+          return namesOf(faInstArea);
+        });
+        attempt(frameAsSlot, 'resetAfterRemove', function () { faInstArea.resetSlot(); return namesOf(faInstArea); });
+        attempt(frameAsSlot, 'editSlotSettings', function () { return faComp.editComponentProperty(faKey, { slotSettings: { maxChildren: 1 } }); });
+        attempt(frameAsSlot, 'appendSecondChild', function () { faInstArea.appendChild(makeRect('Second')); return namesOf(faInstArea); });
+        frameAsSlot.limitsWithTwoChildren = { instance: faInstArea.limitViolations, main: area.limitViolations === undefined ? 'undefined' : area.limitViolations };
+      }
+      // Binding something other than a plain frame
+      var faRect = makeRect('NotAFrame');
+      faComp.appendChild(faRect);
+      attempt(frameAsSlot, 'bindRectangle', function () { faRect.componentPropertyReferences = { slotContentId: faKey }; return refFieldsOf(faRect); });
+      var gridFrame = figma.createFrame();
+      root.appendChild(gridFrame);
+      gridFrame.name = 'Grid';
+      faComp.appendChild(gridFrame);
+      attempt(frameAsSlot, 'setGridLayout', function () { gridFrame.layoutMode = 'GRID'; return gridFrame.layoutMode; });
+      attempt(frameAsSlot, 'bindGridFrame', function () { gridFrame.componentPropertyReferences = { slotContentId: faKey }; return refFieldsOf(gridFrame); });
+      // Unbinding: back to a plain frame in instances?
+      attempt(frameAsSlot, 'unbindFrame', function () { area.componentPropertyReferences = {}; return refFieldsOf(area); });
+      var faInst2 = faComp.createInstance();
+      root.appendChild(faInst2);
+      var faInst2Area = faInst2.findChild(function (n) { return n.name === 'Area'; });
+      frameAsSlot.afterUnbind = { mainType: area.type, instanceType: faInst2Area ? faInst2Area.type : null, slotKeys: slotKeysOf(faComp) };
+      // The instance made before unbinding, whose slot was given children: its held layer, and the layer found again
+      var faInstAreaAgain = faInst.findChild(function (n) { return n.name === 'Area'; });
+      frameAsSlot.existingInstanceAfterUnbind = {
+        heldLayerRemoved: faInstArea ? faInstArea.removed : null,
+        foundAgainType: faInstAreaAgain ? faInstAreaAgain.type : null,
+        foundAgainIsHeldObject: faInstAreaAgain === faInstArea,
+        foundAgainChildren: faInstAreaAgain ? namesOf(faInstAreaAgain) : null,
+        restType: await restTypeOf(faInst, 'Area'),
+        newInstanceRestType: await restTypeOf(faInst2, 'Area')
+      };
+
+      // On variants, with the property on the set
+      var makeAreaVariant = function (name) {
+        var v = makeComp(name, 160, 80);
+        var f = figma.createFrame();
+        root.appendChild(f);
+        f.name = 'Area';
+        v.appendChild(f);
+        return v;
+      };
+      var fvA = makeAreaVariant('Kind=A');
+      var fvB = makeAreaVariant('Kind=B');
+      var fvSet = figma.combineAsVariants([fvA, fvB], root);
+      fvSet.name = '__fn_frame_as_slot_set__';
+      var fvKey = null;
+      attempt(frameAsSlot, 'addSlotPropertyOnSet', function () { fvKey = fvSet.addComponentProperty('Area', 'SLOT', ''); return fvKey; });
+      attempt(frameAsSlot, 'bindVariantFrames', function () {
+        [fvA, fvB].forEach(function (v) { v.findChild(function (n) { return n.name === 'Area'; }).componentPropertyReferences = { slotContentId: fvKey }; });
+      });
+      var fvInst = fvA.createInstance();
+      root.appendChild(fvInst);
+      var fvInstArea = fvInst.findChild(function (n) { return n.name === 'Area'; });
+      frameAsSlot.variantInstance = {
+        mainTypes: [fvA, fvB].map(function (v) {
+          var a = v.findChild(function (n) { return n.name === 'Area'; });
+          return a ? a.type : null;
+        }),
+        setSearch: slotSearch(fvSet),
+        instanceType: fvInstArea ? fvInstArea.type : null
+      };
+      if (fvInstArea && fvInstArea.type === 'SLOT') {
+        var carried = makeRect('Carried');
+        attempt(frameAsSlot, 'appendCarried', function () { fvInstArea.appendChild(carried); return namesOf(fvInstArea); });
+        attempt(frameAsSlot, 'switchVariant', function () { fvInst.setProperties({ Kind: 'B' }); });
+        var fvAfter = fvInst.findChild(function (n) { return n.name === 'Area'; });
+        var carriedAfter = fvAfter && fvAfter.children ? fvAfter.children.filter(function (n) { return n.name === 'Carried'; })[0] : null;
+        frameAsSlot.afterSwitch = {
+          type: fvAfter ? fvAfter.type : null,
+          children: namesOf(fvAfter),
+          heldSlotRemoved: fvInstArea.removed,
+          heldCarriedRemoved: carried.removed,
+          carriedIsHeldObject: carriedAfter === carried
+        };
+      }
+    } catch (e) {
+      frameAsSlot.error = errText(e);
+    }
+    results.checks.frameAsSlot = frameAsSlot;
   } catch (e) { results.fatalError = e && e.message ? e.message : String(e); } finally {
     if (root && !root.removed) {
       try { root.remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -1684,6 +1856,100 @@ var EXPECTED = {
       }
     },
     addedWrapRemovedByReset: true
+  },
+  frameAsSlot: {
+    addSlotProperty: 'Area#<id>',
+    bindFrame: 'ok',
+    mainLayer: {
+      type: 'FRAME',
+      refFields: ['slotContentId'],
+      refKeyIsProperty: true,
+      typeofResetSlot: 'undefined',
+      search: {
+        byCriteria: 1,
+        byTypeTest: 0,
+        criteriaReturnsTarget: true,
+        typeOfReturnedTarget: 'FRAME'
+      },
+      layersLinkedToASlotProperty: 1
+    },
+    instanceLayer: {
+      type: 'SLOT',
+      refKeyIsProperty: true,
+      children: ['Inside'],
+      typeofResetSlot: 'function',
+      search: {
+        byCriteria: 1,
+        byTypeTest: 1,
+        criteriaReturnsTarget: true,
+        typeOfReturnedTarget: 'SLOT'
+      }
+    },
+    mainLayerTypeAfterInstance: 'FRAME',
+    mainLayerAfterYield: {
+      type: 'FRAME',
+      typeofResetSlot: 'undefined',
+      search: {
+        byCriteria: 1,
+        byTypeTest: 0,
+        criteriaReturnsTarget: true,
+        typeOfReturnedTarget: 'FRAME'
+      }
+    },
+    mainLayerCrossChecks: {
+      lookupIsHeldObject: true,
+      lookupType: 'FRAME',
+      cloneLayerType: 'SLOT',
+      cloneTypeofResetSlot: 'function',
+      restType: 'SLOT',
+      instanceRestType: 'SLOT'
+    },
+    appendToInstanceSlot: ['Inside', 'Added'],
+    resetInstanceSlot: ['Inside'],
+    removeInheritedInInstanceSlot: [],
+    resetAfterRemove: ['Inside'],
+    editSlotSettings: 'Area#<id>',
+    appendSecondChild: ['Inside', 'Second'],
+    limitsWithTwoChildren: {
+      instance: ['ABOVE_MAX'],
+      main: 'undefined'
+    },
+    bindRectangleError: 'in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node',
+    setGridLayout: 'GRID',
+    bindGridFrameError: 'in set_componentPropertyReferences: Slot property cannot be applied to frame nodes with "GRID" layoutMode',
+    unbindFrame: [],
+    afterUnbind: {
+      mainType: 'FRAME',
+      instanceType: 'FRAME',
+      slotKeys: ['Area#<id>']
+    },
+    existingInstanceAfterUnbind: {
+      heldLayerRemoved: false,
+      foundAgainType: 'FRAME',
+      foundAgainIsHeldObject: false,
+      foundAgainChildren: ['Inside'],
+      restType: 'FRAME',
+      newInstanceRestType: 'FRAME'
+    },
+    addSlotPropertyOnSet: 'Area#<id>',
+    bindVariantFrames: 'ok',
+    variantInstance: {
+      mainTypes: ['FRAME', 'FRAME'],
+      setSearch: {
+        byCriteria: 2,
+        byTypeTest: 0
+      },
+      instanceType: 'SLOT'
+    },
+    appendCarried: ['Carried'],
+    switchVariant: 'ok',
+    afterSwitch: {
+      type: 'SLOT',
+      children: ['Carried'],
+      heldSlotRemoved: true,
+      heldCarriedRemoved: true,
+      carriedIsHeldObject: false
+    }
   }
 };
 

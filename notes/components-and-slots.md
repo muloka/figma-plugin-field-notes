@@ -1,6 +1,6 @@
 # Components, properties, slots & annotations
 
-Runtime traps with suffixed component property keys, reading definitions on variants, `combineAsVariants` name parsing, Figma Slots (`SlotNode`: per-variant properties, renames, instance content and `resetSlot()`, definitions and limits, nesting), and annotations read/write asymmetry.
+Runtime traps with suffixed component property keys, reading definitions on variants, `combineAsVariants` name parsing, Figma Slots (`SlotNode`: per-variant properties, renames, instance content and `resetSlot()`, definitions and limits, nesting, frames bound to a slot property), and annotations read/write asymmetry.
 
 ---
 
@@ -200,20 +200,21 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 
 ---
 
-### A slot put inside another slot, or whose property was deleted, shows in instances as a plain frame, and a slot refuses main components
+### A slot put inside another slot, or whose property was deleted, becomes a plain frame, and a slot refuses main components
 
 - **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/components-and-slots.js#L760`](../probes/components-and-slots.js#L760) (`slotNesting`), [`probes/components-and-slots.js#L834`](../probes/components-and-slots.js#L834) (`slotDefinition`)
-- **APIs:** `SlotNode.appendChild`, `SlotNode.componentPropertyReferences`, `ComponentPropertiesMixin.deleteComponentProperty`
+- **Probe:** [`probes/components-and-slots.js#L760`](../probes/components-and-slots.js#L760) (`slotNesting`), [`probes/components-and-slots.js#L834`](../probes/components-and-slots.js#L834) (`slotDefinition`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`)
+- **APIs:** `SlotNode.appendChild`, `SlotNode.componentPropertyReferences`, `SlotNode.type`, `ComponentPropertiesMixin.deleteComponentProperty`, `ComponentNode.findAllWithCriteria`
 
 **What happens:**
 - **A slot in a slot:** appending a second slot from `createSlot()` into another slot of the same component worked.
-  - The inner slot's `componentPropertyReferences` went from `{ slotContentId }` to `{}`, though it stayed `type: 'SLOT'`.
+  - The inner slot's `componentPropertyReferences` went from `{ slotContentId }` to `{}`.
+  - It became a plain `FRAME`. In that run, a `clone()` of the component and `exportAsync({ format: 'JSON_REST_V1' })` showed a `FRAME`, and so did instances. In a later run, the layer looked up by id read `type: 'FRAME'`.
+  - The plugin's node object for it still read `type: 'SLOT'`, with a `resetSlot` function, for the rest of that run. A `.type === 'SLOT'` test found it there; `findAllWithCriteria({ types: ['SLOT'] })` returned only the outer slot. The next entry shows the same effect the other way round.
   - Its property stayed on the component, with nothing using it.
-  - Instances showed it as a `FRAME`.
   - Moving it on into a plain frame didn't bring the link back.
 - **A slot moved into a plain frame:** a slot that was still linked, moved straight into a plain frame inside the component, kept its link. Instances showed it as a `SLOT` inside that frame.
-- **A deleted property:** `deleteComponentProperty()` on the property a slot uses worked. The layer stayed a `SLOT` with its children and `componentPropertyReferences: {}`, and an existing instance showed it as a `FRAME` with the same children.
+- **A deleted property:** `deleteComponentProperty()` on the property a slot uses worked. The layer kept its children, its references became `{}`, and it became a plain `FRAME` in the same way: in a clone, in the REST export, in an existing instance (with the same children), and by id in a later run. The plugin's node object for it read `SLOT` for the rest of that run, and in that run `findAllWithCriteria({ types: ['SLOT'] })` didn't return it, while a `.type` test did.
 - **What a slot refuses:**
   - Appending a main component into a slot throws `in appendChild: Cannot move node. Node is not allowed SLOT node`, whether the slot is in the main component or in an instance.
   - Appending an instance of the slot's own component into the main component's slot throws the same error. Into an instance's slot, it's accepted.
@@ -221,8 +222,47 @@ The probe didn't look at the canvas. It didn't check whether a later plugin run 
 
 **Safe pattern:**
 - Keep slots out of other slots; a plain frame is fine.
-- After moving a slot or deleting a property, check that `slot.componentPropertyReferences?.slotContentId` is still set. Instances show a `SLOT` layer whose references are `{}` as a plain frame.
+- After moving a slot or deleting a property, check that `slot.componentPropertyReferences?.slotContentId` is still set. A slot without it is a plain frame to Figma, though your node object for it reads `SLOT` until the next run; in that run, use `findAllWithCriteria({ types: ['SLOT'] })` instead of a `.type` test.
 - To put a component in a slot, append an instance of it. In the main component's slot, it can't be an instance of that same component.
+
+---
+
+### A frame bound to a `SLOT` property becomes a slot, but the plugin's node object for it reads `type: 'FRAME'` for the rest of the run
+
+- **Live-probed:** 2026-12-10 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/components-and-slots.js#L1010`](../probes/components-and-slots.js#L1010) (`frameAsSlot`), [`probes/slot-types-next-run.js#L279`](../probes/slot-types-next-run.js#L279) (`sameRunReads`, `nextRunReads`)
+- **APIs:** `FrameNode.componentPropertyReferences`, `FrameNode.type`, `ComponentPropertiesMixin.addComponentProperty`, `ComponentNode.findAllWithCriteria`, `ComponentNode.findAll`, `figma.getNodeByIdAsync`, `SlotNode.resetSlot`, `SlotNode.limitViolations`
+
+**What happens:** In a component, a plain frame `Area` held a rectangle `Inside`. The probe ran `addComponentProperty('Area', 'SLOT', '')` and then set `area.componentPropertyReferences = { slotContentId: key }`, which worked. Both probes made the same reads in that run; the later-run reads, the instance made before binding and the unbinding come from the second probe, which takes two runs.
+- **In the run that bound it, through the plugin's node objects:**
+  - `area.type` read `'FRAME'`, and `resetSlot` and `limitViolations` were `undefined`. It was the same after an instance was made and after the plugin yielded for 250 ms.
+  - `figma.getNodeByIdAsync(area.id)` and `comp.findAllWithCriteria({ types: ['SLOT'] })` both returned that same object (`=== area`), still reading `'FRAME'`, and `comp.findAll(n => n.type === 'SLOT')` found nothing.
+  - An instance made before binding: its layer read `FRAME` before and after, also when found again (the same object).
+- **Figma treated it as a slot at once:** in that same run, the layer was a `SLOT` with `resetSlot()` in a `clone()` of the component, and `exportAsync({ format: 'JSON_REST_V1' })` reported `type: 'SLOT'`, for the main component and for the instance made before binding.
+- **In a later run,** with the layer looked up by id: `type` read `'SLOT'`, `resetSlot` was a function, `limitViolations` was `[]`, and both the criteria search and the `.type` test found it. The instance made before binding had a `SLOT` there too.
+- **In instances:**
+  - the layer was a `SLOT` with `resetSlot()`, holding `Inside` as inherited content;
+  - appending a child, removing `Inside`, and `resetSlot()` worked as they do on slots made with `createSlot()`;
+  - with `slotSettings: { maxChildren: 1 }`, two children read `limitViolations: ['ABOVE_MAX']`.
+- **On variants:** the probe added a `SLOT` property on a set and bound a frame in each of its two variants to it.
+  - In that run, both frames read `FRAME`. On the set, the criteria search found 2 and the `.type` test found 0.
+  - An instance's layer was a `SLOT`, and switching variants kept the content it had been given. As in the per-variant entry above, the content was a copy: afterwards, the held slot layer and the held child both read `removed: true`.
+- **Refused:**
+  - Binding a rectangle throws `in set_componentPropertyReferences: Slot property cannot be applied to a non-frame node`.
+  - Binding a frame with `GRID` layout throws `in set_componentPropertyReferences: Slot property cannot be applied to frame nodes with "GRID" layoutMode`.
+  - The typings name these refusals (`cannotApplySlotPropertyToNonFrameNode`, `cannotApplySlotPropertyToFrameWithGrid`) but don't give the messages. They also name `cannotApplySlotPropertyToFrame`, which the probe didn't trigger.
+- **Unbinding,** in a component of its own: an instance's slot held `Inside` and an added `Added`. Then `area.componentPropertyReferences = {}` worked, and the property stayed on the component.
+  - That instance's layer, found again, was a `FRAME` holding only `Inside`: the content added in the instance was gone. The REST export agreed, and so did a later run.
+  - The plugin's old object for that layer still read `SLOT`, with a `resetSlot` function, though its `children` already listed only `Inside`.
+  - A new instance had a `FRAME` there.
+- **Not tested:** frames with auto layout; a frame nested deeper than a direct child of the component; two frames in one component bound to one property; whether anything refreshes the held object within the same run (creating an instance, a 250 ms yield, `getNodeByIdAsync()` and searches didn't); calling `resetSlot()` on an object that still reads `SLOT` after the layer became a frame; a frame bound by hand in Figma.
+
+**Safe pattern:**
+- After your plugin binds or unbinds a frame (or deletes a slot's property, or moves a slot into a slot, see above), don't trust `type` on the node objects for those layers for the rest of that run, in the main component or in instances. Lookups by id and searches return the same objects, and their slot members follow the old type.
+- In that run, `findAllWithCriteria({ types: ['SLOT'] })` returned the right layers in each case it was tried (a bound frame, a deleted property, a slot in a slot), and `componentPropertyReferences?.slotContentId` read correctly (it isn't in the typings; see the per-variant entry). A later run reads the right `type`.
+- Binding an existing frame keeps its children as the slot's default content.
+- On variants, binding each variant's frame to one property on the set gives a shared slot without `deleteComponentProperty()`. Each frame still has to be bound, and switching variants still copies the content.
+- Unbinding a slot drops content added in existing instances.
 
 ---
 
