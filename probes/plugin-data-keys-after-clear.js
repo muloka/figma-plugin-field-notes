@@ -348,7 +348,8 @@ var EXPECTED = {
 // A mismatch on a key named "error" or ending in "Error" is message drift only
 // when both actual and expected are non-empty strings; any other mismatch (or
 // an expected check that never ran) is behavior drift. Figma IDs (digits:digits)
-// compare as <id>.
+// compare as <id>. An expected object is compared key by key (extra keys in the
+// actual value are ignored), except an empty one, which must match exactly.
 function finishProbe(results) {
   results.meta.probe = PROBE;
   try {
@@ -402,7 +403,7 @@ function selfCheck(results, expectedByCheck) {
 }
 
 function diffShape(path, actual, want, found) {
-  if (want !== null && typeof want === 'object' && !Array.isArray(want)) {
+  if (want !== null && typeof want === 'object' && !Array.isArray(want) && Object.keys(want).length > 0) {
     for (var key in want) {
       diffShape(path + '.' + key, actual !== null && actual !== undefined ? actual[key] : undefined, want[key], found);
     }

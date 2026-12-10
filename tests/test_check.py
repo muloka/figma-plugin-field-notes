@@ -654,6 +654,43 @@ class CheckRepoTests(unittest.TestCase):
         self.assertIn("neverRan", out["summary"]["behaviorDrift"])
         self.assertEqual(out["summary"]["messageDrift"], ["rewordedErr"])
 
+    @unittest.skipUnless(shutil.which("node"), "node is not on PATH")
+    def test_self_check_empty_object_expectation_must_match_exactly(self) -> None:
+        probe_text = (ROOT_DIR / "probes" / "sandbox-and-loader.js").read_text(encoding="utf-8")
+        start = probe_text.index("// Self-check block:")
+        end = probe_text.index("// End self-check block") + len("// End self-check block")
+        block = probe_text[start:end]
+        harness = (
+            "var PROBE = 'test';\n"
+            "var EXPECTED = {\n"
+            "  stillEmpty: { refs: {} },\n"
+            "  gainedKeys: { refs: {} },\n"
+            "  wentMissing: { refs: {} },\n"
+            "  extraKeysIgnored: { refs: { a: 1 } }\n"
+            "};\n"
+            + block
+            + "\n"
+            "var r = { meta: {}, checks: {\n"
+            "  stillEmpty: { refs: {} },\n"
+            "  gainedKeys: { refs: { characters: 'Label#1:2' } },\n"
+            "  wentMissing: {},\n"
+            "  extraKeysIgnored: { refs: { a: 1, b: 2 } }\n"
+            "} };\n"
+            "selfCheck(r, EXPECTED);\n"
+            "process.stdout.write(JSON.stringify(r));\n"
+        )
+        proc = subprocess.run(
+            [shutil.which("node"), "-e", harness],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        out = json.loads(proc.stdout)
+        self.assertIsNone(out["checks"]["stillEmpty"]["drift"])
+        self.assertEqual(out["checks"]["gainedKeys"]["drift"], "behavior")
+        self.assertEqual(out["checks"]["wentMissing"]["drift"], "behavior")
+        self.assertIsNone(out["checks"]["extraKeysIgnored"]["drift"])
+
     def test_multi_dev_plugin_discovery_and_negative_fixture(self) -> None:
         write_file(
             self.root / "probes/network-access/code.js",
