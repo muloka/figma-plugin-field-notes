@@ -1,0 +1,6428 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-13",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "keep": false,
+      "warnHook": true,
+      "probe": "shadow-spread"
+    },
+    "checks": {
+      "spreadOnShapes": {
+        "expected": {
+          "rectangle": {
+            "setup": {
+              "type": "RECTANGLE",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "ellipse": {
+            "setup": {
+              "type": "ELLIPSE",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "polygon": {
+            "setup": {
+              "type": "POLYGON",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "star": {
+            "setup": {
+              "type": "STAR",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "vector": {
+            "setup": {
+              "type": "VECTOR",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 0 #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "booleanUnion": {
+            "setup": {
+              "type": "BOOLEAN_OPERATION",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 2,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 0 #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "group": {
+            "setup": {
+              "type": "GROUP",
+              "fills": "none on this type",
+              "visibleStrokes": "none on this type",
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "text": {
+            "setup": {
+              "type": "TEXT",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "text-shadow": "0 0 0 #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          }
+        },
+        "actual": {
+          "rectangle": {
+            "setup": {
+              "type": "RECTANGLE",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "ellipse": {
+            "setup": {
+              "type": "ELLIPSE",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "polygon": {
+            "setup": {
+              "type": "POLYGON",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "star": {
+            "setup": {
+              "type": "STAR",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "vector": {
+            "setup": {
+              "type": "VECTOR",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 0 #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "booleanUnion": {
+            "setup": {
+              "type": "BOOLEAN_OPERATION",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 2,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 0 #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "group": {
+            "setup": {
+              "type": "GROUP",
+              "fills": "none on this type",
+              "visibleStrokes": "none on this type",
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "text": {
+            "setup": {
+              "type": "TEXT",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "text-shadow": "0 0 0 #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 0,
+              "css": {
+                "empty": false,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": false,
+                "spread": null
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          }
+        },
+        "drift": null
+      },
+      "spreadOnFrames": {
+        "expected": {
+          "clipOnVisibleFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnVisibleFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            }
+          },
+          "clipOnFillOpacity0": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnFillOpacity0WithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOnHiddenFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnHiddenFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOnNoFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnNoFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffVisibleFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffVisibleFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            }
+          },
+          "clipOffFillOpacity0": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffFillOpacity0WithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffHiddenFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffHiddenFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffNoFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffNoFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOnNoFillFullChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffNoFillFullChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          }
+        },
+        "actual": {
+          "clipOnVisibleFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnVisibleFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            }
+          },
+          "clipOnFillOpacity0": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnFillOpacity0WithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOnHiddenFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnHiddenFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOnNoFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOnNoFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffVisibleFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffVisibleFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            }
+          },
+          "clipOffFillOpacity0": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffFillOpacity0WithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 0
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffHiddenFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffHiddenFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": false,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffNoFill": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "clipOffNoFillWithChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOnNoFillFullChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": false
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          },
+          "clipOffNoFillFullChild": {
+            "setup": {
+              "type": "FRAME",
+              "clipsContent": false,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 1,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "filter": "drop-shadow(0 0 0 #F00)"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              },
+              "offsetMatchesChildShadow": true
+            }
+          }
+        },
+        "drift": null
+      },
+      "spreadOnComponents": {
+        "expected": {
+          "componentClipOnFill": {
+            "setup": {
+              "type": "COMPONENT",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "instanceClipOnFill": {
+            "setup": {
+              "type": "INSTANCE",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "componentClipOffFill": {
+            "setup": {
+              "type": "COMPONENT",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "instanceClipOffFill": {
+            "setup": {
+              "type": "INSTANCE",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "componentClipOnNoFill": {
+            "setup": {
+              "type": "COMPONENT",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "instanceClipOnNoFill": {
+            "setup": {
+              "type": "INSTANCE",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "setAsMade": {
+            "setup": {
+              "type": "COMPONENT_SET",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 2,
+              "size": [
+                60,
+                60
+              ],
+              "cornerRadius": 5,
+              "dashPattern": [
+                10,
+                5
+              ],
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "setClipOnFill": {
+            "setup": {
+              "type": "COMPONENT_SET",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 2,
+              "size": [
+                60,
+                60
+              ],
+              "cornerRadius": 5,
+              "dashPattern": [
+                10,
+                5
+              ],
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          }
+        },
+        "actual": {
+          "componentClipOnFill": {
+            "setup": {
+              "type": "COMPONENT",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "instanceClipOnFill": {
+            "setup": {
+              "type": "INSTANCE",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "componentClipOffFill": {
+            "setup": {
+              "type": "COMPONENT",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "instanceClipOffFill": {
+            "setup": {
+              "type": "INSTANCE",
+              "clipsContent": false,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "componentClipOnNoFill": {
+            "setup": {
+              "type": "COMPONENT",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "instanceClipOnNoFill": {
+            "setup": {
+              "type": "INSTANCE",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 0,
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": false,
+                "shadow": {
+                  "box-shadow": "0 0 0 8px #F00 inset"
+                }
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": false,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "setAsMade": {
+            "setup": {
+              "type": "COMPONENT_SET",
+              "clipsContent": true,
+              "fills": [],
+              "visibleStrokes": 0,
+              "childCount": 2,
+              "size": [
+                60,
+                60
+              ],
+              "cornerRadius": 5,
+              "dashPattern": [
+                10,
+                5
+              ],
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": false,
+              "spread2DiffersFrom8": false,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          },
+          "setClipOnFill": {
+            "setup": {
+              "type": "COMPONENT_SET",
+              "clipsContent": true,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "visible": true,
+                  "opacity": 1
+                }
+              ],
+              "visibleStrokes": 0,
+              "childCount": 2,
+              "size": [
+                60,
+                60
+              ],
+              "cornerRadius": 5,
+              "dashPattern": [
+                10,
+                5
+              ],
+              "fitsWithMargin": true
+            },
+            "exportSize": [
+              160,
+              160
+            ],
+            "drop": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "DROP_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 8,
+                "top": 8,
+                "right": 8,
+                "bottom": 8
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            },
+            "inner": {
+              "writeThrew": false,
+              "effectCount": 1,
+              "hasSpread": true,
+              "spreadRead": 8,
+              "css": {
+                "empty": true,
+                "shadow": {}
+              },
+              "rest": {
+                "count": 1,
+                "type": "INNER_SHADOW",
+                "hasSpread": true,
+                "spread": 8
+              },
+              "drawn": true,
+              "spread2DiffersFrom8": true,
+              "offsetShadowDrawn": true,
+              "spread0MatchesNoEffect": true,
+              "repeatMatches": true,
+              "exportsKeptSize": true,
+              "renderBoundsGrowth": {
+                "left": 0,
+                "top": 0,
+                "right": 0,
+                "bottom": 0
+              },
+              "warnings": {
+                "spread0Write": [],
+                "spread8Write": [],
+                "css": [],
+                "rest": []
+              }
+            }
+          }
+        },
+        "drift": null
+      },
+      "clipToggle": {
+        "expected": {
+          "dropWrittenClipOn": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          },
+          "dropWrittenClipOff": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          },
+          "innerWrittenClipOn": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          },
+          "innerWrittenClipOff": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          }
+        },
+        "actual": {
+          "dropWrittenClipOn": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          },
+          "dropWrittenClipOff": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          },
+          "innerWrittenClipOn": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          },
+          "innerWrittenClipOff": {
+            "writeWarnings": [],
+            "writeThrew": false,
+            "steps": [
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              },
+              {
+                "clipsContent": true,
+                "spreadRead": 8,
+                "drawn": true,
+                "warnings": []
+              },
+              {
+                "clipsContent": false,
+                "spreadRead": 8,
+                "drawn": false,
+                "warnings": []
+              }
+            ],
+            "exportsKeptSize": true
+          }
+        },
+        "drift": null
+      },
+      "warningCapture": {
+        "expected": {
+          "installed": true,
+          "selfTestReceived": true,
+          "otherWarnings": []
+        },
+        "actual": {
+          "installed": true,
+          "selfTestReceived": true,
+          "otherWarnings": []
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 5,
+      "matched": 5,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

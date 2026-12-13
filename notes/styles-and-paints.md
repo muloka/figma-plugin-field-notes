@@ -1,6 +1,6 @@
 # Styles, effects & paints
 
-Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects (`DROP_SHADOW` / `LAYER_BLUR`) and their stacking order, `IMAGE` paints, and reordering local styles.
+Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects (`DROP_SHADOW` / `LAYER_BLUR`), where a shadow's `spread` is drawn, shadow stacking order, `IMAGE` paints, and reordering local styles.
 
 ## Paints, Effects & Styles Shape Quirks
 
@@ -9,6 +9,7 @@ Runtime validation rules for `dynamic-page` style APIs, gradient paints, effects
 | Local styles & node style-ID setters (`dynamic-page`) | Sync `getLocal*Styles()` and `node.*StyleId = id` throw; use `*Async` variants | probe: styles-and-paints.js syncStyleApis |
 | `GRADIENT_LINEAR` paint | Requires 2×3 `gradientTransform` and RGBA stop colors (`color.a`); 1-stop gradients are accepted | probe: styles-and-paints.js gradientValidation |
 | `Effect` (`DROP_SHADOW`, `LAYER_BLUR`, etc.) | Requires `visible` (plus `blendMode` & RGBA `color` on shadows); errors dump a 7-type union diff | probe: styles-and-paints.js effectValidation |
+| Shadow `spread` | Drawn only on rectangles, ellipses, and frames, components, instances and component sets with Clip content on and a visible fill. The other nodes tried read it back as 0, or keep it without drawing it | probe: shadow-spread.js spreadOnShapes, spreadOnFrames, spreadOnComponents |
 | `IMAGE` paint | Validates `imageHash` as SHA-1, requires `scaleMode`, and keeps an `imageTransform` passed with `FILL` (read back unchanged; rendering unverified) | probe: styles-and-paints.js imagePaintValidation |
 
 ---
@@ -74,6 +75,64 @@ node.effects = [{
 ```
 
 The `missing-required-field` lint rule flags a `DROP_SHADOW`, `INNER_SHADOW`, `LAYER_BLUR` or `BACKGROUND_BLUR` literal without `visible` when it is the first item of `node.effects = [{ … }]`. It reads only that first literal, skips one with a spread (`...`) anywhere in it, even in a nested object, and doesn't check `blendMode` or `color.a`.
+
+---
+
+### A shadow's `spread` is drawn only on rectangles, ellipses and clipped frames with a visible fill, and reads can report one that isn't drawn
+
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/shadow-spread.js#L434`](../probes/shadow-spread.js#L434) (`spreadOnShapes`), [`probes/shadow-spread.js#L497`](../probes/shadow-spread.js#L497) (`spreadOnFrames`), [`probes/shadow-spread.js#L542`](../probes/shadow-spread.js#L542) (`spreadOnComponents`), [`probes/shadow-spread.js#L593`](../probes/shadow-spread.js#L593) (`clipToggle`), [`probes/shadow-spread.js#L654`](../probes/shadow-spread.js#L654) (`warningCapture`)
+- **APIs:** `DropShadowEffect.spread`, `InnerShadowEffect.spread`, `BlendMixin.effects`, `BaseFrameMixin.clipsContent`, `MinimalFillsMixin.fills`, `LayoutMixin.absoluteRenderBounds`, `BaseNodeMixin.getCSSAsync`, `ExportMixin.exportAsync`
+
+**What happens:** The typings say `spread` "values are only accepted on rectangles and ellipses, or on frames, components, and instances with visible fill paints and `clipsContent` enabled". Figma's Help Center article "Apply shadow or blur effects" names rectangles, ellipses, frames and components, and doesn't mention Clip content (`clipsContent`) or fills. The probe put each node alone in a clipped white frame and gave it an opaque red drop shadow, then an inner shadow, at offset 0, blur 0 and spread 8. "Drawn" means the white frame's 1× PNG export changed between spread 0 and spread 8. No write threw, although the typings say other values aren't accepted. A clipped component set with a visible fill, which the typings don't name, drew the spread too. After writing spread 8:
+
+| Node | `spread` read back | Spread drawn | `absoluteRenderBounds` with a drop shadow | Source |
+| --- | --- | --- | --- | --- |
+| Rectangle, ellipse | 8 | Yes | 8 px out on each side | probe: shadow-spread.js spreadOnShapes |
+| Frame, component, instance or component set with Clip content on and a visible fill | 8 | Yes | 8 px out on each side | probe: shadow-spread.js spreadOnFrames, spreadOnComponents |
+| Frame, component or instance with Clip content off and a visible fill | 8 | No | 8 px out on each side | probe: shadow-spread.js spreadOnFrames, spreadOnComponents |
+| Frame without a visible fill, Clip content on or off | 8 | No | 8 px out with no fills and a child that fills the frame; unchanged when empty, or with a child 20 px inside each edge | probe: shadow-spread.js spreadOnFrames |
+| Component or instance with no fills and no children, Clip content on | 8 | No | Unchanged | probe: shadow-spread.js spreadOnComponents |
+| Component set as `combineAsVariants()` made it: no fills, Clip content on, variants reaching its edges | 8 | No | 8 px out on each side | probe: shadow-spread.js spreadOnComponents |
+| Group of one rectangle | 8 | No | 8 px out on each side | probe: shadow-spread.js spreadOnShapes |
+| Vector, boolean, polygon, star, text | 0 | No | Unchanged | probe: shadow-spread.js spreadOnShapes |
+
+Drop and inner shadows gave the same read-back and drawn results. With a drop shadow, a kept spread grew `absoluteRenderBounds` on some nodes that don't draw it, as the table shows. With an inner shadow, `absoluteRenderBounds` never changed.
+- **A visible fill:** a fill at opacity 0, or with `visible: false`, counted as no fill. Only `SOLID` fills were tried.
+- **Drawing follows Clip content as it is now, whatever it was when `spread` was written:** a spread written once was drawn while Clip content was on and not while it was off, through on → off → on and off → on → off, for both shadow types. `spread` read 8 throughout.
+- **`JSON_REST_V1`:** the node's export matched `effects[0].spread`: 8 wherever it was kept, drawn or not. Where it read 0, the export left `spread` out.
+- **`getCSSAsync()`:**
+  - rectangles, ellipses, and frames, components and instances without children: `box-shadow: 0 0 0 8px #F00` for a drop shadow and `box-shadow: 0 0 0 8px #F00 inset` for an inner one, whether the spread was drawn or not;
+  - a frame with a child, a group, a vector or a boolean: a drop shadow came back as `filter: drop-shadow(0 0 0 #F00)`, without the spread. That includes a clipped frame with a visible fill, which draws the spread. CSS `drop-shadow()` has no spread value;
+  - the same nodes' inner shadow: `box-shadow: 0 0 0 8px #F00 inset` on the frame and the group, and `box-shadow: 0 0 0 0 #F00 inset` on the vector and the boolean;
+  - text: `text-shadow: 0 0 0 #F00` for a drop shadow, and no shadow property for an inner one;
+  - polygons, stars and component sets: `{}`, no CSS at all.
+- **Without a visible fill, the shadow comes from the children:** an inner shadow with no spread on a clipped frame whose fill is at opacity 0, hidden or missing is drawn only on the frame's children, and not at all when it has none. On a frame with no visible fill and no stroke, an offset shadow (4, 4, spread 0) exported the same bytes as that shadow put on its child instead. This held for drop and inner shadows, with Clip content on or off, for a 20×20 child 20 px inside each edge, and, with no fills, for a child that fills the frame. The one difference was a drop shadow on a clipped frame that its child fills, where the frame clips the shadow put on the child. The group matched its rectangle the same way. An empty frame without a visible fill, and an empty component or instance with no fills, drew no shadow at all.
+- **Controls:** spread 0 exported the same bytes as no effect; two spread-0 exports, before and after spread 8, matched; spread 2 and spread 8 differed exactly where spread 8 was drawn; every export stayed 160×160, in the clip-toggle steps too.
+
+**Field-observed in Figma's console during the 2026-12-13 run (Figma Desktop 126.12.8), not in the results JSON:** Figma logged warnings, not errors. Each write of spread 2 or 8 that isn't drawn got one warning for each reason, and writes of spread 0 got none:
+- `Spread is not supported for node type REGULAR_POLYGON` on a polygon, and the same with `STAR`, `VECTOR`, `BOOLEAN_OPERATION` and `TEXT`;
+- `The 'spread' parameter is not supported when frames or components have no visible fills` on frames, components and instances without a visible fill, the component set as made, and the group;
+- `The 'spread' parameter is not supported when frames or components have "Clips content" disabled.` with Clip content off. A frame with neither got both.
+
+A warning doesn't mean the spread is lost: a spread written with Clip content off warned, and was drawn once Clip content was turned on. Turning Clip content off after the write gave no warning. `getCSSAsync()` on text with an inner shadow logged one more, `Inner shadow is not supported on text`, although an offset inner shadow on text was drawn. These warnings come from Figma's own code. The probe replaced `console.warn` for the whole run, and only its own test warning arrived (`warningCapture`), so plugin code can't catch them. They were matched to the probe's steps by the markers it logs.
+
+**Not tested:** negative spreads; blur above 0, and more than one effect; `showShadowBehindNode: true`; strokes (such as a clipped frame with only a stroke); rectangles and ellipses without a visible fill; fills other than `SOLID`, and fill opacities between 0 and 1; components and instances with children, with a fill at opacity 0 or hidden, or without fills and with Clip content off; a child that fills a frame whose fill is at opacity 0 or hidden; fills changed after the write; component sets with Clip content off; sections, slots and lines; FigJam and Slides; and the canvas itself, since only exports were compared.
+
+**Safe pattern:** Work out whether a spread shows from the node itself, when you write the shadow and again when you read it, since Clip content can change in between (and fills probably can, though only Clip content was tried). Figma's warnings don't reach the plugin, so the plugin has to check:
+
+```js
+// From the cases above. Rectangles and ellipses were tried only with a visible SOLID fill. Untested: other
+// fill types, fill opacity between 0 and 1, and components and instances with children.
+function spreadIsDrawn(node) {
+  if (node.type === 'RECTANGLE' || node.type === 'ELLIPSE') return true;
+  var clipped = ['FRAME', 'COMPONENT', 'INSTANCE', 'COMPONENT_SET'].indexOf(node.type) !== -1 && node.clipsContent;
+  if (!clipped || !Array.isArray(node.fills)) return false;
+  return node.fills.some(function (p) { return p.visible !== false && (p.opacity === undefined || p.opacity > 0); });
+}
+```
+
+When it returns `false`, a tool that writes shadow tokens should tell the user the spread won't show, and a tool that turns effects into CSS or specs should leave the spread out. On a frame without a visible fill, or a component or instance with no fills, the shadow comes from the children, and an empty one draws none, so a `box-shadow` on its box is wrong even at spread 0. When it returns `true`, write the CSS yourself as a `box-shadow` with the spread, adding `inset` for an inner shadow. `getCSSAsync()` gives a drop shadow on a frame with children as `drop-shadow()`, without the spread, and gives no CSS for a component set. Don't take `effects[0].spread`, the `JSON_REST_V1` export or `absoluteRenderBounds` as proof that a spread is drawn. `getCSSAsync()` is wrong both ways: it reports a spread on frames that don't draw it, and drops it from drop shadows on frames with children that do.
 
 ---
 
