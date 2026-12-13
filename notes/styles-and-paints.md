@@ -172,12 +172,23 @@ figma.moveLocalEffectStyleAfter(style, referenceInB); // null moves it to the st
 
 ---
 
-### Drop shadows stack in array order: the last one in `effects` is drawn on top
+### Shadows stack in array order: the last one in `effects` is drawn on top
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
-- **Probe:** [`probes/pixel-sampling/code.js#L168`](../probes/pixel-sampling/code.js#L168) (`effectStackOrder`)
-- **APIs:** `BlendMixin.effects`, `DropShadowEffect`
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L168`](../probes/pixel-sampling/code.js#L168) (`effectStackOrder`), [`probes/pixel-sampling/code.js#L1833`](../probes/pixel-sampling/code.js#L1833) (`shadowLayerOrder`)
+- **APIs:** `BlendMixin.effects`, `DropShadowEffect`, `InnerShadowEffect`, `EffectStyle.effects`, `BlendMixin.setEffectStyleIdAsync`, `BaseNodeMixin.getCSSAsync`, `ExportMixin.exportAsync`
 
 **What happens:** A green square had two opaque drop shadows at the same offset, radius 0. With red listed first and blue second, the overlap was blue, both in a 1× PNG from `exportAsync()` and on the canvas, which was checked by eye. With blue first and red second, it was red. So `effects[0]` is at the bottom of the stack.
 
-**Safe pattern:** To put one drop shadow on top of another, add it after the other in `effects`. This only shows where shadows overlap, as with opaque shadows at the same offset. The probe tried two drop shadows only: inner shadows, blurs and mixed effect types weren't tested. On the canvas, both shadows were drawn behind the square's fill in either order.
+A second section of the probe repeated this in four setups, each in both orders, on a fresh green rectangle in its own clipped frame, and compared 1× PNG exports:
+- two drop shadows in the rectangle's own `effects`;
+- two drop shadows in an effect style, applied with `setEffectStyleIdAsync()`;
+- two inner shadows at the same offset (30, 30), in `effects` and in an effect style.
+
+In all four, the shadow listed last was drawn on top where the two overlapped. `effects` on the rectangle, and on the style, read back in the order written. On the same rectangles:
+- **`getCSSAsync()`** listed the shadows in reverse. With `effects` red then blue, it gave `box-shadow: 60px 60px 0 0 #00F, 60px 60px 0 0 #F00`, and for the inner shadows `box-shadow: 30px 30px 0 0 #00F inset, 30px 30px 0 0 #F00 inset`. CSS draws the first shadow in a `box-shadow` list on top (CSS Backgrounds and Borders spec), so this matches what Figma draws.
+- **`JSON_REST_V1`:** the export's `effects` was in the same order as the node's, last on top, with the shadows set directly or through a style.
+
+**Safe pattern:** To put one shadow on top of another, add it after the other in `effects`, on a node or in an effect style. To write `box-shadow` yourself, reverse `effects`; on the rectangles tried, `getCSSAsync()`'s order was already reversed. On frames with children it can give `filter: drop-shadow()` instead ([spread entry](#a-shadows-spread-is-drawn-only-on-rectangles-ellipses-and-clipped-frames-with-a-visible-fill-and-reads-can-report-one-that-isnt-drawn)). Read the REST JSON's `effects` like a node's: last on top. This only shows where shadows overlap, as with opaque shadows at the same offset. On the canvas, both drop shadows were drawn behind the square's fill in either order (checked in the first probe only).
+
+**Not tested:** a drop shadow and an inner shadow together, blurs and other effect types; more than two shadows; shadows with blur or transparency; nodes other than rectangles; the canvas for the four setups, since only exports were compared; FigJam and Slides.

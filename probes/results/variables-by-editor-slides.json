@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-09",
+  "runDate": "2026-12-13",
   "host": "fresh dev plugin (probes/variables-by-editor/manifest.json)",
   "figmaPlan": "Pro Plan",
   "output": {
@@ -577,7 +577,7 @@
           },
           "otherCollectionMode": {
             "threw": true,
-            "error": "in setValueForMode: mode with id 20:23 not defined for variable",
+            "error": "in setValueForMode: mode with id 22:9 not defined for variable",
             "after": {
               "Light": 3,
               "Dark": 0,
@@ -623,7 +623,7 @@
           },
           "removedMode": {
             "threw": true,
-            "error": "in setValueForMode: mode with id 20:26 not defined for variable",
+            "error": "in setValueForMode: mode with id 22:12 not defined for variable",
             "after": {
               "Light": 3,
               "Dark": 0
@@ -633,7 +633,7 @@
           "otherCollectionModeByType": {
             "COLOR": {
               "threw": true,
-              "error": "in setValueForMode: mode with id 20:23 not defined for variable",
+              "error": "in setValueForMode: mode with id 22:9 not defined for variable",
               "after": {
                 "Light": {
                   "r": 1,
@@ -652,7 +652,7 @@
             },
             "STRING": {
               "threw": true,
-              "error": "in setValueForMode: mode with id 20:23 not defined for variable",
+              "error": "in setValueForMode: mode with id 22:9 not defined for variable",
               "after": {
                 "Light": "String value",
                 "Dark": "String value"
@@ -661,7 +661,7 @@
             },
             "BOOLEAN": {
               "threw": true,
-              "error": "in setValueForMode: mode with id 20:23 not defined for variable",
+              "error": "in setValueForMode: mode with id 22:9 not defined for variable",
               "after": {
                 "Light": false,
                 "Dark": false

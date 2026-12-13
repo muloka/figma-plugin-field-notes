@@ -6,7 +6,7 @@ Runtime traps when binding variables to paints, inspecting `boundVariables`, wri
 
 ### Paint variable bindings cannot use `node.setBoundVariable('fills', variable)`
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`directSetBoundVariableFills`, `setBoundVariableForPaint`)
 - **APIs:** `SceneNodeMixin.setBoundVariable`, `figma.variables.setBoundVariableForPaint`
 
@@ -24,7 +24,7 @@ rect.fills = fills;
 
 ### `node.boundVariables` returns a single alias for some fields and an array for others
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L53`](../probes/variables-and-tokens.js#L53) (`setBoundVariableForPaint`), [`probes/variables-and-tokens.js#L192`](../probes/variables-and-tokens.js#L192) (`cornerRadiusBinding`), [`probes/variables-and-tokens.js#L270`](../probes/variables-and-tokens.js#L270) (`textRangeBindingClear`)
 - **APIs:** `SceneNodeMixin.boundVariables`, `VariableAlias`, `Variable.resolveForConsumer`
 
@@ -41,7 +41,7 @@ Code that treats every entry as an object, or every entry as an array, breaks on
 
 ### Writing variable aliases requires Figma's `VARIABLE_ALIAS` object
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L32`](../probes/variables-and-tokens.js#L32) (`variableAlias`)
 - **APIs:** `Variable.setValueForMode`, `VariableAlias`
 
@@ -57,7 +57,7 @@ aliasVar.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: targetVar.id });
 
 ### `collection.addMode()` limits are enforced only at runtime — roll back partial creates
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (Pro Plan, hit 10-mode ceiling)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design (Pro Plan, hit 10-mode ceiling)
 - **Probe:** [`probes/variables-and-tokens.js#L82`](../probes/variables-and-tokens.js#L82) (`modeLimit`)
 - **APIs:** `VariableCollection.addMode`, `figma.variables.createVariableCollection`, `VariableCollection.remove`
 
@@ -80,7 +80,7 @@ try {
 
 ### A new variable has a value in every mode before you set one, and a new mode copies the last mode's values
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin)
 - **Probe:** [`probes/variables-and-tokens.js#L327`](../probes/variables-and-tokens.js#L327) (`unsetModeValues`), [`probes/variables-by-editor/code.js#L44`](../probes/variables-by-editor/code.js#L44) (`unsetModeValues`)
 - **APIs:** `figma.variables.createVariable`, `Variable.valuesByMode`, `Variable.setValueForMode`, `Variable.resolveForConsumer`, `VariableCollection.addMode`
 
@@ -111,7 +111,7 @@ for (const mode of collection.modes) {
 
 ### `setValueForMode()` throws for a mode outside the variable's collection, and changes nothing
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin) · Pro Plan
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin) · Pro Plan
 - **Probe:** [`probes/variables-and-tokens.js#L420`](../probes/variables-and-tokens.js#L420) (`foreignModeId`), [`probes/variables-and-tokens.js#L460`](../probes/variables-and-tokens.js#L460) (`extendedCollectionModeId`), [`probes/variables-by-editor/code.js#L118`](../probes/variables-by-editor/code.js#L118) (`foreignModeId`)
 - **APIs:** `Variable.setValueForMode`, `Variable.valuesByMode`, `VariableCollection.removeMode`, `VariableCollection.modes`, `figma.variables.getVariableCollectionByIdAsync`
 
@@ -157,34 +157,65 @@ for (const [modeId, value] of Object.entries(valuesByModeId)) {
 
 ### `setBoundVariableForEffect()` returns the effect with `spread: 0`, whichever field you bind
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
-- **Probe:** [`probes/variables-and-tokens.js#L100`](../probes/variables-and-tokens.js#L100) (`effectBindingSpread`)
-- **APIs:** `figma.variables.setBoundVariableForEffect`, `DropShadowEffect`, `InnerShadowEffect`, `BlendMixin.effects`, `EffectStyle.effects`, `Variable.resolveForConsumer`
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/variables-and-tokens.js#L100`](../probes/variables-and-tokens.js#L100) (`effectBindingSpread`), [`probes/pixel-sampling/code.js#L1917`](../probes/pixel-sampling/code.js#L1917) (`boundShadowColor`), [`probes/pixel-sampling/code.js#L2146`](../probes/pixel-sampling/code.js#L2146) (`styleSpreadPutBack`), [`probes/pixel-sampling/code.js#L2208`](../probes/pixel-sampling/code.js#L2208) (`shadowRoundTrip`)
+- **APIs:** `figma.variables.setBoundVariableForEffect`, `DropShadowEffect`, `InnerShadowEffect`, `BlendMixin.effects`, `EffectStyle.effects`, `BlendMixin.setEffectStyleIdAsync`, `Variable.resolveForConsumer`
 
 **What happens:**
 - A drop shadow with `spread: 4`, passed to `figma.variables.setBoundVariableForEffect()`, came back with `spread: 0` whether the bound field was `color`, `radius` or `spread`. An inner shadow with `color` bound did the same (the only field tried on it). Binding `offsetX` or `offsetY` wasn't tried. Nothing threw, the binding was in place, and the object passed in still had `spread: 4`.
 - Writing the returned effect to `node.effects` or to an effect style's `effects` saved `spread: 0`. Only with `spread` itself bound did the node and the style read back a spread: the variable's value.
 - Binding the effect read back from `node.effects[0]`, which had `spread: 4`, also returned `spread: 0`.
-- With `color` bound, the node and the style read back the variable's colour on the drop shadow. On the inner shadow they read back the colour passed in, with the binding present. What the canvas draws for that inner shadow wasn't checked.
+- **Colour, bound once:** with `color` bound, a drop or inner shadow read back the variable's colour on the node and on the style. In the pixel probe, each shadow went on a fresh rectangle (or a fresh style) with red passed in, and the returned effect was written as it came back. The shadow read back in the variable's colour straight after the write, 1 s later and after a 1× PNG export, and the export drew it in that colour.
+- **The inner shadow that read back the colour passed in:** that was the second shadow the first probe bound to the same variable on the same rectangle and style, straight after a drop shadow. A repeat of its exact steps on 2026-12-13 gave the same reads. Binding again is the cause, not the inner shadow: see [the next entry](#binding-a-shadows-colour-again-to-the-same-variable-keeps-the-colour-passed-in).
+- **Modes:** with a two-mode variable (A green, B blue) and the rectangle's frame in mode B, the rectangle read back and drew blue. An effect style read back green, the default mode's value (here also the first mode, A), while a rectangle using the style in mode B read back and drew blue. A colour written into the effect didn't override the binding. A node given `resolveForConsumer(node)`'s colour (blue), and a style given mode A's value (green), both drew green once the frame was switched to mode A, and the node read green.
+- **Spread on an effect style:** a copy of the returned effect with `spread` set back to 8, written to a style, kept `spread: 8` on the style and on the rectangle using it, and the rectangle drew the spread in the variable's colour. This held for drop and inner shadows, at offset 0 and radius 0. The returned effect written unchanged read `spread: 0`, and no spread was drawn. An unbound shadow with spread 8 in a style drew its spread.
+- **Round trip:** a drop and an inner shadow were written with colour `{ r: 0.2, g: 0.4, b: 0.6, a: 0.8 }`, offset (3, −5), radius 7, spread 4 and `blendMode: 'MULTIPLY'` (plus `showShadowBehindNode: true` on the drop shadow). Each went to a node and to a style, and the style was also read through a rectangle using it:
+  - **unbound,** every field read back as written, to within 1e-6, with `boundVariables: {}` added;
+  - **with `color` bound** to a variable of `{ r: 0.1, g: 0.7, b: 0.3, a: 1 }`, the returned effect was written unchanged. It read back with the variable's colour, alpha included (1, not 0.8), and every other field as written, `spread: 0` included. `setBoundVariableForEffect()`'s return differed from its input only in `spread` (0) and the added `boundVariables.color`.
 
-**Safe pattern:** After binding a field other than `spread`, copy the returned effect, then set `spread` back on the copy before you write it. For an inner shadow, also write the variable's resolved colour, so reads of `effect.color` match the binding.
-
-In the probe, with `color` bound and the copy written to a node's `effects`, this kept the spread, the colour and the binding, on both kinds of shadow. It wasn't tried on an effect style, or with another field bound. The probe always wrote to a copy, never to the returned object itself:
+**Safe pattern:** After binding a field other than `spread`, copy the returned effect, then set `spread` back on the copy before you write it. That works on a node and on an effect style. The colour needs nothing more on a first binding: the node and the style read the variable's value, and the node draws it. Writing the variable's resolved colour, which this entry used to advise for inner shadows, isn't needed, and a written colour doesn't hold anyway once the mode changes. When the target may already hold a shadow bound to the same variable, as when a script runs again, clear its `effects` first ([next entry](#binding-a-shadows-colour-again-to-the-same-variable-keeps-the-colour-passed-in)):
 
 ```js
+target.effects = []; // target is the node or the EffectStyle
 const effect = { ...figma.variables.setBoundVariableForEffect(shadow, 'color', colorVar) };
 if (shadow.spread !== undefined) effect.spread = shadow.spread;
-if (effect.type === 'INNER_SHADOW') effect.color = colorVar.resolveForConsumer(node).value;
-node.effects = [effect];
+target.effects = [effect];
 ```
+
+When putting the spread back, the probes always set it on a copy, never on the returned object. Putting the spread back and clearing first were each tried on their own, not together. Clearing drops every effect on the target, so write the whole list back.
+
+An effect style reads its default mode's colour (in the probe, the default was also the first mode), so a style's `effects` doesn't tell you what a node in another mode draws. Read that node's `effects`, or `variable.resolveForConsumer(node)`.
+
+**Not tested:** binding `offsetX` or `offsetY`; putting the spread back with a field other than `color` bound; fields other than `color` in the pixel, effect-style spread and round-trip checks; a default mode other than the first; nodes other than rectangles; blurs; aliases as the variable's value; FigJam and Slides; the canvas, since only exports were compared.
 
 The `effect-binding-spread` lint rule flags `setBoundVariableForEffect(effect, 'color', variable)` when `spread` doesn't appear in the 400 characters after the call. It doesn't flag `null` as the variable, which wasn't tested, or other fields: `radius` also applies to blurs, which have no spread.
 
 ---
 
+### Binding a shadow's colour again to the same variable keeps the colour passed in
+
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Probe:** [`probes/pixel-sampling/code.js#L1917`](../probes/pixel-sampling/code.js#L1917) (`boundShadowColor`)
+- **APIs:** `figma.variables.setBoundVariableForEffect`, `BlendMixin.effects`, `EffectStyle.effects`, `BlendMixin.setEffectStyleIdAsync`, `DropShadowEffect`, `InnerShadowEffect`, `Variable.resolveForConsumer`
+
+**What happens:** In each case, the probe made a fresh black rectangle in its own clipped frame. It bound a shadow's `color` to a one-mode COLOR variable (green) with `setBoundVariableForEffect()`, passing red, and wrote the returned effect. Then it bound a second shadow's `color` to the same variable, again passing red, and wrote that over the first:
+- **On the rectangle's own `effects`:** after the first write, `effects[0].color` read back green. After the second, it read back red, with `boundVariables.color` still set, and the shadow was drawn red in a 1× PNG export. The reads stayed red 1 s later and after the export. This was the same for a drop shadow then an inner shadow, an inner shadow then a drop shadow, and a drop shadow then an identical one.
+- **On an effect style:** after the second write, the style's `effects[0].color` read back red, but the rectangle using the style read back green and drew green. The same happened when the style was written twice before it was applied, and when it was applied first.
+- **Controls:** on a rectangle's own `effects`, binding the second shadow to a different variable, also green, read back and drew green. With `effects = []` between the two writes, on the rectangle or on the style, everything read back and drew green.
+
+A repeat of the [effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind)'s first probe showed when it happens. Its inner shadow, bound straight after a drop shadow bound to the same variable, read back the colour passed in. A drop shadow bound to that variable later, after two writes that bound other fields and left the colour unbound, read back the variable's colour. So it happened when the shadow being replaced was bound to the same variable. Paints do the same: see [binding a stroke or fill again](#binding-a-stroke-or-fill-again-to-the-same-variable-keeps-the-colour-passed-in).
+
+**Safe pattern:** When a script may bind a shadow's colour where it bound one before, such as when it runs again, clear the target's `effects` first, then write the whole list, as in the [effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind)'s snippet. Do this on effect styles too. A stale style draws correctly on the nodes that use it, but anything that reads the style's own `effects`, such as a tool that compares styles with tokens, gets the colour passed in.
+
+To spot a stale shadow on a node, compare the `r`, `g`, `b` and `a` of `effects[i].color` with those of `variable.resolveForConsumer(node).value`, allowing for float rounding. A shadow's colour has an alpha, and a stale one keeps the alpha passed in. `boundVariables.color` looks fine on a stale shadow. A node's check can't see a stale style, since nodes using it read the variable's colour.
+
+**Not tested:** binding again in a later plugin run (every second binding was in the same run as the first); repairing a shadow that has already gone stale (clearing first was tried only before the second write); whether reopening the file or changing the variable's value repairs one, as a value change does for paints; two-mode variables; more than one shadow in `effects`; fields other than `color`; nodes other than rectangles; FigJam and Slides; the canvas, since only exports were compared.
+
+---
+
 ### Binding `cornerRadius` binds the four corners, and `setBoundVariable('cornerRadius', null)` doesn't unbind them
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L192`](../probes/variables-and-tokens.js#L192) (`cornerRadiusBinding`)
 - **APIs:** `SceneNodeMixin.setBoundVariable`, `SceneNodeMixin.boundVariables`, `CornerMixin.cornerRadius`, `RectangleCornerMixin.topLeftRadius`, `RectangleCornerMixin.topRightRadius`, `RectangleCornerMixin.bottomLeftRadius`, `RectangleCornerMixin.bottomRightRadius`, `Variable.scopes`
 
@@ -212,7 +243,7 @@ The `bound-field-null-unbind` lint rule flags `setBoundVariable('cornerRadius', 
 
 ### Assigning `scopes` that don't fit the variable's type throws, and keeps the old scopes
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design and Slides (Slides through `probes/variables-by-editor/`, a dev plugin)
 - **Probe:** [`probes/variables-and-tokens.js#L489`](../probes/variables-and-tokens.js#L489) (`scopeAssignment`), [`probes/variables-by-editor/code.js#L157`](../probes/variables-by-editor/code.js#L157) (`scopeAssignment`)
 - **APIs:** `Variable.scopes`, `VariableScope`, `Variable.resolvedType`
 
@@ -256,7 +287,7 @@ v.scopes = scopes; // still throws for ALL_SCOPES with others, ALL_FILLS with ot
 
 ### Binding `strokeWeight` binds the four sides, and `setBoundVariable('strokeWeight', null)` doesn't unbind them
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L1500`](../probes/pixel-sampling/code.js#L1500) (`strokeWeightBinding`)
 - **APIs:** `SceneNodeMixin.setBoundVariable`, `SceneNodeMixin.boundVariables`, `MinimalStrokesMixin.strokeWeight`, `IndividualStrokesMixin.strokeTopWeight`, `IndividualStrokesMixin.strokeRightWeight`, `IndividualStrokesMixin.strokeBottomWeight`, `IndividualStrokesMixin.strokeLeftWeight`, `MinimalStrokesMixin.strokes`
 
@@ -290,7 +321,7 @@ The `bound-field-null-unbind` lint rule flags `setBoundVariable('strokeWeight', 
 
 ### `setBoundVariable(field, null)` doesn't clear a text binding that covers only part of the text
 
-- **Live-probed:** 2026-12-09 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
 - **Probe:** [`probes/variables-and-tokens.js#L270`](../probes/variables-and-tokens.js#L270) (`textRangeBindingClear`)
 - **APIs:** `TextNode.setBoundVariable`, `TextNode.setRangeBoundVariable`, `TextNode.getRangeBoundVariable`, `TextNode.getStyledTextSegments`
 
@@ -306,7 +337,7 @@ The `bound-field-null-unbind` lint rule flags `setBoundVariable('strokeWeight', 
 
 ### A stroke bound under a frame's explicit mode shows that mode's value, whether the mode was set before or after the child was added
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L299`](../probes/pixel-sampling/code.js#L299) (`boundStrokeExplicitModeFirst`)
 - **APIs:** `figma.variables.setBoundVariableForPaint`, `MinimalStrokesMixin.strokes`, `FrameNode.setExplicitVariableModeForCollection`, `Variable.resolveForConsumer`
 
@@ -315,7 +346,7 @@ The `bound-field-null-unbind` lint rule flags `setBoundVariable('strokeWeight', 
 - The stroke was blue in a 1× PNG from `exportAsync()`, both straight away and 1 s later, and on the canvas, which was checked by eye.
 - Clearing the frame's explicit mode and setting B again changed nothing. A control frame, where the child was bound first and mode B set after, matched.
 
-Unlike the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), the bound stroke reads back the variable's value, not the colour passed in.
+Like a shadow's colour bound once ([effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind)), the bound stroke reads back the variable's value, not the colour passed in.
 
 A field report said a bound stroke kept a stale colour on a frame whose explicit modes were set before its children were added. A later probe of that setup reproduced a stale colour only when it bound the stroke a second time to the same variable. The first binding was right. See [the next entry](#binding-a-stroke-or-fill-again-to-the-same-variable-keeps-the-colour-passed-in).
 
@@ -325,7 +356,7 @@ A field report said a bound stroke kept a stale colour on a frame whose explicit
 
 ### Binding a stroke or fill again to the same variable keeps the colour passed in
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L396`](../probes/pixel-sampling/code.js#L396) (`boundStrokeTwoCollectionAlias`), [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`), [`probes/pixel-sampling/code.js#L1314`](../probes/pixel-sampling/code.js#L1314) (`boundPaintOpacity`)
 - **APIs:** `figma.variables.setBoundVariableForPaint`, `MinimalStrokesMixin.strokes`, `MinimalFillsMixin.fills`, `Variable.resolveForConsumer`, `ExplicitVariableModesMixin.clearExplicitVariableModeForCollection`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`, `Variable.setValueForMode`
 
@@ -360,7 +391,7 @@ So the four mode combinations resolve `border` to red, blue, green and yellow. E
 - **The fix used in the field,** tried in the third pass: on each frame, `clearExplicitVariableModeForCollection()` then `setExplicitVariableModeForCollection()` for both collections. In the API and the export, this restored the modes' colours, including on the fill and on the stroke with no alias. The frame with no explicit modes had none to clear, so the probe left it alone, and it stayed magenta.
 - **A separate mistake:** assigning the paint you passed in, instead of the one `setBoundVariableForPaint()` returns. That paint wasn't bound at all and stayed red throughout.
 
-As with the inner shadow in [the effect-binding entry](#setboundvariableforeffect-returns-the-effect-with-spread-0-whichever-field-you-bind), a paint's colour can disagree with its binding. Binding again keeps the opacity passed in as well ([bound-paint opacity entry](#a-bound-paint-takes-its-variables-alpha-and-an-opacity-assigned-afterwards-lasts-only-until-the-colour-changes)).
+As with [a shadow's colour bound again](#binding-a-shadows-colour-again-to-the-same-variable-keeps-the-colour-passed-in), a paint's colour can disagree with its binding. Binding again keeps the opacity passed in as well ([bound-paint opacity entry](#a-bound-paint-takes-its-variables-alpha-and-an-opacity-assigned-afterwards-lasts-only-until-the-colour-changes)).
 
 **Not tested:** clearing a fill that had already gone stale (a value change repaired one); setting the variable to the value it already has; node types other than frames and rectangles; more than one paint in `fills` or `strokes`; FigJam and Slides.
 
@@ -393,7 +424,7 @@ Clearing and setting explicit modes only applies to frames that have explicit mo
 
 ### `strokes = []` drops the variable bindings on the stroke weights
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L796`](../probes/pixel-sampling/code.js#L796) (`boundPaintRebind`), [`probes/pixel-sampling/code.js#L1500`](../probes/pixel-sampling/code.js#L1500) (`strokeWeightBinding`)
 - **APIs:** `MinimalStrokesMixin.strokes`, `IndividualStrokesMixin.strokeTopWeight`, `IndividualStrokesMixin.strokeRightWeight`, `IndividualStrokesMixin.strokeBottomWeight`, `IndividualStrokesMixin.strokeLeftWeight`, `MinimalStrokesMixin.strokeWeight`, `SceneNodeMixin.boundVariables`, `SceneNodeMixin.setBoundVariable`
 
@@ -430,7 +461,7 @@ Replacing the strokes without clearing them first keeps the bindings. But don't 
 
 ### A composed colour's opacity applies only when its colour is fully opaque
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L1007`](../probes/pixel-sampling/code.js#L1007) (`composedColor`)
 - **APIs:** `VariableComposedColor`, `Variable.setValueForMode`, `figma.variables.setBoundVariableForPaint`, `SolidPaint.opacity`, `Variable.resolveForConsumer`, `Variable.valuesByMode`
 
@@ -464,7 +495,7 @@ To read the alpha a node actually shows, read the bound paint's `opacity`. `vari
 
 ### A bound paint takes its variable's alpha, and an opacity assigned afterwards lasts only until the colour changes
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L1314`](../probes/pixel-sampling/code.js#L1314) (`boundPaintOpacity`)
 - **APIs:** `figma.variables.setBoundVariableForPaint`, `SolidPaint.opacity`, `MinimalFillsMixin.fills`, `MinimalStrokesMixin.strokes`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`, `Variable.setValueForMode`, `Variable.resolveForConsumer`, `VariableComposedColor`
 
@@ -490,7 +521,7 @@ To find paints whose opacity differs from their variable's, compare the paint's 
 
 ### A FLOAT variable bound to `opacity` is read as a percentage
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, development plugin (`code.js` & `ui.html`)
 - **Probe:** [`probes/pixel-sampling/code.js#L1149`](../probes/pixel-sampling/code.js#L1149) (`opacityVariable`), [`probes/string-id-forms.js#L240`](../probes/string-id-forms.js#L240) (`stringFormsDynamicPage`, `stringFormsNoDocumentAccess`)
 - **APIs:** `SceneNodeMixin.setBoundVariable`, `MinimalBlendMixin.opacity`, `Variable.setValueForMode`, `Variable.resolveForConsumer`
 

@@ -23,7 +23,7 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 ### Passing an id instead of the variable or collection throws under `documentAccess: "dynamic-page"`
 
-- **Live-probed:** 2026-12-07 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page` and with no `documentAccess`
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page` and with no `documentAccess`
 - **Probe:** [`probes/string-id-forms.js#L240`](../probes/string-id-forms.js#L240) (`stringFormsDynamicPage`, `stringFormsNoDocumentAccess`)
 - **APIs:** `figma.variables.createVariable`, `SceneNodeMixin.setBoundVariable`, `ExplicitVariableModesMixin.setExplicitVariableModeForCollection`, `ExplicitVariableModesMixin.clearExplicitVariableModeForCollection`, `TextStyle.setBoundVariable`, `figma.variables.getVariableCollectionByIdAsync`, `figma.variables.getVariableByIdAsync`
 

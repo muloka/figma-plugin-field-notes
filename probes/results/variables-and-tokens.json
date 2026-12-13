@@ -1,6 +1,6 @@
 {
   "figmaDesktopVersion": "126.12.8",
-  "runDate": "2026-12-09",
+  "runDate": "2026-12-13",
   "host": "fresh dev plugin (probes/manifest.example.json)",
   "figmaPlan": "Pro Plan",
   "output": {
@@ -29,11 +29,11 @@
           "aliasObjectOk": true,
           "aliasObjectStored": {
             "type": "VARIABLE_ALIAS",
-            "id": "VariableID:96:480"
+            "id": "VariableID:142:959"
           },
           "bareStringOnColorThrew": true,
-          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode 96:63",
-          "bareStringOnStringStored": "VariableID:96:480"
+          "bareStringOnColorError": "in setValueForMode: Mismatched variable resolved type for mode 142:36",
+          "bareStringOnStringStored": "VariableID:142:959"
         },
         "drift": null
       },
@@ -66,12 +66,12 @@
           "ok": true,
           "boundWidthShape": {
             "type": "VARIABLE_ALIAS",
-            "id": "VariableID:96:481"
+            "id": "VariableID:142:960"
           },
           "boundFillsShape": [
             {
               "type": "VARIABLE_ALIAS",
-              "id": "VariableID:96:480"
+              "id": "VariableID:142:959"
             }
           ],
           "resolvedAlias": {
@@ -510,7 +510,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:487"
+                    "id": "VariableID:142:966"
                   }
                 }
               },
@@ -534,7 +534,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:487"
+                    "id": "VariableID:142:966"
                   }
                 }
               },
@@ -557,7 +557,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:487"
+                    "id": "VariableID:142:966"
                   }
                 }
               }
@@ -582,7 +582,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:487"
+                    "id": "VariableID:142:966"
                   }
                 }
               },
@@ -605,7 +605,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:487"
+                    "id": "VariableID:142:966"
                   }
                 }
               },
@@ -627,7 +627,7 @@
                 "boundVariables": {
                   "color": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:487"
+                    "id": "VariableID:142:966"
                   }
                 }
               }
@@ -653,7 +653,7 @@
                 "boundVariables": {
                   "radius": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:488"
+                    "id": "VariableID:142:967"
                   }
                 }
               },
@@ -677,7 +677,7 @@
                 "boundVariables": {
                   "radius": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:488"
+                    "id": "VariableID:142:967"
                   }
                 }
               },
@@ -700,7 +700,7 @@
                 "boundVariables": {
                   "radius": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:488"
+                    "id": "VariableID:142:967"
                   }
                 }
               }
@@ -726,7 +726,7 @@
                 "boundVariables": {
                   "spread": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:488"
+                    "id": "VariableID:142:967"
                   }
                 }
               },
@@ -750,7 +750,7 @@
                 "boundVariables": {
                   "spread": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:488"
+                    "id": "VariableID:142:967"
                   }
                 }
               },
@@ -773,7 +773,7 @@
                 "boundVariables": {
                   "spread": {
                     "type": "VARIABLE_ALIAS",
-                    "id": "VariableID:96:488"
+                    "id": "VariableID:142:967"
                   }
                 }
               }
@@ -799,7 +799,7 @@
               "boundVariables": {
                 "color": {
                   "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:96:487"
+                  "id": "VariableID:142:966"
                 }
               }
             }
@@ -823,7 +823,7 @@
               "boundVariables": {
                 "color": {
                   "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:96:487"
+                  "id": "VariableID:142:966"
                 }
               }
             }
@@ -866,7 +866,7 @@
               "boundVariables": {
                 "color": {
                   "type": "VARIABLE_ALIAS",
-                  "id": "VariableID:96:487"
+                  "id": "VariableID:142:966"
                 }
               }
             }
@@ -2033,7 +2033,7 @@
           },
           "otherCollectionMode": {
             "threw": true,
-            "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+            "error": "in setValueForMode: mode with id 142:56 not defined for variable",
             "after": {
               "Light": 3,
               "Dark": 0,
@@ -2079,7 +2079,7 @@
           },
           "removedMode": {
             "threw": true,
-            "error": "in setValueForMode: mode with id 96:86 not defined for variable",
+            "error": "in setValueForMode: mode with id 142:59 not defined for variable",
             "after": {
               "Light": 3,
               "Dark": 0
@@ -2089,7 +2089,7 @@
           "otherCollectionModeByType": {
             "COLOR": {
               "threw": true,
-              "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+              "error": "in setValueForMode: mode with id 142:56 not defined for variable",
               "after": {
                 "Light": {
                   "r": 1,
@@ -2108,7 +2108,7 @@
             },
             "STRING": {
               "threw": true,
-              "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+              "error": "in setValueForMode: mode with id 142:56 not defined for variable",
               "after": {
                 "Light": "String value",
                 "Dark": "String value"
@@ -2117,7 +2117,7 @@
             },
             "BOOLEAN": {
               "threw": true,
-              "error": "in setValueForMode: mode with id 96:83 not defined for variable",
+              "error": "in setValueForMode: mode with id 142:56 not defined for variable",
               "after": {
                 "Light": false,
                 "Dark": false

@@ -4,7 +4,7 @@
 // the PNG on a canvas and read chosen pixels. Each pixel is classed by its dominant channel ('red', 'green',
 // 'blue', 'white' or 'other'), since the export's colour handling can shift exact values; the raw RGBA is kept
 // next to each class. Run once in a Design file: it logs the JSON and shows it with a Copy JSON button, and its
-// Close button closes the plugin. Sections 1 and 2 are summarised here; sections 3 to 8 have their own comments.
+// Close button closes the plugin. Sections 1 and 2 are summarised here; sections 3 to 12 have their own comments.
 //   - effectStackOrder: which of two opaque, overlapping drop shadows paints on top, red listed first and then
 //     blue listed first.
 //   - boundStrokeExplicitModeFirst: a stroke bound to a two-mode COLOR variable (A red, B blue; the paint passed
@@ -12,7 +12,7 @@
 //     setting mode B once more; and on a control frame whose child was bound before mode B was set.
 // Caveat: an export is its own render, and may not match what the canvas draws. If a result looks off, set
 // KEEP = true below and run again. The scenes then stay on the canvas as frames named "fn pixel probe · …"
-// (sections 3 to 8 in sections), with the "__fn_pixel_probe__" collections, so they can be compared by eye;
+// (sections 3 to 12 in sections), with the "__fn_pixel_probe__" collections and styles for comparison by eye;
 // delete them by hand afterwards. With KEEP = false the probe removes everything it made.
 
 var KEEP = false;
@@ -374,7 +374,7 @@ async function probeBoundStroke(x, y) {
 
 var YELLOW = { r: 1, g: 1, b: 0 };
 var MAGENTA = { r: 1, g: 0, b: 1 };
-// The collections sections 3 to 8 make, removed in reverse order in runProbe()'s finally.
+// The collections sections 3 to 12 make, removed in reverse order in runProbe()'s finally.
 var aliasCollections = [];
 // Section 3 runs passes 1 to TWO_COLLECTION_LAST_PASS. With KEEP = true, set it to 2 to leave the scenes on the
 // canvas as they are after the second pass, before the clear-and-set fix.
@@ -1697,6 +1697,578 @@ async function probeStrokeWeightBinding(x, y) {
   results.checks.strokeWeightBinding = rec;
 }
 
+var ONLY_NEW_SECTIONS = false;
+var BLACK = { r: 0, g: 0, b: 0 };
+var createdStyles = [];
+
+var DROP_POINTS = [
+  { name: 'shadow', x: 150, y: 150 }, { name: 'rect', x: 50, y: 50 }, { name: 'background', x: 180, y: 20 }
+];
+var INNER_POINTS = [
+  { name: 'shadow', x: 45, y: 85 }, { name: 'rect', x: 95, y: 95 }, { name: 'background', x: 180, y: 20 }
+];
+var SPREAD_POINTS = {
+  drop: [
+    { name: 'ring', x: 26, y: 70 }, { name: 'centre', x: 70, y: 70 }, { name: 'background', x: 180, y: 20 }
+  ],
+  inner: [
+    { name: 'ring', x: 34, y: 70 }, { name: 'centre', x: 70, y: 70 }, { name: 'background', x: 180, y: 20 }
+  ]
+};
+
+function fxShadow(type, color, ox, oy, spread) {
+  return {
+    type: type, color: { r: color.r, g: color.g, b: color.b, a: 1 },
+    offset: { x: ox, y: oy }, radius: 0, spread: spread, visible: true, blendMode: 'NORMAL'
+  };
+}
+
+function cssShadowOrder(css) {
+  var raw = css['box-shadow'] || css.filter || null;
+  var tokens = raw && raw.match(/#(?:[a-f0-9]{8}|[a-f0-9]{6}|[a-f0-9]{3})\b|\brgba?\([^)]+\)/gi);
+  var order = (tokens || []).map(function (token) {
+    if (token[0] === '#') {
+      var hex = token.slice(1);
+      if (hex.length === 3) hex = hex.replace(/./g, '$&$&');
+      return classOf(parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16), hex.length === 8 ? parseInt(hex.slice(6), 16) : 255);
+    }
+    var parts = token.slice(token.indexOf('(') + 1, -1).trim().split(/[\s,\/]+/);
+    var channels = parts.map(function (p, i) {
+      return parseFloat(p) * (/%$/.test(p) ? 255 / 100 : i === 3 ? 255 : 1);
+    });
+    return classOf(channels[0], channels[1], channels[2], parts.length === 4 ? channels[3] : 255);
+  });
+  return { raw: raw, order: order };
+}
+
+function restShadowOrder(json) {
+  var effects = json && json.document && json.document.effects;
+  return effects ? effects.map(function (effect) { return classOfColor(effect.color); }) : null;
+}
+
+function readShadow(effect) {
+  if (!effect) return null;
+  return {
+    type: effect.type, colorClass: classOfColor(effect.color), color: roundColor(effect.color),
+    spread: effect.spread, boundColor: !!(effect.boundVariables && effect.boundVariables.color)
+  };
+}
+
+function shadowFieldDiff(written, read) {
+  function flatten(obj) {
+    var fields = {};
+    function visit(value, path) {
+      var keys = value && typeof value === 'object' ? Object.keys(value) : [];
+      if (!keys.length) {
+        if (path) fields[path] = value;
+        return;
+      }
+      keys.forEach(function (key) { visit(value[key], path ? path + '.' + key : key); });
+    }
+    visit(obj, '');
+    return fields;
+  }
+  var a = flatten(written);
+  var b = flatten(read);
+  var diff = [];
+  Object.keys(Object.assign({}, a, b)).forEach(function (path) {
+    var left = path in a ? a[path] : '(absent)';
+    var right = path in b ? b[path] : '(absent)';
+    if (typeof left === 'number' && typeof right === 'number' && Math.abs(left - right) <= 1e-6) return;
+    if (JSON.stringify(left) !== JSON.stringify(right)) diff.push({ path: path, written: left, read: right });
+  });
+  return diff;
+}
+
+function makeContainer(rec, label, x, y, w, h) {
+  var name = NAME + ' · ' + label;
+  try {
+    var container = figma.createSection();
+    createdNodes.push(container);
+    container.name = name;
+    container.x = x;
+    container.y = y;
+    container.resizeWithoutConstraints(w, h);
+    container.fills = solid(WHITE);
+    return container;
+  } catch (e) {
+    rec.sectionError = errText(e);
+    return makeFrame(name + ' (frame, not section)', w, h, x, y);
+  }
+}
+
+function makeScene(container, name, col, row, rectFill) {
+  var frame = figma.createFrame();
+  createdNodes.push(frame);
+  container.appendChild(frame);
+  frame.name = NAME + ' · ' + name;
+  frame.resize(200, 200);
+  frame.fills = solid(WHITE);
+  frame.clipsContent = true;
+  frame.x = 20 + col * 220;
+  frame.y = 20 + row * 220;
+  var rect = figma.createRectangle();
+  createdNodes.push(rect);
+  frame.appendChild(rect);
+  rect.name = frame.name + ' · rect';
+  rect.resize(80, 80);
+  rect.x = 30;
+  rect.y = 30;
+  rect.fills = solid(rectFill);
+  return { frame: frame, rect: rect };
+}
+
+function newStyle(name) {
+  var style = figma.createEffectStyle();
+  createdStyles.push(style);
+  style.name = COLLECTION_NAME + ' · ' + name;
+  return style;
+}
+
+function modeName(node, coll, names) {
+  return names[node.resolvedVariableModes[coll.id]] || null;
+}
+
+// 9. Shadow layer order (issue #16). Two opaque shadows overlap in each scene with a green rectangle, red first and
+//    then blue first, on the rectangle itself and through an effect style. The drop shadows at offset (60, 60)
+//    both cover (150, 150). The inner shadows at (30, 30) both cover (45, 85) in the left band. Compare the
+//    colour there with each order in effects, CSS and the REST export. onTop follows section 1.
+async function probeShadowLayerOrder(x, y) {
+  var rec = {};
+  results.checks.shadowLayerOrder = rec;
+  var container;
+  try {
+    container = makeContainer(rec, 'shadow order', x, y, 900, 460);
+  } catch (e) {
+    rec.setupError = errText(e);
+    return;
+  }
+  async function order(group, col, row, out) {
+    var drop = group.indexOf('drop') === 0;
+    var type = drop ? 'DROP_SHADOW' : 'INNER_SHADOW';
+    var o = drop ? 60 : 30;
+    var name = 'shadow order · ' + group + (row ? ' blue first' : ' red first');
+    var scene, style;
+    try {
+      scene = makeScene(container, name, col, row, GREEN);
+      var red = fxShadow(type, RED, o, o, 0);
+      var blue = fxShadow(type, BLUE, o, o, 0);
+      var effects = row ? [blue, red] : [red, blue];
+      if (group.indexOf('Style') !== -1) {
+        style = newStyle(name);
+        style.effects = effects;
+        await scene.rect.setEffectStyleIdAsync(style.id);
+      } else {
+        scene.rect.effects = effects;
+      }
+    } catch (e) {
+      out.writeError = errText(e);
+      return null;
+    }
+    try { out.effectsOrder = effectColors(scene.rect); } catch (e) { out.effectsError = errText(e); }
+    if (style) {
+      try { out.styleEffectsOrder = effectColors(style); } catch (e) { out.styleEffectsError = errText(e); }
+    }
+    try {
+      out.css = cssShadowOrder(await scene.rect.getCSSAsync());
+    } catch (e) {
+      out.cssError = errText(e);
+    }
+    try {
+      out.rest = restShadowOrder(await scene.rect.exportAsync({ format: 'JSON_REST_V1' }));
+    } catch (e) {
+      out.restError = errText(e);
+    }
+    try {
+      out.pixel = await sampleNode(scene.frame, drop ? DROP_POINTS : INNER_POINTS);
+      return out.pixel.classes ? out.pixel.classes.shadow : null;
+    } catch (e) {
+      out.pixelError = errText(e);
+      return null;
+    }
+  }
+  var groups = ['dropNode', 'dropStyle', 'innerNode', 'innerStyle'];
+  for (var i = 0; i < groups.length; i++) {
+    var group = groups[i];
+    var out = { redFirst: {}, blueFirst: {} };
+    rec[group] = out;
+    var first = await order(group, i, 0, out.redFirst);
+    var swapped = await order(group, i, 1, out.blueFirst);
+    out.onTop = first === 'red' && swapped === 'blue' ? 'first'
+      : first === 'blue' && swapped === 'red' ? 'last'
+      : 'unclear';
+  }
+}
+
+function readSceneShadows(c, read) {
+  var out = {};
+  try { out.node = read(c.rect.effects[0]); } catch (e) { out.nodeError = errText(e); }
+  if (c.style) {
+    try { out.style = read(c.style.effects[0]); } catch (e) { out.styleError = errText(e); }
+  }
+  return out;
+}
+
+async function sampleShadowScene(c, out) {
+  try { out.pixel = await sampleNode(c.frame, c.points); } catch (e) { out.pixelError = errText(e); }
+}
+
+// 10. Bound shadow colour (issue #16). Does binding the same variable again on one node or style keep the
+//     colour passed in? Try each shadow alone, then both orders of binding again and a clear between drop and inner.
+//     Red is passed in, green is mode A and blue is mode B. The safe cases supply the resolved colour on a
+//     node and the default colour on a style, then switch the wrapper from B to A. The rectangle is black.
+//     Read every case after 1 s before exporting any of them, then read either side of each export. Three more
+//     cases, added after the first test run: the same drop shadow bound twice, a different variable the second
+//     time, and a style written twice before it is applied to its rectangle.
+async function probeBoundShadowColor(x, y) {
+  var rec = { cases: {}, summary: {}, replay: { cases: {} } };
+  results.checks.boundShadowColor = rec;
+  var container;
+  try {
+    container = makeContainer(rec, 'bound colour', x, y, 1340, 900);
+  } catch (e) {
+    rec.setupError = errText(e);
+    return;
+  }
+
+  // Repeat the writes and reads of variables-and-tokens section 5 on its own node and style, without exports.
+  function replay(out) {
+    var coll = figma.variables.createVariableCollection(COLLECTION_NAME + ' shadow replay');
+    aliasCollections.push(coll);
+    var m = coll.defaultModeId;
+    var color = figma.variables.createVariable('shadow-color', coll, 'COLOR');
+    color.setValueForMode(m, { r: 0, g: 0.5, b: 0, a: 0.8 });
+    var size = figma.variables.createVariable('shadow-size', coll, 'FLOAT');
+    size.setValueForMode(m, 12);
+    var style = newStyle('shadow replay');
+    var rect = makeScene(container, 'shadow replay', 5, 3, BLACK).rect;
+    function makeShadow(type) {
+      var effect = {
+        type: type, color: { r: 1, g: 0, b: 0, a: 0.5 }, offset: { x: 2, y: 3 },
+        radius: 8, spread: 4, visible: true, blendMode: 'NORMAL'
+      };
+      if (type === 'DROP_SHADOW') effect.showShadowBehindNode = false;
+      return effect;
+    }
+    var writes = [
+      ['dropShadowColor', 'DROP_SHADOW', 'color', color],
+      ['innerShadowColor', 'INNER_SHADOW', 'color', color],
+      ['dropShadowRadius', 'DROP_SHADOW', 'radius', size],
+      ['dropShadowSpread', 'DROP_SHADOW', 'spread', size]
+    ];
+    writes.forEach(function (w) {
+      var result = {};
+      out.cases[w[0]] = result;
+      try {
+        var bound = figma.variables.setBoundVariableForEffect(makeShadow(w[1]), w[2], w[3]);
+        rect.effects = [bound];
+        result.nodeColor = roundColor(rect.effects[0].color);
+        style.effects = [bound];
+        result.styleColor = roundColor(style.effects[0].color);
+      } catch (e) {
+        result.error = errText(e);
+      }
+    });
+    try {
+      var rebound = figma.variables.setBoundVariableForEffect(makeShadow('DROP_SHADOW'), 'color', color);
+      var withSpread = {};
+      for (var key in rebound) withSpread[key] = rebound[key];
+      withSpread.spread = 4;
+      rect.effects = [withSpread];
+      out.spreadWrittenBackAfterBinding = { nodeColor: roundColor(rect.effects[0].color) };
+    } catch (e) {
+      out.spreadWrittenBackAfterBinding = { error: errText(e) };
+    }
+    // Keep the last two steps of the sequence, even though only the earlier colours go in the replay.
+    try {
+      var inner = figma.variables.setBoundVariableForEffect(makeShadow('INNER_SHADOW'), 'color', color);
+      var fixed = {};
+      for (var k in inner) fixed[k] = inner[k];
+      fixed.spread = 4;
+      fixed.color = color.resolveForConsumer(rect).value;
+      rect.effects = [fixed];
+      readShadow(rect.effects[0]);
+    } catch (e) {
+      out.innerFixedError = errText(e);
+    }
+    try {
+      rect.effects = [makeShadow('DROP_SHADOW')];
+      var fromNode = figma.variables.setBoundVariableForEffect(rect.effects[0], 'color', color);
+      readShadow(rect.effects[0]);
+      readShadow(fromNode);
+    } catch (e) {
+      out.fromNodeError = errText(e);
+    }
+    color.resolveForConsumer(rect);
+  }
+  try { replay(rec.replay); } catch (e) { rec.replay.error = errText(e); }
+
+  var one, other, two, collTwo, a, b;
+  var names = {};
+  try {
+    var collOne = figma.variables.createVariableCollection(COLLECTION_NAME + ' shadow one');
+    aliasCollections.push(collOne);
+    collOne.renameMode(collOne.defaultModeId, 'A');
+    one = figma.variables.createVariable('one', collOne, 'COLOR');
+    one.setValueForMode(collOne.defaultModeId, { r: 0, g: 1, b: 0, a: 1 });
+    // A second variable with the same colour, for binding a different variable the second time.
+    other = figma.variables.createVariable('other', collOne, 'COLOR');
+    other.setValueForMode(collOne.defaultModeId, { r: 0, g: 1, b: 0, a: 1 });
+  } catch (e) {
+    rec.oneError = errText(e);
+  }
+  try {
+    collTwo = figma.variables.createVariableCollection(COLLECTION_NAME + ' shadow two');
+    aliasCollections.push(collTwo);
+    a = collTwo.defaultModeId;
+    collTwo.renameMode(a, 'A');
+    b = collTwo.addMode('B');
+    names[a] = 'A';
+    names[b] = 'B';
+    two = figma.variables.createVariable('two', collTwo, 'COLOR');
+    two.setValueForMode(a, { r: 0, g: 1, b: 0, a: 1 });
+    two.setValueForMode(b, { r: 0, g: 0, b: 1, a: 1 });
+  } catch (e) {
+    rec.twoError = errText(e);
+  }
+
+  function bind(kind, v) {
+    var type = kind === 'drop' ? 'DROP_SHADOW' : 'INNER_SHADOW';
+    var o = kind === 'drop' ? 60 : 30;
+    return figma.variables.setBoundVariableForEffect(fxShadow(type, RED, o, o, 0), 'color', v);
+  }
+
+  var specs = [
+    { name: 'dropNodeOne', kind: 'drop' },
+    { name: 'dropNodeTwo', kind: 'drop', two: true },
+    { name: 'dropStyleOne', kind: 'drop', style: true },
+    { name: 'dropStyleTwo', kind: 'drop', style: true, two: true },
+    { name: 'innerNodeOne', kind: 'inner' },
+    { name: 'innerNodeTwo', kind: 'inner', two: true },
+    { name: 'innerStyleOne', kind: 'inner', style: true },
+    { name: 'innerStyleTwo', kind: 'inner', style: true, two: true },
+    { name: 'againNodeDropThenInner', first: 'drop', kind: 'inner' },
+    { name: 'againNodeInnerThenDrop', first: 'inner', kind: 'drop' },
+    { name: 'againStyleDropThenInner', first: 'drop', kind: 'inner', style: true },
+    { name: 'againStyleInnerThenDrop', first: 'inner', kind: 'drop', style: true },
+    { name: 'clearFirstNode', first: 'drop', kind: 'inner', clear: true },
+    { name: 'clearFirstStyle', first: 'drop', kind: 'inner', clear: true, style: true },
+    { name: 'safeNodeDrop', kind: 'drop', two: true, safe: true },
+    { name: 'safeNodeInner', kind: 'inner', two: true, safe: true },
+    { name: 'safeStyleDrop', kind: 'drop', style: true, two: true, safe: true },
+    { name: 'safeStyleInner', kind: 'inner', style: true, two: true, safe: true },
+    { name: 'againNodeDropThenDrop', first: 'drop', kind: 'drop' },
+    { name: 'againNodeDifferentVar', first: 'drop', kind: 'drop', secondVar: true },
+    { name: 'againStyleLateApply', first: 'drop', kind: 'drop', style: true, late: true }
+  ];
+  var cases = [];
+  for (var i = 0; i < specs.length; i++) {
+    var spec = specs[i];
+    var name = 'bound colour · ' + spec.name;
+    var out = {};
+    rec.cases[spec.name] = out;
+    var v = spec.two ? two : one;
+    try {
+      var c = makeScene(container, name, i % 6, Math.floor(i / 6), BLACK);
+      c.name = spec.name;
+      c.out = out;
+      c.safe = spec.safe;
+      c.points = spec.kind === 'drop' ? DROP_POINTS : INNER_POINTS;
+      if (spec.two) c.frame.setExplicitVariableModeForCollection(collTwo, b);
+      if (spec.style) c.style = newStyle(name);
+      var target = c.style || c.rect;
+      if (spec.first) {
+        if (c.style && !spec.late) await c.rect.setEffectStyleIdAsync(c.style.id);
+        target.effects = [bind(spec.first, v)];
+        out.afterFirstWrite = readSceneShadows(c, readShadow);
+        if (spec.clear) target.effects = [];
+      }
+      var bound = bind(spec.kind, spec.secondVar ? other : v);
+      if (spec.safe) {
+        var copy = {};
+        for (var key in bound) copy[key] = bound[key];
+        copy.color = c.style ? two.valuesByMode[collTwo.defaultModeId] : two.resolveForConsumer(c.rect).value;
+        bound = copy;
+      }
+      target.effects = [bound];
+      // The style read straight after the write, before the await that applies it to the rectangle.
+      if (c.style && (!spec.first || spec.late)) out.styleAtWrite = readShadow(c.style.effects[0]);
+      if (c.style && (!spec.first || spec.late)) await c.rect.setEffectStyleIdAsync(c.style.id);
+      out.t0 = readSceneShadows(c, readShadow);
+      cases.push(c);
+    } catch (e) {
+      out.writeError = errText(e);
+      continue;
+    }
+    if (spec.two) {
+      out.modes = {};
+      try { out.modes.rectMode = modeName(c.rect, collTwo, names); } catch (e) { out.modes.modeError = errText(e); }
+      try {
+        out.modes.resolves = classOfColor(v.resolveForConsumer(c.rect).value);
+      } catch (e) {
+        out.modes.resolveError = errText(e);
+      }
+    }
+  }
+
+  await wait(1000);
+  cases.forEach(function (c) { c.out.t1 = readSceneShadows(c, readShadow); });
+  function nodeClass(read) { return read.node ? read.node.colorClass : null; }
+  for (var j = 0; j < cases.length; j++) {
+    var scene = cases[j];
+    var result = scene.out;
+    result.beforeExport = readSceneShadows(scene, readShadow);
+    await sampleShadowScene(scene, result);
+    result.afterExport = readSceneShadows(scene, readShadow);
+    rec.summary[scene.name] = {
+      t0: nodeClass(result.t0), t1: nodeClass(result.t1), afterExport: nodeClass(result.afterExport),
+      drawn: result.pixel && result.pixel.classes ? result.pixel.classes.shadow : null
+    };
+  }
+  for (var k = 0; k < cases.length; k++) {
+    var safe = cases[k];
+    if (!safe.safe) continue;
+    var switched = {};
+    safe.out.afterSwitchToA = switched;
+    try {
+      safe.frame.setExplicitVariableModeForCollection(collTwo, a);
+    } catch (e) {
+      switched.modeError = errText(e);
+      continue;
+    }
+    switched.read = readSceneShadows(safe, readShadow);
+    await sampleShadowScene(safe, switched);
+    switched.afterExport = readSceneShadows(safe, readShadow);
+  }
+}
+
+// 11. A spread put back on an effect style (issue #16). With zero offset and radius, sample 4 px outside the
+//     black rectangle for a drop shadow and 4 px inside for an inner shadow. Compare a style with spread 8,
+//     the bound effect as returned, and copies with spread set back to 8 on a style and on a node.
+async function probeStyleSpreadPutBack(x, y) {
+  var rec = { drop: {}, inner: {} };
+  results.checks.styleSpreadPutBack = rec;
+  var container, one;
+  try {
+    var coll = figma.variables.createVariableCollection(COLLECTION_NAME + ' style spread');
+    aliasCollections.push(coll);
+    one = figma.variables.createVariable('one', coll, 'COLOR');
+    one.setValueForMode(coll.defaultModeId, { r: 0, g: 1, b: 0, a: 1 });
+    container = makeContainer(rec, 'style spread', x, y, 900, 460);
+  } catch (e) {
+    rec.setupError = errText(e);
+    return;
+  }
+
+  var names = ['styleUnbound', 'styleBoundAsIs', 'styleBoundPutBack', 'nodeBoundPutBack'];
+  var cases = [];
+  for (var row = 0; row < 2; row++) {
+    var kind = row === 0 ? 'drop' : 'inner';
+    var type = row === 0 ? 'DROP_SHADOW' : 'INNER_SHADOW';
+    for (var col = 0; col < names.length; col++) {
+      var name = names[col];
+      var label = 'style spread · ' + kind + ' · ' + name;
+      var out = {};
+      rec[kind][name] = out;
+      try {
+        var c = makeScene(container, label, col, row, BLACK);
+        c.points = SPREAD_POINTS[kind];
+        c.out = out;
+        var effect = fxShadow(type, RED, 0, 0, 8);
+        if (name === 'styleBoundAsIs') {
+          effect = figma.variables.setBoundVariableForEffect(effect, 'color', one);
+        } else if (name !== 'styleUnbound') {
+          var bound = figma.variables.setBoundVariableForEffect(effect, 'color', one);
+          effect = {};
+          for (var key in bound) effect[key] = bound[key];
+          effect.spread = 8;
+        }
+        if (name === 'nodeBoundPutBack') {
+          c.rect.effects = [effect];
+        } else {
+          c.style = newStyle(label);
+          c.style.effects = [effect];
+          await c.rect.setEffectStyleIdAsync(c.style.id);
+        }
+        out.write = readSceneShadows(c, readShadow);
+        cases.push(c);
+      } catch (e) {
+        out.writeError = errText(e);
+      }
+    }
+  }
+  for (var i = 0; i < cases.length; i++) {
+    var scene = cases[i];
+    await sampleShadowScene(scene, scene.out);
+    scene.out.afterExport = readSceneShadows(scene, readShadow);
+  }
+}
+
+// 12. Shadow round trip (issue #16). Compare every field of a drop and an inner shadow with what was written,
+//     straight away and after 1 s. For styles, read both the style and the rectangle using it. For bindings,
+//     compare the returned effect with the input separately, then write the returned effect unchanged.
+async function probeShadowRoundTrip(x, y) {
+  var rec = {};
+  results.checks.shadowRoundTrip = rec;
+  var container, rt;
+  try {
+    var coll = figma.variables.createVariableCollection(COLLECTION_NAME + ' round trip');
+    aliasCollections.push(coll);
+    rt = figma.variables.createVariable('rt', coll, 'COLOR');
+    rt.setValueForMode(coll.defaultModeId, { r: 0.1, g: 0.7, b: 0.3, a: 1 });
+    container = makeContainer(rec, 'round trip', x, y, 900, 460);
+  } catch (e) {
+    rec.setupError = errText(e);
+    return;
+  }
+
+  function readDiff(c) {
+    return readSceneShadows(c, function (effect) { return shadowFieldDiff(c.written, effect); });
+  }
+  var cases = [];
+  for (var row = 0; row < 2; row++) {
+    var kind = row === 0 ? 'drop' : 'inner';
+    for (var col = 0; col < 4; col++) {
+      var bound = col >= 2;
+      var onStyle = col % 2 === 1;
+      var name = kind + (bound ? 'Bound' : 'Unbound') + (onStyle ? 'Style' : 'Node');
+      var label = 'round trip · ' + name;
+      var out = {};
+      rec[name] = out;
+      try {
+        var c = makeScene(container, label, col, row, BLACK);
+        c.rect.resize(40, 40);
+        c.out = out;
+        var input = {
+          type: kind === 'drop' ? 'DROP_SHADOW' : 'INNER_SHADOW',
+          color: { r: 0.2, g: 0.4, b: 0.6, a: 0.8 }, offset: { x: 3, y: -5 },
+          radius: 7, spread: 4, visible: true, blendMode: 'MULTIPLY'
+        };
+        if (kind === 'drop') input.showShadowBehindNode = true;
+        c.written = input;
+        if (bound) {
+          c.written = figma.variables.setBoundVariableForEffect(input, 'color', rt);
+          out.returnedDiff = shadowFieldDiff(input, c.written);
+        }
+        if (onStyle) {
+          c.style = newStyle(label);
+          c.style.effects = [c.written];
+          await c.rect.setEffectStyleIdAsync(c.style.id);
+        } else {
+          c.rect.effects = [c.written];
+        }
+        out.t0 = readDiff(c);
+        cases.push(c);
+      } catch (e) {
+        out.writeError = errText(e);
+      }
+    }
+  }
+  await wait(1000);
+  cases.forEach(function (c) { c.out.t1 = readDiff(c); });
+}
+
 async function runProbe() {
   try {
     var center = figma.viewport.center;
@@ -1709,28 +2281,41 @@ async function runProbe() {
       status('Reading the kept binding-again frames…');
       await readKeptRebind();
     } else {
-      status('Sampling the shadow scenes…');
-      await probeEffectStackOrder(x, y);
-      status('Sampling the bound-stroke scenes (about 8 s)…');
-      await probeBoundStroke(x + 480, y);
-      status('Sampling the two-collection scenes (about 6 s)…');
-      await probeTwoCollectionAlias(x, y + 520);
-      status('Sampling the binding-again scenes (about 10 s)…');
-      await probeRebind(x, y + 1260);
-      status('Sampling the composed-colour scenes…');
-      await probeComposedColor(x, y + 1720);
-      status('Sampling the opacity-variable scenes…');
-      await probeOpacityVariable(x, y + 1960);
-      status('Sampling the bound-paint opacity scenes (about 3 s)…');
-      await probeBoundPaintOpacity(x, y + 2200);
-      status('Sampling the stroke-weight scenes…');
-      await probeStrokeWeightBinding(x, y + 2420);
+      if (!ONLY_NEW_SECTIONS) {
+        status('Sampling the shadow scenes…');
+        await probeEffectStackOrder(x, y);
+        status('Sampling the bound-stroke scenes (about 8 s)…');
+        await probeBoundStroke(x + 480, y);
+        status('Sampling the two-collection scenes (about 6 s)…');
+        await probeTwoCollectionAlias(x, y + 520);
+        status('Sampling the binding-again scenes (about 10 s)…');
+        await probeRebind(x, y + 1260);
+        status('Sampling the composed-colour scenes…');
+        await probeComposedColor(x, y + 1720);
+        status('Sampling the opacity-variable scenes…');
+        await probeOpacityVariable(x, y + 1960);
+        status('Sampling the bound-paint opacity scenes (about 3 s)…');
+        await probeBoundPaintOpacity(x, y + 2200);
+        status('Sampling the stroke-weight scenes…');
+        await probeStrokeWeightBinding(x, y + 2420);
+      } else {
+        results.meta.onlyNewSections = true;
+      }
+      status('Sampling the shadow-order scenes…');
+      await probeShadowLayerOrder(x, y + 2600);
+      status('Sampling the bound-shadow colour scenes (about 3 s)…');
+      await probeBoundShadowColor(x, y + 3120);
+      status('Sampling the shadow spread on effect styles…');
+      await probeStyleSpreadPutBack(x, y + 4080);
+      status('Reading shadow fields back (about 1 s)…');
+      await probeShadowRoundTrip(x, y + 4600);
     }
   } catch (e) {
     results.fatalError = errText(e);
   } finally {
     if (KEEP) {
       var kept = createdNodes.filter(function (n) { return !n.removed; });
+      results.meta.keptStyles = createdStyles.map(function (s) { return s.name; });
       results.meta.keptOnCanvas = kept.map(function (n) { return n.name; });
       try { figma.viewport.scrollAndZoomIntoView(kept); } catch (_) {}
     } else {
@@ -1740,6 +2325,9 @@ async function runProbe() {
         } catch (e) {
           results.scratchCleanupOk = false;
         }
+      }
+      for (var j = createdStyles.length - 1; j >= 0; j--) {
+        try { createdStyles[j].remove(); } catch (e) { results.scratchCleanupOk = false; }
       }
       if (variable) {
         try { variable.remove(); } catch (e) { results.scratchCleanupOk = false; }
@@ -4190,6 +4778,3576 @@ var EXPECTED = {
         strokeWeight: 3,
         sides: [3, 3, 3, 3],
         bound: []
+      }
+    }
+  },
+  shadowLayerOrder: {
+    dropNode: {
+      redFirst: {
+        effectsOrder: ['red', 'blue'],
+        css: {
+          raw: '60px 60px 0 0 #00F, 60px 60px 0 0 #F00',
+          order: ['blue', 'red']
+        },
+        rest: ['red', 'blue'],
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      blueFirst: {
+        effectsOrder: ['blue', 'red'],
+        css: {
+          raw: '60px 60px 0 0 #F00, 60px 60px 0 0 #00F',
+          order: ['red', 'blue']
+        },
+        rest: ['blue', 'red'],
+        pixel: {
+          classes: {
+            shadow: 'red',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      onTop: 'last'
+    },
+    dropStyle: {
+      redFirst: {
+        effectsOrder: ['red', 'blue'],
+        styleEffectsOrder: ['red', 'blue'],
+        css: {
+          raw: '60px 60px 0 0 #00F, 60px 60px 0 0 #F00',
+          order: ['blue', 'red']
+        },
+        rest: ['red', 'blue'],
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      blueFirst: {
+        effectsOrder: ['blue', 'red'],
+        styleEffectsOrder: ['blue', 'red'],
+        css: {
+          raw: '60px 60px 0 0 #F00, 60px 60px 0 0 #00F',
+          order: ['red', 'blue']
+        },
+        rest: ['blue', 'red'],
+        pixel: {
+          classes: {
+            shadow: 'red',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      onTop: 'last'
+    },
+    innerNode: {
+      redFirst: {
+        effectsOrder: ['red', 'blue'],
+        css: {
+          raw: '30px 30px 0 0 #00F inset, 30px 30px 0 0 #F00 inset',
+          order: ['blue', 'red']
+        },
+        rest: ['red', 'blue'],
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      blueFirst: {
+        effectsOrder: ['blue', 'red'],
+        css: {
+          raw: '30px 30px 0 0 #F00 inset, 30px 30px 0 0 #00F inset',
+          order: ['red', 'blue']
+        },
+        rest: ['blue', 'red'],
+        pixel: {
+          classes: {
+            shadow: 'red',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      onTop: 'last'
+    },
+    innerStyle: {
+      redFirst: {
+        effectsOrder: ['red', 'blue'],
+        styleEffectsOrder: ['red', 'blue'],
+        css: {
+          raw: '30px 30px 0 0 #00F inset, 30px 30px 0 0 #F00 inset',
+          order: ['blue', 'red']
+        },
+        rest: ['red', 'blue'],
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      blueFirst: {
+        effectsOrder: ['blue', 'red'],
+        styleEffectsOrder: ['blue', 'red'],
+        css: {
+          raw: '30px 30px 0 0 #F00 inset, 30px 30px 0 0 #00F inset',
+          order: ['red', 'blue']
+        },
+        rest: ['blue', 'red'],
+        pixel: {
+          classes: {
+            shadow: 'red',
+            rect: 'green',
+            background: 'white'
+          }
+        }
+      },
+      onTop: 'last'
+    }
+  },
+  boundShadowColor: {
+    cases: {
+      dropNodeOne: {
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      dropNodeTwo: {
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      dropStyleOne: {
+        styleAtWrite: {
+          type: 'DROP_SHADOW',
+          colorClass: 'green',
+          color: {
+            r: 0,
+            g: 1,
+            b: 0,
+            a: 1
+          },
+          spread: 0,
+          boundColor: true
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      dropStyleTwo: {
+        styleAtWrite: {
+          type: 'DROP_SHADOW',
+          colorClass: 'green',
+          color: {
+            r: 0,
+            g: 1,
+            b: 0,
+            a: 1
+          },
+          spread: 0,
+          boundColor: true
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      innerNodeOne: {
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      innerNodeTwo: {
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      innerStyleOne: {
+        styleAtWrite: {
+          type: 'INNER_SHADOW',
+          colorClass: 'green',
+          color: {
+            r: 0,
+            g: 1,
+            b: 0,
+            a: 1
+          },
+          spread: 0,
+          boundColor: true
+        },
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      innerStyleTwo: {
+        styleAtWrite: {
+          type: 'INNER_SHADOW',
+          colorClass: 'green',
+          color: {
+            r: 0,
+            g: 1,
+            b: 0,
+            a: 1
+          },
+          spread: 0,
+          boundColor: true
+        },
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      againNodeDropThenInner: {
+        afterFirstWrite: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'red',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      againNodeInnerThenDrop: {
+        afterFirstWrite: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'red',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      againStyleDropThenInner: {
+        afterFirstWrite: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      againStyleInnerThenDrop: {
+        afterFirstWrite: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      clearFirstNode: {
+        afterFirstWrite: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      clearFirstStyle: {
+        afterFirstWrite: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      safeNodeDrop: {
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        afterSwitchToA: {
+          read: {
+            node: {
+              type: 'DROP_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          },
+          pixel: {
+            classes: {
+              shadow: 'green',
+              rect: 'other',
+              background: 'white'
+            }
+          },
+          afterExport: {
+            node: {
+              type: 'DROP_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          }
+        }
+      },
+      safeNodeInner: {
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        afterSwitchToA: {
+          read: {
+            node: {
+              type: 'INNER_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          },
+          pixel: {
+            classes: {
+              shadow: 'green',
+              rect: 'other',
+              background: 'white'
+            }
+          },
+          afterExport: {
+            node: {
+              type: 'INNER_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          }
+        }
+      },
+      safeStyleDrop: {
+        styleAtWrite: {
+          type: 'DROP_SHADOW',
+          colorClass: 'green',
+          color: {
+            r: 0,
+            g: 1,
+            b: 0,
+            a: 1
+          },
+          spread: 0,
+          boundColor: true
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        afterSwitchToA: {
+          read: {
+            node: {
+              type: 'DROP_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            },
+            style: {
+              type: 'DROP_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          },
+          pixel: {
+            classes: {
+              shadow: 'green',
+              rect: 'other',
+              background: 'white'
+            }
+          },
+          afterExport: {
+            node: {
+              type: 'DROP_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            },
+            style: {
+              type: 'DROP_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          }
+        }
+      },
+      safeStyleInner: {
+        styleAtWrite: {
+          type: 'INNER_SHADOW',
+          colorClass: 'green',
+          color: {
+            r: 0,
+            g: 1,
+            b: 0,
+            a: 1
+          },
+          spread: 0,
+          boundColor: true
+        },
+        t0: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        modes: {
+          rectMode: 'B',
+          resolves: 'blue'
+        },
+        t1: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'blue',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'blue',
+            color: {
+              r: 0,
+              g: 0,
+              b: 1,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        afterSwitchToA: {
+          read: {
+            node: {
+              type: 'INNER_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            },
+            style: {
+              type: 'INNER_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          },
+          pixel: {
+            classes: {
+              shadow: 'green',
+              rect: 'other',
+              background: 'white'
+            }
+          },
+          afterExport: {
+            node: {
+              type: 'INNER_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            },
+            style: {
+              type: 'INNER_SHADOW',
+              colorClass: 'green',
+              color: {
+                r: 0,
+                g: 1,
+                b: 0,
+                a: 1
+              },
+              spread: 0,
+              boundColor: true
+            }
+          }
+        }
+      },
+      againNodeDropThenDrop: {
+        afterFirstWrite: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'red',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      againNodeDifferentVar: {
+        afterFirstWrite: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      againStyleLateApply: {
+        afterFirstWrite: {
+          node: null,
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        styleAtWrite: {
+          type: 'DROP_SHADOW',
+          colorClass: 'red',
+          color: {
+            r: 1,
+            g: 0,
+            b: 0,
+            a: 1
+          },
+          spread: 0,
+          boundColor: true
+        },
+        t0: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        t1: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        beforeExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            shadow: 'green',
+            rect: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      }
+    },
+    summary: {
+      dropNodeOne: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      dropNodeTwo: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      dropStyleOne: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      dropStyleTwo: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      innerNodeOne: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      innerNodeTwo: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      innerStyleOne: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      innerStyleTwo: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      againNodeDropThenInner: {
+        t0: 'red',
+        t1: 'red',
+        afterExport: 'red',
+        drawn: 'red'
+      },
+      againNodeInnerThenDrop: {
+        t0: 'red',
+        t1: 'red',
+        afterExport: 'red',
+        drawn: 'red'
+      },
+      againStyleDropThenInner: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      againStyleInnerThenDrop: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      clearFirstNode: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      clearFirstStyle: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      safeNodeDrop: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      safeNodeInner: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      safeStyleDrop: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      safeStyleInner: {
+        t0: 'blue',
+        t1: 'blue',
+        afterExport: 'blue',
+        drawn: 'blue'
+      },
+      againNodeDropThenDrop: {
+        t0: 'red',
+        t1: 'red',
+        afterExport: 'red',
+        drawn: 'red'
+      },
+      againNodeDifferentVar: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      },
+      againStyleLateApply: {
+        t0: 'green',
+        t1: 'green',
+        afterExport: 'green',
+        drawn: 'green'
+      }
+    },
+    replay: {
+      cases: {
+        dropShadowColor: {
+          nodeColor: {
+            r: 0,
+            g: 0.5,
+            b: 0,
+            a: 0.8
+          },
+          styleColor: {
+            r: 0,
+            g: 0.5,
+            b: 0,
+            a: 0.8
+          }
+        },
+        innerShadowColor: {
+          nodeColor: {
+            r: 1,
+            g: 0,
+            b: 0,
+            a: 0.5
+          },
+          styleColor: {
+            r: 1,
+            g: 0,
+            b: 0,
+            a: 0.5
+          }
+        },
+        dropShadowRadius: {
+          nodeColor: {
+            r: 1,
+            g: 0,
+            b: 0,
+            a: 0.5
+          },
+          styleColor: {
+            r: 1,
+            g: 0,
+            b: 0,
+            a: 0.5
+          }
+        },
+        dropShadowSpread: {
+          nodeColor: {
+            r: 1,
+            g: 0,
+            b: 0,
+            a: 0.5
+          },
+          styleColor: {
+            r: 1,
+            g: 0,
+            b: 0,
+            a: 0.5
+          }
+        }
+      },
+      spreadWrittenBackAfterBinding: {
+        nodeColor: {
+          r: 0,
+          g: 0.5,
+          b: 0,
+          a: 0.8
+        }
+      }
+    }
+  },
+  styleSpreadPutBack: {
+    drop: {
+      styleUnbound: {
+        write: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'red',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          }
+        }
+      },
+      styleBoundAsIs: {
+        write: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'white',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      styleBoundPutBack: {
+        write: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'green',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          },
+          style: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        }
+      },
+      nodeBoundPutBack: {
+        write: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'green',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'DROP_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        }
+      }
+    },
+    inner: {
+      styleUnbound: {
+        write: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'red',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'red',
+            color: {
+              r: 1,
+              g: 0,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: false
+          }
+        }
+      },
+      styleBoundAsIs: {
+        write: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'other',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 0,
+            boundColor: true
+          }
+        }
+      },
+      styleBoundPutBack: {
+        write: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'green',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          },
+          style: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        }
+      },
+      nodeBoundPutBack: {
+        write: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        },
+        pixel: {
+          classes: {
+            ring: 'green',
+            centre: 'other',
+            background: 'white'
+          }
+        },
+        afterExport: {
+          node: {
+            type: 'INNER_SHADOW',
+            colorClass: 'green',
+            color: {
+              r: 0,
+              g: 1,
+              b: 0,
+              a: 1
+            },
+            spread: 8,
+            boundColor: true
+          }
+        }
+      }
+    }
+  },
+  shadowRoundTrip: {
+    dropUnboundNode: {
+      t0: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      }
+    },
+    dropUnboundStyle: {
+      t0: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ],
+        style: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ],
+        style: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      }
+    },
+    dropBoundNode: {
+      returnedDiff: [
+        {
+          path: 'spread',
+          written: 4,
+          read: 0
+        },
+        {
+          path: 'boundVariables.color.type',
+          written: '(absent)',
+          read: 'VARIABLE_ALIAS'
+        },
+        {
+          path: 'boundVariables.color.id',
+          written: '(absent)',
+          read: 'VariableID:<id>'
+        }
+      ],
+      t0: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
+      }
+    },
+    dropBoundStyle: {
+      returnedDiff: [
+        {
+          path: 'spread',
+          written: 4,
+          read: 0
+        },
+        {
+          path: 'boundVariables.color.type',
+          written: '(absent)',
+          read: 'VARIABLE_ALIAS'
+        },
+        {
+          path: 'boundVariables.color.id',
+          written: '(absent)',
+          read: 'VariableID:<id>'
+        }
+      ],
+      t0: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ],
+        style: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ],
+        style: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
+      }
+    },
+    innerUnboundNode: {
+      t0: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      }
+    },
+    innerUnboundStyle: {
+      t0: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ],
+        style: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ],
+        style: [
+          {
+            path: 'boundVariables',
+            written: '(absent)',
+            read: {}
+          }
+        ]
+      }
+    },
+    innerBoundNode: {
+      returnedDiff: [
+        {
+          path: 'spread',
+          written: 4,
+          read: 0
+        },
+        {
+          path: 'boundVariables.color.type',
+          written: '(absent)',
+          read: 'VARIABLE_ALIAS'
+        },
+        {
+          path: 'boundVariables.color.id',
+          written: '(absent)',
+          read: 'VariableID:<id>'
+        }
+      ],
+      t0: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
+      }
+    },
+    innerBoundStyle: {
+      returnedDiff: [
+        {
+          path: 'spread',
+          written: 4,
+          read: 0
+        },
+        {
+          path: 'boundVariables.color.type',
+          written: '(absent)',
+          read: 'VARIABLE_ALIAS'
+        },
+        {
+          path: 'boundVariables.color.id',
+          written: '(absent)',
+          read: 'VariableID:<id>'
+        }
+      ],
+      t0: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ],
+        style: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
+      },
+      t1: {
+        node: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ],
+        style: [
+          {
+            path: 'color.r',
+            written: 0.2,
+            read: 0.10000000149011612
+          },
+          {
+            path: 'color.g',
+            written: 0.4,
+            read: 0.699999988079071
+          },
+          {
+            path: 'color.b',
+            written: 0.6,
+            read: 0.30000001192092896
+          },
+          {
+            path: 'color.a',
+            written: 0.8,
+            read: 1
+          }
+        ]
       }
     }
   }
