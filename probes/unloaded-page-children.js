@@ -470,6 +470,8 @@ async function stepMeasure(state, pages, mode) {
   try {
     run = await measure(state, pages, attempt);
   } catch (e) {
+    // Recorded so the 15 s wait restarts: a failed attempt may have loaded pages too.
+    state.runs.push({ step: 2, mode: mode, attempt: attempt, at: Date.now(), error: errText(e) });
     state.attempt = attempt + 1;
     writeJson(STATE_KEY, state);
     say('step 2 failed (' + errText(e) + '). Close and reopen the file on "' + PREFIX + 'Home", then run it again.');
