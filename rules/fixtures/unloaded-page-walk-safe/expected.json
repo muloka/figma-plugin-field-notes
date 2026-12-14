@@ -1,0 +1,8 @@
+{
+  "findings": [],
+  "negativeFor": [
+    "unloaded-page-walk-call",
+    "unloaded-page-walk-for-of",
+    "unloaded-page-walk-callback"
+  ]
+}

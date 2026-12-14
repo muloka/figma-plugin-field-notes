@@ -1,0 +1,83 @@
+{
+  "findings": [
+    {
+      "id": "unloaded-page-walk-call",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 14
+    },
+    {
+      "id": "unloaded-page-walk-call",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 15
+    },
+    {
+      "id": "unloaded-page-walk-for-of",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 16
+    },
+    {
+      "id": "unloaded-page-walk-for-of",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 19
+    },
+    {
+      "id": "unloaded-page-walk-callback",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 22
+    },
+    {
+      "id": "unloaded-page-walk-callback",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 25
+    },
+    {
+      "id": "unloaded-page-walk-callback",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 27
+    },
+    {
+      "id": "unloaded-page-walk-for-of",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 29
+    },
+    {
+      "id": "unloaded-page-walk-for-of",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 36
+    },
+    {
+      "id": "unloaded-page-walk-callback",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 40
+    },
+    {
+      "id": "unloaded-page-walk-for-of",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 41
+    },
+    {
+      "id": "unloaded-page-walk-call",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 42
+    },
+    {
+      "id": "unloaded-page-walk-for-of",
+      "rule": "dynamic-page-unloaded-walk",
+      "path": "code.js",
+      "line": 45
+    }
+  ],
+  "negativeFor": []
+}

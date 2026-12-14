@@ -17,7 +17,72 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 - `figma.currentPage = page` → `in set_currentPage: Cannot call with documentAccess: dynamic-page. Use figma.setCurrentPageAsync instead.`
 - `node.fillStyleId = styleId` (plus `strokeStyleId`, `effectStyleId`, and `textStyleId`) → `in set_fillStyleId: Cannot call with documentAccess: dynamic-page. Use node.setFillStyleIdAsync instead.` The `getLocal*Styles()` getters throw their own message, e.g. `in getLocalPaintStyles: Cannot call with documentAccess: dynamic-page. Use figma.getLocalPaintStylesAsync instead.` (see [styles-and-paints.md](styles-and-paints.md) for the full style list)
 
-**Safe pattern:** Use the `*Async` variants everywhere under `dynamic-page`, and call `await page.loadAsync()` before traversing pages other than `figma.currentPage`.
+**Safe pattern:** Use the `*Async` variants everywhere under `dynamic-page`, and call `await page.loadAsync()` before traversing pages other than `figma.currentPage`: reading `children` on a page the plugin hasn't loaded throws (see [the next entry](#reading-children-on-a-page-the-plugin-hasnt-loaded-throws-under-documentaccess-dynamic-page-and-a-walk-from-figmarootchildren-stops-partway)).
+
+---
+
+### Reading `children` on a page the plugin hasn't loaded throws under `documentAccess: "dynamic-page"`, and a walk from `figma.root.children` stops partway
+
+- **Live-probed:** 2026-12-13 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design, `dynamic-page` and with no `documentAccess`
+- **Probe:** [`probes/unloaded-page-children.js#L288`](../probes/unloaded-page-children.js#L288) (`currentPageControl`), [`probes/unloaded-page-children.js#L297`](../probes/unloaded-page-children.js#L297) (`unloadedRead`), [`probes/unloaded-page-children.js#L331`](../probes/unloaded-page-children.js#L331) (`pageNodeData`), [`probes/unloaded-page-children.js#L349`](../probes/unloaded-page-children.js#L349) (`writeById`, `readById`), [`probes/unloaded-page-children.js#L388`](../probes/unloaded-page-children.js#L388) (`loadEvidence`), [`probes/unloaded-page-children.js#L417`](../probes/unloaded-page-children.js#L417) (`afterLoadAll`), [`probes/unloaded-page-children.js#L499`](../probes/unloaded-page-children.js#L499) (`exampleWalk`, `writesAfterReopen`), [`probes/unloaded-page-children.js#L581`](../probes/unloaded-page-children.js#L581) (`noDocumentAccess`)
+- **APIs:** `PageNode.children`, `PageNode.getSharedPluginDataKeys`, `PageNode.getSharedPluginData`, `PageNode.setSharedPluginData`, `figma.getNodeByIdAsync`, `figma.loadAllPagesAsync`, `PageNode.loadAsync`
+
+**What happens:** Under `"documentAccess": "dynamic-page"`, reading `children` on a page the plugin hadn't loaded threw. It didn't return `[]` or some of the children. The probe built seven pages, reopened the file on the first one, and read two of the others before loading them. A page of 3 frames and a page of 30 frames (3,330 nodes) threw the same error:
+
+```text
+in get_children: Cannot access property `children` on a page that has not been explicitly loaded. Remember to call `await page.loadAsync()` or `await figma.loadAllPagesAsync()' first.
+```
+
+The current page read in full without loading. After `await page.loadAsync()`, each page read in full, every frame and every node under them, and so did every page after `await figma.loadAllPagesAsync()`. No API says whether a page is loaded. Here the first `loadAsync()` after the reopen took 94 ms on the small page and 149 ms and 154 ms on the two large ones, and a second call took 0–1 ms, so the pages really were unloaded.
+
+Other calls worked on a page the plugin hadn't loaded:
+- On the page node itself, `getSharedPluginDataKeys()`, `getSharedPluginData()` and `setSharedPluginData()` worked, and the write was still there after loading and after the file was reopened. They didn't load the page: its `children` still threw afterwards.
+- `figma.getNodeByIdAsync()` with the id of a frame on the page returned the frame. Reading and writing the frame's shared plugin data worked, and the write was kept. Afterwards the page's `children` read in full with no `loadAsync()` call, so the lookup, or the plugin-data calls on the frame after it, loaded the page. The probe can't tell which.
+
+This walk, with no load call before it, starts at `figma.root.children` and rewrites a shared plugin data value on every node that has it:
+
+```js
+let remapped = 0;
+async function walkNodes(nodes) {
+  for (const node of nodes) {
+    for (const key of node.getSharedPluginDataKeys("tokens")) {
+      if (node.getSharedPluginData("tokens", key) === "color.old") {
+        node.setSharedPluginData("tokens", key, "color.new");
+        remapped++;
+      }
+    }
+    if ("children" in node) await walkNodes(node.children);
+  }
+}
+await walkNodes(figma.root.children);
+return { remapped };
+```
+
+The current page came first. The walk rewrote all 7 values on it, then the one on the next page's own node, and then threw the error above when it read that page's `children`. It had rewritten 8 of the 97 values, those writes stayed, and `return { remapped }` never ran.
+
+With no `documentAccess` in the manifest, every page read in full from the start, every call above worked, and the same walk rewrote all 97 values.
+
+**Not tested:** pages the user opened earlier in the session; `findAll()` and `findAllWithCriteria()` on a page the plugin hasn't loaded; instances; FigJam and Slides.
+
+In a `dynamic-page` plugin, the `dynamic-page-unloaded-walk` lint rule flags `figma.root.children` passed to a function, as in `walkNodes(figma.root.children)`. It also flags a `for…of` over `figma.root.children`, or a callback given to its `forEach()`, `map()`, `flatMap()`, `filter()`, `some()`, `every()`, `find()` or `findIndex()`, that reads the page's `children` or calls one of its `find*()` methods without first awaiting its `loadAsync()`. Figma's typings say each of those `find*()` methods also needs the page loaded. The rule skips a project that calls `figma.loadAllPagesAsync()` anywhere.
+
+It reads the code in order, not by scope. It looks for the read within 800 characters of the loop, and stops at an awaited `loadAsync()` on the page, a new `const`, `let` or `var` of the same name, or a function parameter of that name. So pages loaded before the loop don't count, even all of them with `Promise.all()`, and a `loadAsync()` in just one branch of the loop does. It can't see inside a function given the pages, so it flags any such call except built-ins such as `new Set()`, even one that only reads page names or loads each page itself. It misses a page passed to another function, as in `walkNodes([page])`, pages stored in a variable first, copies such as `[...figma.root.children]`, index loops, and method calls such as `this.walk(figma.root.children)`. A loop that calls `figma.setCurrentPageAsync(page)` before reading `page.children` is still flagged.
+
+**Safe pattern:** Load a page before reading its `children`, unless it's the current page. Load every page once:
+
+```js
+await figma.loadAllPagesAsync();
+await walkNodes(figma.root.children);
+```
+
+or load each page as the walk reaches it:
+
+```js
+for (const page of figma.root.children) {
+  await page.loadAsync();
+  await walkNodes([page]);
+}
+```
 
 ---
 

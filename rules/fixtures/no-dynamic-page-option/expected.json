@@ -8,6 +8,9 @@
     "documentchange-without-loadall",
     "string-id-create-variable",
     "string-id-set-bound-variable",
-    "string-id-explicit-mode"
+    "string-id-explicit-mode",
+    "unloaded-page-walk-call",
+    "unloaded-page-walk-for-of",
+    "unloaded-page-walk-callback"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "name": "Unloaded page walk",
+  "id": "fixture-unloaded-page-walk",
+  "api": "1.0.0",
+  "main": "code.js",
+  "documentAccess": "dynamic-page",
+  "editorType": [
+    "figma"
+  ]
+}

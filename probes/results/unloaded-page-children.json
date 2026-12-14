@@ -1,0 +1,993 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-13",
+  "host": "fresh dev plugin (probes/manifest.example.json), then the same runner without documentAccess",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "runs": [
+        {
+          "step": 1,
+          "mode": "dynamic-page",
+          "attempt": 1,
+          "at": 1797203693981
+        },
+        {
+          "step": 2,
+          "mode": "dynamic-page",
+          "attempt": 1,
+          "at": 1797203713544
+        },
+        {
+          "step": 3,
+          "mode": "dynamic-page",
+          "attempt": 1,
+          "at": 1797203758279
+        },
+        {
+          "step": 4,
+          "mode": "none",
+          "attempt": 1,
+          "at": 1797203790850
+        }
+      ],
+      "attempts": 1,
+      "finishedEarly": false,
+      "probe": "unloaded-page-children"
+    },
+    "checks": {
+      "currentPageControl": {
+        "expected": {
+          "outcome": "full",
+          "length": 3,
+          "deep": 57,
+          "markers": 7,
+          "error": null,
+          "nestedErrors": []
+        },
+        "actual": {
+          "outcome": "full",
+          "length": 3,
+          "deep": 57,
+          "markers": 7,
+          "error": null,
+          "nestedErrors": []
+        },
+        "drift": null
+      },
+      "unloadedRead": {
+        "expected": {
+          "readLight": {
+            "firstTouch": {
+              "outcome": "threw",
+              "length": null,
+              "deep": 0,
+              "markers": 0,
+              "error": "in get_children: Cannot access property `children` on a page that has not been explicitly loaded. Remember to call `await page.loadAsync()` or `await figma.loadAllPagesAsync()' first.",
+              "nestedErrors": []
+            },
+            "writeBeforeLoad": {
+              "tried": false,
+              "threw": false,
+              "error": null
+            },
+            "firstLoad": {
+              "error": null
+            },
+            "secondLoad": {
+              "error": null
+            },
+            "afterLoad": {
+              "outcome": "full",
+              "length": 3,
+              "deep": 57,
+              "markers": 7,
+              "error": null,
+              "nestedErrors": []
+            }
+          },
+          "readHeavy": {
+            "firstTouch": {
+              "outcome": "threw",
+              "length": null,
+              "deep": 0,
+              "markers": 0,
+              "error": "in get_children: Cannot access property `children` on a page that has not been explicitly loaded. Remember to call `await page.loadAsync()` or `await figma.loadAllPagesAsync()' first.",
+              "nestedErrors": []
+            },
+            "writeBeforeLoad": {
+              "tried": false,
+              "threw": false,
+              "error": null
+            },
+            "firstLoad": {
+              "error": null
+            },
+            "secondLoad": {
+              "error": null
+            },
+            "afterLoad": {
+              "outcome": "full",
+              "length": 30,
+              "deep": 3330,
+              "markers": 31,
+              "error": null,
+              "nestedErrors": []
+            }
+          }
+        },
+        "actual": {
+          "readLight": {
+            "firstTouch": {
+              "outcome": "threw",
+              "length": null,
+              "deep": 0,
+              "markers": 0,
+              "error": "in get_children: Cannot access property `children` on a page that has not been explicitly loaded. Remember to call `await page.loadAsync()` or `await figma.loadAllPagesAsync()' first.",
+              "nestedErrors": []
+            },
+            "writeBeforeLoad": {
+              "tried": false,
+              "threw": false,
+              "error": null
+            },
+            "firstLoad": {
+              "ms": 94,
+              "error": null
+            },
+            "secondLoad": {
+              "ms": 0,
+              "error": null
+            },
+            "afterLoad": {
+              "outcome": "full",
+              "length": 3,
+              "deep": 57,
+              "markers": 7,
+              "error": null,
+              "nestedErrors": []
+            }
+          },
+          "readHeavy": {
+            "firstTouch": {
+              "outcome": "threw",
+              "length": null,
+              "deep": 0,
+              "markers": 0,
+              "error": "in get_children: Cannot access property `children` on a page that has not been explicitly loaded. Remember to call `await page.loadAsync()` or `await figma.loadAllPagesAsync()' first.",
+              "nestedErrors": []
+            },
+            "writeBeforeLoad": {
+              "tried": false,
+              "threw": false,
+              "error": null
+            },
+            "firstLoad": {
+              "ms": 149,
+              "error": null
+            },
+            "secondLoad": {
+              "ms": 1,
+              "error": null
+            },
+            "afterLoad": {
+              "outcome": "full",
+              "length": 30,
+              "deep": 3330,
+              "markers": 31,
+              "error": null,
+              "nestedErrors": []
+            }
+          }
+        },
+        "drift": null
+      },
+      "pageNodeData": {
+        "expected": {
+          "keys": {
+            "threw": false,
+            "error": null,
+            "value": [
+              "color"
+            ]
+          },
+          "get": {
+            "threw": false,
+            "error": null,
+            "value": "color.old"
+          },
+          "set": {
+            "threw": false,
+            "error": null,
+            "value": null
+          },
+          "readBack": {
+            "threw": false,
+            "error": null,
+            "matches": true
+          },
+          "childrenAfter": "threw"
+        },
+        "actual": {
+          "keys": {
+            "threw": false,
+            "error": null,
+            "value": [
+              "color"
+            ]
+          },
+          "get": {
+            "threw": false,
+            "error": null,
+            "value": "color.old"
+          },
+          "set": {
+            "threw": false,
+            "error": null,
+            "value": null
+          },
+          "readBack": {
+            "threw": false,
+            "error": null,
+            "matches": true
+          },
+          "childrenAfter": "threw"
+        },
+        "drift": null
+      },
+      "writeById": {
+        "expected": {
+          "lookup": "node",
+          "error": null,
+          "write": {
+            "threw": false,
+            "error": null
+          },
+          "read": {
+            "threw": false,
+            "error": null,
+            "matches": true
+          },
+          "childrenAfter": "full"
+        },
+        "actual": {
+          "lookup": "node",
+          "error": null,
+          "write": {
+            "threw": false,
+            "error": null
+          },
+          "read": {
+            "threw": false,
+            "error": null,
+            "matches": true
+          },
+          "childrenAfter": "full"
+        },
+        "drift": null
+      },
+      "readById": {
+        "expected": {
+          "lookup": "node",
+          "error": null,
+          "read": {
+            "threw": false,
+            "error": null,
+            "value": "color.old"
+          },
+          "childrenAfter": "full"
+        },
+        "actual": {
+          "lookup": "node",
+          "error": null,
+          "read": {
+            "threw": false,
+            "error": null,
+            "value": "color.old"
+          },
+          "childrenAfter": "full"
+        },
+        "drift": null
+      },
+      "loadEvidence": {
+        "expected": {
+          "untouchedFirst": {
+            "error": null
+          },
+          "untouchedSecond": {
+            "error": null
+          },
+          "untouchedAfter": {
+            "outcome": "full",
+            "length": 30,
+            "deep": 3330,
+            "markers": 31,
+            "error": null,
+            "nestedErrors": []
+          },
+          "homeLoad": {
+            "error": null
+          },
+          "verdict": "readFailedOnUnloaded"
+        },
+        "actual": {
+          "untouchedFirst": {
+            "ms": 154,
+            "error": null
+          },
+          "untouchedSecond": {
+            "ms": 0,
+            "error": null
+          },
+          "untouchedAfter": {
+            "outcome": "full",
+            "length": 30,
+            "deep": 3330,
+            "markers": 31,
+            "error": null,
+            "nestedErrors": []
+          },
+          "homeLoad": {
+            "ms": 0,
+            "error": null
+          },
+          "gaps": {
+            "untouched": true,
+            "readHeavy": true
+          },
+          "verdict": "readFailedOnUnloaded"
+        },
+        "drift": null
+      },
+      "afterLoadAll": {
+        "expected": {
+          "error": null,
+          "pages": {
+            "home": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "readLight": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "readHeavy": {
+              "outcome": "full",
+              "markers": 31
+            },
+            "pageData": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "writeById": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "readById": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "untouched": {
+              "outcome": "full",
+              "markers": 31
+            }
+          },
+          "writesKept": {
+            "pageData": true,
+            "writeById": true,
+            "readLightNested": null,
+            "readHeavyNested": null
+          }
+        },
+        "actual": {
+          "error": null,
+          "loadAllMs": 105,
+          "pages": {
+            "home": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "readLight": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "readHeavy": {
+              "outcome": "full",
+              "markers": 31
+            },
+            "pageData": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "writeById": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "readById": {
+              "outcome": "full",
+              "markers": 7
+            },
+            "untouched": {
+              "outcome": "full",
+              "markers": 31
+            }
+          },
+          "writesKept": {
+            "pageData": true,
+            "writeById": true,
+            "readLightNested": null,
+            "readHeavyNested": null
+          }
+        },
+        "drift": null
+      },
+      "exampleWalk": {
+        "expected": {
+          "remapped": 8,
+          "threw": true,
+          "error": "in get_children: Cannot access property `children` on a page that has not been explicitly loaded. Remember to call `await page.loadAsync()` or `await figma.loadAllPagesAsync()' first.",
+          "expectedTotal": 97,
+          "loadAllError": null,
+          "left": {
+            "home": {
+              "old": 0,
+              "new": 7
+            },
+            "readLight": {
+              "old": 6,
+              "new": 1
+            },
+            "readHeavy": {
+              "old": 31,
+              "new": 0
+            },
+            "pageData": {
+              "old": 7,
+              "new": 0
+            },
+            "writeById": {
+              "old": 7,
+              "new": 0
+            },
+            "readById": {
+              "old": 7,
+              "new": 0
+            },
+            "untouched": {
+              "old": 31,
+              "new": 0
+            }
+          },
+          "skippedPages": [
+            "readLight",
+            "readHeavy",
+            "pageData",
+            "writeById",
+            "readById",
+            "untouched"
+          ]
+        },
+        "actual": {
+          "remapped": 8,
+          "threw": true,
+          "error": "in get_children: Cannot access property `children` on a page that has not been explicitly loaded. Remember to call `await page.loadAsync()` or `await figma.loadAllPagesAsync()' first.",
+          "expectedTotal": 97,
+          "loadAllError": null,
+          "loadAllMs": 273,
+          "left": {
+            "home": {
+              "old": 0,
+              "new": 7
+            },
+            "readLight": {
+              "old": 6,
+              "new": 1
+            },
+            "readHeavy": {
+              "old": 31,
+              "new": 0
+            },
+            "pageData": {
+              "old": 7,
+              "new": 0
+            },
+            "writeById": {
+              "old": 7,
+              "new": 0
+            },
+            "readById": {
+              "old": 7,
+              "new": 0
+            },
+            "untouched": {
+              "old": 31,
+              "new": 0
+            }
+          },
+          "skippedPages": [
+            "readLight",
+            "readHeavy",
+            "pageData",
+            "writeById",
+            "readById",
+            "untouched"
+          ]
+        },
+        "drift": null
+      },
+      "writesAfterReopen": {
+        "expected": {
+          "pageData": true,
+          "writeById": true,
+          "readLightNested": null,
+          "readHeavyNested": null
+        },
+        "actual": {
+          "pageData": true,
+          "writeById": true,
+          "readLightNested": null,
+          "readHeavyNested": null
+        },
+        "drift": null
+      },
+      "noDocumentAccess": {
+        "expected": {
+          "mode": "none",
+          "currentPageControl": {
+            "outcome": "full",
+            "length": 3,
+            "deep": 57,
+            "markers": 7,
+            "error": null,
+            "nestedErrors": []
+          },
+          "unloadedRead": {
+            "readLight": {
+              "firstTouch": {
+                "outcome": "full",
+                "length": 3,
+                "deep": 57,
+                "markers": 7,
+                "error": null,
+                "nestedErrors": []
+              },
+              "writeBeforeLoad": {
+                "tried": true,
+                "threw": false,
+                "error": null
+              },
+              "firstLoad": {
+                "error": null
+              },
+              "secondLoad": {
+                "error": null
+              },
+              "afterLoad": {
+                "outcome": "full",
+                "length": 3,
+                "deep": 57,
+                "markers": 7,
+                "error": null,
+                "nestedErrors": []
+              }
+            },
+            "readHeavy": {
+              "firstTouch": {
+                "outcome": "full",
+                "length": 30,
+                "deep": 3330,
+                "markers": 31,
+                "error": null,
+                "nestedErrors": []
+              },
+              "writeBeforeLoad": {
+                "tried": true,
+                "threw": false,
+                "error": null
+              },
+              "firstLoad": {
+                "error": null
+              },
+              "secondLoad": {
+                "error": null
+              },
+              "afterLoad": {
+                "outcome": "full",
+                "length": 30,
+                "deep": 3330,
+                "markers": 31,
+                "error": null,
+                "nestedErrors": []
+              }
+            }
+          },
+          "pageNodeData": {
+            "keys": {
+              "threw": false,
+              "error": null,
+              "value": [
+                "color"
+              ]
+            },
+            "get": {
+              "threw": false,
+              "error": null,
+              "value": "color.old"
+            },
+            "set": {
+              "threw": false,
+              "error": null,
+              "value": null
+            },
+            "readBack": {
+              "threw": false,
+              "error": null,
+              "matches": true
+            },
+            "childrenAfter": "full"
+          },
+          "writeById": {
+            "lookup": "node",
+            "error": null,
+            "write": {
+              "threw": false,
+              "error": null
+            },
+            "read": {
+              "threw": false,
+              "error": null,
+              "matches": true
+            },
+            "childrenAfter": "full"
+          },
+          "readById": {
+            "lookup": "node",
+            "error": null,
+            "read": {
+              "threw": false,
+              "error": null,
+              "value": "color.old"
+            },
+            "childrenAfter": "full"
+          },
+          "loadEvidence": {
+            "untouchedFirst": {
+              "error": null
+            },
+            "untouchedSecond": {
+              "error": null
+            },
+            "untouchedAfter": {
+              "outcome": "full",
+              "length": 30,
+              "deep": 3330,
+              "markers": 31,
+              "error": null,
+              "nestedErrors": []
+            },
+            "homeLoad": {
+              "error": null
+            }
+          },
+          "afterLoadAll": {
+            "error": null,
+            "pages": {
+              "home": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "readLight": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "readHeavy": {
+                "outcome": "full",
+                "markers": 31
+              },
+              "pageData": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "writeById": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "readById": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "untouched": {
+                "outcome": "full",
+                "markers": 31
+              }
+            },
+            "writesKept": {
+              "pageData": true,
+              "writeById": true,
+              "readLightNested": true,
+              "readHeavyNested": true
+            }
+          },
+          "exampleWalk": {
+            "remapped": 97,
+            "threw": false,
+            "error": null,
+            "expectedTotal": 97,
+            "loadAllError": null,
+            "left": {
+              "home": {
+                "old": 0,
+                "new": 7
+              },
+              "readLight": {
+                "old": 0,
+                "new": 7
+              },
+              "readHeavy": {
+                "old": 0,
+                "new": 31
+              },
+              "pageData": {
+                "old": 0,
+                "new": 7
+              },
+              "writeById": {
+                "old": 0,
+                "new": 7
+              },
+              "readById": {
+                "old": 0,
+                "new": 7
+              },
+              "untouched": {
+                "old": 0,
+                "new": 31
+              }
+            },
+            "skippedPages": []
+          }
+        },
+        "actual": {
+          "mode": "none",
+          "currentPageControl": {
+            "outcome": "full",
+            "length": 3,
+            "deep": 57,
+            "markers": 7,
+            "error": null,
+            "nestedErrors": []
+          },
+          "unloadedRead": {
+            "readLight": {
+              "firstTouch": {
+                "outcome": "full",
+                "length": 3,
+                "deep": 57,
+                "markers": 7,
+                "error": null,
+                "nestedErrors": []
+              },
+              "writeBeforeLoad": {
+                "tried": true,
+                "threw": false,
+                "error": null
+              },
+              "firstLoad": {
+                "ms": 1,
+                "error": null
+              },
+              "secondLoad": {
+                "ms": 0,
+                "error": null
+              },
+              "afterLoad": {
+                "outcome": "full",
+                "length": 3,
+                "deep": 57,
+                "markers": 7,
+                "error": null,
+                "nestedErrors": []
+              }
+            },
+            "readHeavy": {
+              "firstTouch": {
+                "outcome": "full",
+                "length": 30,
+                "deep": 3330,
+                "markers": 31,
+                "error": null,
+                "nestedErrors": []
+              },
+              "writeBeforeLoad": {
+                "tried": true,
+                "threw": false,
+                "error": null
+              },
+              "firstLoad": {
+                "ms": 1,
+                "error": null
+              },
+              "secondLoad": {
+                "ms": 0,
+                "error": null
+              },
+              "afterLoad": {
+                "outcome": "full",
+                "length": 30,
+                "deep": 3330,
+                "markers": 31,
+                "error": null,
+                "nestedErrors": []
+              }
+            }
+          },
+          "pageNodeData": {
+            "keys": {
+              "threw": false,
+              "error": null,
+              "value": [
+                "color"
+              ]
+            },
+            "get": {
+              "threw": false,
+              "error": null,
+              "value": "color.old"
+            },
+            "set": {
+              "threw": false,
+              "error": null,
+              "value": null
+            },
+            "readBack": {
+              "threw": false,
+              "error": null,
+              "matches": true
+            },
+            "childrenAfter": "full"
+          },
+          "writeById": {
+            "lookup": "node",
+            "error": null,
+            "write": {
+              "threw": false,
+              "error": null
+            },
+            "read": {
+              "threw": false,
+              "error": null,
+              "matches": true
+            },
+            "childrenAfter": "full"
+          },
+          "readById": {
+            "lookup": "node",
+            "error": null,
+            "read": {
+              "threw": false,
+              "error": null,
+              "value": "color.old"
+            },
+            "childrenAfter": "full"
+          },
+          "loadEvidence": {
+            "untouchedFirst": {
+              "ms": 0,
+              "error": null
+            },
+            "untouchedSecond": {
+              "ms": 0,
+              "error": null
+            },
+            "untouchedAfter": {
+              "outcome": "full",
+              "length": 30,
+              "deep": 3330,
+              "markers": 31,
+              "error": null,
+              "nestedErrors": []
+            },
+            "homeLoad": {
+              "ms": 1,
+              "error": null
+            },
+            "gaps": {
+              "untouched": false,
+              "readHeavy": false
+            },
+            "verdict": "inconclusive"
+          },
+          "afterLoadAll": {
+            "error": null,
+            "loadAllMs": 1,
+            "pages": {
+              "home": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "readLight": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "readHeavy": {
+                "outcome": "full",
+                "markers": 31
+              },
+              "pageData": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "writeById": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "readById": {
+                "outcome": "full",
+                "markers": 7
+              },
+              "untouched": {
+                "outcome": "full",
+                "markers": 31
+              }
+            },
+            "writesKept": {
+              "pageData": true,
+              "writeById": true,
+              "readLightNested": true,
+              "readHeavyNested": true
+            }
+          },
+          "exampleWalk": {
+            "remapped": 97,
+            "threw": false,
+            "error": null,
+            "expectedTotal": 97,
+            "loadAllError": null,
+            "loadAllMs": 0,
+            "left": {
+              "home": {
+                "old": 0,
+                "new": 7
+              },
+              "readLight": {
+                "old": 0,
+                "new": 7
+              },
+              "readHeavy": {
+                "old": 0,
+                "new": 31
+              },
+              "pageData": {
+                "old": 0,
+                "new": 7
+              },
+              "writeById": {
+                "old": 0,
+                "new": 7
+              },
+              "readById": {
+                "old": 0,
+                "new": 7
+              },
+              "untouched": {
+                "old": 0,
+                "new": 31
+              }
+            },
+            "skippedPages": []
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 10,
+      "matched": 10,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

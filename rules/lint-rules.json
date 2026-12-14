@@ -1243,6 +1243,77 @@
       "message": "parent.postMessage() without a { pluginMessage: ... } wrapper never reaches figma.ui.onmessage as a usable message; wrap it as parent.postMessage({ pluginMessage: payload }, '*').",
       "note": "notes/sandbox-and-loader.md",
       "entry": "asymmetric-postmessage-envelope-and-data-url-null-origin-in-uihtml"
+    },
+    {
+      "id": "unloaded-page-walk-call",
+      "rule": "dynamic-page-unloaded-walk",
+      "pattern": "(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])(?!(?:if|for|while|switch|return|typeof|void|await|yield|catch|with|delete|new|in|of|case|Array|Set|Map|WeakSet|WeakMap|String|Number|Boolean|Object|Symbol|Promise|JSON)(?![A-Za-z0-9_$]))([A-Za-z_$][A-Za-z0-9_$]*)\\s*\\(\\s*(?:[^()]*?,\\s*)?figma\\s*\\.\\s*root\\s*\\.\\s*children\\s*(?=[,)])",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {
+        "callee": 1
+      },
+      "guard": {
+        "kind": "skipIfProjectMatches",
+        "params": {
+          "pattern": "\\bloadAllPagesAsync\\s*\\(",
+          "scan": "codeOnly",
+          "role": "worker"
+        }
+      },
+      "message": "{callee}(figma.root.children): under documentAccess: 'dynamic-page', reading children on a page the plugin hasn't loaded throws, so a walk from figma.root.children stops partway, at the first such page. Call await figma.loadAllPagesAsync() first, or await page.loadAsync() on each page before reading its children.",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "reading-children-on-a-page-the-plugin-hasnt-loaded-throws-under-documentaccess-dynamic-page-and-a-walk-from-figmarootchildren-stops-partway"
+    },
+    {
+      "id": "unloaded-page-walk-for-of",
+      "rule": "dynamic-page-unloaded-walk",
+      "pattern": "(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])for\\s*\\(\\s*(?:const|let|var)\\s+([A-Za-z_$][A-Za-z0-9_$]*)\\s+of\\s+figma\\s*\\.\\s*root\\s*\\.\\s*children\\s*\\)(?:(?!(?<![A-Za-z0-9_$])await\\s+\\1\\s*\\.\\s*loadAsync\\s*\\(|(?<![A-Za-z0-9_$])(?:const|let|var)\\s+\\1(?![A-Za-z0-9_$])|(?<![A-Za-z0-9_$.])\\1\\s*=>|\\(\\s*(?:[^()]*,\\s*)?\\1(?![A-Za-z0-9_$])\\s*(?:,[^()]*)?\\)\\s*=>|(?<![A-Za-z0-9_$])function(?![A-Za-z0-9_$])\\s*[A-Za-z0-9_$]*\\s*\\(\\s*(?:[^()]*,\\s*)?\\1(?![A-Za-z0-9_$]))[\\s\\S]){0,800}?(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])\\1\\s*\\??\\.\\s*(children(?![A-Za-z0-9_$])|find[A-Za-z]*(?=\\s*\\())",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {
+        "page": 1,
+        "member": 2
+      },
+      "guard": {
+        "kind": "skipIfProjectMatches",
+        "params": {
+          "pattern": "\\bloadAllPagesAsync\\s*\\(",
+          "scan": "codeOnly",
+          "role": "worker"
+        }
+      },
+      "message": "{page}.{member} on a page from figma.root.children throws under documentAccess: 'dynamic-page' unless the plugin has loaded that page. Call await {page}.loadAsync() in the loop before it, or await figma.loadAllPagesAsync() before the loop.",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "reading-children-on-a-page-the-plugin-hasnt-loaded-throws-under-documentaccess-dynamic-page-and-a-walk-from-figmarootchildren-stops-partway"
+    },
+    {
+      "id": "unloaded-page-walk-callback",
+      "rule": "dynamic-page-unloaded-walk",
+      "pattern": "figma\\s*\\.\\s*root\\s*\\.\\s*children\\s*\\.\\s*(?:forEach|map|flatMap|filter|some|every|find|findIndex)\\s*\\(\\s*(?:async(?![A-Za-z0-9_$])\\s*)?(?:function(?![A-Za-z0-9_$])\\s*(?:[A-Za-z_$][A-Za-z0-9_$]*)?\\s*)?\\(?\\s*([A-Za-z_$][A-Za-z0-9_$]*)(?:(?!(?<![A-Za-z0-9_$])await\\s+\\1\\s*\\.\\s*loadAsync\\s*\\(|(?<![A-Za-z0-9_$])(?:const|let|var)\\s+\\1(?![A-Za-z0-9_$])|(?<![A-Za-z0-9_$.])\\1\\s*=>|\\(\\s*(?:[^()]*,\\s*)?\\1(?![A-Za-z0-9_$])\\s*(?:,[^()]*)?\\)\\s*=>|(?<![A-Za-z0-9_$])function(?![A-Za-z0-9_$])\\s*[A-Za-z0-9_$]*\\s*\\(\\s*(?:[^()]*,\\s*)?\\1(?![A-Za-z0-9_$]))[\\s\\S]){0,800}?(?<![A-Za-z0-9_$.\\u0080-\\uFFFF])\\1\\s*\\??\\.\\s*(children(?![A-Za-z0-9_$])|find[A-Za-z]*(?=\\s*\\())",
+      "flags": [],
+      "scan": "codeOnly",
+      "role": "worker",
+      "dynamicPageOnly": true,
+      "captures": {
+        "page": 1,
+        "member": 2
+      },
+      "guard": {
+        "kind": "skipIfProjectMatches",
+        "params": {
+          "pattern": "\\bloadAllPagesAsync\\s*\\(",
+          "scan": "codeOnly",
+          "role": "worker"
+        }
+      },
+      "message": "{page}.{member} on a page from figma.root.children throws under documentAccess: 'dynamic-page' unless the plugin has loaded that page. Call await {page}.loadAsync() in the loop before it, or await figma.loadAllPagesAsync() before the loop.",
+      "note": "notes/dynamic-page-and-events.md",
+      "entry": "reading-children-on-a-page-the-plugin-hasnt-loaded-throws-under-documentaccess-dynamic-page-and-a-walk-from-figmarootchildren-stops-partway"
     }
   ]
 }
