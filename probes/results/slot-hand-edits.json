@@ -10,7 +10,71 @@
     },
     "checks": {
       "handEdit": {
-        "expected": null,
+        "expected": {
+          "sameRun": {
+            "before": {
+              "total": 3,
+              "inDocument": 3,
+              "outside": 0,
+              "outsideNames": [],
+              "outsideTops": []
+            },
+            "edit": {
+              "slotChildren": [
+                "Hand edit",
+                "Inner in main"
+              ],
+              "sameNodeAsSelected": true,
+              "sameId": true,
+              "mainSlotChildren": [
+                "Inner in main"
+              ],
+              "untouchedSlotChildren": [
+                "Inner in main"
+              ]
+            },
+            "afterEdit": {
+              "total": 4,
+              "inDocument": 3,
+              "outside": 1,
+              "outsideNames": [
+                "Inner in main"
+              ],
+              "outsideTops": [
+                "FRAME Body"
+              ]
+            },
+            "afterEdit250ms": {
+              "total": 4,
+              "inDocument": 3,
+              "outside": 1,
+              "outsideNames": [
+                "Inner in main"
+              ],
+              "outsideTops": [
+                "FRAME Body"
+              ]
+            }
+          },
+          "nextRun": {
+            "total": 4,
+            "inDocument": 3,
+            "outside": 1,
+            "outsideNames": [
+              "Inner in main"
+            ],
+            "outsideTops": [
+              "FRAME Body"
+            ]
+          },
+          "slotChildrenNextRun": [
+            "Hand edit",
+            "Inner in main"
+          ],
+          "mainSlotChildrenNextRun": [
+            "Inner in main"
+          ]
+        },
         "actual": {
           "sameRun": {
             "before": {
@@ -79,7 +143,29 @@
         "drift": null
       },
       "pluginEditControl": {
-        "expected": null,
+        "expected": {
+          "slotChildrenBefore": [
+            "Inner in main"
+          ],
+          "append": "ok",
+          "slotChildren": [
+            "Inner in main",
+            "Plugin edit"
+          ],
+          "afterEdit": {
+            "total": 5,
+            "inDocument": 3,
+            "outside": 2,
+            "outsideNames": [
+              "Inner in main",
+              "Inner in main"
+            ],
+            "outsideTops": [
+              "FRAME Body",
+              "FRAME Body"
+            ]
+          }
+        },
         "actual": {
           "slotChildrenBefore": [
             "Inner in main"
@@ -109,13 +195,10 @@
     "scratchCleanupOk": true,
     "summary": {
       "total": 2,
-      "matched": 0,
+      "matched": 2,
       "behaviorDrift": [],
       "messageDrift": [],
-      "noExpectation": [
-        "handEdit",
-        "pluginEditControl"
-      ]
+      "noExpectation": []
     }
   }
 }
