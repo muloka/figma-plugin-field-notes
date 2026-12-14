@@ -19,6 +19,8 @@ Runtime traps under `documentAccess: "dynamic-page"` (required for modern plugin
 
 **Safe pattern:** Use the `*Async` variants everywhere under `dynamic-page`, and call `await page.loadAsync()` before traversing pages other than `figma.currentPage`: reading `children` on a page the plugin hasn't loaded throws (see [the next entry](#reading-children-on-a-page-the-plugin-hasnt-loaded-throws-under-documentaccess-dynamic-page-and-a-walk-from-figmarootchildren-stops-partway)).
 
+In a `dynamic-page` plugin, the `sync-style-id-assign` lint rule flags a style id write such as `node.fillStyleId = id`. It skips the write when the name before the dot was declared as an object literal on the same line or up to 200 lines above, with or without a TypeScript type, as in `const out = {}` or `const out: Record<string, string> = {}` before `out.textStyleId = node.textStyleId`. A write to a plain object never reaches Figma, so it can't throw. The rule reads the code in order, not by scope. So it misses a real node held in a name that was declared as an object literal within those 200 lines. It still flags a plain object that came in as a function parameter or from `Object.create()`, and one whose type annotation contains `=` (such as `() => void`) or runs over several lines.
+
 ---
 
 ### Reading `children` on a page the plugin hasn't loaded throws under `documentAccess: "dynamic-page"`, and a walk from `figma.root.children` stops partway

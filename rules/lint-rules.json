@@ -76,13 +76,21 @@
     {
       "id": "sync-style-id-assign",
       "rule": "dynamic-page-sync-api",
-      "pattern": "\\.\\s*(fill|stroke|effect|text|grid)StyleId\\s*=(?!=)",
+      "pattern": "(?:\\b([A-Za-z0-9_$]+))?\\.\\s*(fill|stroke|effect|text|grid)StyleId\\s*=(?!=)",
       "flags": [],
       "scan": "codeOnly",
       "role": "worker",
       "dynamicPageOnly": true,
       "captures": {},
-      "guard": null,
+      "guard": {
+        "kind": "skipIfReceiverAssignedAbove",
+        "params": {
+          "receiverGroup": 1,
+          "assignPattern": "\\b(?:const|let|var)\\s+([A-Za-z_$][A-Za-z0-9_$]*)\\s*(?::[^=;\\n]*)?=\\s*\\{",
+          "assignReceiverGroup": 1,
+          "linesAbove": 200
+        }
+      },
       "message": "Assigning node.*StyleId directly throws under documentAccess: 'dynamic-page'; use await node.set*StyleIdAsync(id).",
       "note": "notes/dynamic-page-and-events.md",
       "entry": "sync-lookup-page-and-style-apis-throw-under-documentaccess-dynamic-page"

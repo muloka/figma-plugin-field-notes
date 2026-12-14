@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "id": "sync-style-id-assign",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 9
+    },
+    {
+      "id": "sync-style-id-assign",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 10
+    },
+    {
+      "id": "sync-style-id-assign",
+      "rule": "dynamic-page-sync-api",
+      "path": "code.js",
+      "line": 12
+    },
+    {
+      "id": "sync-style-id-assign",
+      "rule": "dynamic-page-sync-api",
+      "path": "more.ts",
+      "line": 8
+    }
+  ]
+}
