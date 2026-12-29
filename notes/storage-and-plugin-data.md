@@ -162,7 +162,7 @@ function utf8Bytes(str) {
 
 **What happens:** A value the plugin stored with `figma.clientStorage.setAsync` in one file was read back by the same plugin in a different file 28 s later. Per Figma's docs, `clientStorage` is keyed per plugin ID and stored on the user's machine, so it doesn't travel with the document or sync across machines. The probe tested neither that nor whether values survive a Figma restart.
 
-**Safe pattern:** Use `clientStorage` (`getAsync`/`setAsync`) for per-user window/UI preferences (such as minimized state), and use `node.setPluginData` / `figma.root.setPluginData` for data that belongs to a specific file.
+**Safe pattern:** Use `clientStorage` (`getAsync`/`setAsync`) for per-user window/UI preferences (such as minimized state), and use `node.setPluginData` / `figma.root.setPluginData` for data that belongs to a specific file. Don't store something in `clientStorage` under a node's or variable's id alone: [ids repeat across files](variables-and-tokens.md#an-id-is-unique-only-within-its-file-so-an-id-saved-in-one-file-can-find-something-else-in-another).
 
 ---
 

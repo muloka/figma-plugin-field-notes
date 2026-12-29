@@ -1,0 +1,191 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-28",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "seen": {
+        "colorBefore": [
+          1,
+          10
+        ],
+        "sizeBefore": [
+          1,
+          11
+        ],
+        "collectionBefore": [
+          1,
+          2
+        ],
+        "colorInTheLibrary": [
+          1,
+          3
+        ],
+        "sizeInTheLibrary": [
+          1,
+          4
+        ],
+        "colorAfter": [
+          2,
+          1
+        ],
+        "sizeAfter": [
+          1,
+          11
+        ],
+        "collectionAfter": [
+          1,
+          2
+        ],
+        "colorImported": [
+          2,
+          1
+        ],
+        "sizeImported": [
+          1,
+          11
+        ]
+      },
+      "probe": "library-variable-update"
+    },
+    "checks": {
+      "before": {
+        "expected": {
+          "color": {
+            "aliasIdIsTheVariables": true,
+            "idHoldsTheKey": true
+          },
+          "size": {
+            "aliasIdIsTheVariables": true,
+            "idHoldsTheKey": true
+          }
+        },
+        "actual": {
+          "color": {
+            "aliasIdIsTheVariables": true,
+            "idHoldsTheKey": true
+          },
+          "size": {
+            "aliasIdIsTheVariables": true,
+            "idHoldsTheKey": true
+          }
+        },
+        "drift": null
+      },
+      "after": {
+        "expected": {
+          "color": {
+            "aliasHolds": "a new id",
+            "variableIdIs": "a new id",
+            "gives": "the new value",
+            "keySame": true,
+            "collectionIdSame": true,
+            "modeIdsSame": true
+          },
+          "size": {
+            "aliasHolds": "the old id",
+            "variableIdIs": "the old id",
+            "gives": "the value",
+            "keySame": true,
+            "collectionIdSame": true,
+            "modeIdsSame": true
+          }
+        },
+        "actual": {
+          "color": {
+            "aliasHolds": "a new id",
+            "variableIdIs": "a new id",
+            "gives": "the new value",
+            "keySame": true,
+            "collectionIdSame": true,
+            "modeIdsSame": true
+          },
+          "size": {
+            "aliasHolds": "the old id",
+            "variableIdIs": "the old id",
+            "gives": "the value",
+            "keySame": true,
+            "collectionIdSame": true,
+            "modeIdsSame": true
+          }
+        },
+        "drift": null
+      },
+      "oldIds": {
+        "expected": {
+          "color": {
+            "finds": "nothing",
+            "newAlias": {
+              "threw": true,
+              "error": "in setValueForMode: aliased variable with ID VariableID:<key>/<id> does not exist",
+              "stored": "(unchanged)"
+            }
+          },
+          "size": {
+            "finds": "the variable",
+            "foundVariableHas": "the old id",
+            "newAlias": {
+              "threw": false,
+              "stored": "the old id",
+              "gives": "the value"
+            }
+          }
+        },
+        "actual": {
+          "color": {
+            "finds": "nothing",
+            "newAlias": {
+              "threw": true,
+              "error": "in setValueForMode: aliased variable with ID VariableID:<key>/1:10 does not exist",
+              "stored": "(unchanged)"
+            }
+          },
+          "size": {
+            "finds": "the variable",
+            "foundVariableHas": "the old id",
+            "newAlias": {
+              "threw": false,
+              "stored": "the old id",
+              "gives": "the value"
+            }
+          }
+        },
+        "drift": null
+      },
+      "byKey": {
+        "expected": {
+          "color": {
+            "id": "a new id",
+            "sameIdAsTheAlias": true
+          },
+          "size": {
+            "id": "the old id",
+            "sameIdAsTheAlias": true
+          }
+        },
+        "actual": {
+          "color": {
+            "id": "a new id",
+            "sameIdAsTheAlias": true
+          },
+          "size": {
+            "id": "the old id",
+            "sameIdAsTheAlias": true
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 4,
+      "matched": 4,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

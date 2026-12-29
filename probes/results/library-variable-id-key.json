@@ -1,0 +1,77 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-28",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "probe": "library-variable-id-key"
+    },
+    "checks": {
+      "idForms": {
+        "expected": {
+          "color": {
+            "alias": "VariableID:<its key>/<id>",
+            "variable": "VariableID:<its key>/<id>",
+            "collection": "VariableCollectionId:<its key>/<id>"
+          },
+          "size": {
+            "alias": "VariableID:<its key>/<id>",
+            "variable": "VariableID:<its key>/<id>",
+            "collection": "VariableCollectionId:<its key>/<id>"
+          }
+        },
+        "actual": {
+          "color": {
+            "alias": "VariableID:<its key>/2:1",
+            "variable": "VariableID:<its key>/2:1",
+            "collection": "VariableCollectionId:<its key>/1:2"
+          },
+          "size": {
+            "alias": "VariableID:<its key>/1:11",
+            "variable": "VariableID:<its key>/1:11",
+            "collection": "VariableCollectionId:<its key>/1:2"
+          }
+        },
+        "drift": null
+      },
+      "keyFromTheId": {
+        "expected": {
+          "color": {
+            "found": true,
+            "isTheVariables": true,
+            "importGivesTheAliasId": true
+          },
+          "size": {
+            "found": true,
+            "isTheVariables": true,
+            "importGivesTheAliasId": true
+          }
+        },
+        "actual": {
+          "color": {
+            "found": true,
+            "isTheVariables": true,
+            "importGivesTheAliasId": true
+          },
+          "size": {
+            "found": true,
+            "isTheVariables": true,
+            "importGivesTheAliasId": true
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 2,
+      "matched": 2,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

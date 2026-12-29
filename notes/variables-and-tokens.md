@@ -60,10 +60,12 @@ A well-formed alias can still go wrong, and not always with an error. One to a [
 ### An alias to a variable of another type throws, and the old value stays
 
 - **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design · Pro Plan
-- **Probe:** [`probes/variable-names-and-alias-types.js#L250`](../probes/variable-names-and-alias-types.js#L250) (`aliasPairs`), [`probes/variable-names-and-alias-types.js#L265`](../probes/variable-names-and-alias-types.js#L265) (`refusedOnNewVariable`), [`probes/variable-names-and-alias-types.js#L287`](../probes/variable-names-and-alias-types.js#L287) (`composedParts`)
+- **Probe:** [`probes/variable-names-and-alias-types.js#L250`](../probes/variable-names-and-alias-types.js#L250) (`aliasPairs`), [`probes/variable-names-and-alias-types.js#L265`](../probes/variable-names-and-alias-types.js#L265) (`refusedOnNewVariable`), [`probes/variable-names-and-alias-types.js#L287`](../probes/variable-names-and-alias-types.js#L287) (`composedParts`), [`probes/ids-across-files.js#L306`](../probes/ids-across-files.js#L306) (`aliasToLibrary`)
 - **APIs:** `Variable.setValueForMode`, `VariableAlias`, `VariableComposedColor`, `Variable.resolvedType`, `Variable.valuesByMode`, `Variable.remove`
 
 **What happens:** A well-formed `{ type: 'VARIABLE_ALIAS', id }` works only when the target has the same `resolvedType`. Between `COLOR`, `FLOAT`, `STRING` and `BOOLEAN`, all 12 mismatched pairs threw `in setValueForMode: Mismatched variable resolved type for mode <modeId>`. Figma doesn't convert, not even to `STRING`. It's the same message a [bare id string](#writing-variable-aliases-requires-figmas-variable_alias-object) gives on a `COLOR` variable, so it doesn't say whether the alias was malformed or its target was the wrong type. [`EASING`, `TIMING` and `FLOAT`](#plugins-can-create-and-set-easing-and-timing-variables-a-time-is-in-seconds-and-a-preset-ignores-the-curve-you-pass) can't alias each other either.
+
+**Library variables follow the same rule.** From a local `FLOAT` to a library `COLOR`, and from a local `COLOR` or `STRING` to a library `FLOAT`, it threw the same message. Aliases to a library variable of the same type were stored with its id, and resolved to its value.
 
 **The refused write changes nothing,** so the mode keeps what it held. On a variable that has just been created, that's Figma's default: white, `0`, `'String value'` or `false`. A script that creates a variable, fails to set its alias and carries on leaves a white colour behind. In a collection with two modes, the first mode kept the colour it had been given, and the second, refused, stayed white.
 
@@ -73,7 +75,7 @@ A well-formed alias can still go wrong, and not always with an error. One to a [
 - Both parts can be aliases: an opaque colour at an opacity of 40 resolved to that colour at alpha 0.4.
 - With no alias in either part it throws a long validation message, as the typings suggest. Write a plain colour with an `a` instead.
 
-**Not tested:** an alias to a library variable of another type; `createVariableAliasByIdAsync()`; a `TIMING` variable as the opacity; extended collections; Slides.
+**Not tested:** `createVariableAliasByIdAsync()`; a library `STRING` or `BOOLEAN` as the target; a `TIMING` variable as the opacity; extended collections; Slides.
 
 **Safe pattern:** Compare the two types first, so the error names both variables, and remove a variable you've just created if its value can't be set. [The next entry](#an-alias-that-would-close-a-loop-is-ignored-without-an-error) has a `setAlias()` that does the comparing:
 
@@ -146,7 +148,7 @@ An id that was never a variable's does throw: `in setValueForMode: aliased varia
 
 **Not tested:** a later run, or the file closed and opened again; what the Variables panel shows for such an alias; a removed variable bound to a layer, or used inside a composed colour; undo; extended collections; Slides.
 
-**Safe pattern:** Before aliasing a variable by an id you kept, check that it's still listed. `getLocalVariablesAsync()` doesn't list library variables, so let those through:
+**Safe pattern:** Before aliasing a variable by an id you kept, check that it's still listed. `getLocalVariablesAsync()` doesn't list library variables, so let those through. (For a library variable, [keep the key](#a-library-variables-id-changes-when-the-library-changes-the-variable-and-the-old-id-stops-working): its id changes.)
 
 ```js
 const localIds = new Set((await figma.variables.getLocalVariablesAsync()).map((v) => v.id));
@@ -230,7 +232,7 @@ COLOR, STRING and BOOLEAN variables also threw `in setValueForMode: mode with id
 
 **Not tested:** extended collections, with either the parent collection's mode id or the extension's. On the Pro plan, `extend()` threw `in extend: Cannot create extended collections outside of enterprise plan.` The probe tries both when `extend()` works.
 
-**Safe pattern:** Check each mode id against the variable's own collection, and set each mode in its own `try`, so one bad id doesn't stop the rest. A variable created just before is still there when a mode fails. This check is for collections that aren't extended: the typings say a mode id of an extended collection sets an override on the extension, and the check below would refuse it.
+**Safe pattern:** Check each mode id against the variable's own collection, and set each mode in its own `try`, so one bad id doesn't stop the rest. A library collection's mode can [have the same id as one of the variable's own](#an-id-is-unique-only-within-its-file-so-an-id-saved-in-one-file-can-find-something-else-in-another), which this can't tell apart. A variable created just before is still there when a mode fails. This check is for collections that aren't extended: the typings say a mode id of an extended collection sets an override on the extension, and the check below would refuse it.
 
 ```js
 const collection = await figma.variables.getVariableCollectionByIdAsync(v.variableCollectionId);
@@ -277,7 +279,83 @@ function modeIdNamed(collection, name) {
 }
 ```
 
-From then on keep the collection's `id` (or its `key`, for a library collection) and the `modeId`, rather than their names. If token names come from a file where `Primary` and `primary`, or `a / b` and `a/b`, mean the same token, make them alike before comparing: Figma won't refuse the near-duplicate.
+From then on keep the collection's `id` (or its `key`, for a library collection) and the `modeId`, rather than their names. Outside this file, [an id isn't enough](#an-id-is-unique-only-within-its-file-so-an-id-saved-in-one-file-can-find-something-else-in-another). If token names come from a file where `Primary` and `primary`, or `a / b` and `a/b`, mean the same token, make them alike before comparing: Figma won't refuse the near-duplicate.
+
+---
+
+### An id is unique only within its file, so an id saved in one file can find something else in another
+
+- **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design · Pro Plan
+- **Probe:** [`probes/ids-across-files.js#L177`](../probes/ids-across-files.js#L177) (`idsFromOneScript`), [`probes/ids-across-files.js#L191`](../probes/ids-across-files.js#L191) (`keysFromOneScript`), [`probes/ids-across-files.js#L194`](../probes/ids-across-files.js#L194) (`idFromAnotherFile`), [`probes/ids-across-files.js#L220`](../probes/ids-across-files.js#L220) (`partBeforeTheColon`), [`probes/ids-across-files.js#L247`](../probes/ids-across-files.js#L247) (`duplicatedFile`), [`probes/ids-across-files.js#L276`](../probes/ids-across-files.js#L276) (`afterReopening`), [`probes/ids-across-files.js#L287`](../probes/ids-across-files.js#L287) (`libraryVariable`)
+- **APIs:** `Variable.id`, `Variable.key`, `VariableCollection.id`, `VariableCollection.key`, `VariableCollection.modes`, `BaseStyleMixin.id`, `PublishableMixin.key`, `figma.variables.getVariableByIdAsync`, `figma.variables.getLocalVariablesAsync`, `figma.getNodeByIdAsync`, `Variable.setValueForMode`, `figma.variables.importVariableByKeyAsync`, `Variable.remote`
+
+**What happens:** One script ran in two new Design files. It made two collections, four variables, a second mode, a rectangle, a component and a paint style.
+- **The ids were the same in both files,** for the collections, modes, variables, rectangle and component: the first variable was `VariableID:1:3` in each. Collections, variables and nodes share one count, each one up from the last. Modes have a count of their own. Only the style's id differed.
+- **Every key was different:** the collections', variables', component's and style's.
+
+**An id from the first file finds the second file's variable.** There, `getVariableByIdAsync()` returned the second file's own variable for the first file's id, and `getNodeByIdAsync()` its own rectangle. An alias to that id was stored without an error, and gave the second file's colour. The first file's key didn't: `importVariableByKeyAsync()` rejected with `could not find variable with key "<key>"`, as the first file wasn't published yet.
+
+**A duplicated file keeps its ids but gets new keys.** In a copy of the first file, everything had the id it had in the original (except the style), and every key had changed. So data saved from the original still matches the copy by id, but not by key.
+
+**Within one file, both last,** for the file's own things. After it was closed and opened again, all their ids and keys were the same.
+
+**The part before the colon** was `1:` for as long as the new file stayed open: for the first run, for a second one, and for a collection, a mode and a variable made by hand in the Variables panel. After the file was closed and opened again, a new variable got `2:`. In the copy, a new one got `1001:`. Each was seen once.
+
+**A library variable's id has another form.** Once the first file was published, its variable was imported into the second:
+- its id there was `VariableID:<key>/1:10`, though it's `VariableID:1:3` in the library. So the end of the id isn't the variable's number in the library, and [it changes when the library changes the variable](#a-library-variables-id-changes-when-the-library-changes-the-variable-and-the-old-id-stops-working). (In its collection's id, `VariableCollectionId:<key>/1:2`, it was the collection's number.)
+- its `key` was the same as in the library, and `remote` was `true`;
+- **its modes had the same ids as in the library,** which here were also the ids of the second file's own Light and Dark. So a mode id can stand for two modes in one file, in two collections;
+- `getLocalVariablesAsync()` didn't list it.
+
+**Not tested:** branches, which need an Organization plan; what else changes the part before the colon, such as reloading the tab or restarting Figma (`3:` has been seen too); two people working in a file at once; a copy of a published file; whether a library has to be turned on in a file before its variables can be imported there (not recorded); variables copied and pasted between files; extended collections; FigJam and Slides.
+
+**Safe pattern:** Save a variable's `key` with its `id`, and check that they still belong together:
+
+```js
+// saved: { id, key }, both from the same variable
+async function savedVariable(saved) {
+  const variable = await figma.variables.getVariableByIdAsync(saved.id);
+  if (variable && variable.key === saved.key) return variable;
+  if (variable) throw new Error(`${saved.id} is another variable here: this is another file, or a copy`);
+  if (!saved.id.includes('/')) return null; // a file's own variable: deleted, or saved in another file
+  return figma.variables.importVariableByKeyAsync(saved.key); // a library variable, whose id can change
+}
+```
+
+- **In a copy of the file,** the id finds the copy's own variable, and only the key shows that it isn't the one you saved, so this throws. To go on with the copy's own variables, take the ones the ids find and save their new keys. To use the original's, import them by key, which works only if they're published.
+- **A removed variable** [is still found by its id](#a-removed-variable-can-still-be-aliased-and-getvariablebyidasync-still-finds-it) in the run that removed it, so this may return it.
+- **Maps keyed by mode:** within one file, use the collection's id and the mode's id together. Across files, use the collection's key instead of its id.
+- **Nodes that can't be published,** such as frames, have no `key`. Save which file their ids came from. By the typings, `figma.fileKey` is only there for private plugins.
+
+---
+
+### A library variable's id changes when the library changes the variable, and the old id stops working
+
+- **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design · Pro Plan
+- **Probe:** [`probes/library-variable-update.js#L81`](../probes/library-variable-update.js#L81) (`before`), [`probes/library-variable-update.js#L126`](../probes/library-variable-update.js#L126) (`after`), [`probes/library-variable-update.js#L142`](../probes/library-variable-update.js#L142) (`oldIds`), [`probes/library-variable-update.js#L174`](../probes/library-variable-update.js#L174) (`byKey`), [`probes/library-variable-id-key.js#L86`](../probes/library-variable-id-key.js#L86) (`idForms`), [`probes/library-variable-id-key.js#L98`](../probes/library-variable-id-key.js#L98) (`keyFromTheId`)
+- **APIs:** `Variable.id`, `Variable.key`, `Variable.variableCollectionId`, `Variable.valuesByMode`, `figma.variables.getVariableByIdAsync`, `Variable.setValueForMode`, `VariableAlias`, `figma.variables.importVariableByKeyAsync`
+
+**What happens:** A file had aliases to two variables of a published library. The library gave one of them, a colour, another value and was published again. In the file, the update was accepted, and the file was closed and opened again. Then:
+
+- **The changed variable had a new id,** `VariableID:<key>/2:1` instead of `VariableID:<key>/1:10`. The key in it was the same. In the library, read just before it was published again, its id was still `VariableID:1:3`. The file's alias to it held the new id, and gave the new colour.
+- **The old id was dead.** `getVariableByIdAsync()` found nothing for it, and an alias to it threw `in setValueForMode: aliased variable with ID VariableID:<key>/1:10 does not exist`.
+- **The variable that hadn't changed kept its id,** and a new alias to that id was stored.
+- **Both variables' keys stayed the same,** and `importVariableByKeyAsync(key)` gave each variable with the id its alias now held. The collection's id and the mode ids stayed too.
+
+So an id saved for a library variable can stop working when the library changes that variable, while ids for others from the same library go on working. This was seen with one variable, one new value and one update.
+
+**Not tested:** the old id, or what an import by key gives, before the update is accepted, and whether that import brings the update in; the old id between accepting the update and reopening the file (reopening it was a step done by hand, which the probe didn't check); layers bound to the changed variable, since only variables' aliases were read; whether two files that use the library get the same id; the variable's id in the library after it was published again; a variable taken out of the library; changes other than a value, such as a new name or scopes; whether a changed collection gets a new id; extended collections; styles and components; FigJam and Slides.
+
+**Safe pattern:** Save a library variable's `key`, and get its id again each time with `importVariableByKeyAsync()`. If all you have is an id, the key is in it. Taken out as below, it was the variable's own key, and gave the variable with its present id:
+
+```js
+async function libraryVariable(savedId) {
+  const match = /^VariableID:([0-9a-f]{40})\//.exec(savedId); // e.g. VariableID:<key>/1:10
+  if (!match) throw new Error(`${savedId} isn't a library variable's id`);
+  return figma.variables.importVariableByKeyAsync(match[1]);
+}
+variable.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: (await libraryVariable(savedId)).id });
+```
 
 ---
 
