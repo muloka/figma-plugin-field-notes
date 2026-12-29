@@ -1,0 +1,1561 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-28",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "figmaPlan": "Pro Plan",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "probe": "variable-names-and-alias-types"
+    },
+    "checks": {
+      "sameNameCollections": {
+        "expected": {
+          "bothKeepTheName": true,
+          "idsDiffer": true,
+          "keysDiffer": true,
+          "listedWithTheName": 2,
+          "firstListed": "made first",
+          "aliasToFirst": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "primary in the first"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 10
+            }
+          },
+          "aliasToSecond": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "primary in the second"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 20
+            }
+          }
+        },
+        "actual": {
+          "bothKeepTheName": true,
+          "idsDiffer": true,
+          "keysDiffer": true,
+          "listedWithTheName": 2,
+          "firstListed": "made first",
+          "aliasToFirst": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "primary in the first"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 10
+            }
+          },
+          "aliasToSecond": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "primary in the second"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 20
+            }
+          }
+        },
+        "drift": null
+      },
+      "renameCollection": {
+        "expected": {
+          "toTakenName": {
+            "threw": false,
+            "name": "taken",
+            "nameOfTheFirst": "taken"
+          }
+        },
+        "actual": {
+          "toTakenName": {
+            "threw": false,
+            "name": "taken",
+            "nameOfTheFirst": "taken"
+          }
+        },
+        "drift": null
+      },
+      "sameNameVariables": {
+        "expected": {
+          "created": {
+            "sameType": {
+              "threw": true,
+              "error": "in createVariable: duplicate variable name",
+              "name": null,
+              "added": 0
+            },
+            "anotherType": {
+              "threw": true,
+              "error": "in createVariable: duplicate variable name",
+              "name": null,
+              "added": 0
+            },
+            "anotherCollection": {
+              "threw": false,
+              "name": "x",
+              "added": 1
+            },
+            "otherCase": {
+              "threw": false,
+              "name": "X",
+              "added": 1
+            },
+            "trailingSpace": {
+              "threw": false,
+              "name": "x ",
+              "added": 1
+            },
+            "leadingSpace": {
+              "threw": false,
+              "name": " x",
+              "added": 1
+            },
+            "spacesAroundSlash": {
+              "threw": false,
+              "name": "a / x",
+              "added": 1
+            },
+            "inAGroupOfThatName": {
+              "threw": false,
+              "name": "x/y",
+              "added": 1
+            },
+            "afterTheFirstIsRemoved": {
+              "threw": false
+            }
+          },
+          "renamed": {
+            "toTakenName": {
+              "threw": true,
+              "error": "in set_name: duplicate variable name",
+              "name": "other"
+            },
+            "toTakenNameAnotherType": {
+              "threw": true,
+              "error": "in set_name: duplicate variable name",
+              "name": "other"
+            },
+            "toItsOwnName": {
+              "threw": false,
+              "name": "x"
+            },
+            "toOtherCase": {
+              "threw": false,
+              "name": "X"
+            },
+            "toANameInAnotherCollection": {
+              "threw": false,
+              "name": "x"
+            },
+            "toARemovedName": {
+              "threw": false,
+              "name": "x"
+            }
+          }
+        },
+        "actual": {
+          "created": {
+            "sameType": {
+              "threw": true,
+              "error": "in createVariable: duplicate variable name",
+              "name": null,
+              "added": 0
+            },
+            "anotherType": {
+              "threw": true,
+              "error": "in createVariable: duplicate variable name",
+              "name": null,
+              "added": 0
+            },
+            "anotherCollection": {
+              "threw": false,
+              "name": "x",
+              "added": 1
+            },
+            "otherCase": {
+              "threw": false,
+              "name": "X",
+              "added": 1
+            },
+            "trailingSpace": {
+              "threw": false,
+              "name": "x ",
+              "added": 1
+            },
+            "leadingSpace": {
+              "threw": false,
+              "name": " x",
+              "added": 1
+            },
+            "spacesAroundSlash": {
+              "threw": false,
+              "name": "a / x",
+              "added": 1
+            },
+            "inAGroupOfThatName": {
+              "threw": false,
+              "name": "x/y",
+              "added": 1
+            },
+            "afterTheFirstIsRemoved": {
+              "threw": false
+            }
+          },
+          "renamed": {
+            "toTakenName": {
+              "threw": true,
+              "error": "in set_name: duplicate variable name",
+              "name": "other"
+            },
+            "toTakenNameAnotherType": {
+              "threw": true,
+              "error": "in set_name: duplicate variable name",
+              "name": "other"
+            },
+            "toItsOwnName": {
+              "threw": false,
+              "name": "x"
+            },
+            "toOtherCase": {
+              "threw": false,
+              "name": "X"
+            },
+            "toANameInAnotherCollection": {
+              "threw": false,
+              "name": "x"
+            },
+            "toARemovedName": {
+              "threw": false,
+              "name": "x"
+            }
+          }
+        },
+        "drift": null
+      },
+      "sameNameModes": {
+        "expected": {
+          "addMode": {
+            "threw": false,
+            "modes": [
+              "Light",
+              "Light"
+            ]
+          },
+          "renameMode": {
+            "threw": false,
+            "modes": [
+              "Light",
+              "Light"
+            ]
+          }
+        },
+        "actual": {
+          "addMode": {
+            "threw": false,
+            "modes": [
+              "Light",
+              "Light"
+            ]
+          },
+          "renameMode": {
+            "threw": false,
+            "modes": [
+              "Light",
+              "Light"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "aliasPairs": {
+        "expected": {
+          "COLORtoCOLOR": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target COLOR"
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0.75,
+                "g": 0.25,
+                "b": 0.5,
+                "a": 1
+              }
+            }
+          },
+          "COLORtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "COLORtoSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "COLORtoBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoFLOAT": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target FLOAT"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "FLOATtoSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "STRINGtoCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "STRINGtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "STRINGtoSTRING": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target STRING"
+            },
+            "resolved": {
+              "resolvedType": "STRING",
+              "value": "target"
+            }
+          },
+          "STRINGtoBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoBOOLEAN": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target BOOLEAN"
+            },
+            "resolved": {
+              "resolvedType": "BOOLEAN",
+              "value": false
+            }
+          }
+        },
+        "actual": {
+          "COLORtoCOLOR": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target COLOR"
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0.75,
+                "g": 0.25,
+                "b": 0.5,
+                "a": 1
+              }
+            }
+          },
+          "COLORtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "COLORtoSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "COLORtoBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoFLOAT": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target FLOAT"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "FLOATtoSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "STRINGtoCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "STRINGtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "STRINGtoSTRING": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target STRING"
+            },
+            "resolved": {
+              "resolvedType": "STRING",
+              "value": "target"
+            }
+          },
+          "STRINGtoBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "stored": "(unchanged)"
+          },
+          "BOOLEANtoBOOLEAN": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "target BOOLEAN"
+            },
+            "resolved": {
+              "resolvedType": "BOOLEAN",
+              "value": false
+            }
+          }
+        },
+        "drift": null
+      },
+      "refusedOnNewVariable": {
+        "expected": {
+          "COLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "reads": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "sameAsUntouched": true
+          },
+          "FLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "reads": 0,
+            "sameAsUntouched": true
+          },
+          "STRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "reads": "String value",
+            "sameAsUntouched": true
+          },
+          "BOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "reads": false,
+            "sameAsUntouched": true
+          },
+          "secondModeRefused": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "first": {
+              "r": 0.25,
+              "g": 0.5,
+              "b": 0.75,
+              "a": 1
+            },
+            "second": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        "actual": {
+          "COLOR": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "reads": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            },
+            "sameAsUntouched": true
+          },
+          "FLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "reads": 0,
+            "sameAsUntouched": true
+          },
+          "STRING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "reads": "String value",
+            "sameAsUntouched": true
+          },
+          "BOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:82",
+            "reads": false,
+            "sameAsUntouched": true
+          },
+          "secondModeRefused": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 216:84",
+            "first": {
+              "r": 0.25,
+              "g": 0.5,
+              "b": 0.75,
+              "a": 1
+            },
+            "second": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1
+            }
+          }
+        },
+        "drift": null
+      },
+      "composedParts": {
+        "expected": {
+          "opacityToFLOAT": {
+            "threw": false,
+            "stored": {
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "opacity": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 0.4000000059604645
+              }
+            }
+          },
+          "colorToCOLOR": {
+            "threw": false,
+            "stored": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              },
+              "opacity": 60
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0.75,
+                "g": 0.25,
+                "b": 0.5,
+                "a": 0.6000000238418579
+              }
+            }
+          },
+          "bothAliases": {
+            "threw": false,
+            "stored": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              },
+              "opacity": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0.75,
+                "g": 0.25,
+                "b": 0.5,
+                "a": 0.4000000059604645
+              }
+            }
+          },
+          "opacityToCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's second argument must be an opacity value or float variable, got: {\"id\":\"VariableID:<id>\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "opacityToSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's second argument must be an opacity value or float variable, got: {\"id\":\"VariableID:<id>\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "opacityToBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's second argument must be an opacity value or float variable, got: {\"id\":\"VariableID:<id>\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "colorToFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's first argument must be a color or color variable, got: {\"id\":\"VariableID:<id>\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "colorToSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's first argument must be a color or color variable, got: {\"id\":\"VariableID:<id>\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "colorToBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's first argument must be a color or color variable, got: {\"id\":\"VariableID:<id>\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "noAlias": {
+            "threw": true,
+            "stored": "(unchanged)"
+          }
+        },
+        "actual": {
+          "opacityToFLOAT": {
+            "threw": false,
+            "stored": {
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 1
+              },
+              "opacity": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0,
+                "g": 0,
+                "b": 1,
+                "a": 0.4000000059604645
+              }
+            }
+          },
+          "colorToCOLOR": {
+            "threw": false,
+            "stored": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              },
+              "opacity": 60
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0.75,
+                "g": 0.25,
+                "b": 0.5,
+                "a": 0.6000000238418579
+              }
+            }
+          },
+          "bothAliases": {
+            "threw": false,
+            "stored": {
+              "color": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              },
+              "opacity": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            },
+            "resolved": {
+              "resolvedType": "COLOR",
+              "value": {
+                "r": 0.75,
+                "g": 0.25,
+                "b": 0.5,
+                "a": 0.4000000059604645
+              }
+            }
+          },
+          "opacityToCOLOR": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's second argument must be an opacity value or float variable, got: {\"id\":\"VariableID:216:448\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "opacityToSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's second argument must be an opacity value or float variable, got: {\"id\":\"VariableID:216:450\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "opacityToBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's second argument must be an opacity value or float variable, got: {\"id\":\"VariableID:216:451\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "colorToFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's first argument must be a color or color variable, got: {\"id\":\"VariableID:216:449\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "colorToSTRING": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's first argument must be a color or color variable, got: {\"id\":\"VariableID:216:450\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "colorToBOOLEAN": {
+            "threw": true,
+            "error": "in setValueForMode: COMPOSE_COLOR's first argument must be a color or color variable, got: {\"id\":\"VariableID:216:451\",\"type\":\"VARIABLE_ALIAS\"}",
+            "stored": "(unchanged)"
+          },
+          "noAlias": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received object\n    Expected number, received object\n    Expected string, received object\n    Expected one of the following, but none matched:\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Required value missing at .a\n        Unrecognized keys: \"color\", \"opacity\"\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Unrecognized keys: \"color\", \"opacity\"\n    Multiple issues:\n      Required value missing at .id\n      Invalid input: expected \"VARIABLE_ALIAS\" at .type\n      Unrecognized keys: \"color\", \"opacity\"\n    Multiple issues:\n      Invalid option: expected one of \"EASE_IN\"|\"EASE_OUT\"|\"EASE_IN_AND_OUT\"|\"LINEAR\"|\"EASE_IN_BACK\"|\"EASE_OUT_BACK\"|\"EASE_IN_AND_OUT_BACK\"|\"CUSTOM_CUBIC_BEZIER\"|\"GENTLE\"|\"QUICK\"|\"BOUNCY\"|\"SLOW\"|\"CUSTOM_SPRING\"|\"HOLD\" at .type\n      Unrecognized keys: \"color\", \"opacity\"\n    Expected .type to be one of the following: SOLID, SHADER, GRADIENT_LINEAR, GRADIENT_RADIAL, GRADIENT_ANGULAR, GRADIENT_DIAMOND, IMAGE, VIDEO\n  Expected one of the following, but none matched:\n    Expected object, received number at .opacity\n    Multiple issues:\n      Required value missing at .color.id\n      Invalid input: expected \"VARIABLE_ALIAS\" at .color.type\n      Unrecognized keys: \"r\", \"g\", \"b\", \"a\" at .color",
+            "stored": "(unchanged)"
+          }
+        },
+        "drift": null
+      },
+      "aliasToMissing": {
+        "expected": {
+          "removedBefore": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedBefore"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "removedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "removedWithItsCollection": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedWithItsCollection"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "collectionRemovedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone collectionRemovedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "removedWithNoAlias": {
+            "threw": false
+          },
+          "madeUpId": {
+            "threw": true,
+            "error": "in setValueForMode: aliased variable with ID VariableID:<id> does not exist",
+            "stored": "(unchanged)"
+          },
+          "collectionId": {
+            "threw": true,
+            "error": "in setValueForMode: aliased variable with ID VariableCollectionId:<id> does not exist",
+            "stored": "(unchanged)"
+          }
+        },
+        "actual": {
+          "removedBefore": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedBefore"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "removedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "removedWithItsCollection": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedWithItsCollection"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "collectionRemovedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone collectionRemovedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            }
+          },
+          "removedWithNoAlias": {
+            "threw": false
+          },
+          "madeUpId": {
+            "threw": true,
+            "error": "in setValueForMode: aliased variable with ID VariableID:999999:999999 does not exist",
+            "stored": "(unchanged)"
+          },
+          "collectionId": {
+            "threw": true,
+            "error": "in setValueForMode: aliased variable with ID VariableCollectionId:216:447 does not exist",
+            "stored": "(unchanged)"
+          }
+        },
+        "drift": null
+      },
+      "aliasLoops": {
+        "expected": {
+          "itself": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "itselfNeverSet": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "reads": 0
+          },
+          "itselfCOLOR": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "itselfSTRING": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "itselfBOOLEAN": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "twoVariables": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "earlierAlias": {
+              "type": "VARIABLE_ALIAS",
+              "to": "loop/twoVariables/a"
+            }
+          },
+          "threeVariables": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "earlierAliases": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/threeVariables/a"
+              },
+              {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/threeVariables/b"
+              }
+            ]
+          },
+          "twoCollections": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "earlierAlias": {
+              "type": "VARIABLE_ALIAS",
+              "to": "loop/twoCollections/a"
+            }
+          },
+          "turnedRound": {
+            "aliasFirst": {
+              "threw": false,
+              "stored": "(unchanged)"
+            },
+            "thenTheValue": {
+              "threw": false,
+              "stored": 40
+            },
+            "aliasAgain": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/turnedRound/a"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "itselfInAComposedColour": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "inDifferentModes": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "control": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/inDifferentModes/a"
+              }
+            }
+          }
+        },
+        "actual": {
+          "itself": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "itselfNeverSet": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "reads": 0
+          },
+          "itselfCOLOR": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "itselfSTRING": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "itselfBOOLEAN": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "twoVariables": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "earlierAlias": {
+              "type": "VARIABLE_ALIAS",
+              "to": "loop/twoVariables/a"
+            }
+          },
+          "threeVariables": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "earlierAliases": [
+              {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/threeVariables/a"
+              },
+              {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/threeVariables/b"
+              }
+            ]
+          },
+          "twoCollections": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "earlierAlias": {
+              "type": "VARIABLE_ALIAS",
+              "to": "loop/twoCollections/a"
+            }
+          },
+          "turnedRound": {
+            "aliasFirst": {
+              "threw": false,
+              "stored": "(unchanged)"
+            },
+            "thenTheValue": {
+              "threw": false,
+              "stored": 40
+            },
+            "aliasAgain": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/turnedRound/a"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "itselfInAComposedColour": {
+            "threw": false,
+            "stored": "(unchanged)"
+          },
+          "inDifferentModes": {
+            "threw": false,
+            "stored": "(unchanged)",
+            "control": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "loop/inDifferentModes/a"
+              }
+            }
+          }
+        },
+        "drift": null
+      },
+      "aSecondLater": {
+        "expected": {
+          "removedBefore": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedBefore"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "targetInItsCollection": false,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedBefore"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "removedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "targetInItsCollection": false,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedAfter"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "removedWithItsCollection": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedWithItsCollection"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "collectionFoundById": true,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedWithItsCollection"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "collectionRemovedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone collectionRemovedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "collectionFoundById": true,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone collectionRemovedAfter"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "removedWithNoAlias": {
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "targetInItsCollection": false,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedWithNoAlias"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "itself": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "itselfNeverSet": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "itselfCOLOR": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              }
+            }
+          },
+          "itselfSTRING": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target STRING"
+              }
+            }
+          },
+          "itselfBOOLEAN": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target BOOLEAN"
+              }
+            }
+          },
+          "twoVariables": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "threeVariables": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "twoCollections": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "itselfInAComposedColour": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              }
+            }
+          },
+          "inDifferentModes": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          }
+        },
+        "actual": {
+          "removedBefore": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedBefore"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "targetInItsCollection": false,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedBefore"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "removedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "targetInItsCollection": false,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedAfter"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "removedWithItsCollection": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone removedWithItsCollection"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "collectionFoundById": true,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedWithItsCollection"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "collectionRemovedAfter": {
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "to": "id/gone collectionRemovedAfter"
+            },
+            "resolved": {
+              "resolvedType": "FLOAT",
+              "value": 40
+            },
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "collectionFoundById": true,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone collectionRemovedAfter"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "removedWithNoAlias": {
+            "targetFoundById": true,
+            "targetRemote": false,
+            "targetListed": false,
+            "targetInItsCollection": false,
+            "newAlias": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "id/gone removedWithNoAlias"
+              },
+              "resolved": {
+                "resolvedType": "FLOAT",
+                "value": 40
+              }
+            }
+          },
+          "itself": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "itselfNeverSet": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "itselfCOLOR": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              }
+            }
+          },
+          "itselfSTRING": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target STRING"
+              }
+            }
+          },
+          "itselfBOOLEAN": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target BOOLEAN"
+              }
+            }
+          },
+          "twoVariables": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "threeVariables": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "twoCollections": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          },
+          "itselfInAComposedColour": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target COLOR"
+              }
+            }
+          },
+          "inDifferentModes": {
+            "stored": "(unchanged)",
+            "aliasWithoutALoop": {
+              "threw": false,
+              "stored": {
+                "type": "VARIABLE_ALIAS",
+                "to": "target FLOAT"
+              }
+            }
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 10,
+      "matched": 10,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}

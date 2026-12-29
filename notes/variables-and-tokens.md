@@ -53,6 +53,109 @@ Code that treats every entry as an object, or every entry as an array, breaks on
 aliasVar.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: targetVar.id });
 ```
 
+A well-formed alias can still go wrong, and not always with an error. One to a [variable of another type](#an-alias-to-a-variable-of-another-type-throws-and-the-old-value-stays) throws, one that would [close a loop](#an-alias-that-would-close-a-loop-is-ignored-without-an-error) is ignored, and one to a [removed variable](#a-removed-variable-can-still-be-aliased-and-getvariablebyidasync-still-finds-it) is stored.
+
+---
+
+### An alias to a variable of another type throws, and the old value stays
+
+- **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design · Pro Plan
+- **Probe:** [`probes/variable-names-and-alias-types.js#L250`](../probes/variable-names-and-alias-types.js#L250) (`aliasPairs`), [`probes/variable-names-and-alias-types.js#L265`](../probes/variable-names-and-alias-types.js#L265) (`refusedOnNewVariable`), [`probes/variable-names-and-alias-types.js#L287`](../probes/variable-names-and-alias-types.js#L287) (`composedParts`)
+- **APIs:** `Variable.setValueForMode`, `VariableAlias`, `VariableComposedColor`, `Variable.resolvedType`, `Variable.valuesByMode`, `Variable.remove`
+
+**What happens:** A well-formed `{ type: 'VARIABLE_ALIAS', id }` works only when the target has the same `resolvedType`. Between `COLOR`, `FLOAT`, `STRING` and `BOOLEAN`, all 12 mismatched pairs threw `in setValueForMode: Mismatched variable resolved type for mode <modeId>`. Figma doesn't convert, not even to `STRING`. It's the same message a [bare id string](#writing-variable-aliases-requires-figmas-variable_alias-object) gives on a `COLOR` variable, so it doesn't say whether the alias was malformed or its target was the wrong type. [`EASING`, `TIMING` and `FLOAT`](#plugins-can-create-and-set-easing-and-timing-variables-a-time-is-in-seconds-and-a-preset-ignores-the-curve-you-pass) can't alias each other either.
+
+**The refused write changes nothing,** so the mode keeps what it held. On a variable that has just been created, that's Figma's default: white, `0`, `'String value'` or `false`. A script that creates a variable, fails to set its alias and carries on leaves a white colour behind. In a collection with two modes, the first mode kept the colour it had been given, and the second, refused, stayed white.
+
+**Inside a composed colour,** `{ color, opacity }`, each part has its own type and its own message:
+- `opacity` takes a number or an alias to a `FLOAT`. An alias to a `COLOR`, `STRING` or `BOOLEAN` throws `in setValueForMode: COMPOSE_COLOR's second argument must be an opacity value or float variable, got: …`.
+- `color` takes a colour or an alias to a `COLOR`. An alias to any of the other three throws `in setValueForMode: COMPOSE_COLOR's first argument must be a color or color variable, got: …`.
+- Both parts can be aliases: an opaque colour at an opacity of 40 resolved to that colour at alpha 0.4.
+- With no alias in either part it throws a long validation message, as the typings suggest. Write a plain colour with an `a` instead.
+
+**Not tested:** an alias to a library variable of another type; `createVariableAliasByIdAsync()`; a `TIMING` variable as the opacity; extended collections; Slides.
+
+**Safe pattern:** Compare the two types first, so the error names both variables, and remove a variable you've just created if its value can't be set. [The next entry](#an-alias-that-would-close-a-loop-is-ignored-without-an-error) has a `setAlias()` that does the comparing:
+
+```js
+const variable = figma.variables.createVariable(name, collection, 'COLOR');
+try {
+  for (const { modeId } of collection.modes) setAlias(variable, modeId, targetByMode[modeId]);
+} catch (e) {
+  variable.remove(); // or it stays in the file at Figma's default, white
+  throw e;
+}
+```
+
+---
+
+### An alias that would close a loop is ignored without an error
+
+- **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design · Pro Plan
+- **Probe:** [`probes/variable-names-and-alias-types.js#L368`](../probes/variable-names-and-alias-types.js#L368) (`aliasLoops`), [`probes/variable-names-and-alias-types.js#L456`](../probes/variable-names-and-alias-types.js#L456) (`aSecondLater`)
+- **APIs:** `Variable.setValueForMode`, `VariableAlias`, `VariableComposedColor`, `Variable.valuesByMode`, `Variable.resolvedType`
+
+**What happens:** `setValueForMode()` with an alias that leads back to the variable itself doesn't throw, and stores nothing. The variable keeps its old value, and read the same a second later, looked up again by id. This was so for:
+- a variable aliased to itself, whether `COLOR`, `FLOAT`, `STRING` or `BOOLEAN`. A `FLOAT` nobody had set stayed at `0`;
+- the last alias of a loop of two or three `FLOAT` variables in one collection, or of two in two collections. The earlier aliases stayed;
+- a composed colour whose `color` part is an alias to the variable itself.
+
+Each of those variables then took an alias that makes no loop, in the same mode.
+
+**Aliases in different modes count too.** `a` was an alias to `b` in the first mode only, and `b` was then aliased to `a` in the second mode only. Neither mode had a loop, but the second alias was ignored all the same. In that second mode, an alias from another variable to `a` was stored, and so was one from `b` to another variable. So `a` can't point to `b` in Light while `b` points to `a` in Dark. Point both at other variables instead.
+
+**Turning an alias round depends on the order of the writes.** While `a` was an alias to `b`, an alias from `b` to `a` was ignored. Once `a` held a plain value, the same alias was stored.
+
+**Not tested:** `EASING` and `TIMING` variables; a loop of several variables through a composed colour; a loop through a library variable; extended collections; whether Figma shows a message when it ignores one; making a loop by hand in the Variables panel; Slides.
+
+**Safe pattern:** Read the value back after setting an alias, since the call itself gives no sign that it was ignored:
+
+```js
+function setAlias(variable, modeId, target) {
+  if (target.resolvedType !== variable.resolvedType) {
+    throw new Error(`${variable.name} is ${variable.resolvedType}, but ${target.name} is ${target.resolvedType}`);
+  }
+  variable.setValueForMode(modeId, { type: 'VARIABLE_ALIAS', id: target.id });
+  const stored = variable.valuesByMode[modeId];
+  if (!stored || stored.type !== 'VARIABLE_ALIAS' || stored.id !== target.id) {
+    throw new Error(`Figma ignored the alias from ${variable.name} to ${target.name}: it would probably make a loop`);
+  }
+}
+```
+
+- **Several changes at once:** write the plain values first, then the aliases. Try the ignored ones again until a pass stores none, since an alias written later may have been what made the loop go away.
+- **Composed colours:** compare the ids in `stored.color` and `stored.opacity` instead.
+- **Extended collections:** this `setAlias()` isn't for them. By the typings, a mode id of an extended collection sets an override on the extension, and `valuesByMode` holds only the variable's own collection's modes, so it would throw even when the alias was stored.
+
+---
+
+### A removed variable can still be aliased, and `getVariableByIdAsync()` still finds it
+
+- **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design · Pro Plan
+- **Probe:** [`probes/variable-names-and-alias-types.js#L307`](../probes/variable-names-and-alias-types.js#L307) (`aliasToMissing`), [`probes/variable-names-and-alias-types.js#L456`](../probes/variable-names-and-alias-types.js#L456) (`aSecondLater`)
+- **APIs:** `Variable.remove`, `VariableCollection.remove`, `Variable.setValueForMode`, `VariableAlias`, `Variable.resolveForConsumer`, `figma.variables.getVariableByIdAsync`, `figma.variables.getVariableCollectionByIdAsync`, `figma.variables.getLocalVariablesAsync`, `VariableCollection.variableIds`, `Variable.remote`
+
+**What happens:** After `variable.remove()`, straight away and a second later in the same run:
+- **An alias to its id is accepted.** It's stored, and `resolveForConsumer()` gives the value the removed variable had. An alias made before the removal stays, and resolves the same way.
+- **`getVariableByIdAsync(id)` still finds it,** with `remote: false`, even when nothing had ever pointed at it (looked up a second later only).
+- **The lists don't have it any more:** neither `getLocalVariablesAsync()` nor its collection's `variableIds` (also read a second later).
+
+Removing the whole collection with `collection.remove()` leaves its variable just as easy to find and alias. A second later, `getVariableCollectionByIdAsync()` still found the collection too. So an id that resolves doesn't mean the variable is still in the file. [A deleted component behaves much the same](dynamic-page-and-events.md#a-deleted-component-still-resolves-by-id-with-parent-null-and-removed-false).
+
+An id that was never a variable's does throw: `in setValueForMode: aliased variable with ID <id> does not exist`, for a made-up id and for a collection's id. The old value stays.
+
+**Not tested:** a later run, or the file closed and opened again; what the Variables panel shows for such an alias; a removed variable bound to a layer, or used inside a composed colour; undo; extended collections; Slides.
+
+**Safe pattern:** Before aliasing a variable by an id you kept, check that it's still listed. `getLocalVariablesAsync()` doesn't list library variables, so let those through:
+
+```js
+const localIds = new Set((await figma.variables.getLocalVariablesAsync()).map((v) => v.id));
+const target = await figma.variables.getVariableByIdAsync(savedId);
+if (!target || (!target.remote && !localIds.has(target.id))) throw new Error(`Variable ${savedId} is gone`);
+```
+
+Before removing a variable, look for aliases to it in the other variables' `valuesByMode`, including the `color` and `opacity` parts of composed colours, and in the `variableOverrides` of any extended collection. Removing it leaves them pointing at a variable that no list has any more.
+
 ---
 
 ### `collection.addMode()` limits are enforced only at runtime — roll back partial creates
@@ -138,6 +241,43 @@ for (const [modeId, value] of Object.entries(valuesByModeId)) {
   try { v.setValueForMode(modeId, value); } catch (e) { errors.push({ modeId, error: e.message }); }
 }
 ```
+
+---
+
+### Two collections or two modes can share a name, but two variables in one collection can't
+
+- **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design · Pro Plan
+- **Probe:** [`probes/variable-names-and-alias-types.js#L133`](../probes/variable-names-and-alias-types.js#L133) (`sameNameCollections`), [`probes/variable-names-and-alias-types.js#L156`](../probes/variable-names-and-alias-types.js#L156) (`renameCollection`), [`probes/variable-names-and-alias-types.js#L168`](../probes/variable-names-and-alias-types.js#L168) (`sameNameVariables`), [`probes/variable-names-and-alias-types.js#L230`](../probes/variable-names-and-alias-types.js#L230) (`sameNameModes`)
+- **APIs:** `figma.variables.createVariableCollection`, `VariableCollection.name`, `VariableCollection.key`, `VariableCollection.modes`, `VariableCollection.addMode`, `VariableCollection.renameMode`, `figma.variables.getLocalVariableCollectionsAsync`, `figma.variables.createVariable`, `Variable.name`, `figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync`
+
+**What happens:** Figma refuses a taken name only for a variable in the same collection, whatever the two variables' types:
+- **A collection or a mode** can be created with a taken name, or renamed to one (`collection.name`, `renameMode()`). There's no error, and both keep the name.
+- **A variable** can't. `createVariable()` throws `in createVariable: duplicate variable name` and adds nothing. Setting `variable.name` throws `in set_name: duplicate variable name` and leaves the old name. A name taken in another collection is fine, and so is one whose variable has been removed.
+
+**Two collections with one name** have their own `id` and `key`, and an alias to a variable in either one works, even when those variables share a name too. `getLocalVariableCollectionsAsync()` listed the one made first before the other, so `collections.find((c) => c.name === 'Brand')` quietly picks one of the two. A setup script that runs twice makes a second collection rather than failing.
+
+**Near-duplicate variable names are accepted.** `X`, `x` with a space before or after it, and `x/y` were all created beside `x`, and `a / x` beside `a/x`. Each was kept as written. Renaming a variable to `X` beside `x` worked too.
+
+**Field-observed,** 2026-12-18, while testing figma-console-mcp (Figma Desktop, version not recorded): after a file with two collections named `LC2 Brand` was published as a library, `getAvailableLibraryVariableCollectionsAsync()` listed both in another file, with the same name and different keys.
+
+**Not tested:** whether the Variables panel lets a person give a collection, a mode or a variable a taken name; how the REST API reports two collections with one name; names that differ only in how their Unicode characters are composed; extended collections; Slides.
+
+**Safe pattern:** Look for the name before creating a collection or a mode, and stop if more than one has it:
+
+```js
+async function collectionNamed(name) {
+  const named = (await figma.variables.getLocalVariableCollectionsAsync()).filter((c) => c.name === name);
+  if (named.length > 1) throw new Error(`${named.length} collections are named "${name}": pick one by id`);
+  return named[0] || figma.variables.createVariableCollection(name);
+}
+function modeIdNamed(collection, name) {
+  const named = collection.modes.filter((m) => m.name === name);
+  if (named.length > 1) throw new Error(`${named.length} modes of "${collection.name}" are named "${name}": pick one by id`);
+  return named[0] ? named[0].modeId : collection.addMode(name);
+}
+```
+
+From then on keep the collection's `id` (or its `key`, for a library collection) and the `modeId`, rather than their names. If token names come from a file where `Primary` and `primary`, or `a / b` and `a/b`, mean the same token, make them alike before comparing: Figma won't refuse the near-duplicate.
 
 ---
 
@@ -523,7 +663,7 @@ Replacing the strokes without clearing them first keeps the bindings. But don't 
 - **Probe:** [`probes/pixel-sampling/code.js#L1007`](../probes/pixel-sampling/code.js#L1007) (`composedColor`)
 - **APIs:** `VariableComposedColor`, `Variable.setValueForMode`, `figma.variables.setBoundVariableForPaint`, `SolidPaint.opacity`, `Variable.resolveForConsumer`, `Variable.valuesByMode`
 
-**What happens:** A COLOR variable's value can be a composed colour, `{ color, opacity }` (`VariableComposedColor`): a colour at an opacity percentage, which the Variables panel shows as a colour "at N%". The typings require at least one of the two parts to be an alias. `setValueForMode()` accepted every shape the probe tried, under `"documentAccess": "dynamic-page"`. The probe bound each variable to a rectangle's fill and read `resolveForConsumer()`, the fill, and the pixel in an export over white. Two runs gave the same results, apart from the paint-opacity cases, which ran in the second run only:
+**What happens:** A COLOR variable's value can be a composed colour, `{ color, opacity }` (`VariableComposedColor`): a colour at an opacity percentage, which the Variables panel shows as a colour "at N%". At least one of the two parts has to be an alias, and [an alias to the wrong type throws](#an-alias-to-a-variable-of-another-type-throws-and-the-old-value-stays). `setValueForMode()` accepted every shape the probe tried, under `"documentAccess": "dynamic-page"`. The probe bound each variable to a rectangle's fill and read `resolveForConsumer()`, the fill, and the pixel in an export over white. Two runs gave the same results, apart from the paint-opacity cases, which ran in the second run only:
 - **An opaque colour takes the opacity:** blue at 50, 0 and 100 came out at alpha 0.5, 0 and 1, and a literal blue at an opacity alias of 40 at 0.4.
 - **A translucent colour keeps its own alpha, and the opacity is ignored:**
   - blue at alpha 0.5 came out at 0.5 at 30, 80 and 100. The two aren't multiplied (that would give 0.4 at 80), and the smaller doesn't win (0.3 at 30);
@@ -536,7 +676,7 @@ Replacing the strokes without clearing them first keeps the bindings. But don't 
 
 `resolveForConsumer()`, the fill and the exported pixel agreed in every case.
 
-**Not tested:** a composed value with no alias at all, or with both parts aliases; a colour part that aliases another composed colour; an opacity outside 0 to 100; a colour part whose alpha, or an opacity alias whose value, differs between modes; effects and text; the canvas by eye, rather than an export; FigJam and Slides. [The next entry](#a-bound-paint-takes-its-variables-alpha-and-an-opacity-assigned-afterwards-lasts-only-until-the-colour-changes) covers a paint's own `opacity` set after binding, and a stroke bound to blue at 50; a translucent colour part on a stroke wasn't tested.
+**Not tested:** a translucent colour alias beside an opacity alias, or two aliases bound to a fill (two aliases were tried only with an opaque colour, through `resolveForConsumer()`, in [the alias-type entry](#an-alias-to-a-variable-of-another-type-throws-and-the-old-value-stays)); a colour part that aliases another composed colour; an opacity outside 0 to 100; a colour part whose alpha, or an opacity alias whose value, differs between modes; effects and text; the canvas by eye, rather than an export; FigJam and Slides. [The next entry](#a-bound-paint-takes-its-variables-alpha-and-an-opacity-assigned-afterwards-lasts-only-until-the-colour-changes) covers a paint's own `opacity` set after binding, and a stroke bound to blue at 50; a translucent colour part on a stroke wasn't tested.
 
 **Safe pattern:** To make a token translucent with a composed colour, alias an opaque colour. When the colour part may itself be translucent, the opacity does nothing, so work out the alpha the way Figma does rather than multiplying:
 
