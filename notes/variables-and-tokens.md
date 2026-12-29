@@ -89,11 +89,12 @@ try {
   - `FLOAT`: `0`;
   - `COLOR`: `{ r: 1, g: 1, b: 1, a: 1 }` (white);
   - `STRING`: `"String value"`;
-  - `BOOLEAN`: `false`.
+  - `BOOLEAN`: `false`;
+  - `EASING` and `TIMING`: see [their entry](#plugins-can-create-and-set-easing-and-timing-variables-a-time-is-in-seconds-and-a-preset-ignores-the-curve-you-pass).
 - Setting one mode leaves the others at these values. Neither `valuesByMode` nor `resolveForConsumer()` tells a mode nobody set from one set to the same value.
-- `addMode()` on a collection that already has variables gives each of them the value of the collection's **last** mode, not the default mode's. In a collection whose five FLOAT modes held 7, 9, 3, 11 and 5, in order, the new mode read 5, so it wasn't the default, the first other mode, the lowest or the highest either. With Light and Dark set, the new mode took Dark's value on all four types (for BOOLEAN, `true` after `false`). A variable whose last mode was unset got that mode's value, such as `0` or `"String value"`. In these runs the last mode in `collection.modes` was also the newest.
+- `addMode()` on a collection that already has variables gives each of them the value of the collection's **last** mode, not the default mode's. In a collection whose five FLOAT modes held 7, 9, 3, 11 and 5, in order, the new mode read 5, so it wasn't the default, the first other mode, the lowest or the highest either. With Light and Dark set, the new mode took Dark's value on FLOAT, COLOR, STRING and BOOLEAN (for BOOLEAN, `true` after `false`). A variable whose last mode was unset got that mode's value, such as `0` or `"String value"`. In these runs the last mode in `collection.modes` was also the newest.
 
-**Not tested:** modes that hold an alias; what the Variables panel shows for an unset mode; variables made in the Figma UI; extended collections. FigJam has no variables. Slides gave the same results as Design.
+**Not tested:** modes that hold an alias; what the Variables panel shows for an unset mode (one look, on new variables: `0` for FLOAT, `0ms` for TIMING, and another curve than a plugin reads for EASING); variables made in the Figma UI; extended collections. FigJam has no variables. Slides gave the same results as Design.
 
 **Safe pattern:** Set every mode yourself when you create a variable, and set the new mode on each variable after `addMode()`. To report which modes were left unset, keep track of what you set; reading `valuesByMode` back can't show it:
 
@@ -253,6 +254,8 @@ The `bound-field-null-unbind` lint rule flags `setBoundVariable('cornerRadius', 
 - `STRING`: `ALL_SCOPES`, `TEXT_CONTENT`, `FONT_FAMILY`, `FONT_STYLE`;
 - `BOOLEAN`: `ALL_SCOPES` only. `[]` throws the same error.
 
+`EASING` and `TIMING` variables refuse every assignment (see [their entry](#plugins-can-create-and-set-easing-and-timing-variables-a-time-is-in-seconds-and-a-preset-ignores-the-curve-you-pass)).
+
 - **An array is accepted or refused whole.** With one scope that doesn't fit, first or last, the assignment threw and `scopes` kept its previous value. That isn't always `['ALL_SCOPES']`: a variable set to `['STROKE_COLOR']` kept it.
 - **Other refusals,** each leaving `scopes` as it was:
   - `ALL_SCOPES` with another scope: `in set_scopes: If ALL_SCOPES is set, other scopes cannot be set`;
@@ -277,10 +280,65 @@ const SCOPES_BY_TYPE = {
   // FLOAT also accepts 'TRANSFORM', which the typings don't list; add it if you read scopes from existing variables
   STRING: ['ALL_SCOPES', 'TEXT_CONTENT', 'FONT_FAMILY', 'FONT_STYLE'],
   BOOLEAN: ['ALL_SCOPES'],
+  EASING: [], TIMING: [], // any assignment throws, ['ALL_SCOPES'] and [] included
 };
+if (!SCOPES_BY_TYPE[v.resolvedType].length) throw new Error("scopes can't be set on " + v.resolvedType + ' variables');
 const wrong = scopes.filter((s) => !SCOPES_BY_TYPE[v.resolvedType].includes(s));
 if (wrong.length) throw new Error(wrong.join(', ') + " can't be used on a " + v.resolvedType + ' variable');
 v.scopes = scopes; // still throws for ALL_SCOPES with others, ALL_FILLS with other fill scopes, duplicates, and [] on BOOLEAN
+```
+
+---
+
+### Plugins can create and set `EASING` and `TIMING` variables: a time is in seconds, and a preset ignores the curve you pass
+
+- **Live-probed:** 2026-12-28 · Figma Desktop 126.12.8 (Plugin API 1.0.0) · Design
+- **Probe:** [`probes/easing-and-timing-variables.js#L107`](../probes/easing-and-timing-variables.js#L107) (`createdByType`), [`probes/easing-and-timing-variables.js#L135`](../probes/easing-and-timing-variables.js#L135) (`handMadeReads`), [`probes/easing-and-timing-variables.js#L153`](../probes/easing-and-timing-variables.js#L153) (`existingWrites`), [`probes/easing-and-timing-variables.js#L164`](../probes/easing-and-timing-variables.js#L164) (`easingTypes`), [`probes/easing-and-timing-variables.js#L173`](../probes/easing-and-timing-variables.js#L173) (`easingShapes`), [`probes/easing-and-timing-variables.js#L195`](../probes/easing-and-timing-variables.js#L195) (`timingValues`), [`probes/easing-and-timing-variables.js#L210`](../probes/easing-and-timing-variables.js#L210) (`motionAliases`), [`probes/easing-and-timing-variables.js#L239`](../probes/easing-and-timing-variables.js#L239) (`otherWrites`), [`probes/easing-and-timing-variables.js#L263`](../probes/easing-and-timing-variables.js#L263) (`motionModes`)
+- **APIs:** `figma.variables.createVariable`, `Variable.setValueForMode`, `Variable.valuesByMode`, `Variable.scopes`, `Variable.resolveForConsumer`, `VariableCollection.addMode`, `VariableResolvedDataType`, `MotionEasing`
+
+**What happens:** `createVariable(name, collection, 'EASING')` and `'TIMING'` work, and so does `setValueForMode()`, on variables the plugin made and on ones made by hand in the Variables panel. On a variable the plugin made, renaming, `description`, `setVariableCodeSyntax()` and `remove()` work too.
+
+**`TIMING`** is a plain number, in seconds. A variable set to 300 ms in the panel reads `0.30000001192092896`, and so does `0.3` written by a plugin: times are 32-bit floats. **`300` doesn't throw: it's stored as 300 seconds,** which the panel shows as `300000ms`. `0`, `-1` and `1000000` were stored as they were too. `NaN`, `Infinity`, strings such as `'300ms'` and `{ value: 300, unit: 'ms' }` throw.
+
+**`EASING`** is a `MotionEasing` object, `{ type, easingFunctionCubicBezier }` or `{ type, easingFunctionSpring }`:
+- **All 14 types are accepted on their own,** as `{ type: 'EASE_OUT' }`, and Figma fills in the rest:
+  - the curve presets and `LINEAR` read back with their curve;
+  - the springs read back with a `bounce`: `SLOW` 0, `GENTLE` 0.25, `QUICK` about 0.423, `BOUNCY` about 0.694;
+  - `HOLD` reads back as `{ type: 'HOLD' }`, with no curve;
+  - `CUSTOM_CUBIC_BEZIER` with no curve gets Ease out's, and `CUSTOM_SPRING` with no spring gets a `bounce` of 0.25.
+- **A preset's name beats the curve or spring beside it.** `{ type: 'EASE_OUT', easingFunctionCubicBezier: … }` with another curve doesn't throw, and stores Ease out's own. `BOUNCY` with another `bounce` does the same.
+- **A custom spring keeps its `bounce`,** which has to be from 0 to 1.
+- **A custom curve's points aren't held to 0–1.** `x1: 1.5`, and `x1: -0.5` with `x2: 1.5`, were stored, though CSS allows x only from 0 to 1. The points are 32-bit floats: `0.1` reads back as `0.10000000149011612`.
+- **Refused, with the old value kept:** a curve with a point missing, even beside a preset's name, a `bounce` below 0 or above 1, a prototype spring (`{ mass, stiffness, damping, initialVelocity }`), a bare `'EASE_OUT'` and a `[0, 0, 0.58, 1]` array.
+
+**Both types:**
+- **Scopes can't be set.** They read `['ALL_SCOPES']`, and any assignment throws `in set_scopes: Cannot set scopes on this variable type`, `['ALL_SCOPES']` included.
+- **An alias must be to a variable of the same type.** Those work, and `resolveForConsumer()` follows them. Between `EASING`, `TIMING` and `FLOAT`, in either direction, they throw `in setValueForMode: Mismatched variable resolved type for mode <modeId>`.
+- **`UNIT_NUMBER`:** the message for an unknown type lists it, but `@figma/plugin-typings` 1.143.0 doesn't have it. Creating one throws `in createVariable: UNIT_NUMBER variable creation is not currently available`.
+
+**Modes nobody set** read `0` on a `TIMING` variable, and a custom curve, `0.5, 0, 0.5, 1`, on an `EASING` one. A mode added later copies the last mode's value, as [it does for the other types](#a-new-variable-has-a-value-in-every-mode-before-you-set-one-and-a-new-mode-copies-the-last-modes-values).
+
+**Field-observed** in the Variables panel, 2026-12-28, on the variables the probe made: the preset springs and `HOLD` show under their own names, a custom spring as `spring(0.25)`, and the picker has a **Spring** tab beside **Curve**. For the new `EASING` variable that nobody had set, the row and the picker said "Ease in", `0.42, 0, 1, 1`, which isn't the curve a plugin reads. The small curve drawn in its row was an S-curve, closer to the one a plugin reads.
+
+**Not tested:** Slides; what an animation uses for an `EASING` variable nobody has set; binding either type to an animation, and what one does with a negative time or an x outside 0–1; aliases to `COLOR`, `STRING` and `BOOLEAN`; renaming, code syntax, scopes and `remove()` on variables made by hand; library variables.
+
+**Safe pattern:** Set every mode as soon as you create the variable. Write a preset by name alone, and any other curve or spring as its `CUSTOM_*` type with its values, or an edited curve is lost without an error. Convert milliseconds to seconds, leave `scopes` alone, and compare numbers as 32-bit floats:
+
+```js
+// easing: a preset's name, { x1, y1, x2, y2 }, or { bounce } from 0 to 1
+const toMotionEasing = (easing) => {
+  if (typeof easing === 'string') return { type: easing };
+  if ('bounce' in easing) return { type: 'CUSTOM_SPRING', easingFunctionSpring: { bounce: easing.bounce } };
+  const { x1, y1, x2, y2 } = easing;
+  return { type: 'CUSTOM_CUBIC_BEZIER', easingFunctionCubicBezier: { x1, y1, x2, y2 } };
+};
+const ease = figma.variables.createVariable('motion/enter', collection, 'EASING');
+const time = figma.variables.createVariable('motion/fast', collection, 'TIMING');
+for (const { modeId } of collection.modes) {
+  ease.setValueForMode(modeId, toMotionEasing(easing));
+  time.setValueForMode(modeId, ms / 1000);
+}
+const same = (a, b) => Math.fround(a) === Math.fround(b); // 0.3 reads back as 0.30000001192092896
 ```
 
 ---

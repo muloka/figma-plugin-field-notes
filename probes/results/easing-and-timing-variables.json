@@ -1,0 +1,1326 @@
+{
+  "figmaDesktopVersion": "126.12.8",
+  "runDate": "2026-12-28",
+  "host": "fresh dev plugin (probes/manifest.example.json)",
+  "output": {
+    "meta": {
+      "editorType": "figma",
+      "apiVersion": "1.0.0",
+      "mode": "default",
+      "probe": "easing-and-timing-variables"
+    },
+    "checks": {
+      "createdByType": {
+        "expected": {
+          "FLOAT": {
+            "threw": false,
+            "resolvedType": "FLOAT",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "firstValue": 0,
+            "listedByType": true
+          },
+          "EASING": {
+            "threw": false,
+            "resolvedType": "EASING",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "firstValue": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            },
+            "listedByType": true
+          },
+          "TIMING": {
+            "threw": false,
+            "resolvedType": "TIMING",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "firstValue": 0,
+            "listedByType": true
+          },
+          "UNIT_NUMBER": {
+            "threw": true,
+            "error": "in createVariable: UNIT_NUMBER variable creation is not currently available"
+          },
+          "NOT_A_TYPE": {
+            "threw": true,
+            "error": "in createVariable: Property \"resolvedType\" failed validation: Invalid option: expected one of \"BOOLEAN\"|\"COLOR\"|\"FLOAT\"|\"STRING\"|\"EASING\"|\"TIMING\"|\"UNIT_NUMBER\""
+          }
+        },
+        "actual": {
+          "FLOAT": {
+            "threw": false,
+            "resolvedType": "FLOAT",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "firstValue": 0,
+            "listedByType": true
+          },
+          "EASING": {
+            "threw": false,
+            "resolvedType": "EASING",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "firstValue": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            },
+            "listedByType": true
+          },
+          "TIMING": {
+            "threw": false,
+            "resolvedType": "TIMING",
+            "scopes": [
+              "ALL_SCOPES"
+            ],
+            "firstValue": 0,
+            "listedByType": true
+          },
+          "UNIT_NUMBER": {
+            "threw": true,
+            "error": "in createVariable: UNIT_NUMBER variable creation is not currently available"
+          },
+          "NOT_A_TYPE": {
+            "threw": true,
+            "error": "in createVariable: Property \"resolvedType\" failed validation: Invalid option: expected one of \"BOOLEAN\"|\"COLOR\"|\"FLOAT\"|\"STRING\"|\"EASING\"|\"TIMING\"|\"UNIT_NUMBER\""
+          }
+        },
+        "drift": null
+      },
+      "handMadeReads": {
+        "expected": {
+          "collectionFound": true,
+          "EASING": {
+            "found": true,
+            "value": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            },
+            "scopes": [
+              "ALL_SCOPES"
+            ]
+          },
+          "TIMING": {
+            "found": true,
+            "value": 0.30000001192092896,
+            "scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "actual": {
+          "collectionFound": true,
+          "EASING": {
+            "found": true,
+            "value": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            },
+            "scopes": [
+              "ALL_SCOPES"
+            ]
+          },
+          "TIMING": {
+            "found": true,
+            "value": 0.30000001192092896,
+            "scopes": [
+              "ALL_SCOPES"
+            ]
+          }
+        },
+        "drift": null
+      },
+      "existingWrites": {
+        "expected": {
+          "EASING": {
+            "found": true,
+            "sameValue": {
+              "threw": false,
+              "stored": "(unchanged)"
+            },
+            "newValue": {
+              "threw": false,
+              "stored": {
+                "type": "CUSTOM_CUBIC_BEZIER",
+                "easingFunctionCubicBezier": {
+                  "x1": 0.125,
+                  "y1": 0.25,
+                  "x2": 0.5,
+                  "y2": 0.75
+                }
+              }
+            },
+            "putBack": {
+              "threw": false,
+              "stored": {
+                "type": "EASE_OUT",
+                "easingFunctionCubicBezier": {
+                  "x1": 0,
+                  "y1": 0,
+                  "x2": 0.58,
+                  "y2": 1
+                }
+              }
+            }
+          },
+          "TIMING": {
+            "found": true,
+            "sameValue": {
+              "threw": false,
+              "stored": "(unchanged)"
+            },
+            "newValue": {
+              "threw": false,
+              "stored": 0.5
+            },
+            "putBack": {
+              "threw": false,
+              "stored": 0.30000001192092896
+            }
+          }
+        },
+        "actual": {
+          "EASING": {
+            "found": true,
+            "sameValue": {
+              "threw": false,
+              "stored": "(unchanged)"
+            },
+            "newValue": {
+              "threw": false,
+              "stored": {
+                "type": "CUSTOM_CUBIC_BEZIER",
+                "easingFunctionCubicBezier": {
+                  "x1": 0.125,
+                  "y1": 0.25,
+                  "x2": 0.5,
+                  "y2": 0.75
+                }
+              }
+            },
+            "putBack": {
+              "threw": false,
+              "stored": {
+                "type": "EASE_OUT",
+                "easingFunctionCubicBezier": {
+                  "x1": 0,
+                  "y1": 0,
+                  "x2": 0.58,
+                  "y2": 1
+                }
+              }
+            }
+          },
+          "TIMING": {
+            "found": true,
+            "sameValue": {
+              "threw": false,
+              "stored": "(unchanged)"
+            },
+            "newValue": {
+              "threw": false,
+              "stored": 0.5
+            },
+            "putBack": {
+              "threw": false,
+              "stored": 0.30000001192092896
+            }
+          }
+        },
+        "drift": null
+      },
+      "easingTypes": {
+        "expected": {
+          "source": "created",
+          "LINEAR": {
+            "threw": false,
+            "stored": {
+              "type": "LINEAR",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 1,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN",
+              "easingFunctionCubicBezier": {
+                "x1": 0.42,
+                "y1": 0,
+                "x2": 1,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_OUT": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN_AND_OUT": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN_AND_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0.42,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN_BACK": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN_BACK",
+              "easingFunctionCubicBezier": {
+                "x1": 0.3,
+                "y1": -0.05,
+                "x2": 0.7,
+                "y2": -0.5
+              }
+            }
+          },
+          "EASE_OUT_BACK": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT_BACK",
+              "easingFunctionCubicBezier": {
+                "x1": 0.45,
+                "y1": 1.45,
+                "x2": 0.8,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN_AND_OUT_BACK": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN_AND_OUT_BACK",
+              "easingFunctionCubicBezier": {
+                "x1": 0.7,
+                "y1": -0.4,
+                "x2": 0.4,
+                "y2": 1.4
+              }
+            }
+          },
+          "CUSTOM_CUBIC_BEZIER": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "GENTLE": {
+            "threw": false,
+            "stored": {
+              "type": "GENTLE",
+              "easingFunctionSpring": {
+                "bounce": 0.25
+              }
+            }
+          },
+          "QUICK": {
+            "threw": false,
+            "stored": {
+              "type": "QUICK",
+              "easingFunctionSpring": {
+                "bounce": 0.42264973081037427
+              }
+            }
+          },
+          "BOUNCY": {
+            "threw": false,
+            "stored": {
+              "type": "BOUNCY",
+              "easingFunctionSpring": {
+                "bounce": 0.6938137821521027
+              }
+            }
+          },
+          "SLOW": {
+            "threw": false,
+            "stored": {
+              "type": "SLOW",
+              "easingFunctionSpring": {
+                "bounce": 0
+              }
+            }
+          },
+          "CUSTOM_SPRING": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_SPRING",
+              "easingFunctionSpring": {
+                "bounce": 0.25
+              }
+            }
+          },
+          "HOLD": {
+            "threw": false,
+            "stored": {
+              "type": "HOLD"
+            },
+            "fields": [
+              "type"
+            ]
+          },
+          "NOT_A_TYPE": {
+            "threw": true,
+            "stored": "(unchanged)"
+          }
+        },
+        "actual": {
+          "source": "created",
+          "LINEAR": {
+            "threw": false,
+            "stored": {
+              "type": "LINEAR",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 1,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN",
+              "easingFunctionCubicBezier": {
+                "x1": 0.42,
+                "y1": 0,
+                "x2": 1,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_OUT": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN_AND_OUT": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN_AND_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0.42,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN_BACK": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN_BACK",
+              "easingFunctionCubicBezier": {
+                "x1": 0.3,
+                "y1": -0.05,
+                "x2": 0.7,
+                "y2": -0.5
+              }
+            }
+          },
+          "EASE_OUT_BACK": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT_BACK",
+              "easingFunctionCubicBezier": {
+                "x1": 0.45,
+                "y1": 1.45,
+                "x2": 0.8,
+                "y2": 1
+              }
+            }
+          },
+          "EASE_IN_AND_OUT_BACK": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_IN_AND_OUT_BACK",
+              "easingFunctionCubicBezier": {
+                "x1": 0.7,
+                "y1": -0.4,
+                "x2": 0.4,
+                "y2": 1.4
+              }
+            }
+          },
+          "CUSTOM_CUBIC_BEZIER": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "GENTLE": {
+            "threw": false,
+            "stored": {
+              "type": "GENTLE",
+              "easingFunctionSpring": {
+                "bounce": 0.25
+              }
+            }
+          },
+          "QUICK": {
+            "threw": false,
+            "stored": {
+              "type": "QUICK",
+              "easingFunctionSpring": {
+                "bounce": 0.42264973081037427
+              }
+            }
+          },
+          "BOUNCY": {
+            "threw": false,
+            "stored": {
+              "type": "BOUNCY",
+              "easingFunctionSpring": {
+                "bounce": 0.6938137821521027
+              }
+            }
+          },
+          "SLOW": {
+            "threw": false,
+            "stored": {
+              "type": "SLOW",
+              "easingFunctionSpring": {
+                "bounce": 0
+              }
+            }
+          },
+          "CUSTOM_SPRING": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_SPRING",
+              "easingFunctionSpring": {
+                "bounce": 0.25
+              }
+            }
+          },
+          "HOLD": {
+            "threw": false,
+            "stored": {
+              "type": "HOLD"
+            },
+            "fields": [
+              "type"
+            ]
+          },
+          "NOT_A_TYPE": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received object\n    Expected number, received object\n    Expected string, received object\n    Expected one of the following, but none matched:\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Required value missing at .a\n        Unrecognized key: \"type\"\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Unrecognized key: \"type\"\n    Multiple issues:\n      Required value missing at .id\n      Invalid input: expected \"VARIABLE_ALIAS\" at .type\n    Invalid option: expected one of \"EASE_IN\"|\"EASE_OUT\"|\"EASE_IN_AND_OUT\"|\"LINEAR\"|\"EASE_IN_BACK\"|\"EASE_OUT_BACK\"|\"EASE_IN_AND_OUT_BACK\"|\"CUSTOM_CUBIC_BEZIER\"|\"GENTLE\"|\"QUICK\"|\"BOUNCY\"|\"SLOW\"|\"CUSTOM_SPRING\"|\"HOLD\" at .type\n    Expected .type to be one of the following: SOLID, SHADER, GRADIENT_LINEAR, GRADIENT_RADIAL, GRADIENT_ANGULAR, GRADIENT_DIAMOND, IMAGE, VIDEO\n  Expected one of the following, but none matched:\n    Multiple issues:\n      Expected .color to be one of the following, but none matched:\n        Required value missing at .color\n      Required value missing at .opacity\n      Unrecognized key: \"type\"\n    Multiple issues:\n      Required value missing at .color\n      Expected .opacity to be one of the following, but none matched:\n        Required value missing at .opacity\n      Unrecognized key: \"type\"",
+            "stored": "(unchanged)"
+          }
+        },
+        "drift": null
+      },
+      "easingShapes": {
+        "expected": {
+          "source": "created",
+          "customCurve": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.10000000149011612,
+                "y1": 0.20000000298023224,
+                "x2": 0.30000001192092896,
+                "y2": 0.4000000059604645
+              }
+            }
+          },
+          "curveYOutside0To1": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.25,
+                "y1": -0.5,
+                "x2": 0.75,
+                "y2": 1.5
+              }
+            }
+          },
+          "curveXAbove1": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 1.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            }
+          },
+          "curveX1Below0X2Above1": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": -0.5,
+                "y1": 0,
+                "x2": 1.5,
+                "y2": 1
+              }
+            }
+          },
+          "curveMissingY2": {
+            "threw": true,
+            "stored": "(unchanged)"
+          },
+          "presetWithItsCurve": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "presetWithAnotherCurve": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "presetWithBrokenCurve": {
+            "threw": true,
+            "stored": "(unchanged)"
+          },
+          "springWithBounce": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_SPRING",
+              "easingFunctionSpring": {
+                "bounce": 0.6
+              }
+            }
+          },
+          "springBounceBelow0": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Too small: expected number to be >=0 at .easingFunctionSpring.bounce",
+            "stored": "(unchanged)"
+          },
+          "springBounceAbove1": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Too big: expected number to be <=1 at .easingFunctionSpring.bounce",
+            "stored": "(unchanged)"
+          },
+          "springFromPrototype": {
+            "threw": true,
+            "stored": "(unchanged)"
+          },
+          "namedSpringWithBounce": {
+            "threw": false,
+            "stored": {
+              "type": "BOUNCY",
+              "easingFunctionSpring": {
+                "bounce": 0.6938137821521027
+              }
+            }
+          },
+          "typeName": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "curveArray": {
+            "threw": true,
+            "stored": "(unchanged)"
+          },
+          "number": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          }
+        },
+        "actual": {
+          "source": "created",
+          "customCurve": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.10000000149011612,
+                "y1": 0.20000000298023224,
+                "x2": 0.30000001192092896,
+                "y2": 0.4000000059604645
+              }
+            }
+          },
+          "curveYOutside0To1": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.25,
+                "y1": -0.5,
+                "x2": 0.75,
+                "y2": 1.5
+              }
+            }
+          },
+          "curveXAbove1": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 1.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            }
+          },
+          "curveX1Below0X2Above1": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": -0.5,
+                "y1": 0,
+                "x2": 1.5,
+                "y2": 1
+              }
+            }
+          },
+          "curveMissingY2": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received object\n    Expected number, received object\n    Expected string, received object\n    Expected one of the following, but none matched:\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Required value missing at .a\n        Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"\n    Multiple issues:\n      Required value missing at .id\n      Invalid input: expected \"VARIABLE_ALIAS\" at .type\n      Unrecognized key: \"easingFunctionCubicBezier\"\n    Required value missing at .easingFunctionCubicBezier.y2\n    Expected .type to be one of the following: SOLID, SHADER, GRADIENT_LINEAR, GRADIENT_RADIAL, GRADIENT_ANGULAR, GRADIENT_DIAMOND, IMAGE, VIDEO\n  Expected one of the following, but none matched:\n    Multiple issues:\n      Expected .color to be one of the following, but none matched:\n        Required value missing at .color\n      Required value missing at .opacity\n      Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"\n    Multiple issues:\n      Required value missing at .color\n      Expected .opacity to be one of the following, but none matched:\n        Required value missing at .opacity\n      Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"",
+            "stored": "(unchanged)"
+          },
+          "presetWithItsCurve": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "presetWithAnotherCurve": {
+            "threw": false,
+            "stored": {
+              "type": "EASE_OUT",
+              "easingFunctionCubicBezier": {
+                "x1": 0,
+                "y1": 0,
+                "x2": 0.58,
+                "y2": 1
+              }
+            }
+          },
+          "presetWithBrokenCurve": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received object\n    Expected number, received object\n    Expected string, received object\n    Expected one of the following, but none matched:\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Required value missing at .a\n        Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"\n    Multiple issues:\n      Required value missing at .id\n      Invalid input: expected \"VARIABLE_ALIAS\" at .type\n      Unrecognized key: \"easingFunctionCubicBezier\"\n    Multiple issues:\n      Required value missing at .easingFunctionCubicBezier.y1\n      Required value missing at .easingFunctionCubicBezier.x2\n      Required value missing at .easingFunctionCubicBezier.y2\n    Expected .type to be one of the following: SOLID, SHADER, GRADIENT_LINEAR, GRADIENT_RADIAL, GRADIENT_ANGULAR, GRADIENT_DIAMOND, IMAGE, VIDEO\n  Expected one of the following, but none matched:\n    Multiple issues:\n      Expected .color to be one of the following, but none matched:\n        Required value missing at .color\n      Required value missing at .opacity\n      Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"\n    Multiple issues:\n      Required value missing at .color\n      Expected .opacity to be one of the following, but none matched:\n        Required value missing at .opacity\n      Unrecognized keys: \"type\", \"easingFunctionCubicBezier\"",
+            "stored": "(unchanged)"
+          },
+          "springWithBounce": {
+            "threw": false,
+            "stored": {
+              "type": "CUSTOM_SPRING",
+              "easingFunctionSpring": {
+                "bounce": 0.6
+              }
+            }
+          },
+          "springBounceBelow0": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Too small: expected number to be >=0 at .easingFunctionSpring.bounce",
+            "stored": "(unchanged)"
+          },
+          "springBounceAbove1": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Too big: expected number to be <=1 at .easingFunctionSpring.bounce",
+            "stored": "(unchanged)"
+          },
+          "springFromPrototype": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received object\n    Expected number, received object\n    Expected string, received object\n    Expected one of the following, but none matched:\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Required value missing at .a\n        Unrecognized keys: \"type\", \"easingFunctionSpring\"\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Unrecognized keys: \"type\", \"easingFunctionSpring\"\n    Multiple issues:\n      Required value missing at .id\n      Invalid input: expected \"VARIABLE_ALIAS\" at .type\n      Unrecognized key: \"easingFunctionSpring\"\n    Multiple issues:\n      Required value missing at .easingFunctionSpring.bounce\n      Unrecognized keys: \"mass\", \"stiffness\", \"damping\", \"initialVelocity\" at .easingFunctionSpring\n    Expected .type to be one of the following: SOLID, SHADER, GRADIENT_LINEAR, GRADIENT_RADIAL, GRADIENT_ANGULAR, GRADIENT_DIAMOND, IMAGE, VIDEO\n  Expected one of the following, but none matched:\n    Multiple issues:\n      Expected .color to be one of the following, but none matched:\n        Required value missing at .color\n      Required value missing at .opacity\n      Unrecognized keys: \"type\", \"easingFunctionSpring\"\n    Multiple issues:\n      Required value missing at .color\n      Expected .opacity to be one of the following, but none matched:\n        Required value missing at .opacity\n      Unrecognized keys: \"type\", \"easingFunctionSpring\"",
+            "stored": "(unchanged)"
+          },
+          "namedSpringWithBounce": {
+            "threw": false,
+            "stored": {
+              "type": "BOUNCY",
+              "easingFunctionSpring": {
+                "bounce": 0.6938137821521027
+              }
+            }
+          },
+          "typeName": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "curveArray": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received array\n    Expected number, received array\n    Expected string, received array\n    Expected one of the following, but none matched:\n      Expected object, received array\n    Expected object, received array\n  Expected one of the following, but none matched:\n    Expected object, received array",
+            "stored": "(unchanged)"
+          },
+          "number": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          }
+        },
+        "drift": null
+      },
+      "timingValues": {
+        "expected": {
+          "source": "created",
+          "fraction": {
+            "threw": false,
+            "stored": 0.30000001192092896
+          },
+          "zero": {
+            "threw": false,
+            "stored": 0
+          },
+          "negative": {
+            "threw": false,
+            "stored": -1
+          },
+          "threeHundred": {
+            "threw": false,
+            "stored": 300
+          },
+          "oneMillion": {
+            "threw": false,
+            "stored": 1000000
+          },
+          "notANumber": {
+            "threw": true,
+            "stored": "(unchanged)"
+          },
+          "infinity": {
+            "threw": true,
+            "stored": "(unchanged)"
+          },
+          "numberString": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "unitString": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "valueAndUnit": {
+            "threw": true,
+            "stored": "(unchanged)"
+          },
+          "boolean": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          }
+        },
+        "actual": {
+          "source": "created",
+          "fraction": {
+            "threw": false,
+            "stored": 0.30000001192092896
+          },
+          "zero": {
+            "threw": false,
+            "stored": 0
+          },
+          "negative": {
+            "threw": false,
+            "stored": -1
+          },
+          "threeHundred": {
+            "threw": false,
+            "stored": 300
+          },
+          "oneMillion": {
+            "threw": false,
+            "stored": 1000000
+          },
+          "notANumber": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received NaN\n    Expected number, received NaN\n    Expected string, received NaN\n    Expected one of the following, but none matched:\n      Expected object, received NaN\n    Expected object, received NaN\n  Expected one of the following, but none matched:\n    Expected object, received NaN",
+            "stored": "(unchanged)"
+          },
+          "infinity": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received Infinity\n    Expected number, received Infinity\n    Expected string, received Infinity\n    Expected one of the following, but none matched:\n      Expected object, received Infinity\n    Expected object, received Infinity\n  Expected one of the following, but none matched:\n    Expected object, received Infinity",
+            "stored": "(unchanged)"
+          },
+          "numberString": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "unitString": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "valueAndUnit": {
+            "threw": true,
+            "error": "in setValueForMode: Property \"newValue\" failed validation: Expected one of the following, but none matched:\n  Expected one of the following, but none matched:\n    Expected boolean, received object\n    Expected number, received object\n    Expected string, received object\n    Expected one of the following, but none matched:\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Required value missing at .a\n        Unrecognized keys: \"value\", \"unit\"\n      Multiple issues:\n        Required value missing at .r\n        Required value missing at .g\n        Required value missing at .b\n        Unrecognized keys: \"value\", \"unit\"\n    Multiple issues:\n      Required value missing at .id\n      Invalid input: expected \"VARIABLE_ALIAS\" at .type\n      Unrecognized keys: \"value\", \"unit\"\n    Multiple issues:\n      Invalid option: expected one of \"EASE_IN\"|\"EASE_OUT\"|\"EASE_IN_AND_OUT\"|\"LINEAR\"|\"EASE_IN_BACK\"|\"EASE_OUT_BACK\"|\"EASE_IN_AND_OUT_BACK\"|\"CUSTOM_CUBIC_BEZIER\"|\"GENTLE\"|\"QUICK\"|\"BOUNCY\"|\"SLOW\"|\"CUSTOM_SPRING\"|\"HOLD\" at .type\n      Unrecognized keys: \"value\", \"unit\"\n    Expected .type to be one of the following: SOLID, SHADER, GRADIENT_LINEAR, GRADIENT_RADIAL, GRADIENT_ANGULAR, GRADIENT_DIAMOND, IMAGE, VIDEO\n  Expected one of the following, but none matched:\n    Multiple issues:\n      Expected .color to be one of the following, but none matched:\n        Required value missing at .color\n      Required value missing at .opacity\n      Unrecognized keys: \"value\", \"unit\"\n    Multiple issues:\n      Required value missing at .color\n      Expected .opacity to be one of the following, but none matched:\n        Required value missing at .opacity\n      Unrecognized keys: \"value\", \"unit\"",
+            "stored": "(unchanged)"
+          },
+          "boolean": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          }
+        },
+        "drift": null
+      },
+      "motionAliases": {
+        "expected": {
+          "EASINGtoEASING": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "isTarget": true
+            },
+            "resolved": {
+              "resolvedType": "EASING",
+              "value": {
+                "type": "CUSTOM_CUBIC_BEZIER",
+                "easingFunctionCubicBezier": {
+                  "x1": 0.125,
+                  "y1": 0.25,
+                  "x2": 0.5,
+                  "y2": 0.75
+                }
+              }
+            }
+          },
+          "TIMINGtoTIMING": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "isTarget": true
+            },
+            "resolved": {
+              "resolvedType": "TIMING",
+              "value": 0.5
+            }
+          },
+          "TIMINGtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoTIMING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "EASINGtoTIMING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "EASINGtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "TIMINGtoEASING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoEASING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode <id>",
+            "stored": "(unchanged)"
+          }
+        },
+        "actual": {
+          "EASINGtoEASING": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "isTarget": true
+            },
+            "resolved": {
+              "resolvedType": "EASING",
+              "value": {
+                "type": "CUSTOM_CUBIC_BEZIER",
+                "easingFunctionCubicBezier": {
+                  "x1": 0.125,
+                  "y1": 0.25,
+                  "x2": 0.5,
+                  "y2": 0.75
+                }
+              }
+            }
+          },
+          "TIMINGtoTIMING": {
+            "threw": false,
+            "stored": {
+              "type": "VARIABLE_ALIAS",
+              "isTarget": true
+            },
+            "resolved": {
+              "resolvedType": "TIMING",
+              "value": 0.5
+            }
+          },
+          "TIMINGtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoTIMING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "EASINGtoTIMING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "EASINGtoFLOAT": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "TIMINGtoEASING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          },
+          "FLOATtoEASING": {
+            "threw": true,
+            "error": "in setValueForMode: Mismatched variable resolved type for mode 214:9",
+            "stored": "(unchanged)"
+          }
+        },
+        "drift": null
+      },
+      "otherWrites": {
+        "expected": {
+          "EASING": {
+            "rename": {
+              "threw": false,
+              "reads": "rest/renamed EASING"
+            },
+            "describe": {
+              "threw": false,
+              "reads": "by the probe"
+            },
+            "codeSyntax": {
+              "threw": false,
+              "reads": "var(--probe)"
+            },
+            "scopesEmpty": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesGap": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesAll": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "remove": {
+              "threw": false,
+              "reads": "gone"
+            }
+          },
+          "TIMING": {
+            "rename": {
+              "threw": false,
+              "reads": "rest/renamed TIMING"
+            },
+            "describe": {
+              "threw": false,
+              "reads": "by the probe"
+            },
+            "codeSyntax": {
+              "threw": false,
+              "reads": "var(--probe)"
+            },
+            "scopesEmpty": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesGap": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesAll": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "remove": {
+              "threw": false,
+              "reads": "gone"
+            }
+          }
+        },
+        "actual": {
+          "EASING": {
+            "rename": {
+              "threw": false,
+              "reads": "rest/renamed EASING"
+            },
+            "describe": {
+              "threw": false,
+              "reads": "by the probe"
+            },
+            "codeSyntax": {
+              "threw": false,
+              "reads": "var(--probe)"
+            },
+            "scopesEmpty": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesGap": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesAll": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "remove": {
+              "threw": false,
+              "reads": "gone"
+            }
+          },
+          "TIMING": {
+            "rename": {
+              "threw": false,
+              "reads": "rest/renamed TIMING"
+            },
+            "describe": {
+              "threw": false,
+              "reads": "by the probe"
+            },
+            "codeSyntax": {
+              "threw": false,
+              "reads": "var(--probe)"
+            },
+            "scopesEmpty": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesGap": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "scopesAll": {
+              "threw": true,
+              "error": "in set_scopes: Cannot set scopes on this variable type",
+              "reads": [
+                "ALL_SCOPES"
+              ]
+            },
+            "remove": {
+              "threw": false,
+              "reads": "gone"
+            }
+          }
+        },
+        "drift": null
+      },
+      "motionModes": {
+        "expected": {
+          "EASING": {
+            "secondUnset": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            },
+            "firstStillUnset": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            },
+            "third": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.125,
+                "y1": 0.25,
+                "x2": 0.5,
+                "y2": 0.75
+              }
+            },
+            "thirdCopiesSecond": true
+          },
+          "TIMING": {
+            "secondUnset": 0,
+            "firstStillUnset": 0,
+            "third": 0.5,
+            "thirdCopiesSecond": true
+          }
+        },
+        "actual": {
+          "EASING": {
+            "secondUnset": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            },
+            "firstStillUnset": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.5,
+                "y1": 0,
+                "x2": 0.5,
+                "y2": 1
+              }
+            },
+            "third": {
+              "type": "CUSTOM_CUBIC_BEZIER",
+              "easingFunctionCubicBezier": {
+                "x1": 0.125,
+                "y1": 0.25,
+                "x2": 0.5,
+                "y2": 0.75
+              }
+            },
+            "thirdCopiesSecond": true
+          },
+          "TIMING": {
+            "secondUnset": 0,
+            "firstStillUnset": 0,
+            "third": 0.5,
+            "thirdCopiesSecond": true
+          }
+        },
+        "drift": null
+      }
+    },
+    "scratchCleanupOk": true,
+    "summary": {
+      "total": 9,
+      "matched": 9,
+      "behaviorDrift": [],
+      "messageDrift": [],
+      "noExpectation": []
+    }
+  }
+}
